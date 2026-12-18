@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-rosa-skolem-pivots",
- "title": "Lean: Skolem pivot obstruction and linear Rosa bound (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-linear-chord-fraction",
+ "title": "Lean: negative answer to Draganić and Girão's linear chord question (complete)",
  "body_file": ".github/upstream-pr/body.md"
 }

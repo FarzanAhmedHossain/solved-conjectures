@@ -1,32 +1,43 @@
 ## Summary
 
-Partial Lean formalization of [Dyer–Payne–Shalaby–Wicks’s Skolem pivot questions](results/rosa-skolem-pivots/), README rank 204. Its README emoji changes from ⬜ to 🟡.
+Complete Lean formalization of [Draganić and Girão’s linear chord question](results/linear-chord-fraction/), README rank 66. Its README emoji changes from ⬜ to ✅.
 
-**Proved without hypotheses:**
-- `RosaSkolemPivots.windmill_not_pivot_labelable`: for every $`m\ge5`$, the windmill of order $`4m`$ has no labelling by base forms and pivots of one ordinary or hooked Skolem sequence. This is the negative answer to Question 2, for all $`m`$.
-- `hub_label_zero`, `heavy_meets` and `disjoint_heavy_card_le`: the deterministic core of the Question 1 argument, giving the bound $`1+3\lvert E\rvert`$.
-- `path_criterion_necessary` and `private_corner_necessary`: both coverage tests are necessary.
+**Main theorem**
 
-**Conditional only on a published theorem:**
-- `rosa_linear_hub`: Rosa’s conjecture holds at a hub when $`n\ge50m+49`$, where $`m\ge1`$ triangles miss the hub, and the hub gets label $`0`$.
-- The hypothesis `SimpsonExistence` is the existence half of Simpson’s 1983 theorem on Langford sequences, for $`L\ge2d-1`$, as in Dyer et al. Theorem 2.2.
-- The repository’s own construction is proved for every $`n`$, with no finite enumeration.
+**Lean excerpt**
 
-**Definitions:**
-- A cactus is presented by attachment: triangle $`k`$ is $`\{\mathrm{par}(k),2k+1,2k+2\}`$ with $`\mathrm{par}(k)\le2k`$.
-- `IsRosaLabelling` is graceful or near-graceful according to $`n \bmod 4`$.
+```lean
+theorem linear_chord_fraction (d : ℕ) (hd : 1 ≤ d) (ε : ℝ) (hε : 0 < ε) (g N : ℕ) :
+    ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (G : SimpleGraph V) (_ : DecidableRel G.Adj),
+      N ≤ Fintype.card V ∧ G.IsBipartite ∧ (∀ v, d ≤ G.degree v) ∧
+      (∀ (u : V) (c : G.Walk u u), c.IsCycle → g < c.length) ∧
+      ∀ (u : V) (c : G.Walk u u), c.IsCycle → ((chords G c).card : ℝ) < ε * c.length
+```
 
-**Not formalized:**
-- The exponential decay in Question 1 and the counting formula in Question 3.
-- The sufficiency of the coverage tests, the small-order supplement and the case $`m=0`$.
+- `IsBipartite`, `degree`, `Walk.IsCycle` and `Walk.length` are Mathlib's own.
+- The only new definition is `chords G c`: the edges of `G` with both endpoints on the cycle that are not cycle edges.
+- Any girth bound `g` is allowed, which is slightly stronger than the written $`g_0\ge3`$.
+
+**Coverage** follows PROOF.md, in 15 submodules:
+- Section 1: the matching lemma (`matching_lemma`). The random bijection is replaced by averaging over all permutations.
+- Section 2: the deterministic estimate (`claim`).
+- Section 3: the attachment construction and the induction on $`r`$ (`ind_all`).
+- Section 4: pruning, the path forest and the chord count.
+
+**Changes from the written argument**, recorded in FORMALIZATION.md:
+- Uniform constants replace a subsequence argument.
+- Small leaf sets are left unattached.
+- The excess update is $`\sigma\mapsto(\sigma+\sigma_{\max})/2`$.
+
+No external theorem enters as a hypothesis.
 
 ## Checks
 
-- `lake build Conjectures.RosaSkolemPivots` succeeds. All three files compile with `-DwarningAsError=true`.
-- The axioms are `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
-- The modules are registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. The status row moved to `docs/lean-status.md` as Partial. CONTENTS, the landing page, audit.md, the verification guide and HISTORY are updated.
+- `lake build Conjectures.LinearChordFraction` succeeds. Every file compiles with `-DwarningAsError=true`.
+- The axioms are `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom. One `maxHeartbeats` option in `Attach.lean` only allows more elaboration time.
+- The modules are registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. The status row moved to `docs/lean-status.md` as Complete. CONTENTS, the landing page, the verification guide and HISTORY are updated.
 - All local repository validators pass. `check_github_math.py` is left to CI, because the GitHub Markdown API is unreachable here.
-- An agent reviewed the formalization adversarially, and a hooked-case restriction on pivot validity it found was fixed. This is not independent human review.
+- An agent reviewed the formalization adversarially and found no defect in the statement or the mathematics. This is not independent human review.
 - Duplicate check: I checked upstream `main` and every open PR head, and none overlaps.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
