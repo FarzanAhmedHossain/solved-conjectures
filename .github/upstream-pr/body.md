@@ -1,40 +1,31 @@
 ## Summary
 
-Adds a Lean proof of the smooth square-root example in [`results/erdos-263-dyadic`](https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-263-dyadic), a partial result on Erdős 263(i) (issue 1377).
+Adds a Lean formalization of the partial result in [`results/caccetta-haggkvist`](https://github.com/1337isnot1337/solved-conjectures/tree/main/results/caccetta-haggkvist) (issue 302).
 
-**Main theorem:** `Erdos263Dyadic.irrational_sum_floor`. The statement is in the Lean excerpt below. It covers every real c > 0, rational or irrational. `summable_inv_b` proves the series summable, so the `tsum` is the genuine sum.
+**Main theorem:** `CaccettaHaggkvistPartial.caccetta_haggkvist_deficient_acyclic`. Let `G : Digraph V` be oriented and r-outregular on $3r$ vertices, with every indegree at least $r-1$. If the vertices of indegree $r-1$ induce an acyclic digraph (no closed walk inside them), then `G` has a directed triangle.
 
-**Lean excerpt**
+**Extension:** `caccetta_haggkvist_minOutdeg_extension`. This is the weighted version for graphs with positive minimum outdegree and $2\,d^+(v)+d^-(v)\ge |V|-1$, where acyclicity holds on the equality set and outdegrees are monotone along its arcs.
 
-```lean
-theorem irrational_sum_floor (c : ℝ) (hc : 0 < c) :
-    Irrational (∑' n : ℕ,
-      (1 : ℝ) / (⌊(2 : ℝ) ^ (2 ^ n) * (1 + c / Real.sqrt ((n : ℝ) + 1))⌋ : ℝ))
-```
+**Dependency.** The written proof uses [Seymour's second-neighbourhood theorem](https://github.com/openai/math/tree/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/preprints/A-proof-of-Seymours-second-neighborhood-conjecture-September-23-2026), a cited preprint that is not formalized. Both main theorems take it as the explicit hypothesis `SecondNeighbourhoodTheorem`: every nonempty finite oriented graph has a vertex v with $\lvert N^+(v)\rvert\le\lvert N^{++}(v)\rvert$.
 
-The proof follows the [short proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-263-dyadic/algebraic-approximation.md), with one change: Ridout's theorem and height machinery, which Mathlib lacks, are replaced by a self-contained Liouville inequality `liouville_res`. That inequality is proved from the product formula for the resultant over ℂ. The steps are:
+Everything after that hypothesis is proved in Lean:
+- `reverseWeighted_of_SNC` derives the weighted reverse second-neighbourhood witness. It uses a blow-up of the digraph and a separation argument on the probability simplex.
+- `triangle_of_reverseWeighted` carries out the combinatorial argument of PROOF.md.
 
-- Doubling: $v_{4n+3}=(v_n+1)/2$.
-- Integer tails under rationality.
-- Approximate roots of a degree-16 polynomial.
-- Exact squaring and halving relations for large n.
-- A rigidity argument over the complex conjugates.
-- Endgame: $(N+1)(N+2)$ would have to be a rational square, which it is not.
+So the status row is **Partial**. The cycle-core, abelian and nonabelian layer, local-criterion and cyclic-descent supplements are not formalized.
 
-**Scope.** The status row is **Partial**, because the entry's other theorems remain written: the $O(\exp(-n^\theta))$ tolerance, the power-logarithmic families, other algebraic bases, the recurrence criteria and the spacing and gap estimates. The unrestricted 263(i) is not claimed.
-
-There is one file, `lean/Conjectures/Erdos263Dyadic.lean` (2,039 lines), with narrow Mathlib imports. It has no `sorry`, custom axioms, `native_decide` or `set_option`. `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for both audited names.
+There is one file, `lean/Conjectures/CaccettaHaggkvistPartial.lean` (664 lines), with narrow imports. It has no `sorry`, custom axioms or `native_decide`. `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for all 4 audited theorems.
 
 ## Integration
 
-- Registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` (2 names) and `scripts/verify_lean.sh`.
-- Moved the status row from `docs/lean-status-written.md` to `docs/lean-status.md` as **Partial**.
-- Updated the landing page's `Lean status` line, `review.md`'s status sentence, `CONTENTS.md`, `docs/verification.md` and `HISTORY.md`. Added `results/erdos-263-dyadic/FORMALIZATION.md`.
+- Registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` (4 names) and `scripts/verify_lean.sh`.
+- Moved the status row from `docs/lean-status-written.md` to `docs/lean-status.md` as **Partial**, and updated that file's prose section for this result.
+- Updated the landing page's `Lean status` line, PROOF.md's scope line, `CONTENTS.md`, `docs/verification.md` and `HISTORY.md`. Added `results/caccetta-haggkvist/FORMALIZATION.md`.
 
 ## Checks run locally
 
-- `lake build Conjectures.Erdos263Dyadic` succeeded (2998 jobs) under the default `-M4500`. The file compiles with `-DwarningAsError=true`.
-- An adversarial review recompiled the file, audited the axioms and checked faithfulness. A divergent `tsum` would be 0, and `Irrational 0` is false, so the statement cannot hold vacuously.
+- `lake build Conjectures.CaccettaHaggkvistPartial` succeeded (2371 jobs) under the default `-M4500`. The file compiles with `-DwarningAsError=true`.
+- An adversarial review recompiled the file, audited the axioms and checked the definitions against PROOF.md: orientation, exact second neighbourhoods, directed triangles and induced acyclicity.
 - `check_readme_verification.py`, `check_lean_docs.py`, `test_build_site.py`, `build_site.py` + `check_site.py _site`, `test_verify_lean_config.py`, `test_lean_workflow.py`, `plan_accepted_lean.py --self-test` and the scripts unittest suite all passed. `check_github_math.py` could not run locally (no access to GitHub's Markdown API), so it is left to CI.
 - Before opening this PR I checked `main` and all open PRs: no other PR adds a Lean development for this result.
 
