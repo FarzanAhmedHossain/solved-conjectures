@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-quantum-schrijver",
- "title": "Lean: quantum Schrijver counterexample and lower bounds (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-induced-cycles-short-factors",
+ "title": "Lean: square-factor bound for induced cycles in cubic graphs (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
