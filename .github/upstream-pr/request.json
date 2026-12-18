@@ -1,3 +1,3 @@
-{"head": "FarzanAhmedHossain:claude/lean-letac-unfair-dice",
- "title": "Formalize Letac's dice theorem with two representations in Lean",
+{"head": "FarzanAhmedHossain:claude/lean-ryser-brualdi-stein",
+ "title": "Formalize the Ryser–Brualdi–Stein last binary extension theorem in Lean",
  "body_file": ".github/upstream-pr/body.md"}
