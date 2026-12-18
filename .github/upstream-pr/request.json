@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-misere-domination-game",
- "title": "Lean: misère domination game on all paths and cycles",
+ "head": "FarzanAhmedHossain:claude/lean-quantum-schrijver",
+ "title": "Lean: quantum Schrijver counterexample and lower bounds (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }

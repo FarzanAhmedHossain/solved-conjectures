@@ -1,20 +1,16 @@
 ## Summary
 
-Lean formalization of the [Misère Domination Game](results/misere-domination-game/) path and cycle classification, README rank 232. Its README emoji changes from ⬜ to ✅.
+Partial Lean formalization of [Eriksson’s quantum Schrijver and Bethe conjectures](results/quantum-schrijver/), README rank 105. Its README emoji changes from ⬜ to 🟡.
 
-- The game is defined on any finite simple graph. A move picks a vertex whose closed neighbourhood contains an undominated vertex, and the state becomes $`U\setminus N[v]`$. A player with no move wins, which is the misère convention.
-- `MisereDominationGame.misere_domination_paths_and_cycles`, on Mathlib's `pathGraph n` and `cycleGraph n` with no local shadowing:
-  - on paths ($`n\ge1`$), the second player wins iff $`n=1`$, $`n=5`$ or $`n\equiv2\pmod4`$;
-  - on cycles ($`n\ge3`$), the first player wins iff $`n=4`$, $`n=8`$, or $`n\ge13`$ with $`n\equiv1\pmod4`$.
-- This holds for every $`n`$, not just a finite range.
-- `HA` and `HB` prove the outcome rule for every finite sum of octal 0.337 heaps in a summary-coordinate form, linked to the graph game through `path_state`.
-- **Not formalized:** the periodicity disproof (PERIODICITY.md) and the follow-up quotient and cycle-sum pages.
+- **Unconditional.** `QuantumSchrijver.problem83_counterexample` and `problem83_unbounded` prove that the proposed upper estimate $`D(A)\le2^{n/2}\exp M(A)`$ fails, and fails by an unbounded factor, for two positive definite $`2\times2`$ matrices. $`D`$ is the literal coefficient of $`z_1\cdots z_n`$ in $`\det(\sum z_iA_i)`$. $`M`$ is defined from the source's Bethe free energy. The arithmetic is exact: $`D=67073/262144`$ against the bound $`1/8`$.
+- **Conditional on a published theorem.** `quantum_schrijver_bounds_of_AOG` proves both lower inequalities (7) and (8) for every order $`n`$ and every $`A\in\mathcal Q_n`$. It takes the Anari–Oveis Gharan polynomial pairing theorem ([arXiv:1702.02937](https://arxiv.org/abs/1702.02937)) as the explicit hypothesis `AOGPairing`, which is not formalized. The hypothesis requires nonnegative coefficients, real stability and $`\alpha\in[0,1]^E`$, so it is implied by the published theorem.
+- **Not formalized:** the counterexample in orders $`n\ge3`$ and with trace-one normalization, the order-three $`7/4`$ supplement, and the cyclic principal-minor construction.
 
 ## Checks
 
-- `lake build Conjectures.MisereDominationGame` succeeds. All 9 submodules and the top-level file compile with `-DwarningAsError=true`.
+- `lake build Conjectures.QuantumSchrijver` succeeds. The file compiles with `-DwarningAsError=true`.
 - The axioms are `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
-- The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. The status row moved to `docs/lean-status.md` as Complete. CONTENTS, landing page, AUDIT note, verification guide and HISTORY are updated.
+- The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. The status row moved to `docs/lean-status.md` as Partial. CONTENTS, landing page, verification guide and HISTORY are updated.
 - All local repository validators pass. `check_github_math.py` is left to CI.
 - An agent reviewed the formalization adversarially. This is not independent human review.
 - Duplicate check: I checked upstream `main` and every open PR head, and none overlaps.
