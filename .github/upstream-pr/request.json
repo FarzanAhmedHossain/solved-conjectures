@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-klotz-linear-equation",
- "title": "Lean: limit and special cases of Klotz’s linear-equation question (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-grekos-group-orders",
+ "title": "Lean: typical orders in infinite abelian groups (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
