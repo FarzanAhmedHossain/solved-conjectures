@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-induced-cycles-short-factors",
- "title": "Lean: square-factor bound for induced cycles in cubic graphs (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-1158-affine-boxes",
+ "title": "Lean: rank obstructions for the Erdős box problem (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
