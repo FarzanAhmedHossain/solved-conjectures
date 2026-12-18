@@ -1,0 +1,32 @@
+name: Open upstream pull request
+# Helper for the fork only: opens (or reports) the pull request from
+# FarzanAhmedHossain:claude/epic-feynman-30ebnt into 1337isnot1337/solved-conjectures:main
+# using the ALL_PAT secret. Never merges and never pushes upstream.
+on:
+  push:
+    branches: [claude/upstream-pr-helper]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open or find the upstream pull request
+        env:
+          GH_TOKEN: ${{ secrets.ALL_PAT }}
+          UPSTREAM: 1337isnot1337/solved-conjectures
+          HEAD_REF: FarzanAhmedHossain:claude/epic-feynman-30ebnt
+          TITLE: "Lean formalizations: Steiner 511 design, signed three-stamp, planar subtraction game, Gajser–Mohar bounds"
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || { echo "ALL_PAT secret is not available"; exit 1; }
+          existing=$(gh api "repos/$UPSTREAM/pulls?state=open&head=$HEAD_REF" --jq '.[0].html_url // empty')
+          if [ -n "$existing" ]; then
+            echo "Already open: $existing" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          url=$(gh api "repos/$UPSTREAM/pulls" -f title="$TITLE" -f head="$HEAD_REF" -f base=main \
+            -F maintainer_can_modify=true -F body=@.github/upstream-pr/body.md --jq .html_url)
+          echo "Opened: $url" | tee -a "$GITHUB_STEP_SUMMARY"
