@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-triangle-free-independence-ratio",
- "title": "Formalize the triangle-free independence ratio bound in Lean",
+ "head": "FarzanAhmedHossain:claude/lean-grekos-typical-order",
+ "title": "Formalize the upper bound for Grekos's typical order in Lean",
  "body_file": ".github/upstream-pr/body.md"
 }
