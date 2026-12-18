@@ -1,3 +1,5 @@
-{"head": "FarzanAhmedHossain:claude/lean-plateaued-fourier-rank",
- "title": "Formalize the plateaued Fourier rank and bent family bounds in Lean",
- "body_file": ".github/upstream-pr/body.md"}
+{
+ "head": "FarzanAhmedHossain:claude/lean-erdos-263-dyadic",
+ "title": "Formalize the square-root case of Erdős 263 in Lean",
+ "body_file": ".github/upstream-pr/body.md"
+}
