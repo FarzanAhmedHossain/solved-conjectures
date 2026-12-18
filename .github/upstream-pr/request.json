@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-1158-affine-boxes",
- "title": "Lean: rank obstructions for the Erdős box problem (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-grekos-order-growth",
+ "title": "Lean: upper bound S(h) ≤ 2h−1 for Plagne’s typical order problem (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
