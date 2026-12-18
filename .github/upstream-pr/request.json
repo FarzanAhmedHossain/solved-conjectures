@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-grekos-typical-order",
- "title": "Formalize the upper bound for Grekos's typical order in Lean",
+ "head": "FarzanAhmedHossain:claude/lean-davies-kang-occupancy",
+ "title": "Lean: full formalization of the Davies–Kang occupancy theorem",
  "body_file": ".github/upstream-pr/body.md"
 }
