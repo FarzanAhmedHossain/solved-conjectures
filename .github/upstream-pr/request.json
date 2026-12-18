@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-caccetta-haggkvist",
- "title": "Formalize the Caccetta–Häggkvist deficient-vertex theorem in Lean",
+ "head": "FarzanAhmedHossain:claude/lean-triangle-free-independence-ratio",
+ "title": "Formalize the triangle-free independence ratio bound in Lean",
  "body_file": ".github/upstream-pr/body.md"
 }
