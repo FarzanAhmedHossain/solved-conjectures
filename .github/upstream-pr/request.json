@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-davies-kang-occupancy",
- "title": "Lean: full formalization of the Davies–Kang occupancy theorem",
+ "head": "FarzanAhmedHossain:claude/lean-misere-domination-game",
+ "title": "Lean: misère domination game on all paths and cycles",
  "body_file": ".github/upstream-pr/body.md"
 }

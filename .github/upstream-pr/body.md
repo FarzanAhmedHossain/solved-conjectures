@@ -1,24 +1,23 @@
 ## Summary
 
-Full Lean formalization of the [Davies–Kang occupancy entry](results/davies-kang-occupancy/), README rank 10. Its README emoji changes from ⬜ to ✅.
+Lean formalization of the [Misère Domination Game](results/misere-domination-game/) path and cycle classification, README rank 232. Its README emoji changes from ⬜ to ✅.
 
-- `DaviesKangOccupancy.davies_kang_occupancy`: for every finite simple graph and every $`\lambda>0`$, the hard-core occupancy (the ratio of the two finite sums over `G.IsIndepSet`) is at least $`\sum_v\lambda/(1+(d(v)+1)\lambda)`$. Equality holds exactly when every two distinct vertices joined by a walk are adjacent, that is, for disjoint unions of cliques.
-- `DaviesKangOccupancy.davies_kang_weighted`: the weighted form with arbitrary activities $`x_v\ge0`$ and closed-neighbourhood denominators. Its equality case is a disjoint union of cliques on the support.
-- Both statements use only Mathlib's `IsIndepSet`, `degree`, `neighborFinset`, `Reachable` and `induce`. Their only hypotheses are $`\lambda>0`$ and $`x\ge0`$, as in the written proof.
-- There is one deviation from the written proof. The positive-correlation step in SQUARES.md section 1 uses a Markov-chain coupling. The Lean proof gets the same inequality from Mathlib's four functions theorem (`fkg`). [FORMALIZATION.md](results/davies-kang-occupancy/FORMALIZATION.md) records this.
-
-The proof is about 4,700 lines across 11 submodules, with narrow Mathlib imports.
+- The game is defined on any finite simple graph. A move picks a vertex whose closed neighbourhood contains an undominated vertex, and the state becomes $`U\setminus N[v]`$. A player with no move wins, which is the misère convention.
+- `MisereDominationGame.misere_domination_paths_and_cycles`, on Mathlib's `pathGraph n` and `cycleGraph n` with no local shadowing:
+  - on paths ($`n\ge1`$), the second player wins iff $`n=1`$, $`n=5`$ or $`n\equiv2\pmod4`$;
+  - on cycles ($`n\ge3`$), the first player wins iff $`n=4`$, $`n=8`$, or $`n\ge13`$ with $`n\equiv1\pmod4`$.
+- This holds for every $`n`$, not just a finite range.
+- `HA` and `HB` prove the outcome rule for every finite sum of octal 0.337 heaps in a summary-coordinate form, linked to the graph game through `path_state`.
+- **Not formalized:** the periodicity disproof (PERIODICITY.md) and the follow-up quotient and cycle-sum pages.
 
 ## Checks
 
-- `lake build Conjectures.DaviesKangOccupancy` succeeds under the default lakefile options. Each file compiles with `-DwarningAsError=true`.
-- `#print axioms` for both theorems reports `[propext, Classical.choice, Quot.sound]`.
-- There is no `sorry`, `admit`, `native_decide`, `implemented_by`, `extern` or custom axiom.
-- The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md`. CONTENTS, landing page, audit note, verification guide and HISTORY are updated.
-- These pass locally: `check_readme_verification.py`, `check_lean_docs.py`, `test_build_site.py`, `build_site.py` + `check_site.py`, `test_verify_lean_config.py`, `test_lean_workflow.py`, `plan_accepted_lean.py --self-test` and the scripts unittest suite.
-- `check_github_math.py` could not be run locally because the GitHub Markdown API is unreachable here, so CI runs it.
-- The Lean was rebuilt in a cloud container, not on homelab. An agent reviewed the formalization adversarially for faithfulness and soundness. This is not independent human mathematical review.
-- Duplicate check: before submission I checked upstream `main` and every open PR head. None contains a `DaviesKangOccupancy` module or Lean status for this entry.
+- `lake build Conjectures.MisereDominationGame` succeeds. All 9 submodules and the top-level file compile with `-DwarningAsError=true`.
+- The axioms are `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
+- The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. The status row moved to `docs/lean-status.md` as Complete. CONTENTS, landing page, AUDIT note, verification guide and HISTORY are updated.
+- All local repository validators pass. `check_github_math.py` is left to CI.
+- An agent reviewed the formalization adversarially. This is not independent human review.
+- Duplicate check: I checked upstream `main` and every open PR head, and none overlaps.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
