@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-grekos-group-orders",
- "title": "Lean: typical orders in infinite abelian groups (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-botsford-cycle-spectra",
+ "title": "Lean: lower half of Botsford's interval-difference count (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
