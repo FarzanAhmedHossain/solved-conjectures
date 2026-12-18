@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-grekos-order-growth",
- "title": "Lean: upper bound S(h) ≤ 2h−1 for Plagne’s typical order problem (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-klotz-linear-equation",
+ "title": "Lean: limit and special cases of Klotz’s linear-equation question (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
