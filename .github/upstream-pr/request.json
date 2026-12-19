@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-dallara-dumitrescu-cube-covering",
- "title": "Lean: complete formalization of Dall'Ara–Dumitrescu's higher-dimensional cube covering bound",
+ "head": "FarzanAhmedHossain:claude/lean-turan-augmented-pentagon",
+ "title": "Lean: partial formalization of Pikhurko–Yang–Zhu's augmented pentagon construction",
  "body_file": ".github/upstream-pr/body.md"
 }
