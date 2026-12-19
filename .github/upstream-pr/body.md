@@ -1,20 +1,19 @@
 ## Summary
 
-Partial Lean formalization of [Erdős’s reciprocal growth question for consecutive sums](results/erdos-consecutive-reciprocal-growth/), README rank 167. Its README emoji changes from ⬜ to 🟡. The construction and both growth bounds are formalized. The one analytic input, display (1) of the written proof (from Ford’s Corollary 2), enters in a weakened form as the explicit hypothesis `FordHypothesis`.
+Partial Lean formalization of [sample compression and fractional Helly order](results/sample-compression-votes/), a partial result on ProofAtlas 218. The entry is in the partial-results list, not the ranked README table, so no emoji changes; its landing page and CONTENTS bullet now record partial Lean status. The linear sample compression conjecture itself stays open.
 
-**Hypothesis:** `FordHypothesis` says that some $`\delta\gt0`$, $`C`$ and $`y_0`$ satisfy the following. For natural $`y\ge y_0`$ and $`Z\ge y^2`$, at most $`CZ/(\log y)^\delta`$ integers $`m\in[1,Z]`$ have a divisor in $`(y,8y]`$. Ford’s theorem gives a specific $`\delta`$; any power-of-log saving suffices here.
+**Proved unconditionally ([PROOF.md](results/sample-compression-votes/PROOF.md)):**
+- `intersection_inequality`: for a finite family of primal VC dimension at most $`d`$ and any probability vector, $`p^{2^r}\le(d+1)\,r\,\delta`$ with $`r=2^d`$. Here $`p`$ is the probability that $`r`$ independent draws intersect and $`\delta`$ is the largest point probability.
+- `fracHelly_order_sharp` and `fracHellyGen_order_sharp`: the fractional Helly order is exactly $`2^d`$, with the sharpness family `memb`; `memb_vcDim_eq` computes its VC dimension.
+- `voting_lower` and `majority_lower`: the voter lower bounds, for every well-order of the class.
 
-**Proved ([reciprocal-growth.md](results/erdos-consecutive-reciprocal-growth/reciprocal-growth.md)):**
-- `erdos_consecutive_reciprocal_growth`: from `FordHypothesis`, there is a strictly increasing positive sequence $`a`$ with $`a_m\ne a_s+\dots+a_{e-1}`$ for all indices with $`e\ge s+2`$, and constants $`c_1,c_2\gt0`$, $`x_0`$ with $`c_1(\log\log x)^2\le\sum_{a\in A,\,a\lt x}1/a\le c_2(\log\log x)^2`$ for every real $`x\ge x_0`$.
-- `erdos_consecutive_reciprocal_growth_unbounded`: the ratio of the reciprocal sum to $`\log\log x`$ tends to infinity.
+**Proved from the explicit hypothesis `EpsNetTheorem`:** `voting_upper` and `majority_upper`, the matching voter upper bounds. The strict-majority count is exactly $`2^{d+1}-1`$. `EpsNetTheorem` is the weak, non-quantitative form of the Haussler–Welzl $`\varepsilon`$-net theorem. Finite minimax is derived from Mathlib’s Sion theorem, not assumed.
 
-**Differences from the written proof** (listed in [FORMALIZATION.md](results/erdos-consecutive-reciprocal-growth/FORMALIZATION.md)): the stage parameters are cruder ($`X=2^{5^t}`$, $`D=2^{4^t}`$), which changes only constants.
-
-**Not formalized:** Ford’s estimate itself; the finite checker; the open optimal-order question and Erdős problem 839.
+**Not formalized:** the $`\varepsilon`$-net theorem itself; the message-size remark; the proper one-point compression scheme in the Scope section.
 
 ## Checks
 
-- `lake build Conjectures.ErdosConsecutiveReciprocalGrowth` succeeds under the default lakefile, and every file compiles with `-DwarningAsError=true`.
+- `lake build Conjectures.SampleCompressionVotes` succeeds under the default lakefile, and every file compiles with `-DwarningAsError=true`.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
 - The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh` by appending at the end of each list. `replay_plan` accepts the replay list, and `lean_delta.select` picks delta mode, with one new module.
 - The status row moved to `docs/lean-status.md` as Partial. CONTENTS, the landing page, the verification guide and HISTORY are updated.

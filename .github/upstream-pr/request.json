@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-consecutive-reciprocal-growth",
- "title": "Prove the consecutive-sum reciprocal growth theorem in Lean from Ford’s estimate",
+ "head": "FarzanAhmedHossain:claude/lean-sample-compression-votes",
+ "title": "Prove the sharp voter count and fractional Helly order in Lean",
  "body_file": ".github/upstream-pr/body.md"
 }
