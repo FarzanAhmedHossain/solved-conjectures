@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-frankl-furedi-zero-two",
- "title": "Lean: partial formalization of the Frankl–Füredi zero-or-two bound",
+ "head": "FarzanAhmedHossain:claude/lean-cosimple-zonotope-containment",
+ "title": "Lean: partial formalization of the cosimple zonotope containment counterexample",
  "body_file": ".github/upstream-pr/body.md"
 }

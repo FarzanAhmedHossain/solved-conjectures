@@ -1,17 +1,19 @@
 ## Summary
 
-Partial Lean formalization of [Frankl–Füredi's zero-or-two problem](results/frankl-furedi-zero-two/), a partial-results entry in CONTENTS (no README row).
+Partial Lean formalization of [Blanco–Criado–Santos on cosimple zonotope containment](results/cosimple-zonotope-containment/), README rank 122. Its README emoji changes from ⬜ to 🟡.
 
 **Proved, with no hypotheses:**
-- `FranklFurediZeroTwo.frankl_furedi_zero_two_lower_bound`: for all $`r\ge2`$ and $`n\ge r+1`$ there is $`H\subseteq\binom{[n]}r`$ with $`\lvert H\rvert\ge\binom nr/(800r^2)`$ such that every $`(r+1)`$-set contains exactly 0 or 2 members of $`H`$. This is the finite theorem of PROOF.md.
-- `frankl_furedi_even_cap_lower_bound`: for fixed $`k\ge1`$, every $`(r+1)`$-set contains an even number of edges, at most $`2k`$, with an explicit bound of order $`r^{-1-1/k}`$. The constant 800 and the prime window are the formalizer's choices; PROOF.md gives only the order.
-- `parent_zero_or_two`: the parity test on a parent, the core of the construction. Bertrand's postulate comes from Mathlib.
+- `CosimpleZonotopeContainment.question_1_17_negative`: $`U`$ is spanning, cosimple, has nonzero and pairwise non-parallel generators, and no strong lonely runner list of 37 vectors in $`\mathbb Z^{36}`$ has a translate of its zonotope inside $`Z[U]`$.
+- `contained_cosimple_eq_up_to_signs`: any spanning cosimple list $`w`$ of nonzero vectors with a translate of $`Z[w]`$ inside $`Z[U]`$ equals the generators of $`U`$ up to order and signs.
+- `no_37_generator_cosimple_inside` and `U_dependence_iff`: the dependences of $`U`$ are exactly the Gale matrix rows, so $`U`$ presents $`\mathbb Z^S/A\mathbb Z^2`$.
 
-**Not formalized:** the asymptotic constant $`3/(2e)-o(1)`$.
+The finite facts use kernel `decide` only.
+
+**Not formalized:** the general families for every generator excess $`k\ge2`$ and arbitrarily large dimension (Sections 2 and 4 in general), and the step from a zonotope to its reduced generator list, which FORMALIZATION.md marks as an informal corollary.
 
 ## Checks
 
-- `lake build Conjectures.FranklFurediZeroTwo` succeeds, and the file compiles with `-DwarningAsError=true`.
+- `lake build Conjectures.CosimpleZonotopeContainment` succeeds, and the file compiles with `-DwarningAsError=true`.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
 - The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. The status row moved to `docs/lean-status.md` as Partial. CONTENTS, the landing page, the audit or review file, the verification guide and HISTORY are updated.
 - All local repository validators pass. `check_github_math.py` is left to CI, because the GitHub Markdown API is unreachable here.
