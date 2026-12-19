@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-1075-uniformity-four",
- "title": "Lean: complete formalization of the 3/32 non-jump for 4-graphs (Erdős's jump conjecture)",
+ "head": "FarzanAhmedHossain:claude/lean-cerny-two-positions",
+ "title": "Lean: complete formalization of Černý's bound for swaps and directed three-cycles",
  "body_file": ".github/upstream-pr/body.md"
 }

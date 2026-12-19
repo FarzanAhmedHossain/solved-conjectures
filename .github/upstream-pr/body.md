@@ -1,19 +1,17 @@
 ## Summary
 
-Complete Lean formalization of [Erdős’s jump conjecture for 4-graphs](results/erdos-1075-uniformity-four/), README rank 10. Its README emoji changes from ⬜ to ✅.
+Complete Lean formalization of [Černý’s conjecture for swaps and directed three-cycles (partial)](results/cerny-two-positions/), a partial-results entry in CONTENTS (no README row). The entry's theorem is fully formalized; Černý's conjecture itself stays open.
 
-**Proved, with no hypotheses:**
-- `Erdos1075UniformityFour.main_theorem`: for every $`\gamma\gt4^{-4}`$ there are $`\varepsilon\gt0`$ and $`N_0`$ such that every $`N\ge N_0`$ admits $`H\subseteq\binom{[N]}4`$ with $`\lvert H\rvert\ge(1+\varepsilon)(N/4)^4`$ in which every nonempty $`S`$ spans fewer than $`\gamma\lvert S\rvert^4`$ edges.
-- `not_isJump_three_thirtyseconds`: $`\neg\,\mathrm{IsJump}\,4\,(3/32)`$, where `IsJump` is the Erdős–Frankl–Rödl definition (∃c>0 ∀ε>0 ∀t≥r ∃n₀ …).
-- Intermediate results: `ordered_le_one` (the ordered Lagrangian bound), `cycle_bound`, `cycle_gain` and the blow-up counting lemmas.
+**Proved, with no hypotheses, for every $`n`$:**
+- `CernyTwoPositions.cerny_swaps_three_cycles`: if $`B\subseteq A`$ consists of single transpositions and single directed 3-cycles whose support graph is connected, and $`A`$ contains a non-bijective letter, then some word over $`A`$ of length at most $`(n-1)^2`$ is a reset word.
+- `two_positions`: the two-position theorem of TWO-POSITIONS.md. With an occupied set of size at least 2 and $`r=n-\lvert X\rvert`$ holes, any two distinct positions can both be occupied after at most $`2r`$ letters of $`B`$.
+- `path_two_positions_sharp_iff`: on the path the bound $`2r`$ is attained and no shorter word works.
 
-The proof follows PROOF.md: KKT localization, the square identities, the ordered bound, the cycle cut bound and gain, then the blow-up with padding. The cycle upper bound is proved in the form $`1+8e^4/(n+2)`$ in place of $`1+256/(3n)`$; the proof only needs a bound tending to 1.
-
-**Not formalized:** the classical lower side quoted in the README (every smaller threshold is a jump). It is not part of the new result.
+`isShortCycle_iff` ties the letter definitions to Mathlib's `IsSwap` and `IsThreeCycle`.
 
 ## Checks
 
-- `lake build Conjectures.Erdos1075UniformityFour` succeeds, and the file compiles with `-DwarningAsError=true`.
+- `lake build Conjectures.CernyTwoPositions` succeeds, and the file compiles with `-DwarningAsError=true`.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
 - The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. The status row moved to `docs/lean-status.md` as Complete. CONTENTS, the landing page, the audit or review file, the verification guide and HISTORY are updated.
 - All local repository validators pass. `check_github_math.py` is left to CI, because the GitHub Markdown API is unreachable here.
