@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-kohonen-extremal-symmetry",
- "title": "Lean: finite upper bound for Kohonen's two-stamp symmetry question (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-green-ruzsa-prime-sumsets",
+ "title": "Lean: prime sumset lower bound disproving the Green–Ruzsa prediction (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
