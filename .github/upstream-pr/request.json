@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-faudree-ordman-clique-ratio",
- "title": "Lean proof of the lower half of the clique-partition ratio",
+ "head": "FarzanAhmedHossain:claude/lean-kohonen-extremal-symmetry",
+ "title": "Lean: finite upper bound for Kohonen's two-stamp symmetry question (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
