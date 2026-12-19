@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-johnson-nearly-sidon-blocks",
- "title": "Lean: partial formalization of Johnson's nearly Sidon block construction",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-676-square-density",
+ "title": "Lean: partial formalization of the Erdős square-modulus density criterion",
  "body_file": ".github/upstream-pr/body.md"
 }
