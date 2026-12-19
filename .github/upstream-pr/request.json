@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-linear-chord-fraction",
- "title": "Lean: negative answer to Draganić and Girão's linear chord question (complete)",
+ "head": "FarzanAhmedHossain:claude/lean-ge-le-essential-components",
+ "title": "Lean: negative answer to Ge–Lê's essential-component problem (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }

@@ -1,43 +1,27 @@
 ## Summary
 
-Complete Lean formalization of [Draganić and Girão’s linear chord question](results/linear-chord-fraction/), README rank 66. Its README emoji changes from ⬜ to ✅.
+Partial Lean formalization of [Ge–Lê’s polynomial essential-component problem](results/ge-le-essential-components/), README rank 122. Its README emoji changes from ⬜ to 🟡.
 
-**Main theorem**
+**Proved, with no hypotheses:**
+- `GeLeEssentialComponents.exists_set_density_unchanged_by_fg_semigroup_sums`: this is the main theorem of polynomial.md, in Ge and Lê's truncated form.
+  - Over any finite field and for every $`0\le\alpha\le1`$, there is one set $`A`$ with $`\lvert A_n\rvert/q^n\to\alpha`$.
+  - For every finite `G`, every $`k`$ and every nonempty `H` inside the sums of at most $`k`$ elements of `Submonoid.closure G`, also $`\lvert A_n+H_n\rvert/q^n\to\alpha`$.
+- `IsEssentialComponent` is Ge–Lê's definition from page 2. `not_isEssentialComponent_of_fg` and `geLeSet_not_isEssentialComponent` follow.
+- `geLe_F2_not_isEssentialComponent` is the negative answer to the final Problem (page 16) in $`\mathbb F_2[t]`$, for exponents in $`\mathbb N`$. `geLe_F2_positive_not_isEssentialComponent` covers positive exponents.
 
-**Lean excerpt**
+Using a monoid closure and allowing the empty sum only enlarge the allowed `H`, so the statement is at least as strong as the written one.
 
-```lean
-theorem linear_chord_fraction (d : ℕ) (hd : 1 ≤ d) (ε : ℝ) (hε : 0 < ε) (g N : ℕ) :
-    ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (G : SimpleGraph V) (_ : DecidableRel G.Adj),
-      N ≤ Fintype.card V ∧ G.IsBipartite ∧ (∀ v, d ≤ G.degree v) ∧
-      (∀ (u : V) (c : G.Walk u u), c.IsCycle → g < c.length) ∧
-      ∀ (u : V) (c : G.Walk u u), c.IsCycle → ((chords G c).card : ℝ) < ε * c.length
-```
-
-- `IsBipartite`, `degree`, `Walk.IsCycle` and `Walk.length` are Mathlib's own.
-- The only new definition is `chords G c`: the edges of `G` with both endpoints on the cycle that are not cycle edges.
-- Any girth bound `g` is allowed, which is slightly stronger than the written $`g_0\ge3`$.
-
-**Coverage** follows PROOF.md, in 15 submodules:
-- Section 1: the matching lemma (`matching_lemma`). The random bijection is replaced by averaging over all permutations.
-- Section 2: the deterministic estimate (`claim`).
-- Section 3: the attachment construction and the induction on $`r`$ (`ind_all`).
-- Section 4: pruning, the path forest and the chord count.
-
-**Changes from the written argument**, recorded in FORMALIZATION.md:
-- Uniform constants replace a subsequence argument.
-- Small leaf sets are left unattached.
-- The excess update is $`\sigma\mapsto(\sigma+\sigma_{\max})/2`$.
-
-No external theorem enters as a hypothesis.
+**Not formalized:**
+- The untruncated variant and the power-of-$`n`$ error rate.
+- The integer construction (deterministic.md) and the vector-space construction (vector.md).
 
 ## Checks
 
-- `lake build Conjectures.LinearChordFraction` succeeds. Every file compiles with `-DwarningAsError=true`.
-- The axioms are `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom. One `maxHeartbeats` option in `Attach.lean` only allows more elaboration time.
-- The modules are registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. The status row moved to `docs/lean-status.md` as Complete. CONTENTS, the landing page, the verification guide and HISTORY are updated.
+- `lake build Conjectures.GeLeEssentialComponents` succeeds. Every file compiles with `-DwarningAsError=true`.
+- The axioms are `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
+- The modules are registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. The status row moved to `docs/lean-status.md` as Partial. CONTENTS, the landing page, REVIEW.md, the verification guide and HISTORY are updated.
 - All local repository validators pass. `check_github_math.py` is left to CI, because the GitHub Markdown API is unreachable here.
-- An agent reviewed the formalization adversarially and found no defect in the statement or the mathematics. This is not independent human review.
+- An agent reviewed the formalization adversarially against the Ge–Lê author PDF and found no faithfulness defect. This is not independent human review.
 - Duplicate check: I checked upstream `main` and every open PR head, and none overlaps.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
