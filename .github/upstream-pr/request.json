@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-inverse-apn-switching",
- "title": "Lean: partial formalization of Edel–Pott's APN switching invariant problem (Theorem 1)",
+ "head": "FarzanAhmedHossain:claude/lean-chae-lee-large-order",
+ "title": "Lean: complete formalization of Chae–Lee's vanishing exponent conjecture",
  "body_file": ".github/upstream-pr/body.md"
 }
