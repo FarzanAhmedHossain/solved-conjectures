@@ -1,29 +1,23 @@
 ## Summary
 
-Partial Lean formalization of [Martins’s sharp counting question for minimal covering systems](results/erdos-1188-covering-systems/), README rank 122. Its README emoji changes from ⬜ to 🟡.
+Partial Lean formalization of [Edel–Pott’s APN switching invariant problem](results/inverse-apn-switching/), README rank 122. Its README emoji changes from ⬜ to 🟡.
 
-**Definitions**
-- A system `Sys x` assigns at most one residue class to each modulus in $`[2,x]`$, so moduli are distinct by construction.
-- Covering means every integer is covered. Minimal means every class has a private integer. `isMinimal_iff_deletion` shows this equals deletion-minimality.
-- `F x` counts minimal covering systems, and `k x` is their maximal number of classes.
+**Proved, with no hypotheses (Theorem 1 of PROOF.md, for every odd $`n\ge3`$ and $`u\ne0`$ in `GaloisField 2 n`):**
+- `InverseAPNSwitching.inverse_switch_isAPN_iff`: $`I+uf`$ is APN if and only if $`f(x)=c+\mathrm{Tr}(Ax+B x^{-1})`$ with $`\mathrm{Tr}(Bu)=0`$.
+- `inverse_switch_finrank` and `inverse_switch_card`: the APN switches form an $`\mathbb F_2`$-subspace of dimension $`2n`$, with $`2^{2n}`$ elements.
+- `inverse_switch_EA`: each switch equals $`\varphi\circ I+\ell+d`$ for a linear bijection $`\varphi`$, a linear $`\ell`$ and a constant $`d`$, so it is EA equivalent to inversion.
 
-**Unconditional:** `Erdos1188CoveringSystems.lower_bound` says that for every $`\varepsilon\gt0`$ and all large $`x`$,
-- $`k(x)\ge(1-\log2-\varepsilon)x`$, and
-- $`\log F(x)\ge(1-\log2-\varepsilon)x\log x`$.
+The proof follows the repository argument: the four-point test, additive Hilbert 90, coefficient extraction with Lucas' theorem, and the doubling-orbit recovery.
 
-This is the repository's new construction, proved in full. The Mertens-type tail (`mertens_tail_proved`) and the smooth-part estimate (`smoothPartBound`) it needs are also proved.
-
-**Conditional:** `main_theorem` derives both limits $`\log F(x)/(x\log x)\to1-\log2`$ and $`k(x)/x\to1-\log2`$ from the hypothesis `MartinsUpper`. That hypothesis states Martins's published upper bounds (Theorems 1.1 and 1.7) and is not an axiom.
-
-**Not formalized:** Martins's upper-bound argument, and the final section of proof.md on prescribing subsets of moduli.
+**Not formalized:** Theorem 2 (the graph-symmetry invariant, which uses Kölsch's Theorem 7) and the scope remarks.
 
 ## Checks
 
-- `lake build Conjectures.Erdos1188CoveringSystems` succeeds. Every file compiles with `-DwarningAsError=true`.
-- The axioms are `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom. One `maxHeartbeats` option in `Build.lean` only allows more elaboration time.
-- The modules are registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. The status row moved to `docs/lean-status.md` as Partial. CONTENTS, the landing page, audit.md, the verification guide and HISTORY are updated.
+- `lake build Conjectures.InverseAPNSwitching` succeeds, and the file compiles with `-DwarningAsError=true`.
+- Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
+- The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. The status row moved to `docs/lean-status.md` as Partial. CONTENTS, the landing page, the audit or review file, the verification guide and HISTORY are updated.
 - All local repository validators pass. `check_github_math.py` is left to CI, because the GitHub Markdown API is unreachable here.
-- An agent reviewed the formalization adversarially and found the definitions and hypotheses faithful and satisfiable. This is not independent human review.
+- An agent reviewed the formalization adversarially against the written proof and found no faithfulness defect. This is not independent human review.
 - Duplicate check: I checked upstream `main` and every open PR head, and none overlaps.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
