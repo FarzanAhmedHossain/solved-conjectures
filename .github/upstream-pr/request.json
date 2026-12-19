@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-binary-sidon-spaces",
- "title": "Lean: partial formalization of binary Sidon spaces at half dimension",
+ "head": "FarzanAhmedHossain:claude/lean-dallara-dumitrescu-cube-covering",
+ "title": "Lean: complete formalization of Dall'Ara–Dumitrescu's higher-dimensional cube covering bound",
  "body_file": ".github/upstream-pr/body.md"
 }
