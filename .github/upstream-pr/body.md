@@ -1,23 +1,34 @@
 ## Summary
 
-Partial Lean formalization of [Green–Ruzsa’s prime sumset prediction](results/green-ruzsa-prime-sumsets/), README rank 66. Its README emoji changes from ⬜ to 🟡. The main theorem is formalized in full; only the companion difference-set theorem is not.
+Partial Lean formalization of [Cames van Batenburg–Kang’s bounded-codegree graph packing problem](results/packing-bounded-codegree/), README rank 10. Its README emoji changes from ⬜ to 🟡. The second theorem of the entry, the pair-codegree bound, is formalized in full with an explicit constant. The first theorem, the logarithmic bound under triple codegrees, is not.
 
-**Proved, with no hypotheses ([PROOF.md](results/green-ruzsa-prime-sumsets/PROOF.md)):** `SS p` is the finset of all `A + A` for `A : Finset (ZMod p)`, with Mathlib’s pointwise addition.
-- `GreenRuzsaPrimeSumsets.green_ruzsa_sumset_lower_bound`: there are $`c\gt0`$ and $`N_0`$ such that every prime $`p\ge N_0`$ satisfies $`c\,p^{2+\alpha}(\log p)^{-2}2^{p/3}\le\#\mathrm{SS}(p)`$, where $`\alpha=\tfrac7{12}\log_2(3/2)`$. The proof takes $`c=(\log2)^2/267264`$; $`N_0`$ is not computed numerically.
-- `green_ruzsa_prediction_false`: there are no $`C,N`$ with $`\#\mathrm{SS}(p)\le Cp^22^{p/3}`$ for all primes $`p\ge N`$.
-- `SS_bound_finite`: the explicit finite inequality behind both, for each prime with $`\ell=\lfloor\log_2(p/3)\rfloor`$ large enough.
-- The proof follows the written argument: the word-recording construction and identity (1), the union bounds (3) and (4) as exact counts over `Fin m → Bool`, the overlap bound (7) and the count of affine images. No theorem on the distribution of primes is used.
+**Definitions:**
+- `Packs F H` says that there is a bijection `V ≃ W` mapping no edge of `F` onto an edge of `H`.
+- `PairCodegreeLE F t` says that any two distinct vertices of `F` have at most `t` common neighbours.
 
-**Not formalized:** the [difference companion](results/green-ruzsa-prime-sumsets/DIFFERENCES.md), which needs container and removal theorems that Mathlib lacks.
+**Proved, with no hypotheses ([PROOF.md](results/packing-bounded-codegree/PROOF.md)):**
+- `PackingBoundedCodegree.theorem2`: for each $`t\ge1`$ there is $`C`$ (namely $`30000\,t`$) such that the following holds. Let `F`, `H` be simple graphs on $`n`$ vertices with maximum degrees at most $`D\ge1`$ and $`d\ge1`$, where `F` satisfies `PairCodegreeLE F t`. Then they pack whenever $`n\ge D+Cd^2`$. The graphs may be on arbitrary finite types.
+- `packs_of_pairCodegree_explicit`: the same bound with the constant written out, without the unused hypothesis $`D\ge1`$.
+- `packs_of_two_mul_lt`: graphs pack when $`n\gt2Dd+2`$. This is the switching criterion the written proof uses for bounded first degree.
+
+**Differences from the written proof** (listed in [FORMALIZATION.md](results/packing-bounded-codegree/FORMALIZATION.md)):
+- the small centres are placed greedily with exact counting instead of at random;
+- the Case 2 construction is always used, which removes the $`D\le n/2`$ split;
+- the completion step switches inside the pinned class instead of using Hall’s theorem.
+
+**Not formalized:**
+- Theorem 1, $`n\ge D+1+C_tDd/\log(D+2)`$ under triple codegrees, apart from its bounded-$`D`$ switching step;
+- the sharpness examples.
 
 ## Checks
 
-- `lake build Conjectures.GreenRuzsaPrimeSumsets` succeeds under the default lakefile, and the file compiles with `-DwarningAsError=true`.
+- `lake build Conjectures.PackingBoundedCodegree` succeeds under the default lakefile, and the file compiles with `-DwarningAsError=true`.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
-- The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`; `replay_plan` accepts the replay list, and `lean_delta.select` picks delta mode. The status row moved to `docs/lean-status.md` as Partial. CONTENTS, the landing page, REVIEW.md, the verification guide and HISTORY are updated.
+- The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. `replay_plan` accepts the replay list, and `lean_delta.select` picks delta mode, with one new module.
+- The status row moved to `docs/lean-status.md` as Partial. CONTENTS, the landing page, the verification guide and HISTORY are updated.
 - All local repository validators pass. `check_github_math.py` is left to CI.
 - An agent reviewed the formalization adversarially against the written proof and found no faithfulness defect. This is not independent human review.
-- Duplicate check: I checked upstream `main` and every open PR head, and none overlaps.
+- Duplicate check: I checked upstream `main` and every open PR head. None adds a Lean formalization of this result.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
