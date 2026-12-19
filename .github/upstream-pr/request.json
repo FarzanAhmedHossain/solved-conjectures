@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-bukh-independent-distances",
- "title": "Lean proof of the finite disproof of Bukh's independent distance question",
+ "head": "FarzanAhmedHossain:claude/lean-dobbertin-exclude-multiplicities",
+ "title": "Lean proof of the APN power exclude-multiplicity theorem",
  "body_file": ".github/upstream-pr/body.md"
 }
