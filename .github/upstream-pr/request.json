@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-markov-uniqueness",
- "title": "Lean: complete formalization of the Markov uniqueness power bounds",
+ "head": "FarzanAhmedHossain:claude/lean-johnson-nearly-sidon-blocks",
+ "title": "Lean: partial formalization of Johnson's nearly Sidon block construction",
  "body_file": ".github/upstream-pr/body.md"
 }
