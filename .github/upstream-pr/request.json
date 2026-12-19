@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-676-square-density",
- "title": "Lean: partial formalization of the Erdős square-modulus density criterion",
+ "head": "FarzanAhmedHossain:claude/lean-edge-reconstruction",
+ "title": "Lean: partial formalization of the edge-reconstruction minimum-degree conditions",
  "body_file": ".github/upstream-pr/body.md"
 }

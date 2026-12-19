@@ -1,17 +1,20 @@
 ## Summary
 
-Partial Lean formalization of [Erdős’s square-modulus density question](results/erdos-676-square-density/), README rank 122. Its README emoji changes from ⬜ to 🟡.
+Partial Lean formalization of [Harary’s edge reconstruction conjecture (partial)](results/edge-reconstruction/), a partial-results entry in CONTENTS (no README row). The conjecture itself remains open.
 
-**Proved, with no hypotheses (Theorem 1 of proof.md):**
-- `Erdos676SquareDensity.erdos676_density_criterion`: for $`0\le w_m\le m^2`$ and $`a_0\ge1`$ the exceptional set has a natural density (defined explicitly by limits of counting ratios), and it is positive if and only if every $`w_m\lt m^2`$ and $`\sum w_m/m^2\lt\infty`$.
-- `erdos676_almost_all_k_hits` and `erdos676_density_one_k_hits`: when the sum diverges, almost every $`n`$ has at least $`k`$ hitting bases, for each fixed $`k`$.
-- `erdos676_reciprocal_criterion` and `erdos676_printed_criterion_all_widths`: the reciprocal form and the form printed in the problem, for arbitrary widths.
+**Definitions:** `edgeDeck G` is the multiset of isomorphism classes of $`G-e`$ over the edges $`e`$ (classes are a quotient of `SimpleGraph V` by `Nonempty (· ≃g ·)`). A counterexample pair has equal edge decks and is not isomorphic.
 
-**Not formalized:** the uniform concentration estimate (Theorem 2) and Corollaries 3 and 4. The module's `second_moment` is a weaker variance bound with constants depending on the truncation; FORMALIZATION.md says so.
+**Proved, with no hypotheses:**
+- `EdgeReconstructionMinDegree.layers_after_stripping`: for such a pair with at least four edges, the stripped graphs (with a labelled copy `H'` of the stripped `H`) still form a counterexample pair without isolated vertices, and parts 1–3 hold for both.
+- `first_layer` (part 1): equal minimum degree $`d`$, no edge inside the degree-$`d`$ layer, and the bounds on low neighbours and remaining degree.
+- `second_layer_edge` (part 2) and `four_path` (part 3): two adjacent vertices whose remaining degree is $`d`$ force an induced path $`a\,b\,c\,e`$ with $`a,e`$ of degree $`d`$, the stated external neighbour counts, and external neighbours of degree above $`d`$.
+- `strip_isolates`, `hist_eq_of_deck`: the deck determines the isolate count, and stripping preserves deck equality.
+
+**Not formalized:** the Laplacian eigenvalue conditions (RESOLVENT.md), the five-position cancellation (REDUCTION.md) and the symmetry bounds.
 
 ## Checks
 
-- `lake build Conjectures.Erdos676SquareDensity` succeeds, and every file compiles with `-DwarningAsError=true`.
+- `lake build Conjectures.EdgeReconstructionMinDegree` succeeds, and every file compiles with `-DwarningAsError=true`.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
 - The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`, every submodule before its importers; `replay_plan` accepts the replay list. The status row moved to `docs/lean-status.md` as Partial. CONTENTS, the landing page, the audit or review file, the verification guide and HISTORY are updated.
 - All local repository validators pass. `check_github_math.py` is left to CI, because the GitHub Markdown API is unreachable here.
