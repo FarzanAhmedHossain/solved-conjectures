@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-zhu-coloring-game",
- "title": "Lean proof of the reversal in Zhu's coloring game",
+ "head": "FarzanAhmedHossain:claude/lean-bukh-independent-distances",
+ "title": "Lean proof of the finite disproof of Bukh's independent distance question",
  "body_file": ".github/upstream-pr/body.md"
 }
