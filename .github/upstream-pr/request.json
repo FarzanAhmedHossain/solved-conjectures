@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-cerny-two-positions",
- "title": "Lean: complete formalization of Černý's bound for swaps and directed three-cycles",
+ "head": "FarzanAhmedHossain:claude/lean-afkk-random-induced-subgraphs",
+ "title": "Lean: partial formalization of the AFKK random independent-set counterexample",
  "body_file": ".github/upstream-pr/body.md"
 }
