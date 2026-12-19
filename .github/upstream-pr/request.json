@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-liu-mubayi-nonjump",
- "title": "Lean proof of the Liu-Mubayi non-jump below one third",
+ "head": "FarzanAhmedHossain:claude/lean-duke-erdos-rodl-ten-cycles",
+ "title": "Lean proof of the positive direction of the ten-cycle threshold",
  "body_file": ".github/upstream-pr/body.md"
 }
