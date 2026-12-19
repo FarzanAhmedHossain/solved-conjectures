@@ -1,0 +1,31 @@
+name: Reply to upstream review comments
+# Helper for the fork only: posts replies listed in .github/upstream-reply/replies.json
+# to existing upstream review comments, using the ALL_PAT secret. Never merges, pushes or resolves.
+on:
+  push:
+    branches: [claude/upstream-pr-helper]
+    paths: ['.github/upstream-reply/**']
+permissions:
+  contents: read
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Post the listed replies
+        env:
+          GH_TOKEN: ${{ secrets.ALL_PAT }}
+          UPSTREAM: 1337isnot1337/solved-conjectures
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || { echo "ALL_PAT secret is not available"; exit 1; }
+          req=.github/upstream-reply/replies.json
+          jq -c '.[]' "$req" | while read -r item; do
+            pr=$(jq -r .pull <<<"$item"); cid=$(jq -r .comment_id <<<"$item"); body=$(jq -r .body_file <<<"$item")
+            test -f "$body"
+            mine=$(gh api "repos/$UPSTREAM/pulls/$pr/comments?per_page=100" \
+              --jq "[.[] | select(.in_reply_to_id == $cid) | select(.body | contains(\"$(head -c 40 "$body")\"))] | length")
+            if [ "$mine" != "0" ]; then echo "Already replied on #$pr/$cid" | tee -a "$GITHUB_STEP_SUMMARY"; continue; fi
+            url=$(gh api "repos/$UPSTREAM/pulls/$pr/comments/$cid/replies" -F body=@"$body" --jq .html_url)
+            echo "Replied: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
