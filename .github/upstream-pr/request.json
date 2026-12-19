@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-hhp-restricted-sumset-gaps",
- "title": "Prove the bounded-gap threshold construction in Lean, with the upper bound from explicit hypotheses",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-789-simultaneous-congruences",
+ "title": "Prove the simultaneous-congruence threshold for Erdős 789 in Lean",
  "body_file": ".github/upstream-pr/body.md"
 }
