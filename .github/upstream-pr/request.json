@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-ge-le-essential-components",
- "title": "Lean: negative answer to Ge–Lê's essential-component problem (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-1188-covering-systems",
+ "title": "Lean: lower bounds for minimal covering systems, Erdős 1188 (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }

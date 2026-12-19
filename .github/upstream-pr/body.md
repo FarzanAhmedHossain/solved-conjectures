@@ -1,27 +1,29 @@
 ## Summary
 
-Partial Lean formalization of [Ge–Lê’s polynomial essential-component problem](results/ge-le-essential-components/), README rank 122. Its README emoji changes from ⬜ to 🟡.
+Partial Lean formalization of [Martins’s sharp counting question for minimal covering systems](results/erdos-1188-covering-systems/), README rank 122. Its README emoji changes from ⬜ to 🟡.
 
-**Proved, with no hypotheses:**
-- `GeLeEssentialComponents.exists_set_density_unchanged_by_fg_semigroup_sums`: this is the main theorem of polynomial.md, in Ge and Lê's truncated form.
-  - Over any finite field and for every $`0\le\alpha\le1`$, there is one set $`A`$ with $`\lvert A_n\rvert/q^n\to\alpha`$.
-  - For every finite `G`, every $`k`$ and every nonempty `H` inside the sums of at most $`k`$ elements of `Submonoid.closure G`, also $`\lvert A_n+H_n\rvert/q^n\to\alpha`$.
-- `IsEssentialComponent` is Ge–Lê's definition from page 2. `not_isEssentialComponent_of_fg` and `geLeSet_not_isEssentialComponent` follow.
-- `geLe_F2_not_isEssentialComponent` is the negative answer to the final Problem (page 16) in $`\mathbb F_2[t]`$, for exponents in $`\mathbb N`$. `geLe_F2_positive_not_isEssentialComponent` covers positive exponents.
+**Definitions**
+- A system `Sys x` assigns at most one residue class to each modulus in $`[2,x]`$, so moduli are distinct by construction.
+- Covering means every integer is covered. Minimal means every class has a private integer. `isMinimal_iff_deletion` shows this equals deletion-minimality.
+- `F x` counts minimal covering systems, and `k x` is their maximal number of classes.
 
-Using a monoid closure and allowing the empty sum only enlarge the allowed `H`, so the statement is at least as strong as the written one.
+**Unconditional:** `Erdos1188CoveringSystems.lower_bound` says that for every $`\varepsilon\gt0`$ and all large $`x`$,
+- $`k(x)\ge(1-\log2-\varepsilon)x`$, and
+- $`\log F(x)\ge(1-\log2-\varepsilon)x\log x`$.
 
-**Not formalized:**
-- The untruncated variant and the power-of-$`n`$ error rate.
-- The integer construction (deterministic.md) and the vector-space construction (vector.md).
+This is the repository's new construction, proved in full. The Mertens-type tail (`mertens_tail_proved`) and the smooth-part estimate (`smoothPartBound`) it needs are also proved.
+
+**Conditional:** `main_theorem` derives both limits $`\log F(x)/(x\log x)\to1-\log2`$ and $`k(x)/x\to1-\log2`$ from the hypothesis `MartinsUpper`. That hypothesis states Martins's published upper bounds (Theorems 1.1 and 1.7) and is not an axiom.
+
+**Not formalized:** Martins's upper-bound argument, and the final section of proof.md on prescribing subsets of moduli.
 
 ## Checks
 
-- `lake build Conjectures.GeLeEssentialComponents` succeeds. Every file compiles with `-DwarningAsError=true`.
-- The axioms are `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
-- The modules are registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. The status row moved to `docs/lean-status.md` as Partial. CONTENTS, the landing page, REVIEW.md, the verification guide and HISTORY are updated.
+- `lake build Conjectures.Erdos1188CoveringSystems` succeeds. Every file compiles with `-DwarningAsError=true`.
+- The axioms are `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom. One `maxHeartbeats` option in `Build.lean` only allows more elaboration time.
+- The modules are registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. The status row moved to `docs/lean-status.md` as Partial. CONTENTS, the landing page, audit.md, the verification guide and HISTORY are updated.
 - All local repository validators pass. `check_github_math.py` is left to CI, because the GitHub Markdown API is unreachable here.
-- An agent reviewed the formalization adversarially against the Ge–Lê author PDF and found no faithfulness defect. This is not independent human review.
+- An agent reviewed the formalization adversarially and found the definitions and hypotheses faithful and satisfiable. This is not independent human review.
 - Duplicate check: I checked upstream `main` and every open PR head, and none overlaps.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
