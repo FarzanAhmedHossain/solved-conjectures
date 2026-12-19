@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-yan-peng-sparse-perfection",
- "title": "Lean: Yan–Peng sparse hypergraph Lagrangian perfection",
+ "head": "FarzanAhmedHossain:claude/lean-general-position-nordhaus-gaddum",
+ "title": "Prove the general-position Nordhaus–Gaddum bounds in Lean",
  "body_file": ".github/upstream-pr/body.md"
 }
