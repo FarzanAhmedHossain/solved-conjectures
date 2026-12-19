@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-cosimple-zonotope-containment",
- "title": "Lean: partial formalization of the cosimple zonotope containment counterexample",
+ "head": "FarzanAhmedHossain:claude/lean-jeffries-hypertournaments",
+ "title": "Lean: partial formalization of Jeffries's hypertournament conjecture (Conjecture 6.27)",
  "body_file": ".github/upstream-pr/body.md"
 }
