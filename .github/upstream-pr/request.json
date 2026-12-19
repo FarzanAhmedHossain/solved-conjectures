@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-duke-erdos-rodl-ten-cycles",
- "title": "Lean proof of the positive direction of the ten-cycle threshold",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-faudree-ordman-clique-ratio",
+ "title": "Lean proof of the lower half of the clique-partition ratio",
  "body_file": ".github/upstream-pr/body.md"
 }

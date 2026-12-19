@@ -1,16 +1,17 @@
 ## Summary
 
-Partial Lean formalization of [Duke–Erdős–Rödl’s ten-cycle threshold](results/duke-erdos-rodl-ten-cycles/), README rank 10. Its README emoji changes from ⬜ to 🟡.
+Partial Lean formalization of [Erdős–Faudree–Ordman’s clique-partition ratio](results/erdos-faudree-ordman-clique-ratio/), README rank 10. Its README emoji changes from ⬜ to 🟡.
 
-**Proved, with no hypotheses ([positive.md](results/duke-erdos-rodl-ten-cycles/positive.md), Sections 1–3):**
-- `DukeErdosRodlTenCycles.positive_theorem`: if $`n\ge10^9`$ and $`d=e(G)/n\ge0.99\sqrt n`$, then $`G`$ has a bipartite subgraph with at least $`d^2/50`$ edges, every two of whose edges lie on a common simple cycle of length at most ten, and every two incident edges on one of length at most six.
-- `positive_threshold_ceil` and `positive_threshold_floor`: the quadratic guarantee for $`m=\lceil n^{2-\beta}\rceil`$ and $`\lfloor n^{2-\beta}\rfloor`$ edges, $`0\lt\beta\le1/2`$.
+**Proved, with no hypotheses (lower half of [PROOF.md](results/erdos-faudree-ordman-clique-ratio/PROOF.md)):** let $`R_n`$ be the maximum of $`\mathrm{cp}(G)/(n^2\,\mathrm{cc}(G))`$ over graphs on $`n`$ vertices with an edge.
+- `ErdosFaudreeOrdmanCliqueRatio.R_seven_mul_ge`: $`R_{7t}\ge1/56+11/(392t)`$ for every $`t\ge1`$, via the four-periphery graph (a $`3t`$-clique joined to four disjoint $`t`$-cliques). Its cover number is four, and every clique partition has at least $`(7t^2+11t)/2`$ members.
+- `strict_infinitely_many`: $`\mathrm{cp}/\mathrm{cc}\gt n^2/56`$ for infinitely many $`n`$, the strict form the original question asks for.
+- `R_eventually_ge` and `lower_half`: $`R_n\ge1/56-\varepsilon`$ for all large $`n`$.
 
-**Partly formalized:** for the negative direction, `negative_core_tenCycle` proves the deterministic counting of Sections 3–4 of [negative.md](results/duke-erdos-rodl-ten-cycles/negative.md), with the sampling properties as explicit hypotheses. The sampled line construction (Sections 1, 2 and 5), and with it the power loss for $`\beta\gt1/2`$, is not formalized. The sharpness remark of positive.md Section 4 is only partly covered.
+**Not formalized:** the computer-assisted upper bound $`\limsup R_n\le1/56`$ (profile rounding, the limiting dual, and the star, four-cycle, packing and slope certificates), so $`\lim R_n=1/56`$ is not kernel-checked.
 
 ## Checks
 
-- `lake build Conjectures.DukeErdosRodlTenCycles` succeeds, and every file compiles with `-DwarningAsError=true`.
+- `lake build Conjectures.ErdosFaudreeOrdmanCliqueRatio` succeeds, and every file compiles with `-DwarningAsError=true`.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
 - The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`, with every submodule before its importers; `replay_plan` accepts the replay list, and `lean_delta.select` picks delta mode. The status row moved to `docs/lean-status.md` as Partial. CONTENTS, the landing page, the verification guide and HISTORY are updated.
 - All local repository validators pass. `check_github_math.py` is left to CI, because the GitHub Markdown API is unreachable here.
