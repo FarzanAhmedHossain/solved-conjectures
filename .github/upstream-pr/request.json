@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-edge-reconstruction",
- "title": "Lean: partial formalization of the edge-reconstruction minimum-degree conditions",
+ "head": "FarzanAhmedHossain:claude/lean-zhu-coloring-game",
+ "title": "Lean proof of the reversal in Zhu's coloring game",
  "body_file": ".github/upstream-pr/body.md"
 }

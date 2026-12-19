@@ -1,22 +1,19 @@
 ## Summary
 
-Partial Lean formalization of [Harary’s edge reconstruction conjecture (partial)](results/edge-reconstruction/), a partial-results entry in CONTENTS (no README row). The conjecture itself remains open.
+Complete Lean formalization of [Zhu’s vertex coloring game questions](results/zhu-coloring-game/), README rank 10. Its README emoji changes from ⬜ to ✅.
 
-**Definitions:** `edgeDeck G` is the multiset of isomorphism classes of $`G-e`$ over the edges $`e`$ (classes are a quotient of `SimpleGraph V` by `Nonempty (· ≃g ·)`). A counterexample pair has equal edge decks and is not isomorphic.
+**Proved, with no hypotheses beyond the theorem’s own ([reversal.md](results/zhu-coloring-game/reversal.md)):**
+- `ZhuColoringGame.zhu_reversal`: for all $`6\le k\lt L`$ there is a finite connected simple graph with chromatic number $`k`$ (Mathlib’s `chromaticNumber`) and game chromatic number $`k`$, such that Bob wins and Alice does not for every palette size $`\ell`$ with $`k\lt\ell\le L`$.
+- `gr_reversal`: the same facts for the explicit graph `Gr k (L - 4)` of Section 5.
+- `bobWins_iff_not_aliceWins`: determinacy of the modelled game, so the strategy predicates are not vacuous.
 
-**Proved, with no hypotheses:**
-- `EdgeReconstructionMinDegree.layers_after_stripping`: for such a pair with at least four edges, the stripped graphs (with a labelled copy `H'` of the stripped `H`) still form a counterexample pair without isolated vertices, and parts 1–3 hold for both.
-- `first_layer` (part 1): equal minimum degree $`d`$, no edge inside the degree-$`d`$ layer, and the bounds on low neighbours and remaining degree.
-- `second_layer_edge` (part 2) and `four_path` (part 3): two adjacent vertices whose remaining degree is $`d`$ force an induced path $`a\,b\,c\,e`$ with $`a,e`$ of degree $`d`$, the stated external neighbour counts, and external neighbours of degree above $`d`$.
-- `strip_isolates`, `hist_eq_of_deck`: the deck determines the isolate count, and stripping preserves deck equality.
-
-**Not formalized:** the Laplacian eigenvalue conditions (RESOLVENT.md), the five-position cancellation (REDUCTION.md) and the symmetry bounds.
+The game follows the source: Alice moves first from the empty board, a move colours a blank vertex with a colour unused on its neighbours, Alice wins when every vertex is coloured, and Bob wins as soon as some blank vertex has no available colour. Winning strategies are inductive predicates. The vertex count and the optional endgame searches of `check_reversal.py` are not part of the statement.
 
 ## Checks
 
-- `lake build Conjectures.EdgeReconstructionMinDegree` succeeds, and every file compiles with `-DwarningAsError=true`.
+- `lake build Conjectures.ZhuColoringGame` succeeds, and every file compiles with `-DwarningAsError=true`.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
-- The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`, every submodule before its importers; `replay_plan` accepts the replay list. The status row moved to `docs/lean-status.md` as Partial. CONTENTS, the landing page, the audit or review file, the verification guide and HISTORY are updated.
+- The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`, with every submodule before its importers; `replay_plan` accepts the replay list, and `lean_delta.select` picks delta mode. The status row moved to `docs/lean-status.md` as Complete. CONTENTS, the landing page, the verification guide and HISTORY are updated.
 - All local repository validators pass. `check_github_math.py` is left to CI, because the GitHub Markdown API is unreachable here.
 - An agent reviewed the formalization adversarially against the written proof and found no faithfulness defect. This is not independent human review.
 - Duplicate check: I checked upstream `main` and every open PR head, and none overlaps.
