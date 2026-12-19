@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-789-simultaneous-congruences",
- "title": "Prove the simultaneous-congruence threshold for Erdős 789 in Lean",
+ "head": "FarzanAhmedHossain:claude/lean-niho-four-values",
+ "title": "Prove the Niho parity test in Lean",
  "body_file": ".github/upstream-pr/body.md"
 }
