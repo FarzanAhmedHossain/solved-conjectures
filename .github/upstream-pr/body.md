@@ -1,19 +1,19 @@
 ## Summary
 
-Partial Lean formalization of [Mihaila–Thornburgh’s APN power exclude-multiplicity problem](results/dobbertin-exclude-multiplicities/), README rank 66. Its README emoji changes from ⬜ to 🟡.
+Partial Lean formalization of [Liu–Mubayi’s conjecture on jumps below 4/9](results/liu-mubayi-nonjump/), README rank 10. Its README emoji changes from ⬜ to 🟡.
 
-**Proved over `GaloisField 2 n`, $`n\ge3`$, with no hypotheses ([ALL-POWERS.md](results/dobbertin-exclude-multiplicities/ALL-POWERS.md)):**
-- `DobbertinExcludeMultiplicities.apn_power_exclude_multiplicity`: for every APN power $`x^d`$ the graph is a maximal binary Sidon set, every off-graph point has exclude multiplicity at least one, and at least $`2^n/88-1/3`$ when its first coordinate is nonzero.
-- `apn_power_vertical`: the same bound at $`(0,b)`$, $`b\ne0`$, when $`n`$ is odd or $`b`$ is not a cube.
-- `apn_power_distance`: any other APN map differs from $`x^d`$ in at least $`\max\{2,\lceil 2^n/88+2/3\rceil\}`$ positions.
+**Proved, with no hypotheses ([CHAIN.md](results/liu-mubayi-nonjump/CHAIN.md)):**
+- `LiuMubayiNonjump.liu_mubayi_nonjump_below_one_third`: there is $`\alpha`$ with $`0.33025\lt\alpha\lt0.331`$ that is not a jump for 3-uniform hypergraphs. Jumps are defined by edge counts over $`\binom nr`$, as in Erdős and Frankl–Rödl.
+- `liu_mubayi_conjecture_lower_false`: the lower assertion of Liu and Mubayi’s Conjecture 1.2 fails.
+- `not_jump_of_seq`: the Frankl–Rödl blow-up criterion, proved in Lean rather than assumed.
 
-The Gold-type bound on the Walsh sum and the small cases $`n=3,4`$ are proved in the module, so no character-sum estimate enters as a hypothesis.
+The chain’s rational polynomial certificate is in the submodule `LiuMubayiNonjump.Certificate` and is checked with `norm_num` and `linarith`, without `native_decide`.
 
-**Not formalized:** the Dobbertin asymptotic $`Q/6+O(Q^{9/10})`$ (Lang–Weil), the effective Dobbertin bounds of FINITE.md and the exact vertical count of MOMENT.md and TRANSFER.md.
+**Not formalized:** the interval in $`(0.4,0.405)`$ and the left neighbourhood of $`4/9`$ from [PROOF.md](results/liu-mubayi-nonjump/PROOF.md), and the cut construction.
 
 ## Checks
 
-- `lake build Conjectures.DobbertinExcludeMultiplicities` succeeds, and every file compiles with `-DwarningAsError=true`.
+- `lake build Conjectures.LiuMubayiNonjump` succeeds, and every file compiles with `-DwarningAsError=true`.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
 - The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh`, with every submodule before its importers; `replay_plan` accepts the replay list, and `lean_delta.select` picks delta mode. The status row moved to `docs/lean-status.md` as Partial. CONTENTS, the landing page, the verification guide and HISTORY are updated.
 - All local repository validators pass. `check_github_math.py` is left to CI, because the GitHub Markdown API is unreachable here.

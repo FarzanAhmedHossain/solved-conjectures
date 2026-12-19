@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-dobbertin-exclude-multiplicities",
- "title": "Lean proof of the APN power exclude-multiplicity theorem",
+ "head": "FarzanAhmedHossain:claude/lean-liu-mubayi-nonjump",
+ "title": "Lean proof of the Liu-Mubayi non-jump below one third",
  "body_file": ".github/upstream-pr/body.md"
 }
