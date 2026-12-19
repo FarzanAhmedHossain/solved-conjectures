@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-sample-compression-votes",
- "title": "Prove the sharp voter count and fractional Helly order in Lean",
+ "head": "FarzanAhmedHossain:claude/lean-efx-additive-goods",
+ "title": "Prove the EFX completion theorems for additive goods in Lean",
  "body_file": ".github/upstream-pr/body.md"
 }
