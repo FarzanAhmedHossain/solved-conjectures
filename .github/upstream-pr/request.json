@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-galvin-hajnal-link-path-partition",
- "title": "Lean: Erdős–Galvin–Hajnal link-path pair-coloring lemma (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-galvin-hajnal-shelah-graph-avoidance",
+ "title": "Lean: Erdős–Galvin–Hajnal Shelah-graph club decomposition (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
