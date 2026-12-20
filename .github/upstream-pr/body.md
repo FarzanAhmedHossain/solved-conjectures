@@ -1,25 +1,29 @@
 ## Summary
 
-Partial Lean formalization of the [Meyniel entry](results/meyniel-cop-number/). The integral and fractional two-turn [staging bounds](results/meyniel-cop-number/PROOF.md) are fully proved.
+Partial Lean formalization of the [Erdős 934 entry](results/erdos-934-line-diameter/). Its [limit theorem](results/erdos-934-line-diameter/LIMIT.md) is proved for both the unmarked and the marked count.
 
-**Game model.** `CopsWin G R n c r` is the visible alternating game on a `SimpleGraph`. The cops at `c` move first, each staying put or moving to a neighbour. Capture means a cop is on the robber’s vertex after a cop turn. The robber then sees the new positions and stays or moves to a neighbour inside `R`.
+**Definitions** (Mathlib `SimpleGraph`, `lineGraph`, `edist`, `ediam`):
+- $`m_t(d)`$ is the supremum of the edge counts of finite graphs of maximum degree at most $`d`$ whose line graph has diameter at most $`t`$.
+- $`M_t(d)`$ is the same for marked edge sets with pairwise line-graph distance at most $`t`$.
+- Both sets are proved bounded by $`(2d+1)^t`$, so the suprema are attained and no finiteness input is needed.
 
-The source’s guards are modelled by confining the robber to `R`. Within the two-turn horizon this matches the source’s rule: a robber who leaves `R` is caught by a guard on the next cop turn. The theorems do not construct the guards or count their cops. A robber who steps onto a cop counts as caught on the next turn, which makes the predicate at least as demanding as the usual rule. `not_copsWin_no_cops` rules out a trivial model.
+**Theorems:**
+- `m_div_pow_tendsto_sSup` and `M_div_pow_tendsto_sSup`: for $`t\ge2`$, $`m_t(d)/d^t`$ and $`M_t(d)/d^t`$ converge to $`\sup_{b\ge1}m_t(b)/b^t`$ and the corresponding supremum for $`M_t`$.
+- `h_div_pow_tendsto_sSup`: the same for $`h_t=m_t+1`$.
+- `m_two_div_pow_tendsto_sSup` and `M_two_div_pow_tendsto_sSup`: the case $`t=2`$, with no hypothesis.
 
-- `capture_two_turns`: if every vertex of each $`R_i`$ is within distance two of $`z_i`$, then $`\sum_i\lfloor\sqrt{2\lvert R_i\rvert}\rfloor`$ cops have initial positions from which they capture within two cop turns, wherever the robber starts in $`R=\bigcup_iR_i`$. The parts need not be disjoint. `capture_two_turns_of_partition` restates it for a disjoint partition, as in the source.
-- `capture_two_turns_fractional`: the fractional version, with $`\sum_i\lceil\sqrt{2M_i}\rceil`$ cops.
-- `capture_two_turns_radius_two`: $`\lfloor\sqrt{2\lvert V\rvert}\rfloor`$ cops suffice on a graph of radius at most two.
+The tensor-product construction with walk-parity padding and the liminf/sup argument are proved.
 
-The proof follows the written greedy static-cop argument, followed by a one-step response by the mobile cops.
+**External hypothesis.** `DegreeDiameterLower (t - 1)` is the order half of [Cames van Batenburg–Korsky, Theorem 1.1](https://arxiv.org/abs/2608.03965): graphs of maximum degree $`\Delta`$ and diameter $`k`$ with at least $`(1-\varepsilon)\Delta^k`$ vertices exist for all large $`\Delta`$. The written proof cites this theorem for the second factor of its product. `degreeDiameterLower_one` proves it for $`k=1`$, so the case $`t=2`$ is unconditional.
 
-**Not formalized:** the guard construction and setup phase, the side bound and the relocation claims in the same statement, the horizon extension, the mobile endgames and the obstruction notes. See [FORMALIZATION.md](results/meyniel-cop-number/FORMALIZATION.md).
+**Not formalized:** the strict $`3/2`$ saving bound, the marked-edge saving, and the computer-assisted distance-regular results. See [FORMALIZATION.md](results/erdos-934-line-diameter/FORMALIZATION.md).
 
 ## Checks
 
 - `lake build` of the module succeeds under the default lakefile (`-M4500`). The imports are narrow, not `import Mathlib`.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
 - The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh` by appending at the end of each list. `lean_delta.select` picks delta mode, with one new module.
-- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Partial. The entry is a partial-results bullet, not in the ranked README table, so no emoji changes. The CONTENTS bullet, the landing page, the verification guide and HISTORY are updated.
+- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Partial. The entry is a partial-results bullet, not in the ranked README table, so no emoji changes. The CONTENTS bullet, the landing page (which gains a Lean status line), the verification guide and HISTORY are updated.
 - The branch is cut from the current upstream `main` (`0f68c6610`). All local repository validators pass. `check_github_math.py` is left to CI.
 - An agent reviewed the formalization adversarially against the written proof and found no faithfulness defect. This is not independent human review.
 - Duplicate check: I checked upstream `main`, every open PR head through #2694 and the `research` branch. None adds a Lean formalization of this result.
