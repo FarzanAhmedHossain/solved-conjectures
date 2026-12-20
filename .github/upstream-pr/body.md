@@ -1,15 +1,18 @@
 ## Summary
 
-Partial Lean formalization of the [Shiu harmonic-denominator result](results/shiu-harmonic-denominators/).
+Partial Lean formalization of the [Lê–Qiu order-ratio result](results/le-qiu-order-ratio/).
 
-**Proved, from one explicit hypothesis ([PROOF.md](results/shiu-harmonic-denominators/PROOF.md)):**
-- `harmonic_den_gap`: for every real $`A>1`$ there are arbitrarily large $`x`$ such that every integer $`n`$ in $`[x,Ax]`$ has $`\mathop{\mathrm{den}}(H_n)\lt\mathop{\mathrm{lcm}}(1,\ldots,n)`$. `gap_theorem` is the form used in the proof.
-- `not_shiuConjecture` and `not_shiuConjectureEventually`: the two-sided estimate $`c\,x/\log x\lt G(x)\lt C\,x/\log x`$ fails, in both the all-$`x`$ and eventual forms.
-- Supporting steps: `den_lt_lcmUpTo_of_witness` (the prime-witness lemma), `kronecker` (Kronecker's simultaneous approximation theorem, proved via Bohr's mean-value argument, not assumed), `fresh_of_emsalem` and `gap_of_kronecker_fresh`.
+**Proved ([PROOF.md](results/le-qiu-order-ratio/PROOF.md)):**
+- `le_g`, with no hypothesis: $`g(\mathbb{Z}/n\mathbb{Z})\ge\sqrt{n/3}-7n^{1/4}`$ for $`n\ge100000`$.
+- `g_le`, from `KneserHypothesis`: $`g(\mathbb{Z}/n\mathbb{Z})\le\sqrt{n/3}+1`$ for $`n\ge3`$.
+- `g_asymptotic` and `g_isBigO`, from `KneserHypothesis`: $`\lvert g(\mathbb{Z}/n\mathbb{Z})-\sqrt{n/3}\rvert\le7n^{1/4}`$ for $`n\ge100000`$.
+- `wong_coppersmith`, with no hypothesis: the Wong–Coppersmith two-step diameter bound in any finite abelian group.
 
-**Hypothesis:** `EmsalemHyperplaneBound`, a special case of Emsalem's theorem on hyperplanes and logarithms of primes as stated in Waldschmidt's notes (Chapter 13, page 13-2). The reviewer checked the statement against that source and found it neither vacuous nor stronger than the published theorem.
+Strong order, weak order and `g` are defined as in the source: `g` is the supremum of the strong-to-weak ratio over subsets with both orders finite, and `ratioSet_finite` shows it is a maximum.
 
-**Not formalized:** Emsalem's theorem itself, the finite check `check_example.py`, and the open question of whether $`G(x)`$ is unbounded.
+**Hypothesis:** `KneserHypothesis`, Kneser's addition theorem for nonempty subsets of $`\mathbb{Z}/n\mathbb{Z}`$. It is not in Mathlib and is used only for the bound on sets with three or more elements.
+
+**Not formalized:** Rødseth's sharper diameter bound (replaced by a weaker explicit bound that suffices for the $`O(n^{1/4})`$ term), the classification from order ten onwards, the noncyclic comparison, the small orders and the finite check below 4,096. See [FORMALIZATION.md](results/le-qiu-order-ratio/FORMALIZATION.md).
 
 ## Checks
 
