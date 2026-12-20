@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-423-hofstadter",
- "title": "Lean: Erdős 423 Hofstadter omission bound (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-galvin-hajnal-repeated-pair-partition",
+ "title": "Lean: Erdős–Galvin–Hajnal repeated-pair positive direction and forcing combinatorics (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
