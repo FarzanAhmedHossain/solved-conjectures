@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-berge-fulkerson",
- "title": "Lean: Berge–Fulkerson forest criterion (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-turan-additive-basis",
+ "title": "Lean: Erdős–Turán reflected-patterns theorem (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }

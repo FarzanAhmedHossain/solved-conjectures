@@ -1,15 +1,14 @@
 ## Summary
 
-Partial Lean formalization of the [Berge–Fulkerson entry](results/berge-fulkerson/). Its main sufficient criterion is fully proved.
+Partial Lean formalization of the [Erdős–Turán additive basis entry](results/erdos-turan-additive-basis/). The reflected-patterns theorem is fully proved.
 
-**Proved ([proof](results/berge-fulkerson/PROOF.md)), with no hypotheses:**
-- `berge_fulkerson_of_switch_forest`: let `ends : E → Sym2 V` be a loopless cubic multigraph, and let `P : Fin 4 → Finset (E × Fin 2)` be pairwise disjoint perfect matchings of its doubled graph. Take switches whose residual copies and matching copies are pairwise disjoint, with an acyclic incidence graph in which every connected component contains an even number of odd residual cycles. Then the graph has a Berge–Fulkerson cover: six perfect matchings covering every edge exactly twice.
-- `berge_fulkerson_of_switch_forest_simpleGraph`: the same for a cubic `SimpleGraph`.
-- `Switch.circuit_simple`: the switch circuits are simple, so the definition need not assume it.
+**Proved ([reflected patterns](results/erdos-turan-additive-basis/REFLECTED-PATTERNS.md)), with no hypotheses:**
+- `reflected_patterns_self_cap_four`: there is an infinite $`D\subseteq\mathbb N`$ with $`r_{D,D}(s)\le4`$ for every $`s`$. For every $`U`$ and $`k`$ with $`r_{D,U}\le k`$, and all $`x,d`$, $`\lvert U\cap[x,x+2^d)\rvert\le8(d+1)^3\sum_{i<k}\binom di`$. No basis of order two with bounded representation function contains $`D`$. No such basis contains a translate of $`D`$ with finitely many elements removed.
+- `reflected_patterns_self_cap_six`: the variant with $`r_{D,D}\le6`$ and the exact bound $`\sum_{i<k}\binom di`$.
 
-Doubled edges are `E × Fin 2`, so the copies stay distinct. Residual cycles are the components of the residual 2-factor, and the incidence graph is a Mathlib `SimpleGraph` with `IsAcyclic`. The proof follows the written splicing induction. Each switch merges distinct current cycles, the final components are the unions over incidence components, and an even 2-regular multigraph splits into two perfect matchings.
+Here $`r_{D,U}(s)`$ counts pairs $`(a,b)\in D\times U`$ with $`a+b=s`$. The proof follows the written argument: the reflection lemma for increasing and decreasing gaps, the Pascal-sum bound by induction, block placement, a carry-free mixed-radix encoding and a greedy Sidon sequence. FORMALIZATION.md records the small differences from the written construction.
 
-**Not formalized:** the minimum-cost T-join certificate, the colour-repair parity system, the companion notes, and the NP-completeness of extending two prescribed matchings. The unrestricted conjecture is not claimed. See [FORMALIZATION.md](results/berge-fulkerson/FORMALIZATION.md).
+**Not formalized:** the multiple context-free grammar growth theorem and the branching-program counting theorem. See [FORMALIZATION.md](results/erdos-turan-additive-basis/FORMALIZATION.md).
 
 ## Checks
 
