@@ -1,24 +1,24 @@
 ## Summary
 
-Partial Lean formalization of [strict growth for rectangular density](results/bulinski-rectangular-density/).
+Partial Lean formalization of [Aistleitner–Blomer–Radziwiłł on bounded gaps with Poissonian correlations](results/poisson-correlations-bounded-gaps/).
 
-**Proved ([proof](results/bulinski-rectangular-density/PROOF.md)):**
-- `finite_growth` and `infinite_growth`, assuming `TruncatedPlunnecke`: for $`0<r<k`$, $`q=r/k`$, $`0\in B`$ and $`0<\alpha=d_R(A)<\beta=d_R(kB)`$ with $`s=d_T(A)`$, we have $`d_R(A+rB)\ge\alpha+\frac{\beta-\alpha}{\beta-s}(s^{1-q}\beta^q-s)>\alpha`$. This holds for the finite box version and for the lower limit over growing rectangles.
-- `finite_comparison` and `infinite_comparison`, with no hypotheses: $`d_R\le H(d_T)`$, where $`H(t)=1-(1-t)t^{t/(1-t)}`$.
+**Proved ([main theorem](results/poisson-correlations-bounded-gaps/PROOF.md)), with no hypotheses:**
+- `main_theorem`: the explicit sequence `seq` is strictly increasing with $`\gamma_N/N\to1`$. Every consecutive gap is less than 3 and the limsup of the gaps is 3. For all bounded intervals, the ordered distinct-index pair statistic tends to $`\lvert I\rvert`$ and the triple statistic tends to $`\lvert I_2\rvert\lvert I_3\rvert`$.
+- `exists_bounded_gaps_poisson_pair_triple`: the same statement as an existence theorem.
 
-**Hypothesis:** `TruncatedPlunnecke` is Bulinski's truncated Plünnecke inequality (his Theorem 2.1), stated for finite subsets of $`\mathbb Z^2`$. That is a special case of his abelian-group statement, so the theorems claim no more than the source gives.
+The sequence is built exactly as in the source: stage $`b`$ repeats the lexicographic list of words of length $`b`$, with $`M=3b^4`$ and $`P=bM^b`$, and decodes the letters into cell offsets. Bounded intervals are bounded order-connected sets, so open, closed, half-open, single-point and empty intervals are all covered. The weight identity $`\rho(c)+\rho(c+1)=2`$ is a finite check. One step differs from the source: closed intervals are widened by $`1/b`$ and open ones shrunk by $`1/b`$, in place of the continuous-uniform coupling and bounded convergence. FORMALIZATION.md says so.
 
-**Not formalized:** the sharpness half of Theorem 2, the case $`\beta\le\alpha`$, the remark that $`0\in B`$ can be dropped in the infinite version, and the row estimates of ROWS.md. See [FORMALIZATION.md](results/bulinski-rectangular-density/FORMALIZATION.md).
+**Not formalized:** the finite-order bounds $`\lceil k/2\rceil\le G_k\le k/2+O(\sqrt{k\log k})`$ and the interpolation note. See [FORMALIZATION.md](results/poisson-correlations-bounded-gaps/FORMALIZATION.md).
 
 ## Checks
 
-- `lake build` of the module succeeds under the default lakefile, and the file compiles with `-DwarningAsError=true`.
+- `lake build` of the module succeeds under the default lakefile.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
-- The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh` by appending at the end of each list. `lean_delta.select` picks delta mode, with one new module.
-- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Partial. The entry is a partial-results bullet, not in the ranked README table, so no emoji changes. The CONTENTS bullet, the landing page, REVIEW.md, the verification guide and HISTORY are updated.
-- The branch is cut from the current upstream `main` (`00e9b321f`). All local repository validators pass. `check_github_math.py` is left to CI.
+- The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh` by appending at the end of each list. `lean_delta.select` picks delta mode.
+- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Partial. The README emoji changes from ⬜ to 🟡. The CONTENTS row, the landing page, the verification guide and HISTORY are updated.
+- The branch is cut from the current upstream `main` (`3854b18a3`). All local repository validators pass. `check_github_math.py` is left to CI.
 - An agent reviewed the formalization adversarially against the written proof and found no faithfulness defect. This is not independent human review.
-- Duplicate check: I checked upstream `main` and every open PR head, including #2673 and #2674. None adds a Lean formalization of this result.
+- Duplicate check: I checked upstream `main` and every open PR head through #2684. None adds a Lean formalization of this result.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
