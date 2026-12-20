@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-galvin-hajnal-repeated-pair-partition",
- "title": "Lean: Erdős–Galvin–Hajnal repeated-pair positive direction and forcing combinatorics (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-mobile-general-position-complexity",
+ "title": "Lean: mobile general position reduction correctness (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
