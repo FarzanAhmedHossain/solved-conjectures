@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-poisson-correlations-bounded-gaps",
- "title": "Lean: bounded gaps with Poissonian correlations (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-brown-cameron-stability",
+ "title": "Lean: Brown–Cameron independence-root stability (complete)",
  "body_file": ".github/upstream-pr/body.md"
 }
