@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-1109-squarefree-sumsets",
- "title": "Lean: Erdős–Sárközy squarefree-sumset energy bound (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-grunbaum-even-double-torus",
+ "title": "Lean: double-torus Grünbaum counterexample (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }

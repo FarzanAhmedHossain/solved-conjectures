@@ -1,24 +1,24 @@
 ## Summary
 
-Partial Lean formalization of [Erdős–Sárközy squarefree sumsets](results/erdos-1109-squarefree-sumsets/).
+Partial Lean formalization of [Kotrbčík et al.’s double-torus coloring question](results/grunbaum-even-double-torus/).
 
-**Proved ([slicing.md](results/erdos-1109-squarefree-sumsets/slicing.md)):**
-- `energy_bound`, with no hypotheses: there are $`c>0`$ and $`N_0`$ such that if $`N\ge N_0`$ and $`A\subseteq[1,N]`$ has every pair sum squarefree, including $`a+a`$, then $`E(A)\le\lvert A\rvert^{3-c/\log\log N}`$. Explicit witnesses are $`c=1/320000`$ and $`N_0=\lceil e^{2^{24}}\rceil`$. `additiveEnergy_eq_addEnergy` identifies the energy with Mathlib’s `addEnergy`.
-- `size_bound_of_supEstimate_of_yuLemma4`: $`\lvert A\rvert\le N^{11/15-c'/\log\log N}`$ for large $`N`$, from the two hypotheses below.
+**Proved ([README](results/grunbaum-even-double-torus/README.md)), with no hypotheses:**
+- `exists_even_double_torus_triangulation_without_grunbaum_coloring`: some oriented map is a triangulation with all vertex degrees even, has Euler characteristic $`-2`$, is loopless, has a nonseparating digon and has no Grünbaum coloring.
+- For the explicit map `T` on 54 darts: `T_counts` (7 vertices, 27 edges, 18 faces), `T_eulerChar`, `T_isEven` (degrees 10, 8, 10, 8, 6, 6, 6), `T_loopless`, `T_triangle_corners_distinct`, `T_hasNonseparatingDigon` and `T_no_grunbaum_coloring`.
 
-**Hypotheses (size bound only):** `SupEstimate`, a large-sieve-type bound for trigonometric polynomials sampled at well-spaced points, and `YuLemma4`, Yi Yu’s four-fraction count. Both are published estimates that are not in Mathlib.
+Maps are rotation systems: a vertex rotation, a fixed-point-free edge involution and a connectivity field, with faces given by their composite. Counts are numbers of cycles. Representativity at least two is defined as looplessness, as the docstring says. Non-colorability reduces to a proper 3-edge-coloring of the cubic dual, which a small kernel search (`decide +kernel`, 2476 nodes) refutes.
 
-**Not formalized:** proofs of the two hypotheses. See [FORMALIZATION.md](results/erdos-1109-squarefree-sumsets/FORMALIZATION.md).
+**Not formalized:** minimality of 18 triangles, uniqueness, the other surfaces in the table, and the topological reading of the combinatorial conditions: the classification of surfaces, looplessness giving representativity at least two, and essentiality of nonseparating curves. See [FORMALIZATION.md](results/grunbaum-even-double-torus/FORMALIZATION.md).
 
 ## Checks
 
 - `lake build` of the module succeeds under the default lakefile, and the file compiles with `-DwarningAsError=true`.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
 - The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh` by appending at the end of each list. `lean_delta.select` picks delta mode, with one new module.
-- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Partial. The entry is not in the ranked README table, so no emoji changes. The CONTENTS bullet, the landing page, slicing-audit.md, the verification guide and HISTORY are updated.
-- The branch is cut from the current upstream `main` (`3794f408c`). All local repository validators pass. `check_github_math.py` is left to CI.
+- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Partial. The README emoji changes from ⬜ to 🟡. The CONTENTS row, the landing page, the verification guide and HISTORY are updated.
+- The branch is cut from the current upstream `main` (`00e9b321f`). All local repository validators pass. `check_github_math.py` is left to CI.
 - An agent reviewed the formalization adversarially against the written proof and found no faithfulness defect. This is not independent human review.
-- Duplicate check: I checked upstream `main` and every open PR head. None adds a Lean formalization of this result.
+- Duplicate check: I checked upstream `main` and every open PR head, including #2673 and #2674. None adds a Lean formalization of this result.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
