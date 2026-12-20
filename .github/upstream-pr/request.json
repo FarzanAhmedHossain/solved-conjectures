@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-turan-additive-basis",
- "title": "Lean: Erdős–Turán reflected-patterns theorem (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-kusner-l1",
+ "title": "Lean: Kusner l1 commuting-symmetry bound (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
