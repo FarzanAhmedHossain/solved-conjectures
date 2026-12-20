@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-szekeres-ordered-cluster-profiles",
- "title": "Lean: Erdős–Szekeres ordered-cluster gluing formulas (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-gyarfas-sumner-set-defined",
+ "title": "Lean: Gyárfás–Sumner for set-defined classes (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }

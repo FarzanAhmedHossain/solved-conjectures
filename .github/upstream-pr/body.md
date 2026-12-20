@@ -1,26 +1,30 @@
 ## Summary
 
-Partial Lean formalization of the [Erdős–Szekeres ordered-cluster entry](results/erdos-szekeres-ordered-cluster-profiles/). The [gluing theorem](results/erdos-szekeres-ordered-cluster-profiles/PROOF.md) is fully proved in both directions, for caps, cups and convex position.
+Partial Lean formalization of the [Gyárfás–Sumner entry](results/gyarfas-sumner-set-defined/). Its [theorem for arbitrary set-defined classes](results/gyarfas-sumner-set-defined/PROOF.md) is fully proved.
 
-**Model.** Points lie in `ℝ × ℝ`, with `orient` the orientation determinant.
-- **Caps and cups:** `IsChain σ S` asks every x-ordered triple to have sign σ. `isChain_iff_consecutive` and `orient_neg_iff_slope` match it to the written definition by consecutive slopes.
-- **Convex position:** Mathlib’s `ConvexIndependent`.
-- **Ordered cluster:** an `OrderedCluster` has distinct x-coordinates, no three collinear points, consecutive blocks, uniform mixed orientations and block representatives.
+`gyarfas_sumner_set_defined`: for every $`d`$ and every finite acyclic `SimpleGraph` $`F`$, there is $`C`$ with the following property. Let $`G`$ be a finite graph and $`f`$ an injective map from its vertices to $`d`$-tuples of labels. Suppose that for distinct $`x,y`$, $`G`$-adjacency holds exactly when a fixed predicate $`P`$ holds of `crossEq (f x) (f y)` $`=\{(i,j):f(x)_i=f(y)_j\}`$. If $`G`$ has no induced copy of $`F`$ and is $`K_{w+1}`$-free, then $`G`$ is $`C\,w^{2^d-1}`$-colourable.
+- `gyarfas_sumner_set_defined_chromaticNumber` states this with `chromaticNumber` and `cliqueNum`.
+- `gyarfas_sumner_set_defined_directed` handles tests that combine both directions of the pattern.
 
-**Theorems:**
-- `maxConv_eq`, `maxCap_eq` and `maxCup_eq` give the exact maximum sizes. Each is the best single block or the best feasible quotient weighted by the block profiles, as in PROOF.md.
-- `conv_exact` and `chain_exact` characterize, for each quotient set, which sizes are attained.
-- `sum_two_pow_pred_le`, `F_superadditive` and `sum_F_le_two_pow` are the inequality chain and the binomial-window superadditivity.
-- `threshold_of_convex_quotient` and `threshold_of_profile_bound` derive the threshold bound. They take the per-block [Baek–Balko](https://doi.org/10.4230/LIPIcs.SoCG.2025.13) Theorem 8 bound, a published external theorem, as the explicit hypothesis `hloc`, and they need at least two blocks. The one-block case is that bound itself.
+The statement does not need $`d\ge1`$, a symmetric predicate, or labels without repeats, so it is at least as general as the written one. $`C`$ depends only on $`d`$ and $`F`$.
 
-**Not formalized:** the recursive sharp joint profile, the quota bounds and the arbitrary-slope and weighted-obstruction notes. See [FORMALIZATION.md](results/erdos-szekeres-ordered-cluster-profiles/FORMALIZATION.md).
+The whole argument is formalized:
+- the diagonal-pattern colouring through a maximal disjoint family;
+- the reduction from equality types to tuples with distinct labels;
+- the closure operator and the potential induction;
+- the rich-fibre layering;
+- the tree embedding with forbidden-label sets and reconstruction functions.
+
+The formal count of equality types is $`(2^d)^d`$ rather than $`d^d`$, which changes only the constant.
+
+**Not formalized:** the edge-stable theorem, the line and sphere applications, the comb-or-ladder theorem and the caterpillar supplement. The README emoji therefore becomes 🟡. See [FORMALIZATION.md](results/gyarfas-sumner-set-defined/FORMALIZATION.md).
 
 ## Checks
 
 - `lake build` of the module succeeds under the default lakefile (`-M4500`). The imports are narrow, not `import Mathlib`.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
 - The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh` by appending at the end of each list. `lean_delta.select` picks delta mode, with one new module.
-- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Partial. The entry is a partial-results bullet, not in the ranked README table, so no emoji changes. The CONTENTS bullet, the landing page, the ordered-cluster section of `docs/lean-status.md`, the verification guide and HISTORY are updated.
+- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Partial. The CONTENTS table cell becomes Partial with a scope link and the README emoji changes from ⬜ to 🟡. The landing page, the verification guide and HISTORY are updated.
 - The branch is cut from the current upstream `main` (`63769c628`). All local repository validators pass. `check_github_math.py` is left to CI.
 - An agent reviewed the formalization adversarially against the written proof and found no faithfulness defect. This is not independent human review.
 - Duplicate check: I checked upstream `main`, every open PR head through #2699 and the `research` branch. None adds a Lean formalization of this result.
