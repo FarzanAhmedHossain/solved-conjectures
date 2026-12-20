@@ -1,18 +1,17 @@
 ## Summary
 
-Partial Lean formalization of the [Lê–Qiu order-ratio result](results/le-qiu-order-ratio/).
+Partial Lean formalization of the [Matijasevick odd-target result](results/erdos-361/).
 
-**Proved ([PROOF.md](results/le-qiu-order-ratio/PROOF.md)):**
-- `le_g`, with no hypothesis: $`g(\mathbb{Z}/n\mathbb{Z})\ge\sqrt{n/3}-7n^{1/4}`$ for $`n\ge100000`$.
-- `g_le`, from `KneserHypothesis`: $`g(\mathbb{Z}/n\mathbb{Z})\le\sqrt{n/3}+1`$ for $`n\ge3`$.
-- `g_asymptotic` and `g_isBigO`, from `KneserHypothesis`: $`\lvert g(\mathbb{Z}/n\mathbb{Z})-\sqrt{n/3}\rvert\le7n^{1/4}`$ for $`n\ge100000`$.
-- `wong_coppersmith`, with no hypothesis: the Wong–Coppersmith two-step diameter bound in any finite abelian group.
+**Proved, from one explicit hypothesis ([PROOF.md](results/erdos-361/PROOF.md)):**
+- `matijasevick_conjecture_9_4_of_freimanSparse`: for every fixed $`0\lt c\lt 1`$ there is $`T`$ such that for every odd $`t\ge T`$, $`F(\lfloor ct\rfloor,t)=\lfloor\lfloor ct\rfloor/2\rfloor`$, the even numbers up to $`\lfloor ct\rfloor`$ avoid $`t`$ and attain this size, and every avoiding set of that size equals them.
+- `size_formula_of_freimanSparse` and the stronger `eventually_eq_evens_of_freimanSparse`.
+- `F_self_of_odd`, with no hypothesis: $`F(t,t)=\lfloor t/2\rfloor`$ for odd $`t`$.
 
-Strong order, weak order and `g` are defined as in the source: `g` is the supremum of the strong-to-weak ratio over subsets with both orders finite, and `ratioSet_finite` shows it is a maximum.
+Roth's theorem comes from Mathlib (`roth_3ap_theorem_nat`). The popular-midpoint step, the midpoint replacement and the dense case of Freiman's lemma are proved in the module.
 
-**Hypothesis:** `KneserHypothesis`, Kneser's addition theorem for nonempty subsets of $`\mathbb{Z}/n\mathbb{Z}`$. It is not in Mathlib and is used only for the bound on sets with three or more elements.
+**Hypothesis:** `FreimanSparseLemma`, the case $`l\ge2k-2`$ of Freiman's $`3k-3`$ theorem for sets containing $`0`$ and their maximum $`l`$ with gcd one. The reviewer brute-force checked it on all 7,409 qualifying sets with $`l\le14`$.
 
-**Not formalized:** Rødseth's sharper diameter bound (replaced by a weaker explicit bound that suffices for the $`O(n^{1/4})`$ term), the classification from order ten onwards, the noncyclic comparison, the small orders and the finite check below 4,096. See [FORMALIZATION.md](results/le-qiu-order-ratio/FORMALIZATION.md).
+**Not formalized:** Freiman's lemma itself, the uniform exact theorem in a range of least nondivisors, and the finite checks. See [FORMALIZATION.md](results/erdos-361/FORMALIZATION.md).
 
 ## Checks
 

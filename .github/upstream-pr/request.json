@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-le-qiu-order-ratio",
- "title": "Prove the Lê–Qiu order-ratio asymptotic in Lean, with the upper bound from Kneser's theorem",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-361",
+ "title": "Prove Matijasevick's odd-target conjecture in Lean from the sparse Freiman lemma",
  "body_file": ".github/upstream-pr/body.md"
 }
