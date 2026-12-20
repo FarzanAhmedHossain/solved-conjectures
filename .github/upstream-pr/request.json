@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-plagne-exact-order",
- "title": "Lean: Plagne’s Conjecture 28 for h ≥ 48 (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-normalized-nordhaus-gaddum",
+ "title": "Lean: normalized Nordhaus–Gaddum gap (complete)",
  "body_file": ".github/upstream-pr/body.md"
 }
