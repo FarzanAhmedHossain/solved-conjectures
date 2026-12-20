@@ -1,21 +1,21 @@
 ## Summary
 
-Complete Lean formalization of [Erdős–Pomerance distinct multiples](results/erdos-711-distinct-multiples/).
+Partial Lean formalization of [Erdős–Sárközy squarefree sumsets](results/erdos-1109-squarefree-sumsets/).
 
-**Proved ([README](results/erdos-711-distinct-multiples/README.md)), with no hypotheses:**
-- `main_bounds`: with $`L=\lceil P(12n)/(4n)\rceil`$, for all large $`n`$ we have $`H(n)\ll nL^2\log n`$ and $`f(n)\ll L^3\log n`$.
-- `equivalence`: $`P(n)=n^{1+o(1)}`$, $`H(n)=n^{1+o(1)}`$ and $`f(n)=n^{o(1)}`$ are equivalent (`nearLinear_P_iff_nearLinear_H`, `nearLinear_H_iff_subpower_f`).
+**Proved ([slicing.md](results/erdos-1109-squarefree-sumsets/slicing.md)):**
+- `energy_bound`, with no hypotheses: there are $`c>0`$ and $`N_0`$ such that if $`N\ge N_0`$ and $`A\subseteq[1,N]`$ has every pair sum squarefree, including $`a+a`$, then $`E(A)\le\lvert A\rvert^{3-c/\log\log N}`$. Explicit witnesses are $`c=1/320000`$ and $`N_0=\lceil e^{2^{24}}\rceil`$. `additiveEnergy_eq_addEnergy` identifies the energy with Mathlib’s `addEnergy`.
+- `size_bound_of_supEstimate_of_yuLemma4`: $`\lvert A\rvert\le N^{11/15-c'/\log\log N}`$ for large $`N`$, from the two hypotheses below.
 
-$`P`$, $`H`$ and $`f`$ are defined as in the source, through `HasDistinctMultiples` and `Guarantees`. The prime count in the fixed-ratio intervals is proved from Mathlib’s Chebyshev and Bertrand results, so no analytic number theory is assumed. The random rotation and scale are replaced by an explicit discretized averaging argument. Hall’s theorem and the CRT come from Mathlib.
+**Hypotheses (size bound only):** `SupEstimate`, a large-sieve-type bound for trigonometric polynomials sampled at well-spaced points, and `YuLemma4`, Yi Yu’s four-fraction count. Both are published estimates that are not in Mathlib.
 
-**Not formalized:** nothing in the stated theorem. The finite arithmetic script remains a separate check. See [FORMALIZATION.md](results/erdos-711-distinct-multiples/FORMALIZATION.md).
+**Not formalized:** proofs of the two hypotheses. See [FORMALIZATION.md](results/erdos-1109-squarefree-sumsets/FORMALIZATION.md).
 
 ## Checks
 
 - `lake build` of the module succeeds under the default lakefile, and the file compiles with `-DwarningAsError=true`.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
 - The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh` by appending at the end of each list. `lean_delta.select` picks delta mode, with one new module.
-- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Complete. The entry is not in the ranked README table, so no emoji changes. The CONTENTS bullet, the landing page, REVIEW.md, the verification guide and HISTORY are updated.
+- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Partial. The entry is not in the ranked README table, so no emoji changes. The CONTENTS bullet, the landing page, slicing-audit.md, the verification guide and HISTORY are updated.
 - The branch is cut from the current upstream `main` (`3794f408c`). All local repository validators pass. `check_github_math.py` is left to CI.
 - An agent reviewed the formalization adversarially against the written proof and found no faithfulness defect. This is not independent human review.
 - Duplicate check: I checked upstream `main` and every open PR head. None adds a Lean formalization of this result.

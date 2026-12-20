@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-711-distinct-multiples",
- "title": "Lean: Erdős–Pomerance distinct-multiples prime reduction (complete)",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-1109-squarefree-sumsets",
+ "title": "Lean: Erdős–Sárközy squarefree-sumset energy bound (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
