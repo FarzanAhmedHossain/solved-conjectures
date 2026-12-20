@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-xie-xu-matroid-quotients",
- "title": "Lean: Xie–Xu quotient-chain inequality (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-425-even-products",
+ "title": "Lean: Erdős 425 even-order distinct-products bound (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }

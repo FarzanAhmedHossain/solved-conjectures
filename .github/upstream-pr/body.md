@@ -1,17 +1,18 @@
 ## Summary
 
-Partial Lean formalization of [Xie–Xu for two successive matroid quotients](results/xie-xu-matroid-quotients/).
+Partial Lean formalization of [Erdős’s distinct products problem at even orders](results/erdos-425-even-products/).
 
-**Proved ([proof.md](results/xie-xu-matroid-quotients/proof.md)):**
-- `xie_xu_quotient_chain` and `xie_xu_quotient_chain_binomial`: for Mathlib matroid quotients $`M\to H\to N_i`$ dropping at most one rank at each step, with positive weights, the weighted totals satisfy $`k(n+1-k)I_k^2\ge(k+1)(n+2-k)I_{k-1}I_{k+1}`$.
-- `xie_xu_quotient_chain_conj17` and its binomial form: the normalization of Xie–Xu Conjecture 17 for this class.
-- `xie_xu_grouped_pair` and its binomial form: the special case of an ordinary matroid with two independent elements grouped into one item.
-- `feasible_isAdditive2Matroid`, with no hypothesis: the marker system is an additive 2-matroid.
-- `atMostOnePositive_of_eig`, with no hypothesis: the step from the Hessian eigenvalue condition to the reverse Cauchy–Schwarz form, by the spectral theorem.
+**Proved ([PROOF.md](results/erdos-425-even-products/PROOF.md)):** `erdos425_even_products`. For every even $`r\ge4`$ there is $`C`$ such that for all $`n\ge2`$ and every $`A\subseteq\{1,\ldots,n\}`$ in which no two disjoint $`r`$-element subsets have equal products,
 
-**Hypotheses:** `IndepPolyLorentzian` (Brändén–Huh and Anari–Liu–Oveis Gharan–Vinzant, with closure under nonnegative substitution) and `ComplPolyLorentzian` (the complement form cited in the proof). Both are published facts about Lorentzian polynomials that are not in Mathlib.
+```math
+\lvert A\rvert\le\pi(n)+C\,\frac{n^{1/2+2/(3r)}}{(\log n)^{3/2+2/r}}.
+```
 
-**Not formalized:** the version with an extra ordinary matroid constraint $`K`$, the covering of every quotient of rank drop at most two by one-marker chains, the criterion for the whole conjecture and the audit examples. See [FORMALIZATION.md](results/xie-xu-matroid-quotients/FORMALIZATION.md).
+The constant is chosen before $`n`$, which is a uniform form of the $`O_r`$ statement. `pi` is Mathlib’s `Nat.primeCounting`. The supporting bounds `crossed_bound`, `split_bound`, `L_bound` and `T_bound` follow the written proof.
+
+**Hypotheses:** `JanzerRainbowCycleBound r` (Janzer, Theorem 1.4, with $`k=r/2`$) and `NaorVerstraeteBound r` (Naor–Verstraëte, the even case $`k=r`$). Both are published graph theorems that are not in Mathlib.
+
+**Not formalized:** the square-product corollary and the odd-order remark. See [FORMALIZATION.md](results/erdos-425-even-products/FORMALIZATION.md).
 
 ## Checks
 
