@@ -1,17 +1,17 @@
 ## Summary
 
-Partial Lean formalization of the [Matijasevick odd-target result](results/erdos-361/).
+Partial Lean formalization of the [adjacency Nordhaus–Gaddum result](results/abreu-brondani-adjacency-nordhaus-gaddum/). The main conjecture is fully proved; only part of the converse of the equality case is missing.
 
-**Proved, from one explicit hypothesis ([PROOF.md](results/erdos-361/PROOF.md)):**
-- `matijasevick_conjecture_9_4_of_freimanSparse`: for every fixed $`0\lt c\lt 1`$ there is $`T`$ such that for every odd $`t\ge T`$, $`F(\lfloor ct\rfloor,t)=\lfloor\lfloor ct\rfloor/2\rfloor`$, the even numbers up to $`\lfloor ct\rfloor`$ avoid $`t`$ and attain this size, and every avoiding set of that size equals them.
-- `size_formula_of_freimanSparse` and the stronger `eventually_eq_evens_of_freimanSparse`.
-- `F_self_of_odd`, with no hypothesis: $`F(t,t)=\lfloor t/2\rfloor`$ for odd $`t`$.
+**Proved, with no hypotheses ([PROOF.md](results/abreu-brondani-adjacency-nordhaus-gaddum/PROOF.md)):**
+- `lambda2_add_lambda2_compl_le`: $`\lambda_2(G)+\lambda_2(\overline G)\le-1+\sqrt{n^2/2-n+1}`$ for every simple graph on $`n\ge2`$ vertices, where $`\lambda_2`$ is the second entry of Mathlib's sorted eigenvalue list `eigenvalues₀` of `adjMatrix`.
+- `lambda2_add_lambda2_compl_le_sharp`: the sharper integer form of the bound.
+- `seidel_spread_sq_le`, `seidel_spread_le` and `seidel_spread_attained`: the sharp Seidel spread bound and its attainment at every order.
+- `pathBlowup_equality`: the balanced four-block path attains equality.
+- `even_of_equality`: equality forces $`n`$ to be even.
 
-Roth's theorem comes from Mathlib (`roth_3ap_theorem_nat`). The popular-midpoint step, the midpoint replacement and the dense case of Freiman's lemma are proved in the module.
+The Courant–Fischer steps and spectral estimates are proved in the file; no linear-algebra fact is assumed.
 
-**Hypothesis:** `FreimanSparseLemma`, the case $`l\ge2k-2`$ of Freiman's $`3k-3`$ theorem for sets containing $`0`$ and their maximum $`l`$ with gcd one. The reviewer brute-force checked it on all 7,409 qualifying sets with $`l\le14`$.
-
-**Not formalized:** Freiman's lemma itself, the uniform exact theorem in a range of least nondivisors, and the finite checks. See [FORMALIZATION.md](results/erdos-361/FORMALIZATION.md).
+**Not formalized:** the rest of the converse of the equality case, namely that equality forces $`4\mid n`$ and the four-block path structure, and the finite checks. See [FORMALIZATION.md](results/abreu-brondani-adjacency-nordhaus-gaddum/FORMALIZATION.md).
 
 ## Checks
 

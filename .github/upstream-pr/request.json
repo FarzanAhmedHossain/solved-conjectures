@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-361",
- "title": "Prove Matijasevick's odd-target conjecture in Lean from the sparse Freiman lemma",
+ "head": "FarzanAhmedHossain:claude/lean-abreu-brondani-adjacency-nordhaus-gaddum",
+ "title": "Prove the adjacency Nordhaus–Gaddum bound and the sharp Seidel spread in Lean",
  "body_file": ".github/upstream-pr/body.md"
 }
