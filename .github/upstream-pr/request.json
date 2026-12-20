@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-abreu-brondani-adjacency-nordhaus-gaddum",
- "title": "Prove the adjacency Nordhaus–Gaddum bound and the sharp Seidel spread in Lean",
+ "head": "FarzanAhmedHossain:claude/lean-plagne-exact-order",
+ "title": "Lean: Plagne’s Conjecture 28 for h ≥ 48 (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
