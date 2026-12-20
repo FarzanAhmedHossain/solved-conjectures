@@ -1,23 +1,25 @@
 ## Summary
 
-Partial Lean formalization of the [Rota flag-block transfer entry](results/rota-flag-block-tilings/). The [prescribed-block criterion and the flag transfer](results/rota-flag-block-tilings/PROOF.md) are fully proved.
+Partial Lean formalization of the [Meyniel entry](results/meyniel-cop-number/). The integral and fractional two-turn [staging bounds](results/meyniel-cop-number/PROOF.md) are fully proved.
 
-Rows `α` and columns `β` are finite types of size $`n`$, and the graph is a relation `adj : α → β → Prop`. A factor assigns each column a row-block label so that the column blocks have size $`s`$ and are completely joined to the row block with the same label.
+**Game model.** `CopsWin G R n c r` is the visible alternating game on a `SimpleGraph`. The cops at `c` move first, each staying put or moving to a neighbour. Capture means a cop is on the robber’s vertex after a cop turn. The robber then sees the new positions and stays or moves to a neighbour inside `R`.
 
-- `exists_prescribed_factor` and `not_exists_prescribed_factor` give `prescribed_factor_threshold_iff`. If every vertex misses at most $`K`$ opposite vertices and $`n\gt0`$, every prescribed row partition extends to such a factor exactly when $`n\ge2sK`$. Sharpness is proved for every prescribed partition. The written proof omits the hypothesis $`n\gt0`$: for $`n=0`$ the empty factor exists. FORMALIZATION.md records this.
-- `prescribed_factor_budgets_iff`: with separate row and column budgets, the sharp criterion is $`\min(K_L,m)+\min(K_R,m)\le m`$, where $`m=n/s`$.
-- `flag_grid_schedule` and `flag_transfer`: given $`n`$ bases presented layer by layer along a chain of sets, and the ordering condition on the increments, the full Rota transversal decomposition exists. The square Rota statement for each nonunit quotient layer is an explicit hypothesis, which the written proof also names as its input. Unit layers are handled by Hall’s theorem.
+The source’s guards are modelled by confining the robber to `R`. Within the two-turn horizon this matches the source’s rule: a robber who leaves `R` is caught by a guard on the next cop turn. The theorems do not construct the guards or count their cops. A robber who steps onto a cop counts as caught on the next turn, which makes the predicate at least as demanding as the usual rule. `not_copsWin_no_cops` rules out a trivial model.
 
-The proofs use the capacitated Hall argument (`Finset.all_card_le_biUnion_card_iff_exists_injective`) and the written Hall-failing construction.
+- `capture_two_turns`: if every vertex of each $`R_i`$ is within distance two of $`z_i`$, then $`\sum_i\lfloor\sqrt{2\lvert R_i\rvert}\rfloor`$ cops have initial positions from which they capture within two cop turns, wherever the robber starts in $`R=\bigcup_iR_i`$. The parts need not be disjoint. `capture_two_turns_of_partition` restates it for a disjoint partition, as in the source.
+- `capture_two_turns_fractional`: the fractional version, with $`\sum_i\lceil\sqrt{2M_i}\rceil`$ cops.
+- `capture_two_turns_radius_two`: $`\lfloor\sqrt{2\lvert V\rvert}\rfloor`$ cops suffice on a graph of radius at most two.
 
-**Not formalized:** the weaker block-instance version of the layer hypothesis, deriving layered bases from adapted bases of flats, and the other notes: the irregular-block, multiplicity, repair and two-row completion notes. See [FORMALIZATION.md](results/rota-flag-block-tilings/FORMALIZATION.md).
+The proof follows the written greedy static-cop argument, followed by a one-step response by the mobile cops.
+
+**Not formalized:** the guard construction and setup phase, the side bound and the relocation claims in the same statement, the horizon extension, the mobile endgames and the obstruction notes. See [FORMALIZATION.md](results/meyniel-cop-number/FORMALIZATION.md).
 
 ## Checks
 
 - `lake build` of the module succeeds under the default lakefile (`-M4500`). The imports are narrow, not `import Mathlib`.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
 - The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh` by appending at the end of each list. `lean_delta.select` picks delta mode, with one new module.
-- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Partial. The entry is a partial-results bullet, not in the ranked README table, so no emoji changes. The CONTENTS bullet, the landing page, the Rota section of `docs/lean-status.md`, the verification guide and HISTORY are updated.
+- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Partial. The entry is a partial-results bullet, not in the ranked README table, so no emoji changes. The CONTENTS bullet, the landing page, the verification guide and HISTORY are updated.
 - The branch is cut from the current upstream `main` (`0f68c6610`). All local repository validators pass. `check_github_math.py` is left to CI.
 - An agent reviewed the formalization adversarially against the written proof and found no faithfulness defect. This is not independent human review.
 - Duplicate check: I checked upstream `main`, every open PR head through #2694 and the `research` branch. None adds a Lean formalization of this result.
