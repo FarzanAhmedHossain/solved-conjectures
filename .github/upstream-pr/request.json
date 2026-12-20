@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-866-pairwise-sums",
- "title": "Lean: Erdős 866 seven-summand reduction (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-berge-fulkerson",
+ "title": "Lean: Berge–Fulkerson forest criterion (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
