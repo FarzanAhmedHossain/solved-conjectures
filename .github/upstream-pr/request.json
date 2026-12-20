@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-mobile-general-position-complexity",
- "title": "Lean: mobile general position reduction correctness (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-711-distinct-multiples",
+ "title": "Lean: Erdős–Pomerance distinct-multiples prime reduction (complete)",
  "body_file": ".github/upstream-pr/body.md"
 }
