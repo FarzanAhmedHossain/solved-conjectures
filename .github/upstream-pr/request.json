@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-kusner-l1",
- "title": "Lean: Kusner l1 commuting-symmetry bound (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-bermond-thomassen-digons",
+ "title": "Lean: Bermond–Thomassen near-minimum-order digon theorem (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
