@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-niho-four-values",
- "title": "Prove the Niho parity test in Lean",
+ "head": "FarzanAhmedHossain:claude/lean-shiu-harmonic-denominators",
+ "title": "Prove the harmonic-denominator gap theorem in Lean from Emsalem's hyperplane bound",
  "body_file": ".github/upstream-pr/body.md"
 }
