@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-galvin-hajnal-shelah-graph-avoidance",
- "title": "Lean: Erdős–Galvin–Hajnal Shelah-graph club decomposition (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-sylver-coinage-grundy-four",
+ "title": "Lean: Sylver Coinage coverage after 4 (complete)",
  "body_file": ".github/upstream-pr/body.md"
 }
