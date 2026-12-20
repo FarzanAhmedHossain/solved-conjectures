@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-sylver-coinage-grundy-four",
- "title": "Lean: Sylver Coinage coverage after 4 (complete)",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-423-hofstadter",
+ "title": "Lean: Erdős 423 Hofstadter omission bound (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
