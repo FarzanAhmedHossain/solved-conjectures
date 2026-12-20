@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-bermond-thomassen-digons",
- "title": "Lean: Bermond–Thomassen near-minimum-order digon theorem (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-gdn-primitivity",
+ "title": "Lean: GDN primitivity walk theorem (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }
