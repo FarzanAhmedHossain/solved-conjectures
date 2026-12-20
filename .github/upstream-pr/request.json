@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-934-line-diameter",
- "title": "Lean: Erdős 934 limit theorem (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-buys-van-den-heuvel-kang-occupancy",
+ "title": "Lean: Buys–van den Heuvel–Kang Conjecture 12 redux (partial)",
  "body_file": ".github/upstream-pr/body.md"
 }

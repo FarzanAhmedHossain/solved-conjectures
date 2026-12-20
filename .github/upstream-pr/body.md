@@ -1,32 +1,34 @@
 ## Summary
 
-Partial Lean formalization of the [Erdős 934 entry](results/erdos-934-line-diameter/). Its [limit theorem](results/erdos-934-line-diameter/LIMIT.md) is proved for both the unmarked and the marked count.
+Partial Lean formalization of the [Buys–van den Heuvel–Kang entry](results/buys-van-den-heuvel-kang-occupancy/). Its [pointwise theorem](results/buys-van-den-heuvel-kang-occupancy/POINTWISE.md), Conjecture 12 redux, is fully proved.
 
-**Definitions** (Mathlib `SimpleGraph`, `lineGraph`, `edist`, `ediam`):
-- $`m_t(d)`$ is the supremum of the edge counts of finite graphs of maximum degree at most $`d`$ whose line graph has diameter at most $`t`$.
-- $`M_t(d)`$ is the same for marked edge sets with pairwise line-graph distance at most $`t`$.
-- Both sets are proved bounded by $`(2d+1)^t`$, so the suprema are attained and no finiteness input is needed.
+`conjecture12_redux`: let $`G`$ be a finite nonempty `SimpleGraph` with `CliqueFree 3`, of real average degree $`d`$, and let $`0\lt t\le1`$. Let $`W`$ be any function with $`W(u)\ge0`$ and $`W(u)e^{W(u)}=u`$ for $`u\ge0`$. Then:
+- if $`d\ne2`$, $`\mathbb E_t\lvert I\rvert/\lvert V\rvert\ge(W(td)-W(2t))/(d-2)`$;
+- if $`d=2`$, the bound is the continuous value $`te^{-W(2t)}/(1+W(2t))`$.
 
-**Theorems:**
-- `m_div_pow_tendsto_sSup` and `M_div_pow_tendsto_sSup`: for $`t\ge2`$, $`m_t(d)/d^t`$ and $`M_t(d)/d^t`$ converge to $`\sup_{b\ge1}m_t(b)/b^t`$ and the corresponding supremum for $`M_t`$.
-- `h_div_pow_tendsto_sSup`: the same for $`h_t=m_t+1`$.
-- `m_two_div_pow_tendsto_sSup` and `M_two_div_pow_tendsto_sSup`: the case $`t=2`$, with no hypothesis.
+Here $`Z`$ and $`\mathbb E_t\lvert I\rvert`$ are sums over Mathlib’s independent sets. `conjecture12_redux_lambertW` instantiates $`W`$ with a Lambert function built from the intermediate value theorem. `expectedSize_eq_logDeriv` confirms that $`\mathbb E_t\lvert I\rvert=tZ'(t)/Z(t)`$.
 
-The tensor-product construction with walk-parity padding and the liminf/sup argument are proved.
+The proof follows the written argument:
+- the covariance identities;
+- the star decomposition that uses triangle-freeness;
+- Jensen, as a tangent-line bound for a concave function;
+- the variance bound (`variance_bound`);
+- the derivative identity $`t\alpha'=\mathrm{Var}/n`$;
+- the differential inequality, split into a low range and a first-contact comparison.
 
-**External hypothesis.** `DegreeDiameterLower (t - 1)` is the order half of [Cames van Batenburg–Korsky, Theorem 1.1](https://arxiv.org/abs/2608.03965): graphs of maximum degree $`\Delta`$ and diameter $`k`$ with at least $`(1-\varepsilon)\Delta^k`$ vertices exist for all large $`\Delta`$. The written proof cites this theorem for the second factor of its product. `degreeDiameterLower_one` proves it for $`k=1`$, so the case $`t=2`$ is unconditional.
+Mathlib has no Lambert function, so its monotonicity, continuity and derivative are derived from the defining identity.
 
-**Not formalized:** the strict $`3/2`$ saving bound, the marked-edge saving, and the computer-assisted distance-regular results. See [FORMALIZATION.md](results/erdos-934-line-diameter/FORMALIZATION.md).
+**Not formalized:** the elementary limit that gives the asymptotic Conjecture 12 at $`t=1`$, the separate free-energy proof in PROOF.md, and the Python finite checks. The README emoji therefore becomes 🟡, not ✅. See [FORMALIZATION.md](results/buys-van-den-heuvel-kang-occupancy/FORMALIZATION.md).
 
 ## Checks
 
 - `lake build` of the module succeeds under the default lakefile (`-M4500`). The imports are narrow, not `import Mathlib`.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
 - The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh` by appending at the end of each list. `lean_delta.select` picks delta mode, with one new module.
-- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Partial. The entry is a partial-results bullet, not in the ranked README table, so no emoji changes. The CONTENTS bullet, the landing page (which gains a Lean status line), the verification guide and HISTORY are updated.
-- The branch is cut from the current upstream `main` (`0f68c6610`). All local repository validators pass. `check_github_math.py` is left to CI.
+- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Partial. The CONTENTS table cell becomes Partial with a scope link, the README emoji changes from ⬜ to 🟡, and the landing page gains a Lean status line. The verification guide and HISTORY are updated.
+- The branch is cut from the current upstream `main` (`63769c628`). All local repository validators pass. `check_github_math.py` is left to CI.
 - An agent reviewed the formalization adversarially against the written proof and found no faithfulness defect. This is not independent human review.
-- Duplicate check: I checked upstream `main`, every open PR head through #2694 and the `research` branch. None adds a Lean formalization of this result.
+- Duplicate check: I checked upstream `main`, every open PR head through #2699 and the `research` branch. None adds a Lean formalization of this result.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
