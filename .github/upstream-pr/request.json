@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-36-minimum-overlap",
- "title": "Prove the minimum-overlap moment theorem in Lean",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-554-odd-cycle-ratios",
+ "title": "Prove the Erdős 554 odd-cycle Ramsey results in Lean",
  "body_file": ".github/upstream-pr/body.md"
 }
