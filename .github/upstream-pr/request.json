@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-616-local-transversals",
- "title": "Prove the Erdős 616 local transversal bound in Lean",
+ "head": "FarzanAhmedHossain:claude/lean-mauldin-circle-origami",
+ "title": "Prove Mauldin's circle subgroup theorem in Lean",
  "body_file": ".github/upstream-pr/body.md"
 }
