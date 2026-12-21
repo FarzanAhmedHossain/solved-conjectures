@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-klotz-logarithmic-density",
- "title": "Prove Klotz's logarithmic density classification in Lean",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-616-local-transversals",
+ "title": "Prove the Erdős 616 local transversal bound in Lean",
  "body_file": ".github/upstream-pr/body.md"
 }
