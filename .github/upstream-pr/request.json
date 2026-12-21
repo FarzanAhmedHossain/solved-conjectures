@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-gyarfas-sumner-set-defined",
- "title": "Lean: Gyárfás–Sumner for set-defined classes (partial)",
+ "head": "FarzanAhmedHossain:claude/lean-mauldin-circle-origami",
+ "title": "Prove Mauldin's circle subgroup theorem in Lean",
  "body_file": ".github/upstream-pr/body.md"
 }

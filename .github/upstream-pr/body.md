@@ -1,33 +1,30 @@
 ## Summary
 
-Partial Lean formalization of the [Gyárfás–Sumner entry](results/gyarfas-sumner-set-defined/). Its [theorem for arbitrary set-defined classes](results/gyarfas-sumner-set-defined/PROOF.md) is fully proved.
+Lean formalization of the [Mauldin circle subgroup entry](results/mauldin-circle-origami/). The whole theorem in "The question and a quantitative answer" of [PROOF.md](results/mauldin-circle-origami/PROOF.md) is proved with no unproved hypotheses.
 
-`gyarfas_sumner_set_defined`: for every $`d`$ and every finite acyclic `SimpleGraph` $`F`$, there is $`C`$ with the following property. Let $`G`$ be a finite graph and $`f`$ an injective map from its vertices to $`d`$-tuples of labels. Suppose that for distinct $`x,y`$, $`G`$-adjacency holds exactly when a fixed predicate $`P`$ holds of `crossEq (f x) (f y)` $`=\{(i,j):f(x)_i=f(y)_j\}`$. If $`G`$ has no induced copy of $`F`$ and is $`K_{w+1}`$-free, then $`G`$ is $`C\,w^{2^d-1}`$-colourable.
-- `gyarfas_sumner_set_defined_chromaticNumber` states this with `chromaticNumber` and `cliqueNum`.
-- `gyarfas_sumner_set_defined_directed` handles tests that combine both directions of the pattern.
+`exists_circle_subgroup` takes countably many Hausdorff gauges and any $`\omega(r)\to\infty`$ as $`r\downarrow0`$. It gives one subgroup $`G`$ of the unit circle, a countable union of compact sets, such that:
+- every finite power of the field $`\mathbb Q(G)`$ has Hausdorff dimension zero and zero measure for each gauge;
+- every countable cover of $`G`$ by arbitrary sets has a member meeting $`G`$ in a set of lower box dimension one, with $`\omega(r)\,rN(r)\to\infty`$;
+- every countable cover of $`\mathbb Z[G]`$, or of the origami set $`R(G)`$, has a member containing a bounded piece of lower box dimension two, with $`\omega(r)\,r^2N(r)\to\infty`$.
 
-The statement does not need $`d\ge1`$, a symmetric predicate, or labels without repeats, so it is at least as general as the written one. $`C`$ depends only on $`d`$ and $`F`$.
+Three further statements are derived from it:
+- `mauldin_problem_4_8` answers the question as asked.
+- `exists_circle_subgroup_dimH_field_eq_zero` is the short form for the field.
+- `exists_circle_subgroup_dimH_origamiSet_eq_zero` states the conclusion for the ring and the origami set.
 
-The whole argument is formalized:
-- the diagonal-pattern colouring through a maximal disjoint family;
-- the reduction from equality types to tuples with distinct labels;
-- the closure operator and the potential induction;
-- the rich-fibre layering;
-- the tree embedding with forbidden-label sets and reconstruction functions.
+**Definitions.** Hausdorff dimension and gauge measures are Mathlib’s `dimH` and `mkMetric`. `lowerBoxDim` is defined from Mathlib’s `externalCoveringNumber`. `isLeast_covering_number` and `lowerBoxDim_eq_liminf_real` match it to the usual definition on nonempty bounded sets.
 
-The formal count of equality types is $`(2^d)^d`$ rather than $`d^d`$, which changes only the constant.
-
-**Not formalized:** the edge-stable theorem, the line and sphere applications, the comb-or-ladder theorem and the caterpillar supplement. The README emoji therefore becomes 🟡. See [FORMALIZATION.md](results/gyarfas-sumner-set-defined/FORMALIZATION.md).
+**Not formalized:** Section 3 of PROOF.md, which enlarges $`G`$ using published theorems of Yu, Edgar and Miller, and Buhler and coauthors. The theorem that $`R(G)`$ is a ring is also not formalized, and the Lean statement treats it as a set. I marked the entry ✅ because its stated theorem is fully proved. If you would rather count Section 3 towards the status, 🟡 is the alternative. See [FORMALIZATION.md](results/mauldin-circle-origami/FORMALIZATION.md).
 
 ## Checks
 
 - `lake build` of the module succeeds under the default lakefile (`-M4500`). The imports are narrow, not `import Mathlib`.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
-- The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh` by appending at the end of each list. `lean_delta.select` picks delta mode, with one new module.
-- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Partial. The CONTENTS table cell becomes Partial with a scope link and the README emoji changes from ⬜ to 🟡. The landing page, the verification guide and HISTORY are updated.
-- The branch is cut from the current upstream `main` (`63769c628`). All local repository validators pass. `check_github_math.py` is left to CI.
+- The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh` by appending at the end of each list. `lean_delta.select` picks delta mode, with one new module. I did not run the full project audit or the kernel replay locally; they are left to CI.
+- The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Complete. The CONTENTS table cell becomes Complete with a scope link and the README emoji changes from ⬜ to ✅. The landing page, REVIEW.md, the verification guide and HISTORY are updated.
+- The branch is cut from the current upstream `main` (`d39940b4ac`). The local repository validators pass. `check_github_math.py` is left to CI.
 - An agent reviewed the formalization adversarially against the written proof and found no faithfulness defect. This is not independent human review.
-- Duplicate check: I checked upstream `main`, every open PR head through #2699 and the `research` branch. None adds a Lean formalization of this result.
+- Duplicate check: I checked upstream `main`, every PR head from #2669 through #2712 and the `research` branch. None adds a Lean formalization of this result.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
