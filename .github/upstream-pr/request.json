@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-mauldin-circle-origami",
- "title": "Prove Mauldin's circle subgroup theorem in Lean",
+ "head": "FarzanAhmedHossain:claude/lean-klotz-logarithmic-density",
+ "title": "Prove Klotz's logarithmic density classification in Lean",
  "body_file": ".github/upstream-pr/body.md"
 }
