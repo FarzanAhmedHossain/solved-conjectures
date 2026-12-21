@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-conway-99-transport",
- "title": "Prove edge transport in Conway's 99-graph problem in Lean",
+ "head": "FarzanAhmedHossain:claude/lean-erdos-36-minimum-overlap",
+ "title": "Prove the minimum-overlap moment theorem in Lean",
  "body_file": ".github/upstream-pr/body.md"
 }
