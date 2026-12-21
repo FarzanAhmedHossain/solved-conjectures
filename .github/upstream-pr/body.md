@@ -1,23 +1,20 @@
 ## Summary
 
-Complete Lean formalization of the [three logarithmic densities in Klotz’s problem](results/klotz-logarithmic-density/). Both halves of the [theorem](results/klotz-logarithmic-density/proof.md) are proved with no unproved hypotheses.
+Lean formalization of the [Erdős 616 entry](results/erdos-616-local-transversals/). The upper bound of [LINEAR-ERRORS.md](results/erdos-616-local-transversals/LINEAR-ERRORS.md) is proved with its constant $`10^{-8}`$ and no unproved hypotheses.
 
-- `klotz_range`: for every nonempty homogeneous system the finite limit $`c`$ exists, and $`0\le a\le b\le c\lt1`$.
-- `klotz_realization`: every real triple in that range is attained by a system in which each forbidden set is a pair $`\{x,rx\}`$ with $`r\ge2`$. Single free sets attain $`a`$, as a limit, and $`b`$.
-- `klotz_exact_range`: the two combined as an equivalence.
+Let $`r\ge3`$ and let $`\mathcal F`$ be an $`r`$-uniform family in which every nonempty subfamily spanning at most $`3r-3`$ vertices has a common vertex.
+- `lt_of_lt_transversalNumber`: if $`t\ge1`$ and $`\tau(\mathcal F)\gt t`$, then $`r+2\gt(5+10^{-8})t`$.
+- `transversalNumber_le`: $`\tau(\mathcal F)\le\lceil(r+2)/(5+10^{-8})\rceil`$.
 
-**Definitions.** A `HomogeneousSystem` is a nonempty set of nonempty finite sets of positive integers, closed under multiplication by positive integers. The densities $`a`$ and $`b`$ are suprema over all free sets, finite or infinite, with real cutoffs. `isGreatest_maxWeight` shows that the finite optimum is an attained maximum.
+The vertex type and the family may both be infinite. The transversal number is the least cardinality of a set meeting every edge, valued in `ℕ∞`.
 
-**Differences from the written proof.** The theorem is the same, but some steps are proved differently:
-- The $`o(\log x)`$ bound for primitive sets multiplies by random primes instead of using Sperner’s theorem.
-- The set of permanently forbidden ratios counts distinct prime divisors.
-- The divisor-closed family uses weights $`2^{-p}`$.
+The formalized argument covers the reduction to a finite family, the minimum-pair normalization, the comparison of rows, the starting triangle, the completion of splits, the [split lemma](results/erdos-616-local-transversals/SPLIT-SYMMETRY.md) and the final four-edge contradiction.
 
-The module imports `Conjectures.KlotzLinearEquation`, already on `main`, for its smooth-number lemmas and Mertens-type bound. See [FORMALIZATION.md](results/klotz-logarithmic-density/FORMALIZATION.md).
+**Not formalized:** the finite three-row lemma used only for the older constant $`10^{-28}`$, and the known $`3/16`$ lower construction. The optimal coefficient is still open. The status is Complete for the stated partial theorem, as in other partial entries. See [FORMALIZATION.md](results/erdos-616-local-transversals/FORMALIZATION.md).
 
 ## Checks
 
-- `lake build` of the module succeeds under the default lakefile (`-M4500`). The imports are narrow, not `import Mathlib`.
+- `lake build` of the module succeeds under the default lakefile (`-M4500`). The imports are narrow, not `import Mathlib`. It takes about 90 s and peaks near 3.8 GB. One theorem, `Setup.false`, raises `maxHeartbeats` to 2000000.
 - Every audited theorem depends only on `[propext, Classical.choice, Quot.sound]`. There is no `sorry`, `native_decide` or custom axiom.
 - The module is registered in `lean/Conjectures.lean`, `lean/ProofAudit.lean` and `scripts/verify_lean.sh` by appending at the end of each list. `lean_delta.select` picks delta mode, with one new module. I did not run the full project audit or the kernel replay locally; they are left to CI.
 - The status row moved from `docs/lean-status-written.md` to `docs/lean-status.md` as Complete. The entry is a partial-results bullet, not in the ranked README table, so no emoji changes. The CONTENTS bullet, the result pages, the verification guide and HISTORY are updated.
