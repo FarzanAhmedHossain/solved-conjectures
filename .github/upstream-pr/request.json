@@ -1,5 +1,5 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-616-local-transversals",
- "title": "Prove the Erdős 616 local transversal bound in Lean",
+ "head": "FarzanAhmedHossain:claude/lean-conway-99-transport",
+ "title": "Prove edge transport in Conway's 99-graph problem in Lean",
  "body_file": ".github/upstream-pr/body.md"
 }
