@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-kovalev-hardy-duality-full",
-      "title": "Complete the Lean disproof of Kovalev's Hardy-norm duality conjecture",
-      "body_file": ".github/upstream-pr/lean-kovalev-hardy-duality-full.md"
+      "head": "FarzanAhmedHossain:claude/lean-dukes-revstack-all-orders",
+      "title": "Prove Dukes's revstack interlacing conjecture for every order in Lean",
+      "body_file": ".github/upstream-pr/lean-dukes-revstack-all-orders.md"
     }
   ]
 }
