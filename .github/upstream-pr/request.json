@@ -1,9 +1,14 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-bell-skandera-full",
-      "title": "Prove the Bell–Skandera conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-bell-skandera-full.md"
+      "head": "FarzanAhmedHossain:claude/lean-bapat-gurvits-stability",
+      "title": "Prove the dimension-free Bapat–Gurvits stability bound in Lean",
+      "body_file": ".github/upstream-pr/lean-bapat-gurvits-stability.md"
+    },
+    {
+      "head": "FarzanAhmedHossain:claude/lean-triangular-dn-quadruples",
+      "title": "Prove the triangular D(n)-quadruple conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-triangular-dn-quadruples.md"
     }
   ]
 }
