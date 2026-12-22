@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-1188-martins-upper-bound",
-      "title": "Prove both limits for minimal covering systems in Lean without a hypothesis",
-      "body_file": ".github/upstream-pr/lean-erdos-1188-martins-upper-bound.md"
+      "head": "FarzanAhmedHossain:claude/lean-abreu-brondani-equality-case",
+      "title": "Prove the equality case of the adjacency Nordhaus–Gaddum bound in Lean",
+      "body_file": ".github/upstream-pr/lean-abreu-brondani-equality-case.md"
     }
   ]
 }
