@@ -1,19 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-afkk-sampling-conjectures",
-      "title": "Disprove Conjectures 2.8 and 5.1 of Alon, Friedgut, Kalai and Kindler in Lean",
-      "body_file": ".github/upstream-pr/lean-afkk-sampling-conjectures.md"
-    },
-    {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-676-concentration",
-      "title": "Prove the concentration estimate for Erdős's square-modulus question in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-676-concentration.md"
-    },
-    {
-      "head": "FarzanAhmedHossain:claude/lean-hornak-wozniak-full",
-      "title": "Prove the Horňák–Woźniak conjectures in Lean",
-      "body_file": ".github/upstream-pr/lean-hornak-wozniak-full.md"
+      "head": "FarzanAhmedHossain:claude/lean-weetman-local-finiteness",
+      "title": "Prove Weetman's finiteness conjecture in Lean for one local common neighbor",
+      "body_file": ".github/upstream-pr/lean-weetman-local-finiteness.md"
     }
   ]
 }
