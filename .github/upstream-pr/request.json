@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-jeffries-hypertournaments-polynomial",
-      "title": "Prove the polynomial face bound for Jeffries's hypertournament dice in Lean",
-      "body_file": ".github/upstream-pr/lean-jeffries-hypertournaments-polynomial.md"
+      "head": "FarzanAhmedHossain:claude/lean-betermin-universal-cold-spots",
+      "title": "Prove Bétermin's FCC/BCC cold-spot theorem in Lean",
+      "body_file": ".github/upstream-pr/lean-betermin-universal-cold-spots.md"
     }
   ]
 }
