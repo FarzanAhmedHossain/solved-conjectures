@@ -1,9 +1,31 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-turan-augmented-pentagon-density",
-      "title": "Prove both density bounds for the augmented pentagon problem in Lean",
-      "body_file": ".github/upstream-pr/lean-turan-augmented-pentagon-density.md"
+      "head": "FarzanAhmedHossain:claude/lean-binary-sidon-cyclic-codes",
+      "title": "Prove the cyclic code consequences for binary Sidon spaces in Lean",
+      "body_file": ".github/upstream-pr/lean-binary-sidon-cyclic-codes.md"
+    }
+  ],
+  "relink": [
+    {
+      "number": 2762,
+      "sha": "883f7cc10578436068d020e17fc0f04478115fc5"
+    },
+    {
+      "number": 2763,
+      "sha": "f616738b593663bc72a5df527997ab5ac5374fc1"
+    },
+    {
+      "number": 2764,
+      "sha": "956913fcc704d82902b2574bb280f70743b643bb"
+    },
+    {
+      "number": 2767,
+      "sha": "aa8251e6070c385403d669674be14430d666ef68"
+    },
+    {
+      "number": 2768,
+      "sha": "d2f3068195c6c5f58b4197a619e16fd4af1434f0"
     }
   ]
 }

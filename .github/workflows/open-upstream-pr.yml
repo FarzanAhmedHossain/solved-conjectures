@@ -36,4 +36,18 @@ jobs:
               -F maintainer_can_modify=true -F body=@"$BODY" --jq .html_url) || { echo "Failed: $HEAD_REF"; failed=1; continue; }
             echo "Opened: $url" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+          # Correct repository-relative links in the descriptions of our own open pull requests.
+          # GitHub does not resolve them there. Nothing else in a description changes.
+          m=$(jq '.relink // [] | length' "$req")
+          L=https://github.com/$UPSTREAM
+          for ((i = 0; i < m; i++)); do
+            NUM=$(jq -r ".relink[$i].number" "$req"); SHA=$(jq -r ".relink[$i].sha" "$req")
+            [[ "$NUM" =~ ^[0-9]+$ && "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Bad relink entry $i"; failed=1; continue; }
+            gh api "repos/$UPSTREAM/pulls/$NUM" > pr.json || { failed=1; continue; }
+            [ "$(jq -r '.user.login + " " + .state' pr.json)" = "FarzanAhmedHossain open" ] || { echo "Skipped $NUM: not an open pull request of ours"; continue; }
+            jq -rj .body pr.json > old.md
+            sed -E "s#\]\((results|lean|docs|integrations|scripts)/([^)]*)/\)#](${L}/tree/${SHA}/\1/\2)#g; s#\]\((results|lean|docs|integrations|scripts)/([^)]*)\)#](${L}/blob/${SHA}/\1/\2)#g" old.md > new.md
+            if cmp -s old.md new.md; then echo "No relative links: $NUM" | tee -a "$GITHUB_STEP_SUMMARY"; continue; fi
+            gh api -X PATCH "repos/$UPSTREAM/pulls/$NUM" -F body=@new.md --jq '"Links corrected: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
+          done
           exit "$failed"
