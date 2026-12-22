@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-arista-rivero-uniqueness",
-      "title": "Prove Arista–Rivero's uniqueness conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-arista-rivero-uniqueness.md"
+      "head": "FarzanAhmedHossain:claude/lean-bell-skandera-full",
+      "title": "Prove the Bell–Skandera conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-bell-skandera-full.md"
     }
   ]
 }
