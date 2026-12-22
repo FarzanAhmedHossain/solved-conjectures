@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-sagan-swanson-normality",
-      "title": "Prove the Sagan–Swanson normality conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-sagan-swanson-normality.md"
+      "head": "FarzanAhmedHossain:claude/lean-mccrea-single-crossover",
+      "title": "Prove McCrea’s single-crossover conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-mccrea-single-crossover.md"
     }
   ]
 }
