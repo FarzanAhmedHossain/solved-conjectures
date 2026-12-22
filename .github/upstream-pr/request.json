@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-buys-occupancy-asymptotic",
-      "title": "Prove Conjecture 12 of Buys, van den Heuvel and Kang in Lean",
-      "body_file": ".github/upstream-pr/lean-buys-occupancy-asymptotic.md"
+      "head": "FarzanAhmedHossain:claude/lean-turan-augmented-pentagon-density",
+      "title": "Prove both density bounds for the augmented pentagon problem in Lean",
+      "body_file": ".github/upstream-pr/lean-turan-augmented-pentagon-density.md"
     }
   ]
 }
