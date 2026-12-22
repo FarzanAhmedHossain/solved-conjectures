@@ -1,19 +1,19 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-extraspecial-davenport",
-      "title": "Prove the disproof of Volkmann's small Davenport formula in Lean",
-      "body_file": ".github/upstream-pr/lean-extraspecial-davenport.md"
+      "head": "FarzanAhmedHossain:claude/lean-ferroni-higashitani-edge-polytopes",
+      "title": "Prove the edge-polytope Ehrhart counterexamples in Lean",
+      "body_file": ".github/upstream-pr/lean-ferroni-higashitani-edge-polytopes.md"
     },
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-404-factorial-sums",
-      "title": "Prove the fixed-start theorem for Erdős 404 in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-404-factorial-sums.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-187-cohen",
+      "title": "Prove the coloring for Cohen's logarithmic question in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-187-cohen.md"
     },
     {
-      "head": "FarzanAhmedHossain:claude/lean-trifference-fourth-moment",
-      "title": "Prove the weighted fourth moment for trifferent codes in Lean",
-      "body_file": ".github/upstream-pr/lean-trifference-fourth-moment.md"
+      "head": "FarzanAhmedHossain:claude/lean-yan-peng-disjoint-unions",
+      "title": "Prove Yan–Peng's disjoint-union conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-yan-peng-disjoint-unions.md"
     }
   ]
 }
