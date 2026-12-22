@@ -1,14 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-le-qiu-exact-order-ratio",
-      "title": "Prove the exact Lê–Qiu order ratio in Lean without assuming Kneser's theorem",
-      "body_file": ".github/upstream-pr/lean-le-qiu-exact-order-ratio.md"
-    },
-    {
-      "head": "FarzanAhmedHossain:claude/lean-cosimple-zonotope-family",
-      "title": "Prove the cosimple zonotope theorem for every generator excess in Lean",
-      "body_file": ".github/upstream-pr/lean-cosimple-zonotope-family.md"
+      "head": "FarzanAhmedHossain:claude/lean-kovalev-hardy-duality-full",
+      "title": "Complete the Lean disproof of Kovalev's Hardy-norm duality conjecture",
+      "body_file": ".github/upstream-pr/lean-kovalev-hardy-duality-full.md"
     }
   ]
 }
