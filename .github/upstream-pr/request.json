@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-galvin-hajnal-four-configuration",
-      "title": "Prove the CH witness for Erdős–Galvin–Hajnal’s Problem 9/C in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-galvin-hajnal-four-configuration.md"
+      "head": "FarzanAhmedHossain:claude/lean-sagan-swanson-normality",
+      "title": "Prove the Sagan–Swanson normality conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-sagan-swanson-normality.md"
     }
   ]
 }
