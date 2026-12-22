@@ -1,0 +1,38 @@
+name: Check formulas against GitHub's renderer
+# Helper for the fork only: runs the project's check_github_math.py logic on the
+# Markdown files in .github/math-check/files, before they are submitted upstream.
+on:
+  push:
+    branches: [claude/upstream-pr-helper]
+    paths: ['.github/math-check/**']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: 1337isnot1337/solved-conjectures
+          path: upstream
+          sparse-checkout: scripts
+      - run: |
+          curl -fsSL --retry 5 -o p.tgz https://github.com/jgm/pandoc/releases/download/3.1.3/pandoc-3.1.3-linux-amd64.tar.gz
+          echo "74bc434908e4d858b3edbfd6271d2e9e499477837e5df1d630df4e62f113803d  p.tgz" | sha256sum -c -
+          sudo tar -xzf p.tgz -C /usr/local --strip-components=1
+          python3 -m venv v && v/bin/pip -q install markdown-it-py==4.2.0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > run.py <<'P'
+          import sys, pathlib
+          sys.path.insert(0, 'upstream/scripts')
+          from check_github_math import check_document
+          bad = 0
+          for f in sorted(pathlib.Path('.github/math-check/files').glob('*.md')):
+              e = check_document(f.read_text(encoding='utf-8'))
+              print('RESULT', f.name, 'FAIL ' + e if e else 'ok'); bad |= bool(e)
+          sys.exit(bad)
+          P
+          v/bin/python run.py
