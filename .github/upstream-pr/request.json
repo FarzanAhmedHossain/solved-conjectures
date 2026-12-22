@@ -1,19 +1,19 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-simon-tricomi-wronskian",
-      "title": "Prove Simon's Tricomi determinant conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-simon-tricomi-wronskian.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-301-density",
+      "title": "Prove the Erdős 301 density theorem in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-301-density.md"
     },
     {
-      "head": "FarzanAhmedHossain:claude/lean-turan-growing-facets",
-      "title": "Prove the growing-facets Turán density theorem in Lean",
-      "body_file": ".github/upstream-pr/lean-turan-growing-facets.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-357-greedy-sequence",
+      "title": "Prove the greedy-sequence theorem for Erdős 357 in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-357-greedy-sequence.md"
     },
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-1192-quadratic-energy",
-      "title": "Prove the Erdős 1192 polynomial graph theorem in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-1192-quadratic-energy.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-761-orientations",
+      "title": "Prove two orientation bounds for Erdős 761 in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-761-orientations.md"
     }
   ]
 }
