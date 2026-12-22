@@ -1,9 +1,14 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-betermin-universal-cold-spots",
-      "title": "Prove Bétermin's FCC/BCC cold-spot theorem in Lean",
-      "body_file": ".github/upstream-pr/lean-betermin-universal-cold-spots.md"
+      "head": "FarzanAhmedHossain:claude/lean-le-qiu-exact-order-ratio",
+      "title": "Prove the exact Lê–Qiu order ratio in Lean without assuming Kneser's theorem",
+      "body_file": ".github/upstream-pr/lean-le-qiu-exact-order-ratio.md"
+    },
+    {
+      "head": "FarzanAhmedHossain:claude/lean-cosimple-zonotope-family",
+      "title": "Prove the cosimple zonotope theorem for every generator excess in Lean",
+      "body_file": ".github/upstream-pr/lean-cosimple-zonotope-family.md"
     }
   ]
 }
