@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-weetman-local-finiteness",
-      "title": "Prove Weetman's finiteness conjecture in Lean for one local common neighbor",
-      "body_file": ".github/upstream-pr/lean-weetman-local-finiteness.md"
+      "head": "FarzanAhmedHossain:claude/lean-arista-rivero-uniqueness",
+      "title": "Prove Arista–Rivero's uniqueness conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-arista-rivero-uniqueness.md"
     }
   ]
 }
