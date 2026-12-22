@@ -1,19 +1,19 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-301-density",
-      "title": "Prove the Erdős 301 density theorem in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-301-density.md"
+      "head": "FarzanAhmedHossain:claude/lean-extraspecial-davenport",
+      "title": "Prove the disproof of Volkmann's small Davenport formula in Lean",
+      "body_file": ".github/upstream-pr/lean-extraspecial-davenport.md"
     },
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-357-greedy-sequence",
-      "title": "Prove the greedy-sequence theorem for Erdős 357 in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-357-greedy-sequence.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-404-factorial-sums",
+      "title": "Prove the fixed-start theorem for Erdős 404 in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-404-factorial-sums.md"
     },
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-761-orientations",
-      "title": "Prove two orientation bounds for Erdős 761 in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-761-orientations.md"
+      "head": "FarzanAhmedHossain:claude/lean-trifference-fourth-moment",
+      "title": "Prove the weighted fourth moment for trifferent codes in Lean",
+      "body_file": ".github/upstream-pr/lean-trifference-fourth-moment.md"
     }
   ]
 }
