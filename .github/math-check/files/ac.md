@@ -427,7 +427,7 @@ These entries have later solutions, pending claims or earlier work that affects 
 
 | Result | Scope | Lean status | Evidence |
 | --- | --- | --- | --- |
-| [Weetman’s finiteness conjecture](results/weetman-locally-strongly-regular/) | Every connected graph with strongly regular links of fixed parameters is finite. The proof treats local nonadjacent pairs with exactly one common neighbor, completing the earlier results of Weetman and Chen. | Partial | [Proof](results/weetman-locally-strongly-regular/PROOF.md) · [Sources and self-audit](results/weetman-locally-strongly-regular/REVIEW.md) · [Exact algebra check](results/weetman-locally-strongly-regular/check.py) · [Lean scope](results/weetman-locally-strongly-regular/FORMALIZATION.md) |
+| [Weetman’s finiteness conjecture](results/weetman-locally-strongly-regular/) | Every connected graph with strongly regular links of fixed parameters is finite. The proof treats local nonadjacent pairs with exactly one common neighbor, completing the earlier results of Weetman and Chen. | ⬜ Not formalized | [Proof](results/weetman-locally-strongly-regular/PROOF.md) · [Sources and self-audit](results/weetman-locally-strongly-regular/REVIEW.md) · [Exact algebra check](results/weetman-locally-strongly-regular/check.py) |
 
 ## Small Davenport constants of extraspecial groups
 
@@ -839,7 +839,7 @@ Earlier sources established the exceptional orders. These companion theorems are
 
 | Problem | Result | Formalization | Evidence |
 | --- | --- | --- | --- |
-| [Arista–Rivero's uniqueness conjecture](results/arista-rivero-uniqueness/) | The density equation alone identifies the law of the exponential functional. The probability measure version includes atoms and gives a uniform Laplace transform error bound. | Not formalized | [Proof](results/arista-rivero-uniqueness/proof.md) · [Sources and checks](results/arista-rivero-uniqueness/audit.md) |
+| [Arista–Rivero's uniqueness conjecture](results/arista-rivero-uniqueness/) | The density equation alone identifies the law of the exponential functional. The probability measure version includes atoms and gives a uniform Laplace transform error bound. | Complete | [Proof](results/arista-rivero-uniqueness/proof.md) · [Sources and checks](results/arista-rivero-uniqueness/audit.md) · [Lean scope](results/arista-rivero-uniqueness/FORMALIZATION.md) |
 
 ## Matching excess and plane-partition polynomials
 

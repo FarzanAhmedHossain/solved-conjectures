@@ -717,7 +717,7 @@ Run `python3 -I -B results/chromatic-turan-second-layer/verify.py` to check the 
 
 ## Weetman’s finiteness conjecture
 
-The Lean module [`WeetmanLocalFinite.lean`](../lean/Conjectures/WeetmanLocalFinite.lean) and its submodules prove the case $`\mu=1`$ and two ranges with $`\mu\ge2`$. See the [formalization scope](../results/weetman-locally-strongly-regular/FORMALIZATION.md). Run `python3 results/weetman-locally-strongly-regular/check.py` from the repository root. The check uses rational arithmetic for the neighborhood estimates and an alternative polynomial calculation for the final contradiction. The [written proof](../results/weetman-locally-strongly-regular/PROOF.md) supplies the counting and spectral arguments. The [self-audit](../results/weetman-locally-strongly-regular/REVIEW.md) gives the sources and the exact limits of the check.
+Run `python3 results/weetman-locally-strongly-regular/check.py` from the repository root. The check uses rational arithmetic for the neighborhood estimates and an alternative polynomial calculation for the final contradiction. The [written proof](../results/weetman-locally-strongly-regular/PROOF.md) supplies the counting and spectral arguments. The [self-audit](../results/weetman-locally-strongly-regular/REVIEW.md) gives the sources and the exact limits of the check.
 
 ## Van Doorn–Liu–Tang’s eventual uniqueness question
 
@@ -2825,7 +2825,7 @@ The [local receipt](https://github.com/1337isnot1337/solved-conjectures/blob/7ab
 
 ## Arista–Rivero's uniqueness conjecture
 
-The [proof](../results/arista-rivero-uniqueness/proof.md) is analytic. To check the normalization, change variables in the renewal equation and integrate against an exponential density. The same factor from the Jacobian must occur in the conditional integral and the exponent of the survival weight. The [self-check](../results/arista-rivero-uniqueness/audit.md) covers infinite means and a deterministic process with a point-mass law.
+The Lean module [`AristaRiveroUniqueness.lean`](../lean/Conjectures/AristaRiveroUniqueness.lean) proves the uniqueness theorem and the stability estimate. See the [formalization scope](../results/arista-rivero-uniqueness/FORMALIZATION.md). The [proof](../results/arista-rivero-uniqueness/proof.md) is analytic. To check the normalization, change variables in the renewal equation and integrate against an exponential density. The same factor from the Jacobian must occur in the conditional integral and the exponent of the survival weight. The [self-check](../results/arista-rivero-uniqueness/audit.md) covers infinite means and a deterministic process with a point-mass law.
 
 ## Feldheim–Feldheim’s weighted tail conjecture
 
