@@ -1,14 +1,19 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-strictly-convex-coloring",
-      "title": "Prove the strictly convex coloring counterexample in Lean",
-      "body_file": ".github/upstream-pr/lean-strictly-convex-coloring.md"
+      "head": "FarzanAhmedHossain:claude/lean-kovalev-lipschitz-clustering",
+      "title": "Prove the linear Lipschitz clustering theorem in Lean",
+      "body_file": ".github/upstream-pr/lean-kovalev-lipschitz-clustering.md"
     },
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-158-two-representations",
-      "title": "Prove the two-representation construction for Erdős 158 in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-158-two-representations.md"
+      "head": "FarzanAhmedHossain:claude/lean-sagan-wilson-plactic",
+      "title": "Prove Sagan–Wilson’s plactic centralizer conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-sagan-wilson-plactic.md"
+    },
+    {
+      "head": "FarzanAhmedHossain:claude/lean-erdos-120-similarity",
+      "title": "Prove the two-summand similarity theorem in Lean (Erdős 120)",
+      "body_file": ".github/upstream-pr/lean-erdos-120-similarity.md"
     }
   ]
 }
