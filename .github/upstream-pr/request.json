@@ -1,9 +1,19 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-dukes-revstack-all-orders",
-      "title": "Prove Dukes's revstack interlacing conjecture for every order in Lean",
-      "body_file": ".github/upstream-pr/lean-dukes-revstack-all-orders.md"
+      "head": "FarzanAhmedHossain:claude/lean-sagan-wilson-mode-limit",
+      "title": "Prove the limiting mode of Sagan–Wilson's plactic coefficients in Lean",
+      "body_file": ".github/upstream-pr/lean-sagan-wilson-mode-limit.md"
+    },
+    {
+      "head": "FarzanAhmedHossain:claude/lean-ferreira-simon-diagonal-pollard",
+      "title": "Prove Ferreira–Simon's diagonal Mittag-Leffler conjecture in Lean without a hypothesis",
+      "body_file": ".github/upstream-pr/lean-ferreira-simon-diagonal-pollard.md"
+    },
+    {
+      "head": "FarzanAhmedHossain:claude/lean-ferreira-simon-beta-prime",
+      "title": "Prove Ferreira–Simon's beta-prime convolution conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-ferreira-simon-beta-prime.md"
     }
   ]
 }
