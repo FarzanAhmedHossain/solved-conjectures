@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-mccrea-single-crossover",
-      "title": "Prove McCrea’s single-crossover conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-mccrea-single-crossover.md"
+      "head": "FarzanAhmedHossain:claude/lean-buys-occupancy-asymptotic",
+      "title": "Prove Conjecture 12 of Buys, van den Heuvel and Kang in Lean",
+      "body_file": ".github/upstream-pr/lean-buys-occupancy-asymptotic.md"
     }
   ]
 }
