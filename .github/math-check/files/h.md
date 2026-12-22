@@ -1,8 +1,8 @@
 # History
 
-## 22 December 2026 — Lean proof of Weetman’s finiteness conjecture for one local common neighbor
+## 22 December 2026 — Lean proof of the Bell–Skandera conjecture
 
-New Lean modules prove that a connected [locally strongly regular graph](results/weetman-locally-strongly-regular/FORMALIZATION.md) with local parameter $`\mu=1`$ is finite, for every $`\lambda`$ and with no assumed theorem. This includes the case $`\lambda\gt0`$ of the written proof. For $`\mu\ge2`$ they prove finiteness when $`\lambda\le\mu`$ or $`\lambda^2\le k`$, and under a condition on the local eigenvalues. The remaining parameters with $`\mu\ge2`$, settled in Chen’s paper, are not formalized, so the entry’s Lean status is partial. The modules use only the standard axioms.
+New Lean modules prove the [Bell–Skandera conjecture](results/bell-skandera/FORMALIZATION.md) in every degree with no assumed theorem. If a polynomial has natural number coefficients, constant term one and only real zeros, its coefficients count the faces of a finite simplicial complex. The sufficiency half of the Kruskal–Katona theorem, Newton’s inequalities, a trace bound of Smyth’s type and bounds in the style of Shing and Xie are proved in the form needed. A finite check of cells replaces the interpolation. The modules use only the standard axioms.
 
 ## 22 December 2026 — Lean proof of the seven-cycle density curve and exact odd-cycle thresholds
 
