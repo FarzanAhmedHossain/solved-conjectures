@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-reciprocal-growth-divisor-bound",
-      "title": "Prove the divisor estimate behind the reciprocal growth theorem in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-reciprocal-growth-divisor-bound.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-1188-martins-upper-bound",
+      "title": "Prove both limits for minimal covering systems in Lean without a hypothesis",
+      "body_file": ".github/upstream-pr/lean-erdos-1188-martins-upper-bound.md"
     }
   ]
 }
