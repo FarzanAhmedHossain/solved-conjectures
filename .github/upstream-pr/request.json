@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-abreu-brondani-equality-case",
-      "title": "Prove the equality case of the adjacency Nordhaus–Gaddum bound in Lean",
-      "body_file": ".github/upstream-pr/lean-abreu-brondani-equality-case.md"
+      "head": "FarzanAhmedHossain:claude/lean-jeffries-hypertournaments-polynomial",
+      "title": "Prove the polynomial face bound for Jeffries's hypertournament dice in Lean",
+      "body_file": ".github/upstream-pr/lean-jeffries-hypertournaments-polynomial.md"
     }
   ]
 }
