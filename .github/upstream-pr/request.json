@@ -1,14 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-circular-index-minus-edge-full",
-      "title": "Prove Mazák–Zrubák's conjecture on complete graphs minus an edge in Lean",
-      "body_file": ".github/upstream-pr/lean-circular-index-minus-edge-full.md"
-    },
-    {
-      "head": "FarzanAhmedHossain:claude/lean-curgus-mascioni-attainment",
-      "title": "Prove attainment for Ćurgus–Mascioni's root-matching distance in Lean",
-      "body_file": ".github/upstream-pr/lean-curgus-mascioni-attainment.md"
+      "head": "FarzanAhmedHossain:claude/lean-alexandersson-graphical-dist-full",
+      "title": "Prove the counterexamples to Alexandersson's graphical dist conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-alexandersson-graphical-dist-full.md"
     }
   ]
 }
