@@ -1,14 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-chae-lee-threefold-sumsets",
-      "title": "Disprove Chae–Lee's dense sumset conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-chae-lee-threefold-sumsets.md"
-    },
-    {
-      "head": "FarzanAhmedHossain:claude/lean-pereira-plosker-trumping",
-      "title": "Prove the countable trumping criterion and boundary counterexamples in Lean",
-      "body_file": ".github/upstream-pr/lean-pereira-plosker-trumping.md"
+      "head": "FarzanAhmedHossain:claude/lean-holroyd-talbot",
+      "title": "Prove the strict star theorem for double partitions in Lean",
+      "body_file": ".github/upstream-pr/lean-holroyd-talbot.md"
     }
   ]
 }
