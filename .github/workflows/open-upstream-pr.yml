@@ -1,6 +1,6 @@
 name: Open upstream pull request
-# Helper for the fork only: opens (or reports) the upstream pull request
-# described in .github/upstream-pr/request.json, using the ALL_PAT secret. Never merges and never pushes upstream.
+# Helper for the fork only: opens (or reports) the upstream pull requests
+# listed in .github/upstream-pr/request.json, using the ALL_PAT secret. Never merges and never pushes upstream.
 on:
   push:
     branches: [claude/upstream-pr-helper]
@@ -21,13 +21,19 @@ jobs:
           set -euo pipefail
           test -n "$GH_TOKEN" || { echo "ALL_PAT secret is not available"; exit 1; }
           req=.github/upstream-pr/request.json
-          HEAD_REF=$(jq -r .head "$req"); TITLE=$(jq -r .title "$req"); BODY=$(jq -r .body_file "$req")
-          test -f "$BODY"
-          existing=$(gh api "repos/$UPSTREAM/pulls?state=open&head=$HEAD_REF" --jq '.[0].html_url // empty')
-          if [ -n "$existing" ]; then
-            echo "Already open: $existing" | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          url=$(gh api "repos/$UPSTREAM/pulls" -f title="$TITLE" -f head="$HEAD_REF" -f base=main \
-            -F maintainer_can_modify=true -F body=@"$BODY" --jq .html_url)
-          echo "Opened: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+          # One run opens every pull request listed under "requests".
+          n=$(jq '.requests | length' "$req"); failed=0
+          for ((i = 0; i < n; i++)); do
+            HEAD_REF=$(jq -r ".requests[$i].head" "$req"); TITLE=$(jq -r ".requests[$i].title" "$req")
+            BODY=$(jq -r ".requests[$i].body_file" "$req")
+            test -s "$BODY" || { echo "Missing body: $BODY"; failed=1; continue; }
+            existing=$(gh api "repos/$UPSTREAM/pulls?state=open&head=$HEAD_REF" --jq '.[0].html_url // empty') || { failed=1; continue; }
+            if [ -n "$existing" ]; then
+              echo "Already open: $existing" | tee -a "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            url=$(gh api "repos/$UPSTREAM/pulls" -f title="$TITLE" -f head="$HEAD_REF" -f base=main \
+              -F maintainer_can_modify=true -F body=@"$BODY" --jq .html_url) || { echo "Failed: $HEAD_REF"; failed=1; continue; }
+            echo "Opened: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          exit "$failed"

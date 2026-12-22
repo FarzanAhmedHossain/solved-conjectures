@@ -1,5 +1,19 @@
 {
- "head": "FarzanAhmedHossain:claude/lean-erdos-554-odd-cycle-ratios",
- "title": "Prove the Erdős 554 odd-cycle Ramsey results in Lean",
- "body_file": ".github/upstream-pr/body.md"
+  "requests": [
+    {
+      "head": "FarzanAhmedHossain:claude/lean-simon-tricomi-wronskian",
+      "title": "Prove Simon's Tricomi determinant conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-simon-tricomi-wronskian.md"
+    },
+    {
+      "head": "FarzanAhmedHossain:claude/lean-turan-growing-facets",
+      "title": "Prove the growing-facets Turán density theorem in Lean",
+      "body_file": ".github/upstream-pr/lean-turan-growing-facets.md"
+    },
+    {
+      "head": "FarzanAhmedHossain:claude/lean-erdos-1192-quadratic-energy",
+      "title": "Prove the Erdős 1192 polynomial graph theorem in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-1192-quadratic-energy.md"
+    }
+  ]
 }
