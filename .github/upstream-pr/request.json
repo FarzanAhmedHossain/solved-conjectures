@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-holroyd-talbot",
-      "title": "Prove the strict star theorem for double partitions in Lean",
-      "body_file": ".github/upstream-pr/lean-holroyd-talbot.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-1194-perfect-differences",
+      "title": "Prove the power saving for perfect difference sets in Lean (Erdős 1194)",
+      "body_file": ".github/upstream-pr/lean-erdos-1194-perfect-differences.md"
     }
   ]
 }
