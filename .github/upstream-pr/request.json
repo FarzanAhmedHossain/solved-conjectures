@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-jeffries-dice-ties-recurrence",
-      "title": "Prove the recurrence theorem for dice ties in Lean",
-      "body_file": ".github/upstream-pr/lean-jeffries-dice-ties-recurrence.md"
+      "head": "FarzanAhmedHossain:claude/lean-grekos-typical-order-lower-bound",
+      "title": "Prove the lower bound for Grekos's typical order problem in Lean",
+      "body_file": ".github/upstream-pr/lean-grekos-typical-order-lower-bound.md"
     }
   ]
 }
