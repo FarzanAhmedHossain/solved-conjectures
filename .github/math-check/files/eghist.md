@@ -1,8 +1,8 @@
 # History
 
-## 23 December 2026 — Lean proofs of two lift theorems for the Erdős–Hajnal conjecture
+## 23 December 2026 — Lean proof of the partial theorem on Erdős–Graham 349
 
-New Lean modules prove the [relaxed and ordinary lift theorems](results/erdos-hajnal-lifts/FORMALIZATION.md) used in the purity reduction for the Erdős–Hajnal conjecture, with only the standard axioms and no assumed theorem. The equivalence of purity with the polynomial bound is not formalized, so the entry’s Lean status is partial.
+New Lean modules prove the [partial theorem](results/erdos-349-geometric-completeness/FORMALIZATION.md) on completeness of geometric floor sequences below the plastic constant, with only the standard axioms and no assumed theorem. Erdős–Graham 349 remains open.
 
 ## 23 December 2026 — Lean proof of the lower bound for Grekos’s typical order problem
 
