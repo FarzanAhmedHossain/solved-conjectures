@@ -104,8 +104,8 @@ Ranks reflect mathematical significance, breadth and consequences. Every result 
 | **111.** [Ferroni–Pagaria–Vecchi’s type B real-rootedness conjecture](results/ferroni-pagaria-vecchi-type-b/) | ✅ | **258.** [Csordas–Vishnyakova conjecture](results/csordas-vishnyakova/) | ✅ |
 | **112.** [Chen–Khare–Sahi’s Jack semiring conjecture](results/chen-khare-sahi-jack/) | ✅ | **259.** [Novelli–Thibon's corrected monomial-product conjecture](results/novelli-thibon/) | 🟡 |
 | **113.** [Dospolova–Germanskov–Zaporozhets's conjecture](results/dospolova-germanskov-zaporozhets/) | 🟡 | **260.** [Cardon–Forgács–Piotrowski–Sorensen–White conjecture](results/cardon-zero-sector/) | ✅ |
-| **114.** [Eriksson’s dimension-free Bapat–Gurvits stability question](results/bapat-gurvits-stability/) | ⬜ | **261.** [Sagan–Swanson conjecture](results/sagan-swanson-normality/) | ✅ |
-| **115.** [Rivero's tail-equivalence conjecture](results/rivero-tail-equivalence/) | ✅ | **262.** [Bernardi–Morales's delta-process conjecture](results/bernardi-morales-delta/) | ✅ |
+| **114.** [Eriksson’s dimension-free Bapat–Gurvits stability question](results/bapat-gurvits-stability/) | ✅ | **261.** [Sagan–Swanson conjecture](results/sagan-swanson-normality/) | ✅ |
+| **115.** [Rivero's tail-equivalence conjecture](results/rivero-tail-equivalence/) | ⬜ | **262.** [Bernardi–Morales's delta-process conjecture](results/bernardi-morales-delta/) | ✅ |
 | **116.** [McNamara–Steingrímsson’s interval rank-unimodality conjecture](results/mcnamara-steingrimsson-rank-unimodality/) | ✅ | **263.** [Gilmore's crossing–nesting conjecture](results/gilmore-crossing-nesting/) | ✅ |
 | **117.** [Pereira–Plosker's trumping conjecture at a boundary zero](results/pereira-plosker-trumping/) | 🟡 | **264.** [Zeng’s unscaled interlacing question](results/zeng-unscaled-interlacing/) | ✅ |
 | **118.** [Johnson's conjecture](results/johnson-pfaffian/) | ✅ | **265.** [Sagan–Wilson’s plactic centralizer conjecture](results/sagan-wilson-plactic/) | ✅ |
@@ -178,11 +178,11 @@ Ranks reflect mathematical significance, breadth and consequences. Every result 
 | **185.** [Jin–Nebel’s unimodality conjecture](results/jin-nebel-unimodality/) | ✅ | **332.** [Random lonely runners on a fixed hyperplane](results/loneliness-on-a-hyperplane/) | ✅ |
 | **186.** [Heinig’s Andrásfai bipartification conjecture](results/heinig-andrasfai-bipartification/) | 🟡 | **333.** [CUT arithmetic-tail test for finite cut sets](results/cut-arithmetic-periodicity/) | ✅ |
 | **187.** [Hart–Rowley’s involution length profile conjectures](results/hart-rowley-involution-lengths/) | 🟢 | **334.** [Eight-speed Loneliness Spectrum Conjecture](results/eight-speed-spectrum/) | 🟢 |
-| **188.** [Dukes’s parity conjectures for signed involutions](results/dukes-signed-involutions/) | ⬜ | **335.** [Seven-speed Amended Loneliness Spectrum Conjecture](results/seven-speed-spectrum/) | 🟢 |
+| **188.** [Dukes’s parity conjectures for signed involutions](results/dukes-signed-involutions/) | ✅ | **335.** [Seven-speed Amended Loneliness Spectrum Conjecture](results/seven-speed-spectrum/) | 🟢 |
 | **189.** [Billey–Konvalinka–Swanson on rectangular tableaux](results/bks-rectangular-tableaux/) | ⬜ | **336.** [Six-speed Loneliness Spectrum Conjecture](results/six-speed-spectrum/) | 🟢 |
 | **190.** [Lê–Qiu’s order ratio for cyclic groups](results/le-qiu-order-ratio/) | ✅ | **337.** [Five-speed Loneliness Spectrum Conjecture](results/five-speed-spectrum/) | 🟢 |
 | **191.** [Bogo–Li’s partial Hasse self-reciprocity conjecture](results/bogo-li-pi17-partial-hasse/) | ⬜ | **338.** [Oravcová–Soták classification for five to eight distances under spectrum hypotheses](results/oravcova-sotak/) | 🟢 |
-| **192.** [Filipin–Fujita–Jurasić’s triangular D(n)-quadruple conjecture](results/filipin-fujita-jurasic-triangular-dn-quadruples/) | ⬜ | **339.** [Eleven through fourteen lonely runners, all equality cases](results/tight-eleven-to-fourteen/) | 🟢 |
+| **192.** [Filipin–Fujita–Jurasić’s triangular D(n)-quadruple conjecture](results/filipin-fujita-jurasic-triangular-dn-quadruples/) | ✅ | **339.** [Eleven through fourteen lonely runners, all equality cases](results/tight-eleven-to-fourteen/) | 🟢 |
 | **193.** [Parashar’s regular constituent conjecture](results/parashar-gln-regular-principal-series/) | ⬜ | **340.** [Ten lonely runners, unique equality case](results/tight-nine-speeds/) | 🟢 |
 | **194.** [Revised Tan–Zhou conjecture](results/revised-tan-zhou-luroth/) | ✅ | **341.** [Nine lonely runners, unique equality case](results/tight-eight-speeds/) | 🟢 |
 | **195.** [Djellout–Yang’s Hayashi–Yoshida large-deviation conjecture](results/djellout-yang-hayashi-yoshida-ldp/) | ⬜ | **342.** [Fiscus–Hurlbert–Myzelev–Pence grid conjecture](results/fiscus-grid-game/) | ✅ |
