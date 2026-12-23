@@ -514,7 +514,7 @@ For the [list extension](../results/proper-conflict-free-coloring/LIST.md) run `
 
 ## Unavoidable hypergraphs near complete density
 
-Run `python3 results/unavoidable-near-complete/check.py` to test the [pair transfer and common-link inequality](../results/unavoidable-near-complete/proof.md) on small graphs and degree multisets. The [source audit](../results/unavoidable-near-complete/sources.md) explains the graph theorem used in the proof.
+The Lean module [`UnavoidableNearComplete.lean`](../lean/Conjectures/UnavoidableNearComplete.lean) proves the two-sided estimate. See the [formalization scope](../results/unavoidable-near-complete/FORMALIZATION.md). Run `python3 results/unavoidable-near-complete/check.py` to test the [pair transfer and common-link inequality](../results/unavoidable-near-complete/proof.md) on small graphs and degree multisets. The [source audit](../results/unavoidable-near-complete/sources.md) explains the graph theorem used in the proof.
 
 ## Allen–Böttcher–Skokan–Sudakov’s triangle-free packing question (all orders)
 
@@ -779,7 +779,7 @@ Run `python3 results/djellout-yang-hayashi-yoshida-ldp/verify.py` from the repos
 
 ## Filipin–Fujita–Jurasić’s triangular D(n)-quadruple conjecture
 
-The Lean module [`TriangularDnQuadruples.lean`](../lean/Conjectures/TriangularDnQuadruples.lean) and its submodules prove the prime case, which is Conjecture 1.3. See the [formalization scope](../results/filipin-fujita-jurasic-triangular-dn-quadruples/FORMALIZATION.md). Run `python3 results/filipin-fujita-jurasic-triangular-dn-quadruples/verify.py` from the repository root (requires Python 3.12+). It verifies all five exact Padé Taylor identities, Rickert integrality/determinant/contour bounds ($`k = 1, \dots, 8`$), certified 80-digit `Decimal` ratio and window-overlap bounds, Zone 2 Pell-divisibility constants and exact integer elimination of $`(6, 21)`$, all 14 small-$`l`$ tuples (489 candidate pairs from raw triangularity), and 2,821 pairs across 42 primes. [Proof](../results/filipin-fujita-jurasic-triangular-dn-quadruples/PROOF.md) · [Independent review](../results/filipin-fujita-jurasic-triangular-dn-quadruples/REVIEW.md)
+Run `python3 results/filipin-fujita-jurasic-triangular-dn-quadruples/verify.py` from the repository root (requires Python 3.12+). It verifies all five exact Padé Taylor identities, Rickert integrality/determinant/contour bounds ($`k = 1, \dots, 8`$), certified 80-digit `Decimal` ratio and window-overlap bounds, Zone 2 Pell-divisibility constants and exact integer elimination of $`(6, 21)`$, all 14 small-$`l`$ tuples (489 candidate pairs from raw triangularity), and 2,821 pairs across 42 primes. [Proof](../results/filipin-fujita-jurasic-triangular-dn-quadruples/PROOF.md) · [Independent review](../results/filipin-fujita-jurasic-triangular-dn-quadruples/REVIEW.md)
 
 Run `python3 results/filipin-fujita-jurasic-triangular-dn-quadruples/check_inert.py` for the [composite supplement](../results/filipin-fujita-jurasic-triangular-dn-quadruples/INERT.md). It checks 583 pairs at small indices, 540 separated index bounds and 13 consecutive cases, using only integers and rational numbers.
 

@@ -3285,7 +3285,7 @@ python3 results/pereira-plosker-trumping/check.py
 
 ## Rivero's tail-equivalence conjecture
 
-The [profile argument](../results/rivero-tail-equivalence/proof.md) and [occupation estimate](../results/rivero-tail-equivalence/comparison.md) are analytic. The [standard-library check](../results/rivero-tail-equivalence/check.py) uses rational bounds to check the constants in (2) and (7), including the separated limits at offsets −1 and 1. The [audit](../results/rivero-tail-equivalence/audit.md) records the source scope and verification limits.
+The Lean module [`RiveroTailOscillation.lean`](../lean/Conjectures/RiveroTailOscillation.lean) and its submodules disprove the conjecture for a compound Poisson process. See the [formalization scope](../results/rivero-tail-equivalence/FORMALIZATION.md). The [profile argument](../results/rivero-tail-equivalence/proof.md) and [occupation estimate](../results/rivero-tail-equivalence/comparison.md) are analytic. The [standard-library check](../results/rivero-tail-equivalence/check.py) uses rational bounds to check the constants in (2) and (7), including the separated limits at offsets −1 and 1. The [audit](../results/rivero-tail-equivalence/audit.md) records the source scope and verification limits.
 
 ```bash
 python3 results/rivero-tail-equivalence/check.py
@@ -3544,7 +3544,7 @@ Run `python3 -I -O -B results/permutation-group-expanders/check.py` to test reco
 
 ## Eriksson’s dimension-free Bapat–Gurvits stability question
 
-The Lean module [`BapatGurvitsStability.lean`](../lean/Conjectures/BapatGurvitsStability.lean) and its submodules prove the mixed-discriminant bound and the permanent bound. See the [formalization scope](../results/bapat-gurvits-stability/FORMALIZATION.md). Run `python3 -I -B results/bapat-gurvits-stability/check_stability.py` from the repository root. The script uses the standard library. It checks the trace identities, rescalings and constants, computes mixed discriminants of complex Hermitian tuples by inclusion-exclusion, and tests elementary symmetric examples. The [proof](../results/bapat-gurvits-stability/stability.md) works in all dimensions and is independent of the examples. See the [source and proof audit](../results/bapat-gurvits-stability/AUDIT.md).
+Run `python3 -I -B results/bapat-gurvits-stability/check_stability.py` from the repository root. The script uses the standard library. It checks the trace identities, rescalings and constants, computes mixed discriminants of complex Hermitian tuples by inclusion-exclusion, and tests elementary symmetric examples. The [proof](../results/bapat-gurvits-stability/stability.md) works in all dimensions and is independent of the examples. See the [source and proof audit](../results/bapat-gurvits-stability/AUDIT.md).
 
 ## Searles’ Fibonacci conjecture
 

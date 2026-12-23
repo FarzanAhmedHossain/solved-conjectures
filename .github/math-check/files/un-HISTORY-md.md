@@ -1,8 +1,8 @@
 # History
 
-## 22 December 2026 — Lean proof of the dimension-free Bapat–Gurvits stability bound
+## 23 December 2026 — Lean proof of the near-complete unavoidable hypergraph estimate
 
-New Lean modules prove the [stability bound for mixed discriminants](results/bapat-gurvits-stability/FORMALIZATION.md) with constant 1/50 in every dimension at least two, with no assumed theorem. This answers Eriksson’s question. The permanent bound for doubly stochastic matrices is proved too. The written proof quotes a theorem on ternary determinantal representations. The Lean proof replaces it by a convexity statement for the roots of stable forms. The more general bound for balanced real stable polynomials is not formalized. The modules use only the standard axioms.
+A new Lean module proves the [two-sided estimate](results/unavoidable-near-complete/FORMALIZATION.md) for the largest unavoidable r-uniform hypergraph near complete density, with no assumed theorem. This answers Question 6.5 of Bucić, Draganić, Sudakov and Tran. The written proof quotes a graph theorem of Bucić, Draganić and Sudakov; the Lean proof replaces the needed case by a direct argument. The complementary estimate is not formalized. The module uses only the standard axioms.
 
 ## 22 December 2026 — Twenty-seven contributed Lean formalizations
 

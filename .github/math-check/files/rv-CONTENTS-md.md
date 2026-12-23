@@ -1031,7 +1031,7 @@ Earlier sources established the exceptional orders. These companion theorems are
 
 | Problem | Result | Formalization | Evidence |
 | --- | --- | --- | --- |
-| [Rivero's tail-equivalence conjecture](results/rivero-tail-equivalence/) | For a process with Brownian noise and a smooth jump density, the ratio of the two tails has subsequential limits below 13 and above 131. For any drifting process able to reach positive levels, the ratio stays between positive finite constants. | Not formalized | [Counterexample](results/rivero-tail-equivalence/proof.md) · [General bound](results/rivero-tail-equivalence/comparison.md) · [Source audit](results/rivero-tail-equivalence/audit.md) |
+| [Rivero's tail-equivalence conjecture](results/rivero-tail-equivalence/) | For a process with Brownian noise and a smooth jump density, the ratio of the two tails has subsequential limits below 13 and above 131. For any drifting process able to reach positive levels, the ratio stays between positive finite constants. Lean proves the failure of convergence for a compound Poisson process without Brownian noise; the general bound is not formalized. | Complete | [Counterexample](results/rivero-tail-equivalence/proof.md) · [General bound](results/rivero-tail-equivalence/comparison.md) · [Source audit](results/rivero-tail-equivalence/audit.md) · [Lean scope](results/rivero-tail-equivalence/FORMALIZATION.md) |
 
 ## Radial kernels in BCS theory
 
@@ -1135,7 +1135,7 @@ Both complete arguments passed independent internal mathematical review. They ar
 
 | Result | Scope | Lean status | Evidence |
 | --- | --- | --- | --- |
-| [Eriksson’s dimension-free Bapat–Gurvits stability question](results/bapat-gurvits-stability/) | For Hermitian positive semidefinite matrices summing to the identity with trace one each, the log excess over the minimum controls the sum of squared Frobenius deviations with constant 1/50 in every dimension. The proof applies to balanced real stable polynomials. | Complete | [Proof](results/bapat-gurvits-stability/stability.md) · [Sources and audit](results/bapat-gurvits-stability/AUDIT.md) · [Exact checks](results/bapat-gurvits-stability/check_stability.py) · [Lean scope](results/bapat-gurvits-stability/FORMALIZATION.md) |
+| [Eriksson’s dimension-free Bapat–Gurvits stability question](results/bapat-gurvits-stability/) | For Hermitian positive semidefinite matrices summing to the identity with trace one each, the log excess over the minimum controls the sum of squared Frobenius deviations with constant 1/50 in every dimension. The proof applies to balanced real stable polynomials. | ⬜ Not formalized | [Proof](results/bapat-gurvits-stability/stability.md) · [Sources and audit](results/bapat-gurvits-stability/AUDIT.md) · [Exact checks](results/bapat-gurvits-stability/check_stability.py) |
 
 ## Permanent rank and essential covers
 
