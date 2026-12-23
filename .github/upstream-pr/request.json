@@ -1,14 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-unavoidable-near-complete",
-      "title": "Prove the near-complete unavoidable hypergraph estimate in Lean",
-      "body_file": ".github/upstream-pr/lean-unavoidable-near-complete.md"
-    },
-    {
-      "head": "FarzanAhmedHossain:claude/lean-rivero-tail-equivalence",
-      "title": "Disprove Rivero's tail-equivalence conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-rivero-tail-equivalence.md"
+      "head": "FarzanAhmedHossain:claude/lean-dukes-signed-involutions",
+      "title": "Prove Dukes's parity conjectures for signed involutions in Lean",
+      "body_file": ".github/upstream-pr/lean-dukes-signed-involutions.md"
     }
   ]
 }
