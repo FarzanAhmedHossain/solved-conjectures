@@ -1,8 +1,8 @@
 # History
 
-## 23 December 2026 — Lean proof of the recurrence theorem for dice ties
+## 23 December 2026 — Lean proof of the lower bound for Grekos’s typical order problem
 
-New Lean modules prove the [recurrence theorem](results/jeffries-dice-tournaments/FORMALIZATION.md): for a finitely supported probability law on the integers, infinitely many roll counts with equal chances of a positive and a negative sum force the law to be symmetric and force a tie at every roll count. This completes the Lean verification of the entry. The proof follows the written argument, with a local argument in place of the continuation for two special phases. The reduction from two dice to their difference law is not part of the Lean statement. The modules use only the standard axioms.
+New Lean modules prove the [lower-bound construction](results/grekos-typical-order/FORMALIZATION.md) of Grekos’s typical order problem, so that $`S(3)=5`$ holds for subsets of $`\mathbb N`$ with no assumed theorem. The conditional statement of the root module is superseded. The reduction from integer sets bounded below and the extension to infinite abelian groups are not formalized. The modules use only the standard axioms.
 
 ## 22 December 2026 — Lean proof of the triangular quadruple conjecture
 
