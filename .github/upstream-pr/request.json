@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-grekos-typical-order-lower-bound",
-      "title": "Prove the lower bound for Grekos's typical order problem in Lean",
-      "body_file": ".github/upstream-pr/lean-grekos-typical-order-lower-bound.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-hajnal-lift-theorems",
+      "title": "Prove the Erdős–Hajnal lift theorems in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-hajnal-lift-theorems.md"
     }
   ]
 }
