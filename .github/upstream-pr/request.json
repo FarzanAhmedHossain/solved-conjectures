@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-random-cluster-regular",
-      "title": "Prove the Tutte limit for regular graphs in Lean",
-      "body_file": ".github/upstream-pr/lean-random-cluster-regular.md"
+      "head": "FarzanAhmedHossain:claude/lean-jeffries-dice-ties-recurrence",
+      "title": "Prove the recurrence theorem for dice ties in Lean",
+      "body_file": ".github/upstream-pr/lean-jeffries-dice-ties-recurrence.md"
     }
   ]
 }
