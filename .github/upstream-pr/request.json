@@ -1,14 +1,14 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-bapat-gurvits-stability",
-      "title": "Prove the dimension-free Bapat–Gurvits stability bound in Lean",
-      "body_file": ".github/upstream-pr/lean-bapat-gurvits-stability.md"
+      "head": "FarzanAhmedHossain:claude/lean-unavoidable-near-complete",
+      "title": "Prove the near-complete unavoidable hypergraph estimate in Lean",
+      "body_file": ".github/upstream-pr/lean-unavoidable-near-complete.md"
     },
     {
-      "head": "FarzanAhmedHossain:claude/lean-triangular-dn-quadruples",
-      "title": "Prove the triangular D(n)-quadruple conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-triangular-dn-quadruples.md"
+      "head": "FarzanAhmedHossain:claude/lean-rivero-tail-equivalence",
+      "title": "Disprove Rivero's tail-equivalence conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-rivero-tail-equivalence.md"
     }
   ]
 }
