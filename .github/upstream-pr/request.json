@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-dukes-signed-involutions",
-      "title": "Prove Dukes's parity conjectures for signed involutions in Lean",
-      "body_file": ".github/upstream-pr/lean-dukes-signed-involutions.md"
+      "head": "FarzanAhmedHossain:claude/lean-random-cluster-regular",
+      "title": "Prove the Tutte limit for regular graphs in Lean",
+      "body_file": ".github/upstream-pr/lean-random-cluster-regular.md"
     }
   ]
 }
