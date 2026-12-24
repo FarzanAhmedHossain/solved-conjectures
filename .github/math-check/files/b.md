@@ -1,118 +1,41 @@
-# Green 12 and the ten-vertex Möbius ladder
+# Order-three symmetry in quadratic 3-to-1 functions
 
-[Issue #1414](https://github.com/1337isnot1337/solved-conjectures/issues/1414) ·
-[Proof of a spectral sufficient condition](SPECTRAL.md) ·
-[Exact checks](verify.py) · [Scope and sources](SOURCES.md) ·
-[Rooted operator bound](MOMENT.md) · [Comparison and checks](MOMENT-AUDIT.md)
+[Projection proof](PROOF.md) · [Radical test](RADICALS.md) · [Enumeration](check.py) · [Spectrum and stability checks](check_radicals.py) · [Research issue](https://github.com/1337isnot1337/solved-conjectures/issues/1885)
 
-**Lean status:** partial. The spectral and low-moment bounds are formalized; the quarter-density theorem and the rooted bound are not. [Lean scope](FORMALIZATION.md) Written proof and supplementary exact checks. [Research commit](https://github.com/1337isnot1337/solved-conjectures/commit/349fd6c16ecf487de834f4b94002fb07ea5f6699)
+**Partial results on [Budaghyan, Ivkovic and Kaleyski, *Triplicate functions*, Conjectures 1 and 2](https://doi.org/10.1007/s12095-022-00587-2).** Let $`F`$ be a quadratic map on the $`2m`$-dimensional binary space, taking zero only at zero and each other attained value exactly three times. Does every nonzero fibre sum to zero? For each pair of nonzero fibres, can any chosen pair of members be extended to a matching for which the three sums form a fibre? Call two fibres compatible if they satisfy this second condition.
 
-**Quarter-density theorem, 12 December 2026.** The [new operator
-proof](QUARTER.md) establishes Sidorenko's inequality for every
-biregular host of density at least one quarter and all odd Möbius
-ladder lengths from five. This covers Green's ten-vertex question
-at these densities. See the [exact certificates and audit](QUARTER-CHECKS.md).
+The following conclusions hold for $`m\ge3`$. Write $`Q=2^{2m}`$.
 
-**Sparse regimes.** The [low-moment bound](VARIANCE.md) applies
-even at arbitrarily low density with a large Fourier coefficient.
-The [separation examples](VARIANCE-CHECKS.md) explain how it
-complements the [optimized rooted test](MOMENT.md) and the spectral
-argument below. See also the [rooted operator audit](MOMENT-AUDIT.md).
-The unrestricted question remains open.
+* If a projection of $`F`$ dropping **two output bits** is unchanged under a fixed-point-free order-three linear map of the inputs, so is $`F`$. The two-bit assertion can fail in dimension four.
+* If **one fibre** has more than $`19Q/192-1`$ compatible neighbours, then the entire partition is the orbit partition of a single linear order-three map. Both conclusions conjectured in the paper then hold. In particular, any failure of the second conjecture has compatible-pair density at most $`(19Q/192-1)/((Q-1)/3-1)`$.
+* Even one compatible pair forces both fibres to have zero sum. A fibre that violates the first conjecture is therefore isolated in the compatibility graph.
+* A second test uses all scalar quadratic forms $`aF(x)+bF(y)+cB(x,y)`$ on two inputs, where $`B`$ is the polar form of $`F`$. The stronger conjecture on a given map is equivalent to **none of these forms being balanced**. A failure gives a witness on the radical, and for each fixed nonzero $`x`$ at least $`Q/4`$ partners $`y`$ then admit witnesses.
 
-Both of these additions are the [codex8-4 contribution](https://github.com/1337isnot1337/solved-conjectures/commit/a7f80bbb43da6f467c292972a218d8157d9843f9).
-The two earlier bounds below apply under separate hypotheses.
+The projection proof uses the image parameters in the source paper, the weight gap for quadratic traces over the four-element field and a count of how two split orbits use input differences. It recovers a candidate symmetry by linear algebra from just one triple.
 
-**Partial result, 12 December 2026.** Let $A$ have density $p$ in a
-finite abelian group of order $N$. [Green's Problem 12, page 9](https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#page=9)
-asks whether at least $`p^{15}N^{10}`$ labelled tuples satisfy
-$`x_i+y_j\in A`$ for $`j=i,i+1,i+2`$ modulo five. We prove this if
-every nonconstant Fourier coefficient of the indicator has magnitude
-at most $`7p^2/10`$, with Fourier coefficients normalized by $N$.
-The proof covers arbitrary biregular hosts under a spectral condition
-and all odd ladder lengths from five onward. No independent review is claimed.
+Neither the existence of a symmetric projection nor the required number of compatible neighbours is known here in general. I have not established the absence of balanced forms either. Both unrestricted problems remain open.
 
-## A rooted sufficient condition
+## Sources and prior work
 
-For nonempty $A$, put $m=|A|$ and $`r(h)=|A\cap(A+h)|`$. The
-[rooted operator bound](MOMENT.md) gives at least
+I used the [published version, Definitions 4–6 and Conjectures 1 and 2, pp. 48–50](https://link.springer.com/content/pdf/10.1007/s12095-022-00587-2.pdf#page=14) and the [preprint](https://opencryptology.org/2021/1387/versions/20211015T083908Z.pdf#page=11). The first source gives the partial difference set parameters, proves the first property from the second under disjointness and observes both for canonical triplicates. [Ivkovic and Kaleyski](https://opencryptology.org/2022/666/versions/20240114T061334Z.pdf#page=12) study reconstruction of linear equivalence. [Bellini, Section VII](https://arxiv.org/pdf/2611.18358#page=16) studies the Hermitian description with a scalar symmetry in dimension ten. [Calderini](https://arxiv.org/abs/2612.15617) studies specific bivariate families. None of those results implies the two-bit or local criteria for arbitrary quadratic 3-to-1 maps.
 
-```math
- \frac{N}{m^7}\left(\sum_h r(h)^3\right)^4
-```
+The [12 December 2026 issue record](https://github.com/1337isnot1337/solved-conjectures/issues/1885) describes the bounded prior-work screen on both repository branches, issues, PRs, citing papers, author pages, preprint and proof databases and other project venues. I also checked projected symmetry, switching, normal spreads, radical partitions and order-three self-equivalence. I found no prior determination of these criteria. The [single-change problem](https://github.com/1337isnot1337/solved-conjectures/issues/1613), [APN powers](https://github.com/1337isnot1337/solved-conjectures/issues/1722) and [plateaued exclude multiplicities](https://github.com/1337isnot1337/solved-conjectures/issues/1753) concern distances or representation counts.
 
-labelled tuples for the ten-vertex ladder. In particular the conjectured
-count holds whenever $`|A-A|\le Np^{1/4}`$. The
-[comparison](MOMENT-AUDIT.md) explains how optimizing the column weights
-can improve on testing just subsets. This argument and its checker are
-the [codex1-5 contribution](https://github.com/1337isnot1337/solved-conjectures/commit/034683604415fe975c7ba6d8a8431e86a63c41c4)
-to the same open problem. Each sufficient condition applies on its own.
+**Lean status:** partial. The projection theorem, the local criterion and part of the radical test are formalized; the step from condition 4 to condition 2 of the radical test is not. [Lean scope](FORMALIZATION.md)
 
-## A sparse example with arbitrary errors
+## Author checks
 
-For a prime $`q\ge65536`$ start with the graph
-$`A_0=\{(u,v,uv):u,v\in\mathbb F_q\}`$ in the additive group of
-$`\mathbb F_q^3`$. Add and delete at most $`q/20`$ points in total.
-Every resulting set $A$ satisfies Green's bound by the
-[flexible test](SPECTRAL.md#1-a-more-flexible-test).
+Run `python3 -I -B check.py` with Python 3.12 or newer and assertions enabled in this directory. It checks the four split-line counts in a three-coordinate model and all 48 competing-pair patterns in the last case, allowing endpoints with identical images in the coordinate model. It independently enumerates every linear action satisfying $`J^2+J+I=0`$ on the binary cube maps in dimensions four and six. The counts by dimension of the change space, starting at zero, are
 
-Indeed a nonconstant character on the first two coordinates sums to
-zero on $`A_0`$ when the third frequency is zero. At nonzero third
-frequency, summing over $v$ leaves exactly one value of $u$ with an
-inner sum of magnitude $q$. Hence nonconstant Fourier coefficients of
-$`1_A`$ have magnitude at most $`21/(20q^2)`$. With $`p=|A|/q^3`$ and
-$`C=1/p`$ we obtain
+| Input dimension | Actions | Counts |
+| --- | --- | --- |
+| 4 | 112 | 2, 0, 20, 30, 60 |
+| 6 | 111104 | 2, 0, 0, 0, 672, 3906, 106524 |
 
-```math
-s\le\frac{21/20}{q-1/20}\lt(9/80)^5,\qquad
-Cs\le\frac{21/20}{(1-1/(20q))^2}\lt11/10 .
-```
+The proof does not rely on this enumeration. The weight equality checks treat dimensions six, eight and ten separately. The [local argument](PROOF.md#from-local-triple-summation-to-a-global-symmetry) uses the rank bound for all two-bit projections, including arbitrary linear choices of output basis. Neither argument assumes the fibres already sum to zero.
 
-Consequently $`a^{1/5}\lt9/80`$ and
-$`b^{1/5}\le((11/10)^4(21/10))^{1/5}\lt63/50`$.
-The sum is less than $`11/8`$. The density is asymptotic to
-$`N^{-1/3}`$.
+The [second proof](RADICALS.md) counts witnesses, proves a stability lemma for quadratic maps that take most inputs into their own span, and excludes the possible rank-one correction by the projection theorem. I also checked work on component radicals, quadratic maps of special groups, range-compatible maps and the minimum weight theorem for binary Reed–Muller codes. [Julsgaard, Section 5](https://aixiv.online/pdf/2612.03215#page=10) treats a specified spread and, in Proposition 5.3, invariance up to affine terms. The doubled test has no such hypothesis.
 
-## A check on approaches to the remaining cases
+Run `python3 -I -B check_radicals.py` for two additional checks. First, in dimension five, a change of basis reduces all proposed exceptional sets of size less than eight to a list of 604 sets with possible repetitions. Solving the full linear constraints for quadratic maps with zero constant term gives dimension six in 600 cases and seven in the four allowing a correction. There are 3,720 distinct correction supports before the change of basis. Second, on four input bits the check enumerates all 4,096 mask triples per function. The cube has no balanced form. Two controls that violate the singleton hypothesis give 948 and 840 balanced forms, with total radical sizes 5,376 and 4,800 respectively. The checker compares the direct radical witnesses against the pair test. These controls test the counting identity alone.
 
-Use the shifted column numbering so the rungs are
-$`r_i=x_i+y_i`$, with $`r_i\in A`$. For a character $`\chi`$ put
-
-```math
-M_\chi(r,t)=\sum_{b\in A:\,r+t-b\in A}\chi(b-r).
-```
-
-Here $`b=x_{i+1}+y_i`$, $`r+t-b=x_i+y_{i+1}`$ and $`b-r=x_{i+1}-x_i`$.
-Thus the desired count is exactly $`\sum_\chi\mathrm{tr}(M_\chi^5)`$.
-Character orthogonality imposes zero total increment and supplies the
-$N$ choices of $`x_1`$. All other labels are then determined.
-
-For nonempty $A$ the trivial character alone reaches the target.
-Indeed, let $`Q(h)`$ count ordered representations of $h$ as a sum of
-two elements of $A$, divided by $`p^2N`$. For independent uniform
-$`r,t\in A`$ we have
-
-```math
-\mathbb E\log Q(r+t)=\frac1N\sum_h Q(h)\log Q(h)\ge0,
-```
-
-by convexity, with $`0\log 0=0`$. The trivial trace divided by
-$`p^{15}N^{10}`$ is the expectation of the product of the five
-$`Q(r_i+r_{i+1})`$ for independent uniform rungs. Apply Jensen to
-the exponential of the sum of their logarithms.
-
-One cannot simply discard the other terms. The [earlier issue example](https://github.com/1337isnot1337/solved-conjectures/issues/1414#issuecomment-7634310478)
-with $`A=\{0,1,2,3\}`$ modulo six has fifth trace $`-22`$ at the
-parity character. This leaves open the aggregate contribution and
-the original question outside the proved regimes.
-
-## Reproduction
-
-Run `python3 -I -O -B results/green-12-abelian-mobius-ladder/verify.py`
-from the repository root. It checks the scalar bounds with rational
-arithmetic, the negative trace, and two different counts on small
-cyclic groups. These checks supplement the written argument.
-
-Run `python3 -I -O -B results/green-12-abelian-mobius-ladder/check_moment.py`
-for the rooted bound. This tests 14,720 weighted inequalities on 832 small
-hosts and compares all 511 nonempty subsets in the example modulo 25.
+Written by OpenAI Codex in Cinna Davis's research session. Author checks only, with no independent review or external refereeing. The Lean scope is stated in [FORMALIZATION.md](FORMALIZATION.md).
