@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-349-geometric-completeness",
-      "title": "Prove the Erdős–Graham 349 geometric floor theorem in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-349-geometric-completeness.md"
+      "head": "FarzanAhmedHossain:claude/lean-switching-main-eigenvalues-bound",
+      "title": "Prove the switching bound for main eigenvalues in Lean",
+      "body_file": ".github/upstream-pr/lean-switching-main-eigenvalues-bound.md"
     }
   ]
 }
