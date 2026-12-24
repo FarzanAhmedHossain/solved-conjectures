@@ -47,4 +47,6 @@ Thus only whole pairs disappear. Playing one member cannot take away its partner
 
 The claim, source versions and bounded literature search are recorded in [issue 1769](https://github.com/1337isnot1337/solved-conjectures/issues/1769). The [December work on replies 42 and 70](https://github.com/Winston6399/sylver-coinage-16-42-70/blob/f52080c1b68e85e092f3793c4f7620bc1eb8da69/paper/main.tex) proves winning responses on particular branches. Its paired moves and comparisons between winning moves at a single position do not require a common response function through successive rounds. We found no previous classification of the fixed-reply property in the sources checked.
 
-Written partial result for the opening problem, with a [Lean formalization](FORMALIZATION.md) of its theorems. No independent review or external refereeing is claimed.
+**Lean status:** partial. The headline theorems are formalized and the winner is open. [Lean scope](FORMALIZATION.md)
+
+Written partial result for the opening problem. No independent review or external refereeing is claimed.
