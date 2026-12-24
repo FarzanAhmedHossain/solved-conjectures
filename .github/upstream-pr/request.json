@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-random-cayley-bounds",
-      "title": "Formalize the random Cayley graph and forbidden-sums theorems in Lean",
-      "body_file": ".github/upstream-pr/lean-random-cayley-bounds.md"
+      "head": "FarzanAhmedHossain:claude/lean-szymanski-almost-all",
+      "title": "Formalize almost-all routing for hypercube permutations in Lean",
+      "body_file": ".github/upstream-pr/lean-szymanski-almost-all.md"
     }
   ]
 }
