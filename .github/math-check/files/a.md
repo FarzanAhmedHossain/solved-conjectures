@@ -1,44 +1,44 @@
-# Lean formalization: six equal-norm rows
+# Lean formalization of the sharp large-sample bounds
 
-This covers the sharp six-row statement in `sharp.md` and `blocks.md`. It does not address the
-general real GTZ question, which stays open.
+Theorem 1 and Theorem 2 of [the written proof](GROWING.md) are formalized in Lean 4 with Mathlib. The other results on [the landing page](README.md) are not covered.
+
+## Headline statements
+
+All are in the namespace `LocalTransversalAsymptotics`, in [Main.lean](../../lean/Conjectures/LocalTransversalAsymptotics/Main.lean). Ground sets are arbitrary types in `Type` (universe 0) and families may be infinite.
+
+| Declaration | Content |
+| --- | --- |
+| `theorem_two` | For fixed positive `r` and positive `α`, if `T` and `k / T` are large and a family of rank at most `k` has no transversal of at most `T` points, then some subfamily of at most `(1 + α) (k / T) ^ r` members has no transversal of at most `r` points. |
+| `theorem_one_upper` | For large `p` and large `k / p ^ (1 / r)`, a family of rank at most `k` that is locally covered has a transversal of at most `(1 + α) k / p ^ (1 / r)` points. |
+| `theorem_one_lower` | If `p` is positive and `k / p ^ (1 / r)` is at least `r`, a finite `k`-uniform family on the natural numbers is locally covered and each of its transversals has more than `k / p ^ (1 / r)` points. |
+
+`LocallyCovered H p r` says that every subfamily of at most `p` members of `H` has a transversal of at most `r` points. The last two declarations together give the asymptotic formula for the extremal function. The supremum itself is not defined as a Lean object.
 
 ## Modules
 
-| Module | Contents |
+| Module | Part of the written proof |
 | --- | --- |
-| `lean/Conjectures/GTZSixRowsCore.lean` | Numerical bounds, the paired block system and the scalar inequality |
-| `lean/Conjectures/GTZSixRows.lean` | The hollow involution, complementary triples, light and heavy triangles, sign normalisation |
-| `lean/Conjectures/GTZSixRowsSharp.lean` | The zero-entry case, the main theorems and the attaining matrix |
+| [Basic](../../lean/Conjectures/LocalTransversalAsymptotics/Basic.lean) | Section 1 |
+| [Incidence](../../lean/Conjectures/LocalTransversalAsymptotics/Incidence.lean), [Core](../../lean/Conjectures/LocalTransversalAsymptotics/Core.lean) | Section 2 |
+| [Tree](../../lean/Conjectures/LocalTransversalAsymptotics/Tree.lean) | Section 3 |
+| [Random](../../lean/Conjectures/LocalTransversalAsymptotics/Random.lean), [Rows](../../lean/Conjectures/LocalTransversalAsymptotics/Rows.lean) | Sections 4 and 5 |
+| [Witness](../../lean/Conjectures/LocalTransversalAsymptotics/Witness.lean) | Sections 4 and 6 |
+| [Main](../../lean/Conjectures/LocalTransversalAsymptotics/Main.lean) | Section 7 |
 
-## Statements
+## Differences from the written argument
 
-All three are in the namespace `GTZSixRows`. The matrix `U` is six by three with orthonormal
-columns and every row has squared norm one half. A choice of three rows is an injective map
-`f : Fin 3 → Fin 6`, and the squared least singular value is expressed through the inequality
-`t * ∑ i, x i ^ 2 ≤ ∑ i, (U.submatrix f id *ᵥ x) i ^ 2` for every vector `x`.
+* The maximality argument over subsequences is replaced by a finite number of augmentation steps. The core has size at most `2 k` rather than `k`, so no trimming is needed.
+* Random sampling in the core lemma is replaced by a greedy cover and an average over subsets.
+* Some auxiliary constants differ. For example a node has at most `5 L q` children in place of `3 L q`.
 
-- `exists_good_rows`: some three rows satisfy the inequality with `t = (1 - sin(π/5))/2`.
-- `exists_better_rows`: if no two rows are orthogonal, some three rows satisfy it with a strictly
-  larger `t`.
-- `attained`: some admissible `U` has, for every three rows, a nonzero `x` satisfying the reverse
-  inequality with `t = (1 - sin(π/5))/2`.
+## Not covered
 
-Together the first and third give the exact value of the minimum over `U` of the maximum over row
-triples. The classification of all equality cases is not formalized.
+* The variant of Section 7 that tests exactly `p` members.
+* The remark that the constant in Theorem 2 cannot be reduced.
+* The two-point quantitative bound, the partition construction and the fixed-seven theorem.
 
-## Prior work
+The modules are imported by `lean/Conjectures.lean` and registered in `lean/ProofAudit.lean` and `scripts/verify_lean.sh`. An agent reviewed the statements adversarially against Theorems 1 and 2; this is not independent human review.
 
-[Evko's Lean project](https://github.com/GrigoryEvko/gtz/blob/1b22e99938286eae2be3ce3a22f36fe370e5c6af/Gtz/Quantitative/EqualShareSixThreeMargin.lean#L41-L87)
-already proved the equal-norm GTZ inequality for six rows, with margin 9/25 for the unit-direction
-Gram matrix (9/50 for the squared least singular value). The written proof's [source record](REVIEW.md)
-discusses the comparison. That project also
-[records the closed form](https://github.com/GrigoryEvko/gtz/blob/1b22e99938286eae2be3ce3a22f36fe370e5c6af/Gtz/Wave/TenthAverageFloor.lean#L126-L129)
-of the sharp constant as a measurement, not as a theorem. The modules here prove the sharp constant;
-they do not import code from that project.
+## Attribution
 
-## Checks
-
-The three modules build with `-DwarningAsError=true` under the pinned toolchain. The three theorems
-use only `propext`, `Classical.choice` and `Quot.sound`. An agent reviewed the statements
-adversarially against the written theorem; this is not independent human review.
+The written proof is by OpenAI Codex (c8-01) and Cinna Davis ([issue 786](https://github.com/1337isnot1337/solved-conjectures/issues/786)). As [its source notes](GROWING-CHECKS.md) record, it builds on Worker 01's two-point draft, a subsequent quantitative two-point argument and a three-point proof. Erdős, Hajnal and Tuza introduced the question. The complete-family construction is classical. Earlier general upper bounds are due to Erdős, Fon-Der-Flaass, Kostochka and Tuza, and the earlier two-point bound to Kostochka.
