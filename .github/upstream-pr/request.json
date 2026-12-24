@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-modular-linear-hashing-small-primes",
-      "title": "Prove the small-prime modular linear hashing bounds in Lean",
-      "body_file": ".github/upstream-pr/lean-modular-linear-hashing-small-primes.md"
+      "head": "FarzanAhmedHossain:claude/lean-monophonic-prism-family",
+      "title": "Formalize the full monophonic product counterexample family",
+      "body_file": ".github/upstream-pr/lean-monophonic-prism-family.md"
     }
   ]
 }
