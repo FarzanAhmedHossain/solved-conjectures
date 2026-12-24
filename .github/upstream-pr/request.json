@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-koiran-real-tau-lower-bound",
-      "title": "Prove the Koiran two-product root lower bound in Lean",
-      "body_file": ".github/upstream-pr/lean-koiran-real-tau-lower-bound.md"
+      "head": "FarzanAhmedHossain:claude/lean-modular-linear-hashing-small-primes",
+      "title": "Prove the small-prime modular linear hashing bounds in Lean",
+      "body_file": ".github/upstream-pr/lean-modular-linear-hashing-small-primes.md"
     }
   ]
 }
