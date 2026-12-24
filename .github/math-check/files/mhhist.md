@@ -1,8 +1,8 @@
 # History
 
-## 24 December 2026 — Lean proof of the superlinear lower bound for Koiran’s two-product problem
+## 24 December 2026 — Lean proof of the small-prime bounds for modular linear hashing
 
-New Lean modules prove that two products of unit binomials can differ by a polynomial with [order $`k\log k`$ positive roots](results/koiran-real-tau/FORMALIZATION.md), with only the standard axioms. The upper bounds and the conjecture are not covered.
+A new Lean module proves the [small-prime bounds](results/modular-linear-hashing/FORMALIZATION.md) for the expected maximum load, with explicit constants and only the standard axioms. The large-prime and real-hashing bounds are not covered.
 
 ## 23 December 2026 — Lean proof of the lower bound for Grekos’s typical order problem
 
