@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-searles-facet-count",
-      "title": "Prove the Searles counterexample facet count in Lean",
-      "body_file": ".github/upstream-pr/lean-searles-facet-count.md"
+      "head": "FarzanAhmedHossain:claude/lean-gtz-six-equal-rows",
+      "title": "Formalize the sharp six-row GTZ bound in Lean",
+      "body_file": ".github/upstream-pr/lean-gtz-six-equal-rows.md"
     }
   ]
 }
