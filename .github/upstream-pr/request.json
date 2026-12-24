@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-monophonic-prism-family",
-      "title": "Formalize the full monophonic product counterexample family",
-      "body_file": ".github/upstream-pr/lean-monophonic-prism-family.md"
+      "head": "FarzanAhmedHossain:claude/lean-searles-facet-count",
+      "title": "Prove the Searles counterexample facet count in Lean",
+      "body_file": ".github/upstream-pr/lean-searles-facet-count.md"
     }
   ]
 }
