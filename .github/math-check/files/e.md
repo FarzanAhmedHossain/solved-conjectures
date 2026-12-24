@@ -1,8 +1,8 @@
 # History
 
-## 24 December 2026 — Lean proof of the Property B internal codegree theorem
+## 24 December 2026 — Lean proofs of the Green 12 spectral and low-moment bounds
 
-New Lean modules prove the [internal codegree theorem](results/erdos-901-property-b/FORMALIZATION.md), with only the standard axioms. The exact-intersection theorems are not formalized, and the minimum size in Erdős Problem 901 remains open.
+New Lean modules prove the [spectral and low-moment bounds](results/green-12-abelian-mobius-ladder/FORMALIZATION.md) for the Möbius ladder, with only the standard axioms. The quarter-density theorem is not formalized, and Green’s Problem 12 remains open.
 
 ## 24 December 2026 — Lean proof of the random Cayley graph and forbidden-sums theorems
 
@@ -79,6 +79,10 @@ New Lean modules prove the [stability bound for mixed discriminants](results/bap
 ## 22 December 2026 — Nine Lean proofs on the mission definitions
 
 [Jaaaayden](https://github.com/Jaaaayden) contributed [nine proofs](https://github.com/1337isnot1337/solved-conjectures/pull/2799) written with Claude Opus 5.6. The [mission proof index](integrations/mission-proofs/README.md#proofs-checked-against-the-mission-definitions) links each proof to its precise statement. All 17 entries passed the type and axiom checks, a joint import and separate kernel replays. The shared Lean package and its verification badges are unchanged.
+
+## 22 December 2026 · Matijasevick’s odd-target conjecture
+
+[ahrazzle](https://github.com/1337isnot1337/solved-conjectures/pull/2804) used Kneser’s theorem to prove the sparse case of Freiman’s lemma. The [Lean proof of Conjecture 9.4](results/erdos-361/FORMALIZATION.md) now holds without that extra hypothesis.
 
 ## 22 December 2026 — Twenty-seven contributed Lean formalizations
 
