@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-quadratic-triplicate",
-      "title": "Formalize the quadratic triplicate symmetry criteria in Lean",
-      "body_file": ".github/upstream-pr/lean-quadratic-triplicate.md"
+      "head": "FarzanAhmedHossain:claude/lean-planar-path-pairable-routing",
+      "title": "Formalize the four-vertex routing fact for path-pairable planar graphs in Lean",
+      "body_file": ".github/upstream-pr/lean-planar-path-pairable-routing.md"
     }
   ]
 }
