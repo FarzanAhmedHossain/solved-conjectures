@@ -1,40 +1,107 @@
-# Audit of the bounds on Cayley graphs
+# Sources and audit of the hypercube routing bound
 
-**Author's checks, 11 December 2026.** These are partial results. There has been no independent review or external refereeing. A later [Lean formalization](FORMALIZATION.md) covers the main theorems. The [owner’s temporary review exception](https://github.com/1337isnot1337/solved-conjectures/issues/156#issuecomment-7632580264) applies. The [research commit](https://github.com/1337isnot1337/solved-conjectures/tree/702da91b92c31c90afb404441943be0cf81340c4/research/random-cayley-independence) contains both proofs and the checks. See the [source screen](SOURCES.md) and [tracking discussion](https://github.com/1337isnot1337/solved-conjectures/issues/1378).
+Author audit dated 11 December 2026. This is a partial result, with no
+independent review or refereeing. A later [Lean formalization](FORMALIZATION.md)
+covers the almost-all routing theorem.
 
-## Random colours
+## Source comparison
 
-* [Conjecture 2](https://arxiv.org/pdf/2509.02561v1#page=2) uses independent selection of inverse pairs. The two possible neighbours at a vertex for each pair justify local degree two. The identity contributes no edge. Reversing the quotient convention amounts to relabelling vertices by inversion.
-* In the [rectangle argument](PROOF.md) the vector on the two parts has squared norm one. The two orientations of an edge cancel the factor two in the normalization. A prediction transcript is a list of indices **and signs**, so it decodes without knowing either side of the rectangle. No union bound over a data-dependent list of colours is used.
-* Matching edges are disjoint, which gives the binomial calculation after thinning. Local degree greater than one is handled before thinning by splitting the colour classes. The resulting estimates are joined by a union bound, which allows the same sampling bits in different layers.
-* For the small-multiplicity estimate the truncation is inside the expectation. For large multiplicities the error in the approximation is charged to the actual sampled edge count as well as its mean. With $`\tau=\eta/32`$, the relative term after absorption is at most $`(9+4/32)\eta/(32-4)<\eta`$. The two balanced error terms both have factors $`m^{2/3}L^{4/3}\tau^{-5/3}`$.
-* For a balanced empty rectangle the area term gives exponent $3/2$. This extends the group range of [Theorem 4](https://arxiv.org/pdf/2509.02561v1#page=3) and leaves the requested exponent one open.
+* The [1989 paper record](https://experts.mcmaster.ca/scholarly-works/135591),
+  [Baudon, Fertin and Havel, pp. 44–45](https://dept-info.labri.fr/~baudon/Articles/PermutationsHn-versionDAM.pdf#page=2)
+  and [West's statement](https://dwest.web.illinois.edu/regs/szymanski.html)
+  concern permutation routing in a symmetric directed cube. Our bound
+  leaves the all-requests question open. The stronger demand for
+  shortest paths fails. The four-dimensional unrestricted case and
+  obstructions to allowing two requests per source are separate results
+  of Baudon, Fertin and Havel.
+* [Gu and Tamaki, 1997](https://doi.org/10.1006/jpdc.1997.1358)
+  partition an arbitrary permutation into two separately routable
+  equal parts. Choosing a part uniformly gives service probability
+  one half per request. Our theorem raises that probability to
+  $`1-o(1)`$ and does not control the simultaneous routability of the
+  residual set. In particular we do not improve the integer number
+  of wavelengths for the full permutation.
+* [Valiant and Brebner, 1981](https://www.cs.princeton.edu/courses/archive/fall09/cos521/Handouts/universalschemes.pdf)
+  supplied the two-phase random-intermediate idea. Time-separated uses
+  of an arc do not suffice in the circuit-switching question. Here
+  randomized coordinate orders on both legs, together with a packing
+  process, give a set of paths sharing no arc at any time.
+* [Boppana and Raghavendra](https://www.cs.utsa.edu/faculty/boppana/papers/Dmcc90.pdf)
+  treat linear-complement permutations. The present proof assumes no
+  algebraic structure. It also does not contradict [lower bounds for
+  shortest routing](https://www.cs.upc.edu/~dgarcia/pubs/monotonicity-testing-and-shortest-path-routing-on-the-cube--random.pdf#page=4).
 
-## Prescribed sums
+## Delicate points of the proof
 
-* In the [construction](FORBIDDEN-SUMS.md) the list bound counts possible messages **after** the exterior bits have been fixed. The design limits the total number of table entries to $r-1$, including earlier disjoint blocks. Bad seeds have proportion at most one fifth for either input, so one surjective map suffices for the pair. The union of kernels is fixed before the inputs or translation are given.
-* Corrections for three mixed-radix words have three possibilities per coordinate. The negative correction gives a fourth word in the new base, so an incoming carry of at most three remains at most three. The small factors are treated through quotients. There is no assumption that these extensions split.
-* The tree is pruned from the bottom up. Each retained child has the same number of surviving leaves when its parent is processed. The first split forces distinct summands, even if later digit choices agree. The set of allowed output words contains **all** permitted profiles, so a translation cannot force a change to the constructed set.
-* The threshold $K$ uses a strict inequality. If it exceeds the group size there is nothing to test. For the non-sumset application, a representation would have at least $`\sqrt{n-t}`$ inputs, since all sums including doubles are allowed. These inputs would be independent even when the graph excludes loops. The odd-order hypothesis enters only in the lower bound from [Chae and Lee](https://arxiv.org/pdf/2610.08629v2#page=2).
-* The loss is subpolynomial. The stronger powers of the logarithm in [Conjectures 4.3 and 4.4](https://web.math.princeton.edu/~nalon/PDFS/sumset.pdf#page=8) remain open. The balanced cyclic case is already a consequence of [Wang’s interval method](https://github.com/ShouqiaoW/erdos/blob/1b1acc32a856fa94a598b5c1bb0ae29c8086714d/788/paper.pdf).
+1. Intersection is tested on **directed** arcs. If both legs repeat
+   the same arc it counts once in the set, and erasing closed portions
+   of the walk cannot introduce an arc. Adding the request token is
+   essential for summing the selection probabilities at the end.
+2. Conditioning on using an arc may bias the other leg's endpoints
+   arbitrarily. The order of that other leg is still uniform once
+   endpoints are fixed. For the anchored leg we drop truncation of
+   the opposite leg when taking an upper bound on a nonnegative
+   marginal. The resulting dominating measure need not describe the
+   joint law of the two legs. Hölder only uses marginal bounds.
+3. In the visit estimate there are four pieces, eight residue classes
+   per piece, one token and possibly one anchored arc. The exponent
+   uses all 34 contributions. An eight-step exposure specifies the
+   endpoint by a set of eight distinct flips, even when reversed.
+4. The suppressed process uses the original rates in the deterministic
+   flow. Deleting the suppressed rates from that flow would invalidate
+   (5). The original and suppressed histories have identical state
+   trajectories up to removal of the protected route whenever their
+   realized event lists agree.
+5. The small additive allowance for every pair cannot be summed over
+   all exponentially many resources. In (7) the significant pairs are
+   controlled by visits to a polynomial-size set. For the remaining
+   pairs the proof uses the size bound on a **single** route and the
+   actual row sum of current loads.
+6. For a tuple the instantaneous destruction rate counts a hit once,
+   even when several entries coincide. Counting pairs dominates the
+   overcount. Index zero in that calculation pays for every suppressed
+   event. The product integral bound uses initial measures, before
+   any conditioning on a second resource. No positive lower bound on
+   individual nonzero pair loads is assumed.
+7. The union bound is over at most $`2n^2`$ pairs in one fixed route.
+   Applying it to all pairs in the cube would be insufficient. The
+   change of law is what makes this smaller union bound useful for
+   every route under one common output distribution.
 
-## Independent sets under resampling, 12 December 2026
+## Reproducible checks
 
-[Research version](https://github.com/1337isnot1337/solved-conjectures/commit/b8db12a4eb35378e742222b0fb5da04745250a7b) · [Proof](RESAMPLING.md) · [Checks](check_sharing.py). Author checks only, under the same owner exception. No independent review; see the [Lean scope](FORMALIZATION.md).
+[The checker](verify.py) enumerates both shortest legs with exact rational
+masses, including routes subsequently removed by length truncation. It
+tests all 24 permutations of the square and three permutations of the
+three-cube, giving 403 retained labelled routes in total. It checks
+the untruncated one-half arc loads on each leg, the resource caps after
+taking unions, total event rates with dummies, and the single-resource
+compensation identity. It also checks the overlap inequality for all
+hit counts through 32 and the numerical exponents. These are finite
+consistency checks. The [proof](PROOF.md) supplies the asymptotic and
+stochastic arguments.
 
-* In the fixed-weight argument the order of the weights is independent of the sampled colours. The rectangle estimate is used on each predetermined block. Its exceptional probability is small enough after multiplying by the square of the block size. The geometric tail is why the final bound does not depend on the number of vertices.
-* For the two samples, conditioning on their common colours leaves the two fresh vectors independent. Each output uses only its own graph. This last condition rules out choosing a maximum independent set in the union and using it twice.
-* The polynomial lift inverts the conditional expectation on each degree, at the cost of a bounded factor on degrees up to the stated cutoff. The check uses unnormalized centred monomials to keep every value rational. It covers 20 joint laws, 4,096 input and mask pairs, and 40 examples of projection of the empty event.
-* The sharpness example concerns a second moment dominated by an event that may be rare. The unrestricted independence question remains open.
+## Bounded priority search
 
-## Reproduction
+The search used Szymanski and Szymański, Gu and Tamaki, arc-disjoint
+permutations, circuit switching, bidirected hypercubes, rearrangeability,
+partial permutations, wavelength routing and approximations. It covered
+both catalogue branches, past and present issues and PRs, the original
+records above, citations of Gu–Tamaki and Baudon–Fertin–Havel, arXiv,
+DataCite including Valency, Palomar, Hexagon, aiXiv, MathDiscoveries,
+the OpenAI index and public web results. [Carnes's 2005 thesis
+abstract](https://scholarship.claremont.edu/hmc_theses/168/) mentions
+approximation algorithms without specifying the factor. The PDF and
+supplements refused access, so this comparison is incomplete.
 
-Run all three commands from this directory with assertions enabled. No external Python packages are needed.
-
-```sh
-python3 -I -B check_thinning.py
-python3 -I -B check_layers.py
-python3 -I -B check_sharing.py
-```
-
-The first returned 384 verified binomial increments and 2,340 extremal threshold sums. The second returned 17,928 mixed-radix triples, 11,664 translated pairs of lists and 729 additions modulo nine. These tests exercise the finite calculations. The probability bounds, existence of the code and uniform asymptotic estimates are written arguments.
+Further checks included the Omega Institute tracker, Principia Math,
+Lee Marshall's results and releases, Formal Conjectures, Mathlib,
+personal repositories, the Justin Sun Prize submissions, graph theory
+collections, public open problem catalogues and Erdős problem resources.
+[Left to Solve](https://lefttosolve.com/p/wp-szymanski-s-conjecture)
+and [the Formal Conjectures submission](https://github.com/google-deepmind/formal-conjectures/pull/9450)
+were checked as possible leads. Some checks used titles, file trees,
+indexed terms or metadata. The recursive Omega tree was incomplete,
+OpenAlex and some GitHub searches hit rate limits, and some web endpoints
+refused access. No earlier uniform near-one service bound was located.
+This is not a proof of priority.
