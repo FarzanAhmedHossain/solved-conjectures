@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-sylver-coinage-16",
-      "title": "Formalize the Sylver Coinage after 16 theorems in Lean",
-      "body_file": ".github/upstream-pr/lean-sylver-coinage-16.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-901-property-b",
+      "title": "Formalize the Property B internal codegree theorem in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-901-property-b.md"
     }
   ]
 }
