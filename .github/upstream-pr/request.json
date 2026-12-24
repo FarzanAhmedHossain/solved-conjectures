@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-local-transversal-bounds",
-      "title": "Formalize the sharp large-sample local transversal bounds in Lean",
-      "body_file": ".github/upstream-pr/lean-local-transversal-bounds.md"
+      "head": "FarzanAhmedHossain:claude/lean-random-cayley-bounds",
+      "title": "Formalize the random Cayley graph and forbidden-sums theorems in Lean",
+      "body_file": ".github/upstream-pr/lean-random-cayley-bounds.md"
     }
   ]
 }
