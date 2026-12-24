@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-green-12-spectral",
-      "title": "Formalize the Green 12 spectral and low-moment bounds in Lean",
-      "body_file": ".github/upstream-pr/lean-green-12-spectral.md"
+      "head": "FarzanAhmedHossain:claude/lean-quadratic-triplicate",
+      "title": "Formalize the quadratic triplicate symmetry criteria in Lean",
+      "body_file": ".github/upstream-pr/lean-quadratic-triplicate.md"
     }
   ]
 }
