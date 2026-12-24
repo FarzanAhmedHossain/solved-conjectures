@@ -1,53 +1,45 @@
-# Sharp large-sample bounds for local transversals
+# Sparse random Cayley graphs and forbidden sums
 
-**Partial answer to the [Erdős–Hajnal–Tuza problem](https://kostochk.web.illinois.edu/docs/2000/dm1999FlaWoo.pdf).** Consider families of $`k`$-element sets in which every subfamily of at most $`p`$ members can be met by at most $`r`$ points. How many points might be needed to meet the whole family?
+**Partial results, 11 December 2026.** The [author’s audit](AUDIT.md) records the scope and checks.
 
-For every **fixed** positive integer $`r`$, the [general theorem](GROWING.md) determines the sharp leading term of the maximum transversal number,
-
-```math
- f(k,p,r)=(1+o(1))\frac{k}{p^{1/r}}
- \qquad\text{as}\quad p\to\infty,\qquad k/p^{1/r}\to\infty.
-```
-
-There is no further growth restriction and no bound on the ground set. Complete families attain the leading term. Section 7 also treats tests on exactly $`p`$ members.
-
-## How many members witness failure?
-
-If no $`T`$ vertices meet every member, some subfamily of at most $`(1+o(1))(k/T)^r`$ members already needs more than $`r`$ points, provided $`T`$ and $`k/T`$ grow. Each selection can avoid $`T`$ specified vertices. The proof finds groups of vertices that become almost unavoidable after earlier groups have been excluded. It combines many such choices in one selection using polynomial interpolation and bounds the cost of repeated vertices and oversized selections.
-
-* [General proof](GROWING.md) · [Sources, attribution and audit](GROWING-CHECKS.md) · [Finite checks](check_growing.py)
-* [Quantitative two-point bound](PROOF.md) · [Two-point audit](AUDIT.md) · [Finite checks](check_large_sample.py)
-
-## When the cover budget grows with the rank
-
-The [partition construction](PARTITIONS.md) uses the notation of
-Bucić, Korándi and Sudakov. Here $`r`$ is both the set size and the
-local cover budget, and $`k`$ is the sample size. For $`r\lt k`$ and
-$`x=r/\log k\to\infty`$, some families need
+**Prescribed number of generators.** [The construction](FORBIDDEN-SUMS.md) gives, for every finite abelian group of order $n$ and every $1\le t\le n$, a set of $t$ forbidden sums with independence at most
 
 ```math
- \Omega\!\left(r^2\log\log x/\log k\right)
+ (n/t)\exp\big(O((\log n)^{2/3}(\log\log(3n))^{1/3})\big).
 ```
 
-points globally. Even the local covers can be chosen to be
-pairwise-intersecting edges of an $`r`$-partite family. A
-[matching argument](MATCHING.md) finds a large collection of
-surviving classes of random partitions, using at most one class
-per partition. The bound transfers to monochromatic tree covers
-in random graphs with the order of limits in Section 4.
+In particular the largest set that cannot be expressed as $A+A$ in an abelian group of odd order has size $n-n^{1/2+o(1)}$. This uses the lower bound of Chae and Lee for the number of omissions. The overhead above is larger than the conjectured power of a logarithm. The argument builds on Wang's interval construction for Erdős 788. It uses invariant factors and successive quotient groups to handle unbounded rank and arbitrary generator counts.
 
-[Source comparison and checks](CHECKS.md) · [Finite examples](check_partitions.py) ·
-[Issue 1883](https://github.com/1337isnot1337/solved-conjectures/issues/1883).
-The upper bound still has $`\log x`$ in place of $`\log\log x`$.
+**Random generators.** [The proof](PROOF.md) gives a two-sided estimate on every rectangle of a properly edge-coloured bipartite graph when colours are sampled independently. This implies that, with high probability, a random Cayley graph on **any** group of order $n$ has independence number at most
 
-## A fixed sample of seven
+```math
+ C p^{-3/2}\log^2(2n).
+```
 
-For $`r=2`$ and $`p=7`$, a [separate theorem](fixed-seven/README.md) proves the leading coefficient $`3/4`$ when containment of a member is determined by $`d`$ additive score thresholds on disjoint blocks and $`d^2`$ times the largest block size is $`o(k)`$. In particular a block can have its own arbitrary hereditary system of permitted subsets. The argument balances three disjoint choices across seven slots and reserves a few blocks for rounding. [Source comparison and checks](fixed-seven/audit.md)
+The same bound holds in the more general random entangled graph model of Conlon, Fox, Pham and Yepremyan with bounded local colour degree. The implicit constant then depends on the degree bound. The customary case of polynomially small $p$ is where the exponent matters. For a complete bipartite Latin square, an empty rectangle must either have a short side of order at most $(\log n)/p$ or have area of order at most $p^{-3}\log^4(2n)$.
 
-## Remaining fixed-sample questions
+**Selection under resampling, 12 December 2026.** [Correlated colour samples](RESAMPLING.md) give a bound independent of $n$. Choose an independent set by any rule. After resampling a fraction $`\theta`$ of the colour bits independently, apply any rule to the new graph alone. For bounded local colour degree the expected overlap is at most $`O((\theta p)^{-1}\log^2(2/(\theta p)))`$. The proof also gives the conjectured $`p^{-1}`$ scale up to logarithms for normalized polynomial scores of polylogarithmic degree, even with unrestricted search among high scores. These selection results leave the maximum-size question open.
 
-Neither the proposed coefficient $`3/4`$ for **arbitrary** families at seven members nor convergence for each fixed sample size in [Erdős 644](https://www.erdosproblems.com/644) follows. See the [earlier restricted models](../../docs/research-results/erdos-fon-der-flaass-kostochka-tuza/README.md) and [tracking issue 786](https://github.com/1337isnot1337/solved-conjectures/issues/786).
+### Question and significance
 
-**Lean status:** partial. Theorems 1 and 2 of the [general proof](GROWING.md) are formalized; the exactly-$`p`$ variant, the two-point bound, the partition construction and the fixed-seven theorem are not. [Lean scope](FORMALIZATION.md)
+[Alon–Pham, Conjecture 2](https://arxiv.org/pdf/2509.02561v1#page=2) asks for an upper bound of $1/p$ times a polylogarithm in the group order. Select each inverse pair independently with probability $p$, joining distinct vertices whose quotient belongs to a selected pair. The problem is to control all vertex sets despite the fact that selecting one generator can insert a linear number of edges at once. Here the probability parameter can depend on the group order. The result leaves a factor of $p^{-1/2}$ beyond the desired polynomial dependence.
 
-The arguments are written proofs with author checks. There has been no independent mathematical review or external refereeing.
+The [original chromatic number question](https://web.math.princeton.edu/~nalon/PDFS/colcayley6.pdf#page=13) uses a fixed number of random draws with replacement. [Alon’s Conjecture 4.4](https://web.math.princeton.edu/~nalon/PDFS/sumset.pdf#page=8) instead asks for the existence of a set of $t$ forbidden sums in each odd-order abelian group with independence at most $n/t$ times a polylogarithm. Its case near the square-root scale would settle Conjecture 4.3 on Green’s non-sumsets. None of these full claims is asserted here.
+
+### Method and checks
+
+For a proposed rectangle, the number of times a colour occurs is a quadratic form in a normalized vector. A matrix prediction algorithm describes the large multiplicities using few signed colour indices. Independent thinning of the two vertex sets handles the others. Counting each surviving colour up to twice makes the residual increment quadratic at small multiplicities. This removes a logarithmic loss from summing over the levels and gives relative error with an additive term.
+
+The proofs are written arguments. The first check below uses exact rational arithmetic for 384 binomial increments and 2,340 threshold sums, including predictions at both endpoints of the admissible interval. It checks finite examples of two identities used in the proof. No independent review or external refereeing is claimed.
+
+**Lean status:** partial. The forbidden-sums theorem, the random-generator theorems and the resampling estimates are formalized; the consequences that rest on external bounds and some side remarks are not. [Lean scope](FORMALIZATION.md)
+
+```sh
+python3 -I -B check_thinning.py
+python3 -I -B check_layers.py
+python3 -I -B check_sharing.py
+```
+
+The second script checks the arithmetic of 17,928 mixed-radix triples, 11,664 pairs of child lists with their translations, and 729 sums in a nonsplit extension. The third checks the resampling law, the lift of polynomial scores and the projection formula. The asymptotic estimates are proved in the text.
+
+The [source and prior-work notes](SOURCES.md) give the novelty limits. Work is tracked in [issue 1378](https://github.com/1337isnot1337/solved-conjectures/issues/1378). The separate deterministic optimal covering problem is [issue 1376](https://github.com/1337isnot1337/solved-conjectures/issues/1376).
