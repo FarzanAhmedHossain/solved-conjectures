@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-gtz-six-equal-rows",
-      "title": "Formalize the sharp six-row GTZ bound in Lean",
-      "body_file": ".github/upstream-pr/lean-gtz-six-equal-rows.md"
+      "head": "FarzanAhmedHossain:claude/lean-local-transversal-bounds",
+      "title": "Formalize the sharp large-sample local transversal bounds in Lean",
+      "body_file": ".github/upstream-pr/lean-local-transversal-bounds.md"
     }
   ]
 }
