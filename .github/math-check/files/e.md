@@ -1,8 +1,8 @@
 # History
 
-## 24 December 2026 — Lean proofs for order-three symmetry in quadratic 3-to-1 functions
+## 24 December 2026 — Lean proof of the four-vertex routing fact for path-pairable planar graphs
 
-New Lean modules prove the [projection theorem, the local criterion and part of the radical test](results/quadratic-triplicate-functions/FORMALIZATION.md), with only the standard axioms. Part of the radical test is not formalized, and both conjectures of Budaghyan, Ivkovic and Kaleyski remain open.
+A new Lean module proves the [four-vertex routing fact](results/planar-path-pairable-degree/FORMALIZATION.md) used in the four-hub bound, with only the standard axioms. The degree bounds are not formalized, and the problem remains open.
 
 ## 24 December 2026 — Lean proofs of the Green 12 spectral and low-moment bounds
 
