@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-901-property-b",
-      "title": "Formalize the Property B internal codegree theorem in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-901-property-b.md"
+      "head": "FarzanAhmedHossain:claude/lean-green-12-spectral",
+      "title": "Formalize the Green 12 spectral and low-moment bounds in Lean",
+      "body_file": ".github/upstream-pr/lean-green-12-spectral.md"
     }
   ]
 }
