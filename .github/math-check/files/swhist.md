@@ -1,8 +1,8 @@
 # History
 
-## 23 December 2026 — Lean proof of the partial theorem on Erdős–Graham 349
+## 24 December 2026 — Lean proof of the general bound for switching main eigenvalues
 
-New Lean modules prove the [partial theorem](results/erdos-349-geometric-completeness/FORMALIZATION.md) on completeness of geometric floor sequences below the plastic constant, with only the standard axioms and no assumed theorem. Erdős–Graham 349 remains open.
+New Lean modules prove the [general bound](results/switching-main-eigenvalues/FORMALIZATION.md): one switching misses at most half of the simple integer eigenvalues. The finite reductions, the tree theorem and the conjecture itself are not covered. The modules use only the standard axioms.
 
 ## 23 December 2026 — Lean proof of the lower bound for Grekos’s typical order problem
 
