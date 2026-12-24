@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-switching-main-eigenvalues-bound",
-      "title": "Prove the switching bound for main eigenvalues in Lean",
-      "body_file": ".github/upstream-pr/lean-switching-main-eigenvalues-bound.md"
+      "head": "FarzanAhmedHossain:claude/lean-koiran-real-tau-lower-bound",
+      "title": "Prove the Koiran two-product root lower bound in Lean",
+      "body_file": ".github/upstream-pr/lean-koiran-real-tau-lower-bound.md"
     }
   ]
 }
