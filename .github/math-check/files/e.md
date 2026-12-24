@@ -1,8 +1,8 @@
 # History
 
-## 24 December 2026 — Lean proof of the facet count in the Searles counterexample
+## 24 December 2026 — Lean proof of the sharp six-row GTZ bound
 
-A new Lean module proves that the eight-atom order has [exactly 35 flippable pairs and 35 chamber facets](results/searles-counterexample/FORMALIZATION.md), building on @farilyaz’s certificate, with only the standard axioms.
+New Lean modules prove the sharp bound for [six equal-norm rows](results/gtz-real-submatrices/FORMALIZATION.md) and that it is attained, with only the standard axioms. The classification of equality cases is not formalized.
 
 ## 23 December 2026 — Lean proof of the lower bound for Grekos’s typical order problem
 
