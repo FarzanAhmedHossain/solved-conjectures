@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-szymanski-almost-all",
-      "title": "Formalize almost-all routing for hypercube permutations in Lean",
-      "body_file": ".github/upstream-pr/lean-szymanski-almost-all.md"
+      "head": "FarzanAhmedHossain:claude/lean-sylver-coinage-16",
+      "title": "Formalize the Sylver Coinage after 16 theorems in Lean",
+      "body_file": ".github/upstream-pr/lean-sylver-coinage-16.md"
     }
   ]
 }
