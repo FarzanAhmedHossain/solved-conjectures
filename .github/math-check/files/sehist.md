@@ -1,8 +1,8 @@
 # History
 
-## 24 December 2026 — Lean proof of the full monophonic product counterexample family
+## 24 December 2026 — Lean proof of the facet count in the Searles counterexample
 
-New Lean modules prove the [all-order color count](results/monophonic-product-nordhaus-gaddum/FORMALIZATION.md), so the counterexample family to the monophonic product conjecture is formalized for every prism length, with only the standard axioms.
+A new Lean module proves that the eight-atom order has [exactly 35 flippable pairs and 35 chamber facets](results/searles-counterexample/FORMALIZATION.md), building on @farilyaz’s certificate, with only the standard axioms.
 
 ## 23 December 2026 — Lean proof of the lower bound for Grekos’s typical order problem
 
