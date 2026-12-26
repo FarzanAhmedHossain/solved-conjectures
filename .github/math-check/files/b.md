@@ -1,36 +1,42 @@
-# The smallest connected residually complete graphs
+# Full rays of rearranged dot products without the Erdős–Weiss subsequences
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-Choose any vertex of a graph and delete it together with all its neighbors. Repeat in the remaining graph. How few vertices can a connected graph have if every sequence of $`m`$ moves leaves a clique of order $`n`$? Is the smallest graph unique?
-
-Take positive integers $`m,n`$ and finite simple undirected graphs. We require that every sequence of fewer than $`m`$ moves leave a nonempty graph. The remaining graphs need not be connected.
-
-**For $`n\gt 2m(m+1)`$, the minimum is $`(m+1)(n+m)`$ vertices.** The only graph attaining it, up to isomorphism, is
+Two positive sequences $`a_n\uparrow\infty`$ and $`x_n\downarrow0`$ can have finite dot product $`D=\sum_n a_nx_n`$ and the following property. Every number from $`D`$ to $`+\infty`$, including infinity, occurs as
 
 ```math
-K_{m+1}\square K_{n+m}.
+\sum_{n\ge1}a_nx_{\pi(n)}
 ```
 
-Arrange the vertices in $`m+1`$ rows and $`n+m`$ columns. Join two distinct vertices whenever they share a row or a column. Each move erases a row and a column, leaving a single row of length $`n`$ after $`m`$ moves.
+for some permutation $`\pi`$ of the positive integers. Yet **exactly one permutation** gives $`D+1`$. It has one cycle of each length $`n\ge2`$ and infinitely many fixed points.
 
-P. Erdős, F. Harary and M. Klawe gave this construction in Example 2 of *Residually-Complete Graphs*, Annals of Discrete Mathematics **6** (1980), 117–123, <https://doi.org/10.1016/S0167-5060(08)70698-8>. See p. 122, <https://users.renyi.hu/~p_erdos/1980-37.pdf#page=6>. Their Conjecture 2 asks for eventual uniqueness at minimum order, <https://users.renyi.hu/~p_erdos/1980-37.pdf#page=7>. The theorem answers this for every fixed $`m`$ and identifies the minimizer.
+## The converse in Question 1
 
-To recover the grid from the deletion rule, we first partition any graph at or below the proposed order into large cliques. These are the rows. With only two rows left, counting missing edges shows that their surviving sizes agree. We use this fact to control the degrees into each short row. If some rows were shorter than $`n+m`$, the extra vertices forced in other rows would exceed the total number saved. Once the rows have equal size, the edges between them form perfect matchings that agree on the columns.
+Paul Erdős and Gary Weiss gave a sufficient condition for the sums to fill this ray. It suffices to find two strictly increasing sequences of positive indices $`(n_k)`$ and $`(m_k)`$ such that
 
-J. Liao, G. Long and M. Li announced the general large-$`n`$ conclusion in 2012, <https://www.jcomputers.us/vol7/jcp0706-27.pdf#page=5>. Their paper gives results for two and three moves. [Liao (2018)](https://cqnuj.cqnu.edu.cn/cqsfdxxbzrb/article/pdf/180514#page=2) also states eventual uniqueness and the minimum order. We found no proof for arbitrary $`m`$ in either article. The proof here gives an explicit sufficient range. We make no priority claim.
+```math
+a_{n_k}x_{m_k}\longrightarrow0,\qquad
+\sum_{k\ge1}a_{n_k}x_{m_k}=\infty.
+```
 
-The least $`N`$ such that this product is the unique minimizer for all $`n\ge N`$ grows quadratically in $`m`$. The lower bound comes from earlier constructions that tie or beat the product. It leaves open how soon uniqueness alone must hold.
+In Question 1 they ask whether this condition is necessary for a given pair. **No.** In the example above, any sequence of products tending to zero has finite sum as soon as the indices $`m_k`$ are distinct. See Theorem 1 on p. 412 and Question 1 on p. 417 of *Dot product rearrangements* (1983). <https://users.renyi.hu/~p_erdos/1983-04.pdf#page=4> · <https://users.renyi.hu/~p_erdos/1983-04.pdf#page=9>
 
-OpenAI Codex developed the proof and checked the sources. The theorems were later [verified in Lean](FORMALIZATION.md). There is no external refereeing.
+## Can disjoint swaps give all the same sums?
 
-- Proof · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-harary-klawe-residual-graphs/PROOF.md>
-- Mathematical review, earlier results and cutoff bounds · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-harary-klawe-residual-graphs/REVIEW.md>
-**Lean status:** complete. The written theorems are [proved in Lean](FORMALIZATION.md). The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-harary-klawe-connected-residual-graphs) states the main one with a proof placeholder.
+The Note just before Question 1 asks this even when the sums need not fill a ray. Robert Young's example, reported by Erdős and Weiss on p. 411, already yields a negative answer. We show that one three-cycle gives a sum that no collection of disjoint swaps can give. Young's pair misses a whole interval immediately above its minimum, so it does not answer Question 1. <https://users.renyi.hu/~p_erdos/1983-04.pdf#page=3>
+
+The two constructions here answer both questions for pairs whose sums fill the ray. In the short example, adding at most one three-cycle to the swaps suffices. In the example with the unique permutation at $`D+1`$, every fixed bound on cycle lengths excludes an interval of sums. Each sum still has a realization using only finite cycles.
+
+The proof gives the deduction from Young's example in §2, the short construction in §3 and the factorial construction in §4. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-weiss-dot-product-rearrangements/PROOF.md>
+
+The source comparison and checks explain the difference between the fixed pair in Question 1 and the universal quantifier in Theorem 2. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-weiss-dot-product-rearrangements/REVIEW.md>
+
+OpenAI Codex developed the examples, checked both constructions in a separate mathematical review and wrote the proof.
+**Lean status:** complete. The written theorems are [proved in Lean](FORMALIZATION.md). The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-weiss-unbounded-cycle-lengths) states the joint statement with a proof placeholder.
 
 <details>
 <summary>Citation</summary>
 
-If you use this proof, please cite OpenAI Codex and Cinna Davis, *The smallest connected residually complete graphs* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-harary-klawe-residual-graphs/PROOF.md>, and <https://itsdavis.com/>. Please credit Erdős, Harary and Klawe for the question and product, and cite the original sources for any earlier results you use. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+If you use these constructions, please cite OpenAI Codex and Cinna Davis, *Full rays of rearranged dot products without the Erdős–Weiss subsequences*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-weiss-dot-product-rearrangements>. Credit Erdős and Weiss for the questions and Robert Young for the earlier example. For author context, see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
 
 </details>
