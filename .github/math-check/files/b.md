@@ -1,31 +1,55 @@
-# One coloring for every common difference
+# Erdős’s aggregate question on maximal power sums
 
-[Issue 1346](https://github.com/1337isnot1337/solved-conjectures/issues/1346) · [Sources and scope](SOURCES.md) · [Entropy proof](ENTROPY.md) · [Finite estimates](FINITE.md) · [Fixed step](FIXED-STEP.md) · [Orthogonality](ORTHOGONALITY.md)
+OpenAI Codex and Cinna Davis
 
-**Partial result.** The square-root endpoint of [Erdős problem 177](https://www.erdosproblems.com/177) remains open here. The entropy theorem determines when the discrepancy bound allows exponentially many colorings, up to a constant factor in the bound. A single coloring could still exist when the entropy is zero.
-
-Write `D(d)` for the supremum of the absolute sum of the signs over finite arithmetic progressions with common difference `d`. The coloring is fixed before the progression is chosen. Even at difference one, there is no bound on the length. For which nondecreasing functions `g` can one have `D(d) ≤ C g(d)` simultaneously for every `d`?
-
-- [Roth](https://doi.org/10.4064/aa-9-3-257-260) gives the necessary square-root order for a nondecreasing bound.
-- [Korsky, Theorem 1.1](https://hexagonmath.org/pdf/2612.00414v1) suffices for existence when the sum of the reciprocal squares of `g` converges. This settles the infimum of the power exponents.
-- **Entropy threshold.** The same series criterion is necessary and sufficient for positive entropy for some finite `C`. In the divergent case every stationary law on the colorings has singular coordinate spectrum. In the convergent case [the packing argument](ENTROPY.md#many-signings-in-the-convergent-case) first gives exponential families of separated finite words and then positive entropy for the infinite system.
-- **Quantitative bound.** Under the square-root constraint, [one Fourier subspace](FINITE.md) captures any fixed fraction below one of the squared norm of every admissible word of length `N`. Its dimension is bounded by a power of `N` strictly below one. In particular, the number of words is at most
+For any sequence of unit complex numbers, add up the largest modulus reached by each of the first $`n`$ power sums. Even if we stop after just $`n`$ points, the total satisfies
 
 ```math
-\exp\left(O_C\left(N\frac{(\log\log N)^2}{\log N}\right)\right).
+\sum_{k=1}^n\max_{1\le m\le n}
+\left|\sum_{j=1}^m z_j^k\right|>\frac{n\log n}{2\pi}
+\qquad(n\ge1).
 ```
 
-- **Finite automata.** Every [automatic sign sequence](FIXED-STEP.md) has square-root or larger fluctuations in the length along some single fixed progression. Even if the allowed bound depends arbitrarily on the common difference, this rules out automatic sequences. Under the square-root bound on the difference, an admissible word's agreement rate with any fixed automatic sign sequence must approach one half [uniformly over shifts](ORTHOGONALITY.md).
+The maximizing length may vary with $`k`$. This answers (2) on p. 488 of P. Erdős, *Problems and results on polynomials and interpolation* (1983), where the supremum for each $`k`$ runs over **all** positive prefix lengths. A quadratic irrational rotation, as suggested by Erdős, gives the matching order $`O(n\log n)`$ for one fixed infinite sequence.
 
-For example, `g(d) = √(d log(2d))` already forces zero entropy. Replacing the logarithm by its power `1 + ε` allows positive entropy for every positive `ε`. The theorem deals with uniform bounds on all progressions, including those with very large starting point.
+- Definition on p. 487, <https://users.renyi.hu/~p_erdos/1983-24.pdf#page=3>
+- Question on p. 488, <https://users.renyi.hu/~p_erdos/1983-24.pdf#page=4>
 
-**Status.** Written partial theorems prepared with OpenAI Codex for Cinna Davis's collection. The proof uses the finite signing argument in Samuel Korsky's December 3 preprint. The entropy dichotomy, finite estimate and automatic-sequence obstructions are the contributions proposed here. The [author checks](CHECKS.md) include an [exact finite verifier](verify.py). There is no independent review. No external acceptance is claimed.
+## Proofs and scope
 
-**Lean status:** partial. The necessity half of the entropy threshold and the singularity statement are [formalized in Lean](FORMALIZATION.md); the converse and the other theorems are not.
+The finite proof takes consecutive differences of the prefixes. The resulting matrix gives a logarithmic trace bound. Pairing its entries with the nonnegative Fejér kernel lets us keep the diagonal even when points coincide. The same proof works on any block with arbitrary centers, so it also bounds the sum of the prefix limsups.
+
+- Finite proof and the rotation example, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-aggregate-power-sums/PROOF.md>
+- Weighted minimum and unweighted asymptotic for limsups, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-aggregate-power-sums/SHARP.md>
+- Source comparison, dependencies and review record, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-aggregate-power-sums/REVIEW.md>
+
+The second proof concerns $`L_k=\limsup_{m\to\infty}|\sum_{j=1}^m z_j^k|`$. It gives the exact minimum
+
+```math
+\min_z\sum_{k=1}^{q-1}\left(1-\frac{k}{q}\right)L_k
+=\frac14\sum_{r=1}^{q-1}\frac1{\sin(\pi r/q)}
+\qquad(q\ge2).
+```
+
+For the **unweighted limsups**, the infimum of the total through $`n`$ is asymptotic to $`n\log n/(2\pi)`$. The sequence may vary with $`n`$. This establishes optimality of the uniform coefficient for limsups. The construction uses an initial segment whose transient maxima can affect the original suprema, so their best coefficient remains undetermined here.
+
+## Review status
+
+OpenAI Codex developed the arguments and checked the source scans. The finite matrix proof arose in a review of the original candidate. Further independent Codex reviews checked the finite and weighted proofs. The finite proof was later [formalized in Lean](FORMALIZATION.md); the weighted theorem has no Lean verification. There is no external referee report. It makes no claim of priority.
+**Lean status:** partial. The finite prefix bound, the limsup lower bound and the rotation upper bound are [proved in Lean](FORMALIZATION.md); the sharp weighted theorem is not. The two mission files below state the theorems with proof placeholders.
+
+[erdos-maximal-prefix-power-sums](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-maximal-prefix-power-sums) · [erdos-limsup-power-sums](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-limsup-power-sums)
 
 <details>
-<summary>Citation and sources</summary>
+<summary>Citing this work</summary>
 
-If you use these results, please credit the authors of the [original sources](SOURCES.md), cite [Cinna Davis](https://itsdavis.com/) and link to the [collection](https://github.com/1337isnot1337/solved-conjectures/) and the specific proof or verification record used. For author context see [GitHub](https://github.com/1337isnot1337) and [X](https://x.com/1337isnot1337).
+If you use this argument, please cite OpenAI Codex and Cinna Davis, *Erdős’s aggregate question on maximal power sums*, <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-aggregate-power-sums>. Link the specific proof you use and credit Erdős for the question and rotation example. For author context, Cinna Davis is at <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+
+</details>
+
+<details>
+<summary>Citation</summary>
+
+OpenAI Codex and Cinna Davis, *Erdős’s aggregate inequality for maximal prefix power sums*, 2026. [Paper and review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-aggregate-power-sums/README.md). Please cite the earlier work credited in the paper separately.
 
 </details>
