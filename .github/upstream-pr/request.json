@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-renyi-singular-radii",
-      "title": "Formalize the singular radii results in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-renyi-singular-radii.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-saks-sos-induced-trees",
+      "title": "Formalize the induced tree result at fixed excess in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-saks-sos-induced-trees.md"
     }
   ]
 }
