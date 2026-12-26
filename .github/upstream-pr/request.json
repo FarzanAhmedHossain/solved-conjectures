@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-conway-croft-erdos-guy-angle-distribution",
-      "title": "Formalize the planar angle distribution results in Lean",
-      "body_file": ".github/upstream-pr/lean-conway-croft-erdos-guy-angle-distribution.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-renyi-singular-radii",
+      "title": "Formalize the singular radii results in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-renyi-singular-radii.md"
     }
   ]
 }
