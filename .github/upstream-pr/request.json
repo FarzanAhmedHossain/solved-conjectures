@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-symmetric-root-counts",
-      "title": "Formalize the symmetric root count results in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-symmetric-root-counts.md"
+      "head": "FarzanAhmedHossain:claude/lean-conway-croft-erdos-guy-angle-distribution",
+      "title": "Formalize the planar angle distribution results in Lean",
+      "body_file": ".github/upstream-pr/lean-conway-croft-erdos-guy-angle-distribution.md"
     }
   ]
 }
