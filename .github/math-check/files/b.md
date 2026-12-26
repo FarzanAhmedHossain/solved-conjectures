@@ -1,45 +1,107 @@
-# Erdős’s question on prescribed critical points
+# Removing edges from vertex-critical graphs of fixed dichromatic number
 
-OpenAI Codex and Cinna Davis · 26 December 2026
+OpenAI Codex and Cinna Davis
 
-**The answer is yes, and the uniform radius $`\sqrt3`$ is best possible.** Given any $`n\ge1`$ complex numbers $`x_1,\ldots,x_n`$ in the closed unit disk, we can choose a polynomial $`P`$ of degree $`n+1`$ with
+Fix $`k\ge 3`$. For every sufficiently large integer $`e`$, there is a vertex-critical graph of dichromatic number $`k`$ with exactly $`e`$ edges in which we can delete all but $`O_k(\sqrt e)`$ edges and keep the same dichromatic number. The order of the number of edges retained is best possible.
+
+## The question
+
+We use finite simple graphs. A $`q`$-dicolouring of an orientation assigns at most $`q`$ colours to its vertices so that no directed cycle is monochromatic. Let $`d(G)`$ be the least $`q`$ for which **every** orientation of $`G`$ admits a $`q`$-dicolouring. The colouring may depend on the orientation. A graph is vertex-critical at $`k`$ if $`d(G)=k`$ and $`d(G-v)\lt k`$ for every vertex $`v`$.
+
+Paul Erdős defines this parameter on printed p. 17 of *Problems and results in number theory and graph theory* (<https://users.renyi.hu/~p_erdos/1980-30.pdf#page=15>). On printed p. 19 (<https://users.renyi.hu/~p_erdos/1980-30.pdf#page=17>) he asks whether $`f_d(e,k)`$ stays bounded as $`e`$ grows for fixed $`k`$, denoted there by $`n`$. We take $`f_d(e,k)`$ to be the maximum number of edges that can be deleted simultaneously from an $`e`$-edge graph vertex-critical at $`k`$ while preserving the value $`k`$. The last condition is implicit in the question. Without it we could always delete every edge.
+
+**Theorem.** For every fixed integer $`k\ge 3`$, as $`e`$ tends to infinity through the integers,
 
 ```math
-P'(z)=\prod_{j=1}^n(z-x_j),
-\qquad |\xi|\le\sqrt3\quad\text{for every root }\xi\text{ of }P.
+e-f_d(e,k)=\Theta_k(\sqrt e).
 ```
 
-This answers P. Erdős, *Problems and results on polynomials and interpolation* (1983), §I.5(a), p. 491, <https://users.renyi.hu/~p_erdos/1983-24.pdf#page=7>. If a point occurs $`k`$ times in the list, it has multiplicity $`k`$ as a zero of $`P'`$. The question asks only that $`P'`$ vanish at every listed point.
+For $`k=2`$ we have $`f_d(e,2)=0`$ for every $`e\ge 3`$. At $`k=1`$ no vertex-critical graph has an edge.
 
-The pair $`1,-1`$ forces the radius. Every monic cubic with these critical points has the form $`z^3-3z+c`$. Even a complex choice of $`c`$ leaves at least one root of modulus $`\sqrt3`$ or larger. Taking $`c=0`$ gives the roots $`0,\pm\sqrt3`$. Apart from rotations of this pair, all roots can be placed strictly inside the disk of radius $`\sqrt3`$.
+## How many edges must remain?
 
-## How to choose the integration constant
+Put $`q=k-1`$. If $`J`$ is a subgraph of $`G`$ with $`d(J)=d(G)=k`$ and $`G`$ is vertex-critical, then $`J`$ spans $`G`$. Indeed, $`d`$ is monotone under taking subgraphs, since any orientation of a subgraph extends to the whole graph. Omitting $`v`$ would give $`d(J)\le d(G-v)\lt k`$.
 
-Once we fix the derivative, the only choice is the constant in a primitive $`F-C`$. If we require $`C=F(0)`$, a result of P. B. Borwein, W. Chen and K. Dilcher gives the sharp uniform radius 2, <https://doi.org/10.4153/CJM-1995-004-1>. For example, $`F(z)=(z-1)^4/4`$ gives a root at 2 with this choice. Taking $`C=0`$ instead puts all four roots at 1.
+Every vertex of $`J`$ has at least $`2q`$ neighbours. Otherwise, in any orientation of $`J`$, remove a vertex of degree less than $`2q`$ and $`q`$-dicolour the rest by vertex criticality of $`G`$. Some colour occurs on at most one neighbour of the removed vertex. Giving the removed vertex that colour cannot create a monochromatic directed cycle, since such a cycle would need two distinct neighbours of that colour. This contradicts $`d(J)=k`$.
 
-For $`n\ge3`$ we compare $`F(z)-C`$ with $`F(z)-F(z/3)`$. The latter has all its roots strictly inside the required circle. As $`z`$ runs around the circle, each point gives a disk of possible constants $`C`$ for the comparison. A bound on chords of the smaller circle shows that all these disks have a common point. Rouché’s theorem then gives the same root count for $`F-C`$.
+An $`e`$-edge simple graph has at least $`\sqrt{2e}`$ vertices. Summing degrees in $`J`$ gives
 
-## Proof and checks
+```math
+|E(J)|\ge q|V(G)|\ge q\sqrt{2e}.
+```
 
-* Theorem and proof in §§1–5, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-prescribed-critical-points/PROOF.md>
-* Source, mathematical checks and limits of the literature search, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-prescribed-critical-points/REVIEW.md>
+## Forcing different colours at an edge
 
-OpenAI Codex developed the proof, wrote the manuscript and checked the arguments in separate mathematical reviews. The mathematical checks were made without Lean; Sections 1–5 were formalized later.
-**Lean status:** partial. The sharp radius theorem of Sections 1–5 is [proved in Lean](FORMALIZATION.md); the degree asymptotic in the appendix is not. The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-critical-points-sharp-radius) states the radius theorem with a proof placeholder.
+Assume $`k\ge 3`$. We need a fixed graph $`S`$ with ordinary chromatic number $`\chi(S)=q`$, with $`d(S)=q`$, and with $`d(S-w)\le q-1`$ for each vertex $`w`$. Its existence follows from the blow-up result at the top of printed p. 19. We give the argument using a frequent colour in each part, as in Lemmas 3.1 and 3.2 of Bojan Mohar and Hehui Wu, *Dichromatic number and fractional chromatic number* (<https://doi.org/10.1017/fms.2016.28>).
+
+Take a complete $`q`$-partite graph with $`N=2(q-1)r`$ vertices per part. Orient each edge independently and uniformly. By a union bound, the probability that there exist two $`r`$-sets in different parts with all arcs between them pointing the same way is at most
+
+```math
+2\binom{q}{2}\binom{N}{r}^2 2^{-r^2}.
+```
+
+This tends to zero as $`r`$ grows at fixed $`q`$, since $`\binom{N}{r}\le 2^N`$. Fix an orientation with no such pair. In a $`(q-1)`$-dicolouring each part would contain at least $`2r`$ vertices of one colour. Two parts would choose the same colour. Take $`2r`$ of these vertices in each of the two parts and order the resulting acyclic digraph topologically. When one part first contributes $`r`$ vertices, at least $`r`$ vertices of the other part still follow. All arcs between these two $`r`$-sets point forward, a contradiction.
+
+The parts give a proper $`q`$-colouring, so this graph has value $`q`$. Choose an induced subgraph $`S`$ of smallest order with value $`q`$. Then $`d(S-w)\le q-1`$ for every $`w`$, and $`q=d(S)\le\chi(S)\le q`$.
+
+Given an edge $`a=uv`$, keep the edge, take a separate copy $`S_a`$ of $`S`$ and join both endpoints to every vertex of $`S_a`$. In one orientation, direct $`u\to v`$, direct all arcs from $`v`$ into $`S_a`$ and from $`S_a`$ into $`u`$, and orient $`S_a`$ to require $`q`$ colours. In any $`q`$-dicolouring the two endpoints must differ in colour. Otherwise a vertex of their colour in $`S_a`$ completes a monochromatic directed triangle.
+
+Conversely, in **any** orientation, if the endpoints have different colours we can colour $`S_a`$ properly with $`q`$ colours. Every vertex in the copy then has at most one neighbour of its own colour. The same holds when one endpoint is missing. We can prescribe the colour of one chosen vertex in the copy by permuting the colours.
+
+## A graph with many removable edges
+
+For an integer $`t\ge 1`$, form $`B`$ from a clique on $`k-3`$ vertices and a cycle on $`2t+1`$ vertices by adding all edges between them. The clique is empty for $`k=3`$. The two factors require disjoint colours, so $`\chi(B)=k`$. Deleting any vertex or edge leaves a properly $`q`$-colourable graph. A deletion within either factor lowers its chromatic number by one. For a missing edge between the factors, give its ends the same colour, give the other clique vertices distinct fresh colours, and use two more colours on the remaining path. In every proper $`q`$-colouring of $`B-a`$ the ends of $`a`$ have the same colour, since otherwise it would colour $`B`$.
+
+Attach $`S_a`$ as above to every edge $`a`$ of $`B`$, using disjoint copies. Call the resulting graph $`H`$. Orient the edges of $`B`$ arbitrarily and use the triangle construction on each edge in its chosen direction. A $`q`$-dicolouring would give a proper $`q`$-colouring of $`B`$. Hence $`d(H)\ge k`$.
+
+Select $`2t`$ cycle edges and divide them into sets $`L,R`$ of size $`t`$. For each selected edge $`a`$, mark one vertex $`z_a`$ inside $`S_a`$. Add any subset of the $`t^2`$ edges $`z_a z_b`$ with $`a\in L`$ and $`b\in R`$, obtaining $`G`$. These edges are distinct and all were absent in $`H`$.
+
+## Deleting a vertex in any orientation
+
+Fix a vertex $`v`$ and any orientation of $`G-v`$. Prescribe colour 1 to the surviving marks for edges in $`L`$ and colour 2 to those for edges in $`R`$. This makes every added edge bichromatic.
+
+If $`v`$ belongs to $`B`$, properly $`q`$-colour $`B-v`$. Colour each copy properly, permuting its colours to respect its mark if it has one. Every vertex outside $`B`$ has at most one neighbour of its own colour, so no monochromatic directed cycle exists.
+
+Now suppose $`v\in S_f`$ for some edge $`f`$. Properly $`q`$-colour $`B-f`$ and let $`c`$ be the common colour of the ends of $`f`$. If $`S_f`$ has a surviving mark, permute the colours on $`B-f`$ so that $`c`$ differs from its prescribed colour. This is possible even for $`q=2`$.
+
+Colour every intact copy as before. Give $`S_f-v`$ a $`(q-1)`$-dicolouring using the colours other than $`c`$, permuting these colours to respect the surviving mark if present. No monochromatic edge joins $`S_f-v`$ to the rest of the graph. A monochromatic directed cycle cannot use an intact copy either, and the only monochromatic edge in $`B`$ is $`f`$. Thus we have a $`q`$-dicolouring in every case.
+
+We have proved $`d(G-v)\le q`$ for every vertex. Giving a restored vertex a fresh colour shows that $`d(G)\le k`$. Since $`k\le d(H)\le d(G)`$, both graphs have value $`k`$. In particular, $`G`$ is vertex-critical and we may delete all the added edges at once.
+
+## Every sufficiently large edge count
+
+Each edge of $`B`$ contributes $`M=1+2|V(S)|+|E(S)|`$ edges to $`H`$. Thus
+
+```math
+h(t)=|E(H)|=M\left((k-2)(2t+1)+\binom{k-3}{2}\right).
+```
+
+The construction realizes every integer from $`h(t)`$ through $`h(t)+t^2`$. For any integer $`e\ge 4h(1)^2`$, take $`t=\lceil\sqrt e\rceil`$. Then
+
+```math
+h(t)\le h(1)t\le 2h(1)\sqrt e\le e\le t^2\le h(t)+t^2.
+```
+
+Choosing exactly $`e-h(t)`$ added edges proves $`e-f_d(e,k)\le 2h(1)\sqrt e`$. Together with the degree bound this proves the theorem for $`k\ge 3`$. It leaves the exact value and the best constants in the bounds undetermined.
+
+Finally, $`d(G)\le 1`$ holds exactly for forests, since a cycle can be oriented cyclically. In a vertex-critical graph of value 2 every cycle must be spanning. A chord would give a shorter cycle, so the graph is itself a cycle. Every cycle has value 2 and loses it on deleting any edge. At value 1 the single vertex is the only vertex-critical graph, with the empty graph assigned value 0.
+
+## When the number of colours also grows
+
+For the complete $`k`$-partite graph with $`k`$ vertices per part, the [balanced estimate](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-vertex-critical-orientations/BALANCED.md) gives a minimum retained size between $`\binom k2 k\log_2 k`$ and $`O(k^3\log^2 k/\log\log k)`$. The supremum of the exponents $`\eta`$ for which fewer than $`k^{4-\eta}`$ edges suffice is one. The endpoint fails.
+
+At exactly the same edge count $`\binom k2 k^2`$, the [path construction and lower bound](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-vertex-critical-orientations/PATHS.md) give order $`k^3`$ when we can choose the vertex-critical host. They also give bounds uniform in the edge count and a sharp leading constant in the path class. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-vertex-critical-orientations/ESTIMATES-REVIEW.md) distinguishes the two independently checked arguments from a subsequent addition about the strict endpoint.
+
+## Sources and checks
+
+The [source comparison and proof review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-vertex-critical-orientations/SOURCES.md) discuss the implicit condition on the retained graph, the earlier blow-up and directed-triangle arguments, and the limits of the priority search.
+**Lean status:** partial. The fixed-parameter theorem above is [proved in Lean](FORMALIZATION.md); the estimates for growing parameters are not. The mission files below state the theorems with proof placeholders.
+
+[erdos-vertex-critical-orientations](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-vertex-critical-orientations) · [erdos-uniform-dichromatic](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-uniform-dichromatic) · [erdos-balanced-dichromatic](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-balanced-dichromatic)
 
 <details>
 <summary>Citation</summary>
 
-If you use this proof, please cite OpenAI Codex and Cinna Davis, *Erdős’s question on prescribed critical points*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-prescribed-critical-points>. Please credit the question to P. Erdős. For author context, Cinna Davis is at <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+If you use this result, please cite OpenAI Codex and Cinna Davis, *Removing edges from vertex-critical graphs of fixed dichromatic number*, 26 December 2026, <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-vertex-critical-orientations/README.md>. Please credit the earlier results separately. For author information see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
 
 </details>
-
-## Appendix on large degrees
-
-For each list of $`n`$ critical points choose the constant that minimizes the largest root modulus. Let $`R_n`$ be the supremum of these minima over lists in the closed unit disk. The polynomial has degree $`n+1`$. For $`n=2m+\varepsilon`$ with $`\varepsilon\in\{0,1\}`$, the appendix proves
-
-```math
-R_n^2=2+\frac{\log n+\log\pi-\varepsilon\log2+o(1)}{n}.
-```
-
-Thus $`R_n\to\sqrt2`$. Lists with $`m`$ copies of each of $`1,-1`$ and one extra $`1`$ for odd $`n`$ give the matching lower estimate. These repeated lists give the lower estimate when the derivative has the specified multiplicities. Under the pointwise condition alone, use nearby lists of distinct points and take a limit at each fixed degree as in the appendix. The two conventions give the same supremum. The answer to I.5(a) is independent of this estimate.
