@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-ackelsberg-richter-bohr",
-      "title": "Formalize the Ackelsberg–Richter common-radius Bohr obstruction in Lean",
-      "body_file": ".github/upstream-pr/lean-ackelsberg-richter-bohr.md"
+      "head": "FarzanAhmedHossain:claude/lean-ruzsa-periodic-attainment",
+      "title": "Formalize rows of Ruzsa’s explicit table for x+y=kz in Lean",
+      "body_file": ".github/upstream-pr/lean-ruzsa-periodic-attainment.md"
     }
   ]
 }
