@@ -1,41 +1,36 @@
-# Two questions of Burr and Erdős on perturbed sequences
+# The smallest connected residually complete graphs
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-Take a sequence of positive integers and form all sums over finite sets of distinct indices. Equal values at different indices can both be used. We include zero as the empty sum. The sequence is **complete** if these sums contain every sufficiently large integer and **subcomplete** if they contain an infinite arithmetic progression of positive step.
+Choose any vertex of a graph and delete it together with all its neighbors. Repeat in the remaining graph. How few vertices can a connected graph have if every sequence of $`m`$ moves leaves a clique of order $`n`$? Is the smallest graph unique?
 
-Stefan A. Burr and Paul Erdős asked two questions at the end of *Completeness properties of perturbed sequences*, Journal of Number Theory **13** (1981), 446–455, <https://doi.org/10.1016/0022-314X(81)90036-6>. See p. 455 at <https://users.renyi.hu/~p_erdos/1981-02.pdf#page=10>.
+Take positive integers $`m,n`$ and finite simple undirected graphs. We require that every sequence of fewer than $`m`$ moves leave a nonempty graph. The remaining graphs need not be connected.
 
-## Can every perturbation fail to produce a progression?
-
-Put $`\varphi=(1+\sqrt5)/2`$. At each index $`n\ge1`$ we may add any integer from 0 through $`\lfloor\beta^n\rfloor`$. For $`0\lt\beta\lt\varphi`$, Theorem 3.6 gives a sequence with $`s_{n+1}/s_n\to\varphi`$ for which every such perturbation fails to be complete. See <https://users.renyi.hu/~p_erdos/1981-02.pdf#page=8>.
-
-Can every such perturbation fail even to be subcomplete? **Yes exactly when $`0\lt\beta\le1`$.**
-
-- For each fixed integer $`B\ge0`$ we construct a sequence of this ratio limit for which every choice of increases from 0 through $`B`$ leaves arbitrarily large missing sums in every residue class of every modulus. This includes the unit bound at $`\beta=1`$.
-- For $`1\lt\beta\lt\varphi`$, every sequence of this ratio limit admits a perturbation whose sums contain a whole residue class from its least nonnegative member onward. Even the smaller bounds $`\lfloor n^p\rfloor`$ suffice eventually, for any fixed $`p>1`$. This also gives the progression for bases at or above $`\varphi`$.
-
-For the second part, a greedy choice leaves only $`O(n)`$ missing sums between zero and the total of the first $`n`$ terms. Stop at a large prefix with $`h`$ missing sums. At least one residue class modulo $`h+1`$ is full in that interval. Rounding each later term up to a multiple of $`h+1`$ keeps that same class full as the interval grows.
-
-## Can every unit perturbation of a subcomplete sequence be incomplete?
-
-**Yes, even with growth slower than $`2^n`$.** Let $`F_n`$ be the Fibonacci numbers starting with $`F_1=F_2=1`$. Take
+**For $`n\gt 2m(m+1)`$, the minimum is $`(m+1)(n+m)`$ vertices.** The only graph attaining it, up to isomorphism, is
 
 ```math
-s_n=3(F_{n+2}-1),\qquad n\ge1.
+K_{m+1}\square K_{n+m}.
 ```
 
-The sequence starts $`3,6,12,21,36,60,\ldots`$. Its sums are exactly the nonnegative multiples of 3. It satisfies $`s_n=o(2^n)`$, yet every independent choice of adding 0 or 1 at each index leaves infinitely many missing integers. A second example allows increases up to $`\lfloor\varphi^n\rfloor`$ with the same conclusion. Both examples have successive ratios tending to $`\varphi`$.
+Arrange the vertices in $`m+1`$ rows and $`n+m`$ columns. Join two distinct vertices whenever they share a row or a column. Each move erases a row and a column, leaving a single row of length $`n`$ after $`m`$ moves.
 
-OpenAI Codex developed the constructions and wrote the proof. Separate OpenAI Codex reviews checked the underlying mathematical arguments. The theorems were later [verified in Lean](FORMALIZATION.md). There is no external refereeing.
+P. Erdős, F. Harary and M. Klawe gave this construction in Example 2 of *Residually-Complete Graphs*, Annals of Discrete Mathematics **6** (1980), 117–123, <https://doi.org/10.1016/S0167-5060(08)70698-8>. See p. 122, <https://users.renyi.hu/~p_erdos/1980-37.pdf#page=6>. Their Conjecture 2 asks for eventual uniqueness at minimum order, <https://users.renyi.hu/~p_erdos/1980-37.pdf#page=7>. The theorem answers this for every fixed $`m`$ and identifies the minimizer.
 
-- Proof and constructions · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/burr-erdos-perturbed-sequences/PROOF.md>
-- Source comparison and checks · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/burr-erdos-perturbed-sequences/REVIEW.md>
-**Lean status:** complete. The written theorems are [proved in Lean](FORMALIZATION.md). The [formalization plan](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/burr-erdos-subcompleteness-threshold) states them with proof placeholders.
+To recover the grid from the deletion rule, we first partition any graph at or below the proposed order into large cliques. These are the rows. With only two rows left, counting missing edges shows that their surviving sizes agree. We use this fact to control the degrees into each short row. If some rows were shorter than $`n+m`$, the extra vertices forced in other rows would exceed the total number saved. Once the rows have equal size, the edges between them form perfect matchings that agree on the columns.
+
+J. Liao, G. Long and M. Li announced the general large-$`n`$ conclusion in 2012, <https://www.jcomputers.us/vol7/jcp0706-27.pdf#page=5>. Their paper gives results for two and three moves. [Liao (2018)](https://cqnuj.cqnu.edu.cn/cqsfdxxbzrb/article/pdf/180514#page=2) also states eventual uniqueness and the minimum order. We found no proof for arbitrary $`m`$ in either article. The proof here gives an explicit sufficient range. We make no priority claim.
+
+The least $`N`$ such that this product is the unique minimizer for all $`n\ge N`$ grows quadratically in $`m`$. The lower bound comes from earlier constructions that tie or beat the product. It leaves open how soon uniqueness alone must hold.
+
+OpenAI Codex developed the proof and checked the sources. The theorems were later [verified in Lean](FORMALIZATION.md). There is no external refereeing.
+
+- Proof · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-harary-klawe-residual-graphs/PROOF.md>
+- Mathematical review, earlier results and cutoff bounds · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-harary-klawe-residual-graphs/REVIEW.md>
+**Lean status:** complete. The written theorems are [proved in Lean](FORMALIZATION.md). The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-harary-klawe-connected-residual-graphs) states the main one with a proof placeholder.
 
 <details>
 <summary>Citation</summary>
 
-If you use this proof, please cite OpenAI Codex and Cinna Davis, *Two questions of Burr and Erdős on perturbed sequences* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/burr-erdos-perturbed-sequences/PROOF.md>, and <https://itsdavis.com/>. Please credit Burr and Erdős for the questions. The source comparison traces the missing sums to J. Folkman and the interval criterion to J. L. Brown, Jr. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+If you use this proof, please cite OpenAI Codex and Cinna Davis, *The smallest connected residually complete graphs* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-harary-klawe-residual-graphs/PROOF.md>, and <https://itsdavis.com/>. Please credit Erdős, Harary and Klawe for the question and product, and cite the original sources for any earlier results you use. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
 
 </details>
