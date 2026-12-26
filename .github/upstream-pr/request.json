@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-509-quadratic-power-maps",
-      "title": "Formalize the quadratic composition bound for Erdős 509 in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-509-quadratic-power-maps.md"
+      "head": "FarzanAhmedHossain:claude/lean-komornik-square-pisot",
+      "title": "Formalize the Komornik square-Pisot theorem in Lean",
+      "body_file": ".github/upstream-pr/lean-komornik-square-pisot.md"
     }
   ]
 }
