@@ -1,39 +1,32 @@
-# Uniform families without weak Δ-systems of three sets
+# When does a saturated set determine a unique additive partition?
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-Can we choose more than $`n^{2+c}`$ subsets of an $`n`$-element set, for some fixed $`c>0`$, each of size $`\lfloor(\log n)^2\rfloor`$, so that no three have all their pairwise intersections equal in size?
+Split the positive integers into two classes. The split **avoids** a set $`S`$ if no two distinct members of one class have a sum in $`S`$. Call $`S`$ **saturated** if some split avoids it and no split avoids any enlargement by a missing sum $`m\ge3`$. The sums 1 and 2 impose no conditions. Interchanging the classes gives the same partition.
 
-**Yes. The family can be larger than any fixed power of $`n`$.** This holds for all sufficiently large $`n`$, even with set size $`\lfloor(\log_\beta n)^r\rfloor`$ for any fixed $`r>1`$ and $`\beta>1`$.
+Alladi, Erdős and Hoggatt ended their 1978 paper with two questions. Does saturation force uniqueness? Evans answered **no** in 1981 with a saturated set admitting exactly two partitions. The final, conditional question asks which saturated sets do give uniqueness. See p. 211 at <https://users.renyi.hu/~p_erdos/1978-16.pdf#page=11> and Evans's construction on pp. 244–245 at <https://mathweb.ucsd.edu/~revans/Additive.pdf#page=6> and <https://mathweb.ucsd.edu/~revans/Additive.pdf#page=7>.
 
-Erdős and Szemerédi ask the question just after the lemma on p. 312 of *Combinatorial properties of systems of sets* (1978), <https://users.renyi.hu/~p_erdos/1978-08.pdf#page=5>. Erdős specifies the integer part on p. 172 of *Problems and results on finite and infinite combinatorial analysis II*, <https://users.renyi.hu/~p_erdos/1981-22.pdf#page=10>.
-
-## How large a family?
-
-Write $`G(n,k,3)`$ for the maximum with set size $`k`$. The excluded configuration is a **weak Δ-system**. Only the sizes of the intersections must coincide. For instance, the three edges of a triangle qualify.
-
-When $`k/\log_2 n\to\infty`$ and $`\log k=o(\log n)`$, we obtain
+**Criterion.** Start with $`S\cup\{1,2\}`$. Whenever $`u\lt v\lt2u`$ are present, insert $`2u-v`$. Include all integers obtainable by finitely many such steps. A saturated set determines a unique partition exactly when every consecutive pair $`u,v`$ in the resulting set with $`u\ge2`$ satisfies
 
 ```math
-\log_2 G(n,k,3)\ge
-\bigl(\sqrt 2-o(1)\bigr)\sqrt{k\log_2 n}.
+v\lt2u.
 ```
 
-The sets follow paths down a binary tree. At a split, every pair that stays together shares more points than any pair that separates. Linear maps let many paths reuse ground points while keeping this strict inequality. For sets of size $`\lfloor(\log_2 n)^2\rfloor`$, this gives at least $`2^{(\sqrt 2-o(1))(\log_2 n)^{3/2}}`$ sets.
+For example, consider $`S=\{1,2,6,7,13,19,25,\ldots\}`$, where the terms from 7 onward increase by six. The gap from 2 to 6 looks too large. But 6 and 7 give 5, then 5 and 6 give 4, and 4 and 5 give 3. The resulting list passes the test.
 
-The constant $`\sqrt 2`$ is sharp **within the binary tree model of §1 of the proof**. The model requires nested common sets whose sizes exceed all intersections across the preceding split. Even the four edges of a four-cycle avoid weak triples without admitting such a tree. The proof leaves the optimal growth of $`G(n,k,3)`$ and of the maximum with varying set sizes undetermined.
+In fact the partition is given by repeating $`000111`$ from position 1. For a sum $`6j+1`$ the two residues lie in opposite classes, and at 6 the only exception would be the excluded pair $`3+3`$. The missing sums 3, 4 and 5 occur among the first three zeros. Each larger missing sum is $`6j+x+y`$ with $`j\ge1`$ and $`1\le x,y\le3`$, so the distinct positions $`x`$ and $`6j+y`$ are both zeros. The gap test gives uniqueness for every infinite avoidable set. Thus this partition is the only one that could avoid an enlargement, and the missing sums show that $`S`$ is saturated.
 
-## Proof and review
+Chow and Long already counted the partitions from the number of connected components of the additive graph, <https://timothychow.net/add.pdf#page=14>. The proof here finds the least vertex of every component directly from the gaps. It applies Fischler's overlap lemma to component labels and shows that every free choice in the closed list extends indefinitely. A separate rule tracks color differences to characterize avoidability and saturation. The review also derives the gap formula from earlier work on words with prescribed periods.
 
-* The proof gives the finite construction, the asymptotic estimate and the entropy bound for binary trees with nested cores. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-szemeredi-weak-delta-systems/PROOF.md>
-* The review checks the original question and the proof, compares earlier constructions and gives a short argument for the power gain alone. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-szemeredi-weak-delta-systems/REVIEW.md>
+OpenAI Codex developed the argument and wrote the proof. Separate OpenAI Codex reviews examined the mathematics and prior work. The theorems were later [verified in Lean](FORMALIZATION.md). The proof has no external refereeing.
 
-OpenAI Codex developed the argument and checked it in separate review passes. The theorems were later [verified in Lean](FORMALIZATION.md). There is no external refereeing.
-**Lean status:** complete. The written theorems are [proved in Lean](FORMALIZATION.md). The [formalization plan](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-weak-delta-sparse-uniform) states them with proof placeholders.
+- Proof · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alladi-erdos-hoggatt-additive-partitions/PROOF.md>
+- Mathematical review and prior work · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alladi-erdos-hoggatt-additive-partitions/REVIEW.md>
+**Lean status:** complete. The written theorems are [proved in Lean](FORMALIZATION.md). The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/alladi-erdos-hoggatt-additive-partitions) states the main one with a proof placeholder.
 
 <details>
 <summary>Citation</summary>
 
-If you use this proof, please cite OpenAI Codex and Cinna Davis, *Uniform families without weak Δ-systems of three sets*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-szemeredi-weak-delta-systems>. Credit Erdős and Szemerédi for the question, Erdős, Milner and Rado for the prefix construction, Rödl and Thoma for overlapping labels, and Kostochka and Rödl for random prefix sets. The review also describes the related linear tree code argument for Schulman's theorem. For author context, see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+If you use this proof, please cite OpenAI Codex and Cinna Davis, *When does a saturated set determine a unique additive partition?* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alladi-erdos-hoggatt-additive-partitions/PROOF.md>, and <https://itsdavis.com/>. Please credit Alladi, Erdős and Hoggatt for the question, Evans for the counterexample, and the original authors for the results you use. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
 
 </details>
