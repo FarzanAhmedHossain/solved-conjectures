@@ -1,60 +1,80 @@
-# Lean formalization of singular radii with exponential gaps
+# Lean formalization of the induced-tree transition
 
-The module formalizes Theorems 1 and 2 of the written proof, which answer the question of Erdős and Rényi on singular radii in the negative. All declarations are in the namespace `ErdosRenyiSingularRadii`.
-
-[Lean source](../../lean/Conjectures/ErdosRenyiSingularRadii.lean)
+The theorem of the [written proof](PROOF.md) is formalized in Lean 4 in
+[`ErdosSaksSosInducedTrees.lean`](../../lean/Conjectures/ErdosSaksSosInducedTrees.lean): both the limit and the two-sided estimate. No result from the literature is taken as a hypothesis. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Definitions
 
-- A sequence `n : ℕ → ℕ` gives the exponents $`n_1,n_2,\ldots`$ as `n 1, n 2, ...`. The series index is zero based: `term n c k z` is `c k * z ^ n (k + 1)`, and `series n c z` is its `tsum`.
-- `IsSingularRadius G ξ` says that $`\lvert\xi\rvert=1`$ and that for every $`\varepsilon\gt0`$ and $`B`$ there are a unit number $`u`$ within $`\varepsilon`$ of $`\xi`$ and $`0\lt r\lt1`$ with $`B\lt\lvert G(ru)\rvert`$.
-- `GapSequence η n` records `n 0 = 0`, strict monotonicity, $`n_{k+1}-n_k\gt\eta^{k+1}`$ for every $`k\ge0`$, the bound $`n_k-n_j\gt\eta^{k-j}`$ for every $`0\le j\lt k`$, the limit $`n_k^{1/k}\to\eta`$, and condition (1): the infimum `gapRootInf n m` over $`1\le j`$, $`j+m\lt k`$ tends to $`\eta`$.
-- `HasSingularSet n c E` says that the series converges in the open disc, is analytic and unbounded there, and has singular set exactly $`E`$.
-- `OneSingular n a G` says that the series with real coefficients `a` has sum $`G`$ in the disc, converges to $`G`$ uniformly on every compact subset of the closed disc omitting 1, that $`G`$ is analytic and unbounded, and that its only singular direction is 1.
+All names are in the namespace `ErdosSaksSosInducedTrees`. Graphs are Mathlib `SimpleGraph (Fin n)`, and an induced tree is a vertex set $`S`$ with `(G.induce S).IsTree`.
 
-## Theorem 1
+- `logLogTwo n` is $`L=\log_2\log_2 n`$.
+- `IsExcessGraph r G` says that $`G`$ is connected, has $`n-1+r`$ edges, $`n\ge1`$ and $`0\le r\le\binom{n-1}{2}`$.
+- `IsMinimaxOrder n r k` says that every such graph has an induced tree on at least $`k`$ vertices, and that some such graph has no induced tree on more than $`k`$ vertices. So $`k=f(n,r)`$. `IsMinimaxOrder.unique` shows that at most one $`k`$ qualifies.
 
-`theorem_one` takes any real $`\eta\gt1`$ and gives one exponent sequence satisfying `GapSequence` such that:
+These repeat the definitions of the [mission goal](../../integrations/prove2me/missions/erdos-saks-sos-induced-tree-excess/goal.lean). The limit theorem has the same statement as that goal.
 
-1. the series with coefficients $`1/k`$ is `OneSingular`;
-2. every nonempty closed subset $`E`$ of the unit circle is the singular set of a series with all $`c_k\ne0`$ and $`k\lvert c_k\rvert\to1`$;
-3. every closed subset $`E`$ of the circle that contains 1 and is invariant under conjugation is the singular set of a series with all $`c_k\gt0`$ and $`kc_k\to1`$.
+## Main theorems
 
-The necessary conditions are separate theorems:
+**Lean excerpt**
 
-- `singularSet_of_nonneg`: for any exponents and nonnegative coefficients, if the series converges in the disc and is unbounded, then the singular set is closed, lies on the circle, contains 1 and is invariant under conjugation.
-- `isClosed_singular`: the singular set of any function is closed.
-- `exists_singular`: a function unbounded in the disc has a singular radius.
+```lean
+theorem sharp_induced_tree_limit (c : ℝ) (hc : 0 < c) (ρ : ℕ → ℤ)
+    (hρ : Filter.Tendsto (fun n : ℕ => (ρ n : ℝ) * logLogTwo n / (n : ℝ))
+      Filter.atTop (nhds c)) :
+    ∃ f : ℕ → ℕ,
+      (∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n → IsMinimaxOrder n (ρ n) (f n)) ∧
+      Filter.Tendsto (fun n : ℕ => (f n : ℝ) / logLogTwo n)
+        Filter.atTop (nhds (2 + 2 / c))
+```
 
-## Theorem 2
+**Lean excerpt**
 
-`bounded_factor_all_singular` is the first part: if $`\eta\gt1`$, every gap satisfies $`n_{k+1}-n_k\gt\eta^{k+1}`$, and $`n_k\le C\eta^k`$ eventually for some $`C\gt0`$, then every series on these exponents that converges in the disc and is unbounded there is singular in every direction.
+```lean
+theorem sharp_induced_tree_bounds (a b : ℝ) (ha : 0 < a) :
+    ∃ C : ℝ, ∀ᶠ n : ℕ in Filter.atTop, ∀ r : ℤ,
+      a ≤ r * logLogTwo n / n → r * logLogTwo n / n ≤ b →
+      ∃ k : ℕ, IsMinimaxOrder n r k ∧
+        2 * logLogTwo n + 2 * n / r
+          - C * (1 + Real.logb 2 (Real.logb 2 (logLogTwo n))) ≤ k ∧
+        (k : ℝ) ≤ 2 * logLogTwo n + 2 * n / r + 2 * Real.logb 2 (logLogTwo n) + C
+```
 
-The written proof cites the Gaier and Meyer-König theorem for this step. The module proves the needed statement instead, as `hadamard_gap_all_singular`: the exponents are strictly increasing and eventually $`n_{k+1}\ge qn_k`$ with $`q\gt1`$. The proof uses `lacunary_interval`, which bounds the $`\ell^1`$ norm of the coefficients of a lacunary exponential sum with a large first frequency by a constant times its supremum on an interval around 0. It splits the frequencies into residue classes of the index and pairs the sum with a Riesz product and a power of $`(1+\cos t)/2`$.
+In words: for $`0\lt a`$, any $`b`$, all large $`n`$ and every integer $`r`$ with $`a\le rL/n\le b`$,
 
-`theorem_two_envelope` is the second part. It takes $`\eta\gt1`$ and a positive function $`\omega`$ tending to infinity, and gives exponents satisfying `GapSequence` with $`n_k\le\omega(k)\eta^k`$ eventually, and positive nonincreasing weights $`a_k\le2/k`$ such that:
+```math
+2L+\frac{2n}{r}-C\,(1+\log_2\log_2 L)\le f(n,r)\le 2L+\frac{2n}{r}+2\log_2 L+C.
+```
 
-- the series with coefficients $`a_k`$ is `OneSingular`;
-- every nonempty closed subset of the circle is a singular set with $`a_k/2\le\lvert c_k\rvert\le3a_k/2`$;
-- every closed conjugation invariant subset containing 1 is a singular set with positive coefficients in the same range.
+The constant $`C`$ is chosen before $`n`$ and $`r`$. How large $`n`$ must be depends on $`a`$ and $`b`$.
 
-## Coverage
+## Ingredients
 
-The statements of Theorems 1 and 2 are covered. The exponents and weights in the module are those of the written constructions, with one fixed choice of the stage lengths in Theorem 2. The theorems state existence, so these formulas appear in the definitions `n1`, `n2`, `a2` and `Dlen` used by the proofs. The comparisons with earlier literature in the review page are not formalized.
+- `exists_induced_path_of_radius`: Fan Chung's theorem. A finite connected graph in which every vertex has some vertex at distance at least $`r`$ has an induced path on $`2r-1`$ vertices.
+- `exists_indep`, `layer_sq_le`, `exists_long_path`: the independent-set bound, the bound on consecutive distance layers and the resulting long induced path.
+- `core_decomp`: a connected vertex set splits into induced trees rooted on its 2-core.
+- `card_le_excess_mul`: the repeated deletion of the smaller end tree.
+- `lineG`, `lineG_tree_card`, `card_edges_lineG`, `exists_levels`: the upper construction.
 
-The goal `Prove2MeErdosRenyiSingularRadii.one_singular_radius` in `integrations/prove2me` follows from `theorem_one`: its definitions of the singular radius and the gap infimum agree with the ones in the module.
+## Differences from the written proof
+
+The upper construction is still the line graph of a layered tree, but the tree is described by the number of nodes at each depth, with node $`j`$ of one depth attached to node $`j \bmod w`$ of the previous depth of size $`w`$.
+
+- The doubly exponential part has depth sizes that are powers of two, $`2^{M-(2^i+i-1)}`$ counted from the bottom (with truncated subtraction), where $`2^M`$ is the largest power of two not exceeding $`\lfloor r/L\rfloor`$. It replaces the branching sequence of the written proof.
+- The binary splits and the path extensions are added a whole depth at a time.
+- To bound induced trees, the proof shows that an induced tree of this line graph has at most two vertices at each depth. It does not pass through the statement that such a tree is a path.
+
+## Compiling
+
+From the `lean` directory, run `lake build Conjectures.ErdosSaksSosInducedTrees`.
 
 ## Further claims of the written pages
 
 | Lean theorem | Statement |
 |---|---|
-| `erdos_renyi_negative` | the negative answer to the question |
-| `singular_sets_exact` | with positive coefficients, the possible singular sets are exactly the nonempty closed sets that contain 1 and are invariant under conjugation |
-| `radial_harmonic` | the harmonic series tends to infinity along the positive radius |
-| `abs_diverges` | the series of absolute values diverges on the circle |
-| `block_bound`, `rho_max` | the bound on the block polynomial away from 1, with its maximum |
-| `two_implies_one` | the gap condition implies the liminf condition |
-| `block_sizes`, `Y_linear` | the size estimates for the blocks |
-| `no_hadamard` | the support of a series with one singular radius has no Hadamard gaps |
-| `all_residues` | the exponents of one block form cover every residue class |
+| `levelTree_isTree`, `lineG_iso_lineGraph` | the graph of the upper construction is the line graph of a layered tree |
+| `lineGraph_induced_tree_degree` | an induced tree in a line graph has maximum degree at most two |
+| `limit_of_any` | the limit holds for every choice of minimal orders |
+| `example_four` | at excess $`\lceil n/L\rceil`$ the coefficient is four |
+
+The general formula for the excess of the line graph of a tree and the equality of $`t(L(T))`$ with the diameter of $`T`$ are not formalized. The construction used here does not need them.
 

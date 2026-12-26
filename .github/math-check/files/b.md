@@ -1,46 +1,38 @@
-# Singular radii of power series with exponential gaps
+# Maximum induced trees at the Erdős–Saks–Sós transition
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-An unbounded power series can have **just one singular radius** even when its successive exponents are separated by exponentially large gaps. For every real $`\eta>1`$ we construct positive integers $`n_1\lt n_2\lt\cdots`$ with $`n_0=0`$ and study the series $`G(z)=\sum_{k\ge1}z^{n_k}/k`$. The exponents satisfy
+How large an induced tree must a connected graph contain if it has $`n`$ vertices and exactly $`n-1+\rho`$ edges? Write $`f(n,\rho)`$ for the minimum, over all such finite simple graphs, of the largest number of vertices inducing a tree. Put $`L=\log_2\log_2 n`$.
+
+For every fixed $`c>0`$ and every sequence of integer excesses $`\rho\sim cn/L`$, we prove
 
 ```math
-n_k-n_{k-1}>\eta^k,\qquad n_k^{1/k}\to\eta.
+f(n,\rho)=\left(2+\frac{2}{c}+o(1)\right)L.
 ```
 
-As $`r\uparrow1`$, $`G(r)\to+\infty`$. On every compact subset of the closed unit disc omitting 1, the Taylor series converges uniformly. Thus only the positive real radius is singular.
+This answers the last question in Section X of Paul Erdős, Michael Saks and Vera T. Sós, *Maximum induced trees in graphs*, Journal of Combinatorial Theory, Series B **41** (1986), 61–79, <https://doi.org/10.1016/0095-8956(86)90028-6>. See the question on p. 79 at <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=19> and the bounds on p. 66 at <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=6>.
 
-## The Erdős–Rényi question
+Their Theorem 4.4 already gives the upper coefficient $`2+2/c`$. The lower bounds there give $`\max(2,2/c)`$. For example, at $`\rho=\lceil n/L\rceil`$ the two lower estimates each give a coefficient of 2. The answer is 4.
 
-A radius is singular if the function is unbounded in every open sector of the unit disc containing that direction. A bounded sector makes the radius regular, even if analytic continuation across the circle fails.
+The proof shows why the terms add. Suppose the largest induced tree has order $`O(L)`$. Strip off leaves to find the 2-core and take a longest induced path there. Adjoin the trees attached to its two ends. As long as the core has at least $`n/L^3`$ vertices, the path interior alone contributes at least $`2L-o(L)`$ vertices, by a layer count and the radius bound whose proof the authors credit to Fan Chung. Delete only the smaller end tree, including its root, and repeat on the remaining graph. Each deletion uses at least one unit of excess. There are at most $`\rho`$ deletions, yet they remove all but $`o(n)`$ vertices. At some step even the smaller end tree must therefore have at least $`(1-o(1))n/\rho`$ vertices.
 
-In 1958 Paul Erdős and Alfréd Rényi asked whether **every** radius must be singular for an analytic, unbounded series $`\sum_{k\ge1}c_kz^{n_k}`$ in the unit disc whenever the increasing natural exponents satisfy
+For fixed $`0\lt a\le b\lt\infty`$, uniformly over integers $`\rho`$ with $`a\le \rho L/n\le b`$, the estimate is
 
 ```math
-\liminf_{k-j\to\infty}(n_k-n_j)^{1/(k-j)}=\eta>1 .
+f(n,\rho)=2L+\frac{2n}{\rho}+O_{a,b}(\log_2 L).
 ```
 
-The answer is **no**. Our exponents have exactly this liminf. They even satisfy $`n_k-n_j>\eta^{k-j}`$ for every $`1\le j\lt k`$, as in the 1964 formulation. See the definition and final question in *On singular radii of power series*, pp. 159 and 167, <https://users.renyi.hu/~p_erdos/1958-11.pdf#page=1> and <https://users.renyi.hu/~p_erdos/1958-11.pdf#page=9>, and Erdős's discussion on pp. 692–693, <https://users.renyi.hu/~p_erdos/1964-15.pdf#page=1> and <https://users.renyi.hu/~p_erdos/1964-15.pdf#page=2>.
+The upper construction gives a line graph of a tree with exactly the required order and excess. We make no claim about exact minimizers or monotonicity as the excess varies.
 
-A block of equally spaced exponents can peak at many roots of unity. We shift the exponent at position $`j`$, counting from zero, by the number of twos in the ternary expansion of $`j`$. Each digit then contributes a factor $`1+w+zw^2`$. Its modulus can reach 3 in the closed bidisc only when $`z=w=1`$. The resulting bound away from 1 holds for every spacing, so we can choose each spacing large enough for the last gap in its block.
+OpenAI Codex developed the lower bound and wrote out the integer construction. An independent OpenAI Codex review checked the mathematical argument. Both estimates are [proved in Lean](FORMALIZATION.md). There has been no external refereeing.
 
-The trinomial and product method have precedents in work of Bonami and Révész, <https://arxiv.org/pdf/0707.3023#page=11> and <https://arxiv.org/pdf/0707.3023#page=12>. The boundary estimate also follows from the digit argument of Fan and Konieczny, <https://arxiv.org/pdf/1806.04267#page=19>.
-
-## Which singular sets can occur?
-
-On the same exponents, suitable coefficients with $`k|c_k|\to1`$ realize every nonempty closed subset of the unit circle. With strictly positive coefficients the possibilities are exactly the closed sets containing 1 and invariant under complex conjugation.
-
-There is a further growth constraint if we keep $`n_k-n_{k-1}>\eta^k`$. A fixed upper bound on $`n_k/\eta^k`$ forces all radii to be singular for every unbounded series. For any prescribed bound tending to infinity, however slowly, we can keep the ratio below that bound eventually and still realize a single singular radius with positive nonincreasing coefficients bounded by $`2/k`$. This construction changes both the support and the weights.
-
-OpenAI Codex developed the construction and independently checked the underlying argument. Both theorems are [proved in Lean](FORMALIZATION.md).
-
-- Proof of both theorems · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-renyi-singular-radii/PROOF.md>
-- Source comparison and mathematical review · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-renyi-singular-radii/REVIEW.md>
-**Lean status:** complete. The written theorems are [proved in Lean](FORMALIZATION.md). The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-renyi-singular-radii) is a statement with a proof placeholder.
+- Proof with the exact edge count · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-saks-sos-induced-trees/PROOF.md>
+- Source comparison and mathematical review · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-saks-sos-induced-trees/REVIEW.md>
+**Lean status:** complete. The written theorems are [proved in Lean](FORMALIZATION.md). The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-saks-sos-induced-tree-excess) is a statement with a proof placeholder.
 
 <details>
 <summary>Citation</summary>
 
-If you use this proof, please cite OpenAI Codex and Cinna Davis, *Singular radii of power series with exponential gaps* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-renyi-singular-radii/PROOF.md>, and <https://itsdavis.com/>. Credit Erdős and Rényi for the question, and Bonami and Révész for the trinomial and product method. See also Fan and Konieczny for the digital estimate. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+If you use this proof, please cite OpenAI Codex and Cinna Davis, *Maximum induced trees at the Erdős–Saks–Sós transition* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-saks-sos-induced-trees/PROOF.md>, and <https://itsdavis.com/>. Please credit Erdős, Saks and Sós for the question and the original bounds, and Fan Chung for the radius proof. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
 
 </details>

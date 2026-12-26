@@ -1,74 +1,62 @@
-# The Erdős–Rényi question on singular radii
+# Source comparison and review of the induced-tree transition
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-## The two formulations
+## Which question is answered?
 
-Paul Erdős and Alfréd Rényi, *On singular radii of power series*, Publ. Math. Inst. Hungar. Acad. Sci. **3**, 159–169, received 1 July 1958, also indexed as 1959. The definition is on p. 159 at <https://users.renyi.hu/~p_erdos/1958-11.pdf#page=1>. The unnumbered question follows the proof of Theorem 2 on p. 167 at <https://users.renyi.hu/~p_erdos/1958-11.pdf#page=9>. The scan contains a separate image for the series that disappears in some text extractions.
+Paul Erdős, Michael Saks and Vera T. Sós, *Maximum induced trees in graphs*, Journal of Combinatorial Theory, Series B **41** (1986), 61–79, <https://doi.org/10.1016/0095-8956(86)90028-6>. The last paragraph of Section X on p. 79 asks for the leading term when the excess is $`cn/\log\log n`$. See <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=19>.
 
-The hypotheses are analyticity and unboundedness of $`\sum_{k\ge1}c_k z^{n_k}`$ in the open unit disc, increasing natural exponents and
+Pages 61–62 specify connected simple graphs, induced subgraphs on vertex sets, and base-two logarithms. The paper calls $`\rho=e-n+1`$ the acyclotomic number. A path on $`k`$ vertices counts as $`k`$ in the function $`p(G)`$, but has length $`k-1`$ for computing distances. The minimum defining $`f(n,\rho)`$ is over graphs with exactly $`n-1+\rho`$ edges. See <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=1> and <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=2>.
 
-```math
-\liminf_{k-j\to\infty}(n_k-n_j)^{1/(k-j)}=\eta>1.
-```
+With $`L=\log_2\log_2 n`$, the answer is $`f(n,\rho)/L\to 2+2/c`$ for every sequence of integers with $`\rho L/n\to c>0`$. This covers rounding either way. The error $`O_{a,b}(\log L)`$ is relative to $`2L+2n/\rho`$ when $`0\lt a\le\rho L/n\le b\lt\infty`$. It need not hold around $`(2+2/c)L`$ for slowly converging sequences. For example, taking $`\rho=\lfloor(c+L^{-1/2})n/L\rfloor`$ changes $`2n/\rho`$ from $`2L/c`$ by $`-2\sqrt L/c^2+O_c(1)`$.
 
-The question asks whether the function must be unbounded in every open sector about every direction. A single bounded sector suffices for a counterexample. Failure of analytic continuation across a boundary arc would leave this question undecided. Likewise, an estimate on just one ray does not bound a sector.
+The preceding paragraph on p. 79 is separate. Its comparison of two excesses points in the opposite direction from the displayed example after Proposition 4.8 on p. 67, <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=7>. We make no claim about a monotonicity law or about whether line graphs of trees always attain the exact minimum when $`f(n,\rho)\ge4`$.
 
-Erdős returned to the problem in *On some applications of probability to analysis and number theory*, J. London Math. Soc. **39** (1964), 692–696, <https://doi.org/10.1112/jlms/s1-39.1.692>. Condition (2) on p. 692 requires a constant $`c>0`$ with $`n_j-n_i>(1+c)^{j-i}`$ for every $`i\lt j`$. Page 693 asks whether the Gaier–Meyer-König conclusion survives under this hypothesis. See <https://users.renyi.hu/~p_erdos/1964-15.pdf#page=1> and <https://users.renyi.hu/~p_erdos/1964-15.pdf#page=2>.
+## What the 1986 estimates give
 
-The liminf restricts long index intervals and allows a short gap of one. The construction meets the stronger all-pairs condition with $`c=\eta-1`$ and answers both questions negatively. The neighboring questions about absolute convergence and Fourier integrability are separate.
-
-## Earlier gap theorems
-
-Dieter Gaier and Werner Meyer-König, *Singuläre Radien bei Potenzreihen*, Jahresber. Dtsch. Math.-Ver. **59**, 36–48, <https://eudml.org/doc/146418>, prove the all-radii conclusion for Hadamard gaps. The version used here is stated on p. 159 of Erdős and Rényi. It needs a uniform lower bound greater than one for successive ratios. In a block with parameters $`L,M,m`$ from the proof, the ratio at the last step, for $`L>1`$, is at most
+On p. 66, <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=6>, Theorem 4.4 states for $`32\le\rho\le8n`$ that
 
 ```math
-1+\frac{M+m}{(L-1)M}.
+f(n,\rho)\le 2\log\log\rho+\frac{2n}{\rho}
++\frac{c_1 n}{\rho\log\log\rho}+c_2\log\log\log\rho.
 ```
 
-This tends to one along the long blocks since $`M>m`$. The exponential size of the gaps poses no contradiction.
+In the transition range, $`\log\rho=\log n-\log L+O_{a,b}(1)`$. Thus $`\log\log\rho=L+o(1)`$, the third term is bounded and the fourth is $`O(\log L)`$. This is the upper estimate needed for the leading term.
 
-Erdős had already constructed a positive series with just one singular radius and successive gaps tending to infinity. See p. 90 of *Über eine Fragestellung von Gaier und Meyer-König*, <https://www.renyi.hu/~p_erdos/1957-17.pdf#page=2>. A block of $`m_k+1`$ terms there has step $`p_k`$, the prime of index $`k`$. By (3) on that page the spans $`m_kp_k`$ eventually more than double at each step. Since $`p_k=O(k\log k)`$, the block lengths grow at least exponentially up to a polynomial factor. The roots $`(m_kp_k)^{1/m_k}`$ tend to one.
+Theorem 4.5 gives $`2n/(\rho+2)`$ as a lower bound. Theorem 4.6 gives a lower bound of $`(2-o(1))L`$ in the part of the transition where $`\rho\ge n/L`$. Below that threshold Theorem 4.5 alone suffices for the larger of the two coefficients. This accounts for the interval from $`\max(2,2/c)`$ to $`2+2/c`$ after Theorem 4.6. The bounds by themselves do not prove the existence of a limiting coefficient.
 
-Theorem 1 in the 1958 paper begins with liminf one and permits perturbations of the exponents within a prescribed allowance tending to infinity, <https://users.renyi.hu/~p_erdos/1958-11.pdf#page=3>. The abbreviated 1964 account omits the perturbation. The 1958 theorem gives no lower bound of the required form on differences of the new exponents.
+The proof of Theorem 4.5 joins trees at two cyclic vertices by a shortest path and bases its deletion estimate on the two trees. The proof of Theorem 4.6 bounds the sizes of distance layers. See pp. 73–75, <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=13>, <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=14> and <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=15>. The lower bound here takes a longest induced path in each successive large 2-core. Its interior contributes to the count at every deletion. This gives the sum of the coefficients in a single lower bound.
 
-Theorem 2 on p. 166 of the 1958 paper treats bounded integer shifts of exponents eventually divisible by each power of two, <https://users.renyi.hu/~p_erdos/1958-11.pdf#page=8>. To rule out even an alternative representation of our exponents in that form, fix a modulus $`Q`$. Once $`m\ge2Q^2`$, at least $`2Q`$ positions have the same residue $`M3^i\equiv r\pmod Q`$. Set the digit at $`a`$ of these positions to 1 and at $`b`$ other positions to 2, taking all remaining digits zero. The variable part of the exponent has residue
+## Two details in the source
+
+**The radius theorem.** The statement $`p(G)\ge 2\,\mathop{\mathrm{rad}}(G)-1`$ is announced as Theorem 2.1 on p. 62. In Section II it is Theorem 2.2. Proposition 2.1 there is the diameter bound. The authors credit Fan Chung for the proof on pp. 64–65, <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=4> and <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=5>. The proof here minimizes the order among connected induced subgraphs of radius at least $`r`$. This justifies the strict drop below $`r`$ after removing a vertex that leaves the graph connected, without assuming radius is monotone under vertex deletion. The two shortest paths have lengths in edges $`r`$ and $`s\in\{r-2,r-1\}`$. The only possible cross edge allows the common start to be dropped when $`s=r-1`$.
+
+**The excess in the upper construction.** On p. 72, $`\rho_1=8n_1`$ bounds the excess of the first line graph $`L_1`$. On p. 73 the scan appears to give the same bound $`\rho_1`$ for the assembled graph $`L_3`$. See <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=12> and <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=13>. In this range $`\rho_1=o(\rho)`$, and the number $`m=m(L_1)`$ of copies attached is at most $`2n_1=o(\rho)`$. The ceiling defining $`\rho_2`$ on p. 72 gives
 
 ```math
-ar+b(2r+1)\pmod Q,\qquad 0\le a,b\lt Q .
+m\rho_2\ge \rho-\rho(L_1)-2m.
 ```
 
-These cover every residue since $`(2r+1)-2r=1`$. Translating the block preserves full coverage. Shifts bounded by $`B`$ in absolute value would allow at most $`2B+1`$ residues eventually for a power of two $`Q>2B+1`$.
-
-## Where the finite product comes from
-
-Aline Bonami and Szilárd Gy. Révész, *Integral concentration of idempotent trigonometric polynomials with gaps*, <https://doi.org/10.1353/ajm.0.0065>, explicitly credit Terence Tao for suggesting bivariate idempotents and Riesz products, <https://arxiv.org/pdf/0707.3023#page=8>. Write $`e(t)=\exp(2\pi it)`$. Their Proposition 19 uses exactly
-
-```math
-1+e(y)+e(x+2y)=1+w+zw^2,\qquad z=e(x),\quad w=e(y).
-```
-
-See <https://arxiv.org/pdf/0707.3023#page=12>. In the proof of Proposition 16, equation (18) multiplies factors with second arguments $`R^j x`$, <https://arxiv.org/pdf/0707.3023#page=11>. The bound in Section 1 of our proof applies to those factors too. Their integral concentration conclusion for finite $`p`$ alone gives no uniform pointwise bound away from 1. Their related Theorem 8 concerns boundary integrability with gaps tending to infinity, <https://www.numdam.org/item/10.1016/j.crma.2007.11.013.pdf#page=5>.
-
-There is a close precedent for the specific dilations $`M3^i`$. In the proof of Proposition 6.1 of Aihua Fan and Jakub Konieczny, *On uniformity of q-multiplicative sequences*, <https://arxiv.org/pdf/1806.04267#page=19>, take base three and the multiplicative digit rule with values $`1,1,z`$ on the digits $`0,1,2`$, where $`|z|=1`$. The value at $`j`$ is then $`z^{d(j)}`$. Set $`e(-\alpha)=z^M`$. Their normalized Fourier sum is exactly $`z^{-M}P_{m,M}(z)/3^m`$. In this specialization a single normalized factor can have modulus one only at $`z=1`$.
-
-We claim no novelty for the trinomial, digit cancellation or product method. The proof uses the freedom to set the spacing separately in each block while controlling every value on a closed sector. The choice of block sizes and spacings gives the prescribed exponential rate and the lower bound on every individual gap. The harmonic weights and the rotations then give one support for all the singular sets.
+The copies alone therefore contribute at least $`\rho-o(\rho)`$ to the excess, larger than $`\rho_1`$ for large $`n`$. Joining them cannot reduce the sum of the excesses, by the tree degree formula. The proof here avoids that line and any inference of exact monotonicity. It uses Proposition 5.1 and Lemma 5.2 on pp. 68–69 and the branching sequence $`\sigma_{2,i}`$ on p. 71. See <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=8>, <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=9> and <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=11>.
 
 ## Mathematical checks
 
-An independent OpenAI Codex review checked the underlying construction, the arbitrary closed sets and the separate result with slowly growing upper bounds. The following points matter for those deductions.
+An independent OpenAI Codex review checked the underlying written argument against the scan. The following points affect the constants and the quantifiers in the proof at <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-saks-sos-induced-trees/PROOF.md>.
 
-- **Uniformity in both indices.** The root limit for $`n_k`$ alone would permit long runs of consecutive integers. Here the last gap of any interval already exceeds $`\eta^k`$ at upper index $`k`$. The reverse liminf bound uses $`j=\lfloor\sqrt k\rfloor`$, so both indices and their difference tend to infinity.
-- **Truncations.** In the harmonic example the errors from flattening the weights have summable norms, and an unfinished block has norm $`O(1/b)`$. This checks the ordinary order of summation. The series of absolute values diverges everywhere on the circle.
-- **Accumulating singular directions.** Off the prescribed closed set the rotations of a closed sector lie in a common compact set omitting 1. At an atom divide by the positive radial sum before passing to the limit. Each quotient in the integral is bounded by one, even for atoms near the chosen direction. Closedness then supplies all accumulation points.
-- **Different coefficient bounds.** The arbitrarily slow upper factor is obtained with a separate support and stage weights. The number of indices in a stage may be arbitrarily large compared with its starting index. Assigning mass one to each stage keeps the block estimates summable. The proof gives no uniform harmonic-weight conclusion for this construction. The bounded-factor obstruction uses the additional lower bound $`\Delta n_k>\eta^k`$.
+- A shortest path between farthest vertices can be too short. On a cycle of length $`2r`$ it has only $`r+1`$ vertices. The radius theorem gives an induced path on $`2r-1`$ vertices.
+- A 2-core can have cut vertices. Two triangles meeting at one vertex give an example. Each endpoint of a longest induced path can be removed without disconnecting the core, because a neighbor in a different component would extend the path. This ensures the excess drops by the core degree minus one, even if all remaining cycles disappear.
+- The layer estimate uses the original edge bound $`2n`$ for every new core. The discarded remainder has order at most $`tn/L^3`$ for $`t=t(G)=O_{a,b}(L)`$. Its contribution after division by $`\rho`$ is $`O_{a,b}(1/L)`$.
+- The underlying tree must have $`n`$ edges. Splitting a leaf changes its degree from one to three, adding one to the excess of the line graph. Adding paths changes only degrees one and two, hence adds zero excess. The shallowest-leaf rule keeps the extra binary height at most $`\log L+O(1)`$.
 
-These checks concern the written argument. There is no external referee report. The theorems are also [proved in Lean](FORMALIZATION.md).
+These are mathematical checks of a written proof. The theorems are also [proved in Lean](FORMALIZATION.md). There is no external referee report.
 
-## Other comparisons and limits of the search
+## Related results and search scope
 
-Erdős and Rényi, *On a problem of A. Zygmund*, pp. 113–114, <https://www.renyi.hu/~p_erdos/1962-07.pdf#page=4>, study real cosine series. Their blocks have length $`n_k/n_{k-1}`$ and span $`O(n_k)`$ with $`n_k=2^{n_{k-1}}`$ in their notation. The logarithm of the span is sublinear in the block length.
+A search on 26 December 2026 covered the paper's title and DOI, citing titles, and terms including *largest induced tree*, *acyclotomic number*, *cyclomatic number*, *fixed edge count* and *line graphs of trees*. It included the Semantic Scholar citation list at <https://api.semanticscholar.org/graph/v1/paper/DOI:10.1016/0095-8956(86)90028-6?fields=title,citationCount,citations.title,citations.year>. The following related results have different hypotheses or conclusions.
 
-Linda R. Sons, *Zeros of sums of series with Hadamard gaps*, Theorem 2, <https://msp.org/pjm/1972/43-2/pjm-v43-n2-p24-s.pdf#page=4>, requires an unbounded maximum term as the radius tends to one. Our coefficients are bounded. For her later paper *On singular radii*, <https://doi.org/10.1080/17476938908814354>, we could check the author's review only, <https://zbmath.org/0649.30002>. It describes sufficient conditions on coefficients with exponents $`\lfloor k^\alpha\rfloor`$ for $`\alpha>1`$. Taking $`j=\lfloor k/2\rfloor`$ gives liminf one for those exponents.
+- Jacob Fox, Po-Shen Loh and Benny Sudakov study graphs excluding a fixed clique, <https://arxiv.org/abs/0803.1637>. The transition permits cliques of unbounded order. In the construction, the edges at a vertex of large degree give such a clique in the line graph.
+- Alain Hertz, Odile Marcotte and David Schindl bound the difference between maximum induced forest and induced tree orders, <https://doi.org/10.2298/YJOR130402037H> and <https://www.gerad.ca/en/papers/G-2011-45>. Fix a spanning tree and delete one endpoint of each edge outside it. The remaining vertices induce a forest of order at least $`n-\rho`$. Combining this with the general difference bound gives only $`\lceil 2\sqrt{n-1}\rceil-\rho`$ for the induced tree, which is negative in the transition.
+- Jonas J. Gebendorfer, [*Induced trees in graphs with a cut vertex*](https://github.com/google-deepmind/formal-conjectures/issues/7663), uses a related argument. His proof reduces a minimal counterexample to a 2-connected core with pendant paths of equal positive length. An induced path in the core and the two paths at its ends then give a tree of order at least twice the radius. See [pp. 3–4](https://github.com/user-attachments/files/34088555/Gebendorfer_WOWII84.pdf#page=3). Here the attached trees may have different orders. Deleting the smaller end tree repeatedly bounds their combined contribution in terms of the excess.
+- Alper Ferudun proves bounds involving girth, local independence, distance from the periphery and second-smallest degree, <https://arxiv.org/pdf/2608.01396#page=1>.
 
-The search on 26 December 2026 included the original titles, *singular radii*, *regular endpoints*, *lacunary power series*, *local boundedness*, *idempotent concentration* and digital Fourier estimates. It covered the records in <https://api.zbmath.org/v1/document/_search?search_string=ti%3A%22singular%20radii%22> and the citing titles at <https://api.semanticscholar.org/graph/v1/paper/09837f8af914686298e577ed57eccd83111bbb17/citations?fields=title,authors,year,abstract,externalIds&limit=1000>. That citation list missed Sons's 1989 paper, whose references include Erdős and Rényi according to <https://api.crossref.org/works/10.1080/17476938908814354>. The sources checked yielded no earlier answer to the exact question. This bounded search cannot establish priority.
+The sources checked did not yield the matching lower coefficient for the exact-excess problem. This search does not establish priority.
