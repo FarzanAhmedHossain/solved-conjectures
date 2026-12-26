@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-weiss-dot-product-rearrangements",
-      "title": "Formalize the rearranged dot product results in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-weiss-dot-product-rearrangements.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-symmetric-root-counts",
+      "title": "Formalize the symmetric root count results in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-symmetric-root-counts.md"
     }
   ]
 }
