@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-threshold-subgraphs",
-      "title": "Formalize the sharp threshold subgraph bound in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-threshold-subgraphs.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-irregular-path-hosts",
+      "title": "Formalize the induced path irregular host theorems in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-irregular-path-hosts.md"
     }
   ]
 }
