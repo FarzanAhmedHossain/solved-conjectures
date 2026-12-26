@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-fowler-sos-wilson-lines",
-      "title": "Formalize the line bound for finite linear spaces in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-fowler-sos-wilson-lines.md"
+      "head": "FarzanAhmedHossain:claude/lean-pach-raz-solymosi-rigidity",
+      "title": "Formalize the flexible frameworks in Lean",
+      "body_file": ".github/upstream-pr/lean-pach-raz-solymosi-rigidity.md"
     }
   ]
 }
