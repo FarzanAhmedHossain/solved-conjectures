@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-harary-klawe-residual-graphs",
-      "title": "Formalize the connected residual graph theorem in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-harary-klawe-residual-graphs.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-weiss-dot-product-rearrangements",
+      "title": "Formalize the rearranged dot product results in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-weiss-dot-product-rearrangements.md"
     }
   ]
 }
