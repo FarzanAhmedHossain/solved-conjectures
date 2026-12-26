@@ -1,33 +1,15 @@
-# Erdős–Herzog–Piranian disk-covering conjecture
+# Komornik’s upper gap conjecture
 
-**Partial result.** [Erdős 509](https://www.erdosproblems.com/509) asks whether the set $`\{z:|P(z)|\le1\}`$ of every monic nonconstant complex polynomial admits a finite disk cover of total radius at most two. [Leo Gao’s general solution](https://github.com/Leo66Gao/erdos509-palomar/tree/54ebacfd169df0bb6e1002b40183d8d706f95416) gives at most $`n`$ closed disks of positive radii for degree $`n\ge1`$. His [registered Lean port](https://data.palomar-registry.org/entries/PALOMAR-2026-12-19-000181-v1.json) includes optimality of two. The results here give separate estimates for special families.
+**Partial theorem.** Form all finite sums of powers of a real number $`q>1`$, starting with the zeroth power and using integer digits from 0 through $`m\ge1`$. List the distinct sums in increasing order. Throughout $`1\lt q\le\sqrt{m+1}`$, the consecutive gaps tend to zero if and only if $`q`$ is not a Pisot number.
 
-**Lean status:** partial. The inverse-image bound and the sharp bound for compositions of monic quadratics have a [Lean proof](FORMALIZATION.md) using only the standard axioms. Written proofs with author checks. No independent review. The [rational tests](check_power_maps.py) check finite instances of the construction. [Sources and proof audit](POWER-AUDIT.md) · [Issue #839](https://github.com/1337isnot1337/solved-conjectures/issues/839)
+The new case is a non-Pisot base whose square is Pisot. For example, the gaps tend to zero for binary digits at the square root of the golden ratio. The [proof](square-pisot.md) separates even and odd powers. More generally, for a Pisot number $`1\lt\beta\le m+1`$ and the corresponding digit set of sums $`X`$, the gaps in $`X+\lambda X`$ tend to zero for positive $`\lambda`$ outside $`\mathbb Q(\beta)`$. Inside the field the distinct points are uniformly separated.
 
-## Two connected components
+**Almost every binary base up to 1.543689…** Let $`\kappa`$ be the positive root of $`q^3(q-1)=2`$. The [sparse remainder argument](sparse-remainders.md) proves that the gaps also vanish for Lebesgue-almost every $`q`$ in $`[\sqrt2,\kappa]`$. For each base with vanishing gaps, every point strictly between 0 and $`1/(q-1)`$ has a binary expansion containing every finite binary word.
 
-Suppose $E,F$ are nondegenerate plane continua, $a\in E$, $b\in F$, and $c$ denotes logarithmic capacity. The [two-interval comparison](TWO-CONTINUA.md) implies
+**Every interior point without exact overlaps.** If $`1\lt q\lt(1+\sqrt5)/2`$ and distinct binary words of the same length give distinct finite sums, then **every** $`x\in(0,1/(q-1))`$ has a binary expansion containing all finite words. This includes all rational and transcendental bases in the interval. The [proof](universal-expansions.md) bounds how much a porous set grows when translated by finitely many shifts. It gives approximation after a bounded choice of rescalings. The gap conjecture requires approximation at the original scale.
 
-```math
- c(E\cup F)\ge\min\{c(E)+c(F),|a-b|/4\}.
-```
+**All binary Garsia bases.** Let $q$ be a real algebraic integer between one and two of absolute norm two with all conjugates outside the closed unit disk. For $q$ below the golden ratio, every sufficiently large consecutive gap starting at $z$ has order $`z^{-\log_q(2/q)}`$. Above it, the upper limit is positive. The [proof](expanding-bases.md) also gives a Hölder continuous Bernoulli convolution density and uniform counts in shrinking intervals for every such base. It treats larger alphabets when their size equals the absolute norm. See the [source comparison and exact examples](expanding-checks.md).
 
-This proves the conjecture for two components whenever two opposite points determine the smallest enclosing disk. The proof transfers the equilibrium energy of two real intervals to the two continua. The remaining two-component geometry has three supporting points forming an acute triangle.
+**What remains open.** [Akiyama and Komornik, Section 7, Question (2)](https://arxiv.org/pdf/1103.4508v1#page=14) asks for vanishing binary gaps for every non-Pisot base below the golden ratio. The general pointwise assertion remains open between the square root of two and the golden ratio.
 
-## A sharp bound for inverse images
-
-Let $H(E)$ be the infimum of the sums of radii of finite disk covers of a compact plane set $E$. For each integer $m\ge2$,
-
-```math
- H(\{z:z^m\in E\})^m\le m H(E).
-```
-
-The factor $m$ is best possible even when $E$ is a finite union of intervals on the nonnegative real axis. The [proof](POWER-MAPS.md) combines separate disks for the inverse branches with a disk centered at the origin. It decides which branches to group using only the centers and radii in the given cover.
-
-## Consequences for polynomial lemniscates
-
-* **Rotations.** If the root multiset is invariant under a rotation of finite order $m\ge3$, a finite cover costs less than $`(2.59m)^{1/m}<2`$. The multiplicity at the center is unrestricted.
-* **Quadratic compositions.** Among compositions of monic quadratics with total degree $n$ the largest minimum cost is $`2^{1-1/n}`$. A rescaled Chebyshev polynomial attains it.
-* **Collinear roots.** When all roots lie on a line, the minimum cost is half the length of the intersection of the lemniscate with that line. The same sharp degree bound holds. A [strip estimate](COLLINEAR.md) allows all the roots to move off the line while retaining the bound two.
-
-These conclusions allow disconnected lemniscates. [Power-map proof and applications](POWER-MAPS.md) · [Collinear proof and strip width](COLLINEAR.md)
+**Lean status:** partial. The [square-Pisot theorem](FORMALIZATION.md) on $`X_m(\beta)+\lambda X_m(\beta)`$ is formalized; its corollary on upper gaps is conditional on Feng’s Theorem 1.4 in one direction. The other proofs have no Lean verification. All proofs are author-checked. The finite checks cover [three sample nets](check-squares.py), [five signed words](check-sparse.py) and [the translation and branching examples](check-universal.py). See the [source and proof audit](AUDIT.md) and [research discussion](https://github.com/1337isnot1337/solved-conjectures/issues/1759).

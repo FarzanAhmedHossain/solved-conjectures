@@ -1,66 +1,78 @@
-# Lean formalization: power maps and quadratic compositions
+# Lean formalization of the square-Pisot theorem
 
-**Partial.** This page covers part of the [power-map proof](POWER-MAPS.md) on [Erdős 509](https://www.erdosproblems.com/509). It does not prove the Erdős–Herzog–Piranian conjecture, that every monic nonconstant polynomial has a cover of cost at most $`2`$. That general statement has since been proved outside this repository by Leo Gao (see the [landing page](README.md)); the results here are separate estimates for special families.
+Source: [KomornikSquarePisot.lean](../../lean/Conjectures/KomornikSquarePisot.lean). It formalizes the [written proof for square roots of Pisot numbers](square-pisot.md).
 
-Source: [Erdos509QuadraticPowerMaps.lean](../../lean/Conjectures/Erdos509QuadraticPowerMaps.lean), namespace `Erdos509QuadraticPowerMaps`.
+**Coverage.** The theorem on $`X_m(\beta)+\lambda X_m(\beta)`$ is formalized completely. The corollary on $`L_m(q)`$ is **conditional**: it takes a published theorem of Feng as an explicit hypothesis. This is partial work toward Komornik's conjecture, which stays open. The other files in this folder ([sparse remainders](sparse-remainders.md), [universal expansions](universal-expansions.md), [expanding bases](expanding-bases.md)) are not covered.
 
 ## Definitions
 
-`HasDiskCover E s` says that a finite list of closed disks, with nonnegative radii, covers the set $`E \subseteq \mathbb{C}`$ and that the radii sum to at most $`s`$. `diskCost E` is the infimum of such $`s`$ (the quantity $`H(E)`$ of the written proof). If $`E`$ has no finite disk cover, Lean's `diskCost E` is $`0`$ by convention, so the inequality below assumes $`E`$ bounded. `lemniscate P` is $`\{z : \lvert P(z)\rvert \le 1\}`$. `compList [q₁, …, q_k]` is $`q_1 \circ \cdots \circ q_k`$, and $`X`$ for the empty list.
+- `IsPisot β`: $`\beta`$ is a real algebraic integer, $`\beta\gt1`$, and every other complex root of its minimal polynomial over $`\mathbb Q`$ has modulus less than one. Rational integers greater than one qualify.
+- `digitSums m q`: the set $`X_m(q)`$ of finite sums of powers of $`q`$ with natural digits at most $`m`$.
+- `sumSpectrum m β lam`: the set $`X_m(\beta)+\lambda X_m(\beta)`$.
+- `GapsTendToZero S`: for every positive $`\varepsilon`$, every large enough real number is within $`\varepsilon`$ of a point of $`S`$.
+- `UniformlySeparated S`: distinct points of $`S`$ are at distance at least a fixed positive constant.
 
-## Theorems
+For $`X_m(q)`$ the Lean statements use `GapsTendToZero`; its equivalence with $`L_m(q)=0`$ (the set being locally finite and unbounded for $`m\ge1`$) is not stated in Lean.
+
+## The theorem
+
+All names are in the namespace `KomornikSquarePisot`.
 
 **Lean excerpt**
 
 ```lean
-theorem cpow_mem_diameterDisk {p A B : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1) (hA : 0 ≤ A) (hAB : A ≤ B)
-    {w : ℂ} (hw : ‖w - (((A + B) / 2 : ℝ) : ℂ)‖ ≤ (B - A) / 2) :
-    ‖w ^ (p : ℂ) - (((A ^ p + B ^ p) / 2 : ℝ) : ℂ)‖ ≤ (B ^ p - A ^ p) / 2
+theorem gaps_tendsto_zero {m : ℕ} {β lam : ℝ} (hβ : IsPisot β) (hm : β ≤ m + 1)
+    (hlam : 0 < lam) (hK : lam ∉ IntermediateField.adjoin ℚ {β}) :
+    GapsTendToZero (sumSpectrum m β lam)
 
-theorem HasDiskCover.preimage_pow {E : Set ℂ} {S : ℝ} (h : HasDiskCover E S) {m : ℕ}
-    (hm : 2 ≤ m) : HasDiskCover {z | z ^ m ∈ E} (((m : ℝ) * S) ^ (m : ℝ)⁻¹)
+theorem consecutive_gaps_tendsto_zero {m : ℕ} {β lam : ℝ} (hβ : IsPisot β) (hm : β ≤ m + 1)
+    (hlam : 0 < lam) (hK : lam ∉ IntermediateField.adjoin ℚ {β}) :
+    ∃ e : ℕ → ℝ, StrictMono e ∧ range e = sumSpectrum m β lam ∧
+      Tendsto (fun n => e (n + 1) - e n) atTop (𝓝 0)
 
-theorem diskCost_preimage_pow_le {E : Set ℂ} (hE : Bornology.IsBounded E) {m : ℕ}
-    (hm : 2 ≤ m) : diskCost {z | z ^ m ∈ E} ^ m ≤ m * diskCost E
-
-theorem hasDiskCover_comp_compList {qs : List ℂ[X]}
-    (hqs : ∀ q ∈ qs, q.Monic ∧ q.natDegree = 2) {Q : ℂ[X]} {S : ℝ}
-    (h : HasDiskCover (lemniscate Q) S) :
-    HasDiskCover (lemniscate (Q.comp (compList qs)))
-      (2 * (S / 2) ^ ((2 : ℝ) ^ qs.length)⁻¹)
-
-theorem hasDiskCover_quadratic_composition {qs : List ℂ[X]}
-    (hqs : ∀ q ∈ qs, q.Monic ∧ q.natDegree = 2) :
-    HasDiskCover (lemniscate (compList qs))
-      ((2 : ℝ) ^ (1 - ((compList qs).natDegree : ℝ)⁻¹))
-
-theorem exists_quadratic_composition_sharp (k : ℕ) :
-    ∃ qs : List ℂ[X], qs.length = k ∧ (∀ q ∈ qs, q.Monic ∧ q.natDegree = 2) ∧
-      (compList qs).natDegree = 2 ^ k ∧
-      ∀ s, HasDiskCover (lemniscate (compList qs)) s →
-        (2 : ℝ) ^ (1 - ((2 : ℝ) ^ k)⁻¹) ≤ s
-
-theorem isGreatest_diskCost_quadratic_composition (k : ℕ) :
-    IsGreatest {c | ∃ qs : List ℂ[X], qs.length = k ∧ (∀ q ∈ qs, q.Monic ∧ q.natDegree = 2) ∧
-      c = diskCost (lemniscate (compList qs))} ((2 : ℝ) ^ (1 - ((2 : ℝ) ^ k)⁻¹))
+theorem uniformlySeparated_of_mem {m : ℕ} {β lam : ℝ} (hβ : IsPisot β)
+    (hK : lam ∈ IntermediateField.adjoin ℚ {β}) :
+    UniformlySeparated (sumSpectrum m β lam)
 ```
 
-In words:
+`consecutive_gaps_tendsto_zero` states the first case for the increasing enumeration of the distinct points. The separation statement needs neither $`\beta\le m+1`$ nor $`\lambda\gt0`$. `dichotomy` collects the two cases.
 
-- For $`0 \lt p \lt 1`$ the principal power maps the closed disk with diameter $`[A,B]`$, $`0 \le A \le B`$, into the closed disk with diameter $`[A^p, B^p]`$.
-- For $`m \ge 2`$, a cover of $`E`$ of cost $`S`$ gives a cover of its inverse image under $`z \mapsto z^m`$ of cost at most $`(mS)^{1/m}`$. For bounded $`E`$ this gives $`H(\{z : z^m \in E\})^m \le m H(E)`$.
-- Precomposing $`Q`$ with $`k`$ monic quadratics turns a cover of its lemniscate of cost $`S`$ into one of cost at most $`2 (S/2)^{1/2^k}`$.
-- If a composition of monic quadratics has degree $`n`$, its lemniscate has a cover of cost at most $`2^{1-1/n}`$.
-- For every $`k`$, the largest value of $`H`$ over lemniscates of compositions of $`k`$ monic quadratics is exactly $`2^{1-1/2^k}`$.
+## Consequences for $`X_m(q)`$
 
-The extremal composition is $`q_0 \circ \cdots \circ q_{k-1}`$ with $`q_h(x) = x^2 - r_h`$ and $`r_h = 2^{1-1/2^h}`$. The lower bound uses only that its lemniscate contains the real segment $`[-r_k, r_k]`$. Lean does not identify it with a rescaled Chebyshev polynomial.
+Without any published input:
 
-## Not covered
+**Lean excerpt**
 
-- Optimality of the factor $`m`$ in the inverse-image inequality (the construction $`E_N`$ and its radial measure argument).
-- The rotational-symmetry corollary, which uses Pommerenke's $`2.59`$ estimate.
-- The collinear-zeros, strip and two-component results, including the transfer of the collinear estimate through quadratic precompositions.
+```lean
+theorem gaps_tendsto_zero_of_sq_pisot {m : ℕ} {q : ℝ} (hq : 1 < q) (hqm : q ^ 2 ≤ m + 1)
+    (h2 : IsPisot (q ^ 2)) (hnot : ¬ IsPisot q) : GapsTendToZero (digitSums m q)
 
-## Relation to other Lean proofs
+theorem not_gaps_tendsto_zero_of_pisot {m : ℕ} {q : ℝ} (h : IsPisot q) :
+    ¬ GapsTendToZero (digitSums m q)
+```
 
-Public Lean developments of the general Erdős 509 bound are linked from the [landing page](README.md) (Leo Gao) and at [ZENUE12/erdos-509-palomar](https://github.com/ZENUE12/erdos-509-palomar). Their radius bound is the degree-independent constant $`2`$, which does not imply the degree-dependent bound $`2^{1-1/n}`$ or the inverse-image inequality above. These developments were not built or audited here, and nothing from them is used.
+The full equivalence on $`1\lt q\le\sqrt{m+1}`$ uses [Feng, J. Eur. Math. Soc. 18 (2016), Theorem 1.4](https://arxiv.org/pdf/1109.1407): if $`1\lt q\lt\sqrt{m+1}`$ and $`q^2`$ is not Pisot, then the gaps of $`X_m(q)`$ tend to zero. That theorem is **not** proved in Lean.
+
+**Lean excerpt**
+
+```lean
+def FengInput (m : ℕ) : Prop :=
+  ∀ q : ℝ, 1 < q → q < Real.sqrt (m + 1) → ¬ IsPisot (q ^ 2) →
+    GapsTendToZero (digitSums m q)
+
+theorem gaps_tendsto_zero_iff_of_feng {m : ℕ} (hm : 1 ≤ m) (hFeng : FengInput m) {q : ℝ}
+    (hq : 1 < q) (hqm : q ≤ Real.sqrt (m + 1)) :
+    GapsTendToZero (digitSums m q) ↔ ¬ IsPisot q
+```
+
+## Differences from the written proof
+
+- The proof of the theorem on the sumset uses no number-field embeddings; only the square-root step of the corollary uses the embeddings of $`\mathbb{Q}(q)`$ into $`\mathbb{C}`$. An element of $`\mathbb Z[\beta]`$ is its integer coefficient vector on the powers of $`\beta`$, and the other conjugates are the other complex roots of the minimal polynomial. The distinguished basis vector of the written proof is the coefficient vector of the Lagrange basis polynomial at $`\beta`$.
+- The character form of Kronecker's theorem is proved by comparing Fourier coefficients of Haar measures on the closures of the lines.
+- The limit states use the product topology and ultrafilters in place of locally uniform convergence along sequences.
+- The finite-fibre statement is proved only for the zero phase, which is all the argument needs.
+- In the last step the large points far from the sumset are handled by closures of tails, and one approximating pair is enough.
+
+## Checks
+
+The module compiles under the pinned toolchain with warnings as errors, apart from the notices about the `module` keyword in `lake build`. The seven theorems named above depend only on `propext`, `Classical.choice` and `Quot.sound`. There is no independent mathematical review of the written proof or of the Lean statements. Formalizing the theorem did not turn up an error in the written argument.
