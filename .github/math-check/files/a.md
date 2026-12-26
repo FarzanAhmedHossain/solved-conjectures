@@ -1,59 +1,49 @@
-# Lean formalization of the fixed-parameter edge deletion theorem
+# Lean formalization of the primorial power bound
 
-[Lean source](../../lean/Conjectures/ErdosVertexCriticalOrientations.lean) · [Written proof](README.md)
-
-The theorem of the written proof for a fixed number of colours is formalized, including the statements for two colours and one colour. The estimates in [PATHS.md](PATHS.md) and [BALANCED.md](BALANCED.md) are not formalized.
-
-## Definitions
-
-Graphs are finite simple graphs in Mathlib's `SimpleGraph`.
-
-* `Orientation G D` says that the relation `D` chooses exactly one direction for every edge of `G`.
-* `Dicolorable D q` gives a colouring with $`q`$ colours and no monochromatic directed cycle.
-* `HasDichromaticNumber G k` says that $`k`$ is the least number of colours sufficient for every orientation.
-* `VertexCritical G k` adds that each vertex-deleted induced subgraph has a smaller value.
-* `deletionCounts e k` is the set of numbers $`r`$ such that some $`e`$-edge graph vertex-critical at $`k`$ has a subgraph of value $`k`$ with $`e-r`$ edges. When the set is nonempty, its greatest element is $`f_d(e,k)`$.
-
-As in the written proof, the retained subgraph must keep the value $`k`$. This reading of the printed question is discussed in [SOURCES.md](SOURCES.md). Under this reading, parts 2 and 3 below answer Erdős's question whether $`f_d(e,k)`$ remains bounded: it does not for fixed $`k\ge3`$ (since $`f_d(e,k)\ge e-C\sqrt e`$), and it is zero for $`k=2`$ and $`e\ge3`$.
-
-## Main theorem
-
-All names are in the namespace `ErdosVertexCriticalOrientations`.
+The module [`ErdosLoxtonChainSums.lean`](../../lean/Conjectures/ErdosLoxtonChainSums.lean) proves an affirmative answer to the Erdős–Loxton primorial power question, the power-bound consequence drawn at the end of [PROOF.md](PROOF.md), §3: for every fixed exponent $`0\lt\delta\lt1`$, all sufficiently large primorials $`m`$ have at least $`m^\delta`$ different integers $`1\le n\le m`$ that are sums of strictly increasing divisor chains of $`m`$.
 
 **Lean excerpt**
 
 ```lean
-theorem extremal_deletion :
-    (∀ (k e r : ℕ), 2 ≤ k → r ∈ deletionCounts e k →
-      ((k : ℝ) - 1) * Real.sqrt (2 * (e : ℝ)) ≤ (e : ℝ) - (r : ℝ)) ∧
-    (∀ k : ℕ, 3 ≤ k → ∃ C : ℝ, 0 < C ∧ ∃ e₀ : ℕ,
-      ∀ e : ℕ, e₀ ≤ e → ∃ f : ℕ, IsGreatest (deletionCounts e k) f ∧
-        (e : ℝ) - (f : ℝ) ≤ C * Real.sqrt (e : ℝ)) ∧
-    (∀ e : ℕ, 3 ≤ e → IsGreatest (deletionCounts e 2) 0) ∧
-    (∀ (n : ℕ) (G : SimpleGraph (Fin n)), VertexCritical G 1 ↔ n = 1)
+theorem ErdosLoxtonChainSums.primorial_power_lower_bound (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ < 1) :
+    ∃ H : ℕ, ∀ h : ℕ, H ≤ h →
+      (firstPrimeProduct h : ℝ) ^ δ ≤ (chainSumCount (firstPrimeProduct h) : ℝ)
 ```
 
-In words:
+The definitions are the ones used by the formal statement of the problem.
 
-1. For $`k\ge2`$, every admissible simultaneous deletion leaves at least $`(k-1)\sqrt{2e}`$ edges.
-2. For each fixed $`k\ge3`$ there are a constant $`C>0`$ and a threshold $`e_0`$, both allowed to depend on $`k`$, such that for every $`e\ge e_0`$ the maximum $`f_d(e,k)`$ exists and $`e-f_d(e,k)\le C\sqrt e`$.
-3. For every $`e\ge3`$, $`f_d(e,2)=0`$.
-4. A graph is vertex-critical at $`1`$ exactly when it has one vertex.
+**Lean excerpt**
 
-The first two parts give $`e-f_d(e,k)=\Theta_k(\sqrt e)`$ for fixed $`k\ge3`$. The four parts are also available as `retained_edges_lower`, `exists_sharp_deletion` (which gives an admissible deletion count rather than the maximum), `deletion_two` and `vertexCritical_one_iff`.
+```lean
+noncomputable def firstPrimeProduct (h : ℕ) : ℕ :=
+  ∏ i ∈ Finset.range h, Nat.nth Nat.Prime i
 
-The statement and the definitions have the same text as the goal `extremal_deletion` of the mission `erdos-vertex-critical-orientations`, apart from the namespace.
+def HasChainSum (m n : ℕ) : Prop :=
+  ∃ (k : ℕ) (a : Fin (k + 1) → ℕ),
+    (∀ i, 0 < a i) ∧ StrictMono a ∧
+    (∀ i j : Fin (k + 1), i < j → a i ∣ a j) ∧
+    a (Fin.last k) ∣ m ∧ (∑ i, a i) = n
 
-## Structure of the proof
+noncomputable def chainSumCount (m : ℕ) : ℕ :=
+  Set.ncard {n : ℕ | 1 ≤ n ∧ n ≤ m ∧ HasChainSum m n}
+```
 
-* `two_mul_le_degree` is the degree bound for a retained subgraph.
-* `exists_multipartite_not_bound` is the counting argument of Mohar and Wu on a complete multipartite graph, with $`2r(q-1)`$ vertices per part and $`r=6q`$.
-* `exists_gadget` gives the auxiliary graph.
-* `exists_host` attaches a copy of it to every edge of an abstract base graph and checks every vertex deletion.
-* `base_not_colorable`, `base_vertex` and `base_edge` supply the clique joined to an odd cycle.
+Here `firstPrimeProduct h` is the product of the first $`h`$ primes, a chain has $`k+1\ge1`$ parts, and `chainSumCount m` is $`R(m)`$ from the written proof. The threshold `H` depends on $`\delta`$.
 
-Two steps differ in detail from the written proof. The auxiliary graph is chosen of smallest order among graphs with a proper $`q`$-colouring and an orientation that is not $`(q-1)`$-dicolourable, instead of as a smallest induced subgraph of the multipartite graph. For two colours, the formal proof shows that no edge can be deleted by counting edges: the retained graph has at least as many edges as vertices, and summing over the forests left by single vertex deletions shows that the host has no more.
+## What the proof formalizes
+
+* For a list `u` of primes, `chainList u` lists the products of its proper suffixes, and `csum u` is their sum. Reversed, this is a chain $`a_1\mid\cdots\mid a_k\mid m`$ of strictly increasing divisors (`hasChainSum_csum`), with $`\mathtt{csum}\,u\lt m`$ (`csum_tail`).
+* The group of a prime is `grp`: the prime $`2`$ alone, and every odd prime $`p`$ in the dyadic group $`\lfloor\log_2 p\rfloor`$. Two different orderings of the same primes whose groups weakly increase have different sums (`csum_inj`). At the first disagreement $`p\lt r`$ both are odd primes of one group, so $`r\ge p+2`$ and $`r\lt2a`$ where $`a=2^{\lfloor\log_2 r\rfloor}`$ is the lower endpoint of the dyadic group. A geometric-series estimate (`csum_tail`) bounds the remaining sum below $`aM/((a-1)r)\le M/p`$. This is the argument of PROOF.md §2, with $`2`$ in its own group instead of the case split for $`\{2,3\}`$.
+* If the primes fall into at most $`J`$ groups, at least $`h!/J^h`$ orderings have weakly increasing groups (`card_sortedOrders`, by induction on the number of groups using $`\binom{a+b}{b}J^b\le(J+1)^{a+b}`$). This replaces the weighted multinomial count of PROOF.md §2 by a coarser one that is still enough for every $`\delta\lt1`$.
+* `factorial_le_mul_chainSumCount`: if the first $`h`$ primes are at most $`n`$, then $`h!\le(\lfloor\log_2n\rfloor+1)^h\,R(m)`$.
+* Mathlib's Chebyshev lower bound `Chebyshev.pi_ge'` gives, for fixed $`\theta\gt1`$ and large $`h`$, that the first $`h`$ primes are at most $`h^\theta`$ (`nth_prime_le`). Taking $`\theta=(1+\delta)/(2\delta)`$ gives $`m\le(h^\theta)^h`$ and a number of groups $`J=O(\log h)`$. With $`h^h\le e^h h!`$ this yields $`m^\delta\le R(m)`$.
+
+## Scope
+
+Covered: the power question, $`m^\delta\le R(m)`$ for each fixed $`0\lt\delta\lt1`$ and all sufficiently large $`h`$, with $`R(m)`$ counting all chain lengths. Not covered: Theorem 1's estimate $`\log(m/A)=h\log\log h+O(h)`$, the maximum-length count $`R_h(m)`$, a single positive exponent valid for every $`h\ge1`$, the finite bounds (1), and Theorem 2 with the rest of PROOF.md §§4–9, including $`R(m)^{1/h}\sim h/(e\log2)`$.
+
+The module depends only on Mathlib and has no unproved assumptions.
 
 ## Checks
 
-The module builds with the package's pinned toolchain and Mathlib. It uses no `sorry`, custom axiom or native computation, and `extremal_deletion` depends only on `propext`, `Classical.choice` and `Quot.sound`.
+The module builds with `lake build Conjectures.ErdosLoxtonChainSums` and compiles with `-DwarningAsError=true`. `#print axioms ErdosLoxtonChainSums.primorial_power_lower_bound` reports `propext`, `Classical.choice` and `Quot.sound`. The formal statement was also checked to agree with the `primorial_power_lower_bound` goal of the mission `erdos-loxton-primorial-powers`, using the same definitions.
