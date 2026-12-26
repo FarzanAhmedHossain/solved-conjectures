@@ -1,101 +1,78 @@
-# Lean formalization of the sharp threshold subgraph bound
+# Lean formalization of the path irregular host theorems
 
-Source: [ErdosThresholdSubgraphs.lean](../../lean/Conjectures/ErdosThresholdSubgraphs.lean),
-namespace `ErdosThresholdSubgraphs`. It formalizes the theorems of the
-[written proof](PROOF.md), sections 1 to 5. No `sorry`, `native_decide` or added axioms are
-used; the headline theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
+[Lean source](../../lean/Conjectures/ErdosIrregularPathHosts.lean). The namespace is `ErdosIrregularPathHosts`. The module formalizes the theorems of the written proof (`PROOF.md` in this folder). It checks under Lean 4.35.0 and Mathlib 4.35.0, and the declarations named below depend only on `propext`, `Classical.choice` and `Quot.sound`.
+
+## Attribution
+
+The question is Problem 3 of Alavi, Boals, Chartrand, Oellermann and Erdős, *K-Path Irregular Graphs* (1988). The case $`k=2`$, including the two-row construction formalized here, is Theorem 1 of Alavi, Chartrand, Chung, Erdős, Graham and Oellermann, *Highly Irregular Graphs* (1987). The tree construction for even $`k\ge4`$ and the bounds of Sections 5 and 6 are from the written result by OpenAI Codex and Cinna Davis.
 
 ## Definitions
 
-Graphs are Mathlib's `SimpleGraph`.
+Graphs are Mathlib `SimpleGraph`s and induced embeddings are graph embeddings `G ↪g H`. A path is a walk with no repeated vertex, so chords are allowed. Degrees are counted in the host.
+
+- `EndsDiffer H k`: the two ends of every path of exactly $`k`$ edges have different degrees.
+- `IsPathIrregular H k`: $`k\ge1`$, $`H`$ is connected and `EndsDiffer H k`.
+
+A host with no path of $`k`$ edges satisfies `EndsDiffer H k` trivially (`endsDiffer_of_card_le`). The theorems are not made trivial by this: the host contains the arbitrary graph $`G`$, a clique on $`k+1`$ vertices has a bad path (`clique_not_endsDiffer`), and `even_induced_host_nonvacuous` gives even hosts that contain a path of $`k`$ edges.
+
+- `InS t L`: $`L=2t`$, or $`L`$ is odd and $`L\le 3t-2`$.
+- `cone G`: the graph $`G`$ with one added vertex joined to all others.
+- `host B deg`: the base graph $`B`$ with a rooted tree at each vertex, where `deg` prescribes the degrees. A tree vertex is a base vertex together with the list of child indices leading to it.
+- `deg2 t N ord`: the degrees of Section 2. `Fresh t N B ord` says that the other degrees exceed $`2N`$ and are not repeated. The theorems hold for every such choice. The written rule of taking the next unused integer is such a choice, although that rule itself is not defined in Lean; `freshOrd` is an explicit instance.
+- `deg6 t N`: the degrees of Section 6.
+
+## Statements
+
+The main theorem, for every even length:
 
 **Lean excerpt**
 
 ```lean
-def IsThresholdSubgraphOf {V : Type*} (H G : SimpleGraph V) : Prop :=
-  H ≤ G ∧
-  ∃ (w : V → ℕ) (t : ℕ), ∀ S : Finset V,
-    (∃ u ∈ S, ∃ v ∈ S, H.Adj u v) ↔ t < ∑ x ∈ S, w x
+theorem even_induced_host (k : ℕ) (hk : 2 ≤ k) (he : Even k) (n : ℕ) (G : SimpleGraph (Fin n)) :
+    ∃ (m : ℕ) (H : SimpleGraph (Fin m)),
+      Nonempty (SimpleGraph.Embedding G H) ∧ IsPathIrregular H k
 ```
 
-`edges`, `deg` and `codeg` count edges, neighbours and common neighbours.
-`degreeSquareSum G` is $`Q`$. `book G` is $`M=\max (d_u+b_{uv})`$ over ordered adjacent
-pairs, and zero without edges. `tau G` is the largest number of edges of a threshold
-subgraph; `exists_tau` shows that it is attained. `Fstrict n` is the minimum of `tau` over
-graphs on `Fin n` with $`4m\gt n^2`$, and `Fplus n` over those with $`4m\ge n^2+4`$.
-`eps n` is $`\varepsilon`$. Since natural division rounds down,
-$`\lceil(2n+2)/3\rceil`$ appears as `(2 * n + 4) / 3` and $`\lceil 2n/3\rceil+2`$ as
-`(2 * n + 2) / 3 + 2`. When no graph is admissible (`Fstrict n` for $`n\le2`$, `Fplus n`
-for $`n\le3`$) the Lean value is 0; no theorem uses these cases.
-
-## Main theorem and constant (section 1)
+One host for several lengths, for $`t\ge2`$:
 
 **Lean excerpt**
 
 ```lean
-theorem sharp_bounds (n : ℕ) (hn : 4 ≤ n) :
-    (2 * n + 4) / 3 ≤ Fstrict n ∧ Fstrict n ≤ Fplus n ∧ Fplus n ≤ (2 * n + 2) / 3 + 2
-
-theorem Fstrict_three : Fstrict 3 = 3
-
-theorem sharp_constant :
-    IsGreatest {c : ℚ | ∀ (n : ℕ) (G : SimpleGraph (Fin n)), n ^ 2 < 4 * edges G →
-      (1 + c) * n / 2 < tau G} (1 / 3) ∧
-    IsGreatest {c : ℚ | ∀ (n : ℕ) (G : SimpleGraph (Fin n)), n ^ 2 + 4 ≤ 4 * edges G →
-      (1 + c) * n / 2 < tau G} (1 / 3)
+theorem simultaneous_induced_host (t : ℕ) (ht : 2 ≤ t) (n : ℕ) (G : SimpleGraph (Fin n)) :
+    ∃ (m : ℕ) (H : SimpleGraph (Fin m)),
+      Nonempty (SimpleGraph.Embedding G H) ∧ IsPathIrregular H (2 * t) ∧
+      ∀ k : ℕ, Odd k → k ≤ 3 * t - 2 → IsPathIrregular H k
 ```
 
-* `constant_optimal`: for every rational $`c\gt 1/3`$ and all large $`n`$ some graph with
-  $`m\ge n^2/4+1`$ has $`\tau\lt (1+c)n/2`$.
-* `weak_cutoff_constant`: with $`m\ge n^2/4`$ and the weak conclusion
-  $`\tau\ge(1+c)n/2`$, as printed in Theorem 4.3 of the 1989 paper, the largest valid
-  rational $`c`$ is zero. `bipartite_example` gives, for every $`q`$, a graph on $`2q`$
-  vertices with $`4m=(2q)^2`$ and $`\tau=q`$.
-* `tau_mono` and `delete_to_count`: deleting edges cannot increase $`\tau`$, and every
-  smaller edge count is reached by a subgraph.
+These two have the same statements as the goals in the mission files under `integrations/prove2me/missions/erdos-path-irregular-even-host`.
 
-## Finite inequality (sections 2 and 3)
+Sections 2 and 3:
 
-These hold on any finite vertex type.
+- `tree_endsDiffer`: for $`t\ge2`$, any base graph $`B`$, any admissible `ord` and any $`L\ge1`$ in $`S_t`$, the tree host has `EndsDiffer` at $`L`$. Connectivity is `host_connected`, the prescribed degrees are `ncard_neighborSet`, and the depth bound $`Nt`$ is `depth_lt`.
+- `connected_host`: if $`G`$ is connected it can be the base. One host then preserves distances between vertices of $`G`$, every path between two of them stays in $`G`$, every edge with an end outside $`G`$ is a bridge, $`\lvert E(H)\rvert+\lvert V(G)\rvert=\lvert E(G)\rvert+\lvert V(H)\rvert`$, and `EndsDiffer` holds for every $`L\ge1`$ in $`S_t`$. The general forms are `host_structure` and `card_edgeSet_host`.
 
-* `star_triangle`: for every edge $`uv`$ there is a threshold subgraph with
-  $`d_u+b_{uv}`$ edges. Hence `book_le_tau`, $`M\le\tau`$, and `two_edges_le`,
-  $`2m\le n\tau`$.
-* `edges_le_book` and `tau_eq_book`: if $`G`$ is $`K_4`$-free then $`\tau=M`$.
-* `degree_book`: if $`4m\gt n^2`$ then $`3Q+\varepsilon m\le m(3M+n)`$.
-* `sq_edges_le`: $`4m^2\le nQ`$. `book_lower`: $`2n+\varepsilon\lt 3M`$, and
-  `book_lower_three`: $`2n+3\le 3M`$ when $`3\mid n`$.
-* `finite_inequality`: the chain
-  $`\tau\ge M\ge Q/m-(n-\varepsilon)/3`$ and
-  $`Q/m-(n-\varepsilon)/3\ge 4m/n-(n-\varepsilon)/3`$.
+Section 4:
 
-## Examples and equality cases (sections 4 and 5)
+- `two_row_host`: for $`n\ge2`$ the two-row graph contains $`G`$ as an induced subgraph, is $`2`$-path irregular and has $`4n-4`$ vertices. Its degrees are computed in `twoRow_degree_column` and `twoRow_degree_added`, with columns numbered from $`0`$.
+- `two_path_induced_host`: the case $`k=2`$ for every $`n`$. `endsDiffer_two_iff` is the reformulation through distinct neighbor degrees.
 
-* `prism_example`: for general part sizes there is a $`K_4`$-free graph (the proof uses the
-  prism blow-up) with the stated edge count and $`M\le A+t`$, together with matching lower
-  bounds on $`M`$ when the top parts are nonempty. `prism_exact` states
-  $`\tau=M=A+\max(a_k-r_k)`$ in that case.
-* `even_example`, `odd_strict_example`, `odd_plus_example`: $`4m-n^2`$ equal to 4, 3, 7 and
-  $`\tau`$ at most $`\lceil(2n+5)/3\rceil`$, $`\lceil(2n+3)/3\rceil`$,
-  $`\lceil(2n+6)/3\rceil`$. `upper_example` combines them for all $`n\ge4`$.
-* `array_equality` (with `arrayGraph_colorable`, tripartiteness): for $`k\ge5`$ and $`t\ge1`$ the $`3\times k`$ array graph has the stated
-  degrees and codegrees, is $`K_4`$-free, has $`4m\gt n^2`$, and
-  $`\tau=M=(3k-4)t=Q/m-n/3=4m/n-n/3`$.
-* `cycle_complement_equality`: the complement of the 7-cycle has
-  $`\tau=M=6=4m/7-(7-1)/3=Q/m-(7-1)/3`$.
+Section 5:
 
-## Mission statements
+- `clique_leaves`: for $`t\ge2`$, $`L\ge1`$ outside $`S_t`$ and a clique base on $`N\ge L+2`$ vertices, two different vertices of degree $`1`$ are joined by a path of length $`L`$.
+- `guaranteed_lengths`: for $`t\ge2`$ and $`L\ge1`$, `EndsDiffer` holds at $`L`$ over every `cone G` with every admissible `ord` exactly when $`L\in S_t`$.
 
-`sharp_threshold_bound` and `degree_book_bound` have the same statements as the goals in
-[the mission folder](../../integrations/prove2me/missions/erdos-threshold-subgraphs-above-mantel),
-with the definitions restated in this namespace. A scratch file that copies the mission
-definitions proves both goals from these two theorems.
+Section 6, with $`N=n+1`$, $`D=tN+(N-1)(tN+2t)`$ (`bound6 t N`) and $`t\ge2`$:
+
+- `bounded_host`: there is a host for length $`2t`$ and every odd length at most $`2t-1`$, with all degrees at most $`D`$ and at most $`N\sum_{j\lt Nt}D^j`$ vertices.
+- `order_bound_le_pow`: for $`N\ge2`$ that expression is at most $`N^{(t+4)Nt}`$. This makes the written $`N^{O_t(N)}`$ explicit.
+- `bounded_host_fails`: for $`t\ge3`$, over `cone` of $`K_2`$ the degrees of Section 6 give two vertices of equal degree joined by a path of length $`2t+1`$, a length in $`S_t`$. This is the example at the end of `REVIEW.md`.
+
+## Differences from the written proof
+
+- Base vertices and columns are numbered from $`0`$.
+- In Section 6 the written proof gives integers to the children of $`w`$ that lead to the group. The Lean definition gives the $`c`$-th smallest allowed integer to the $`c`$-th child, whether or not it leads there. The exclusions and the bound $`D`$ are unchanged.
+- The path arguments use the lemmas `tree_path` and `cross_path`, obtained by following a path upward from a vertex. The inequalities are the written ones, although the intermediate bounds $`2t+2`$ and $`3t`$ of Section 3 are not stated separately.
 
 ## Not covered
 
-The attributions, the literature comparison and the illustrative numerical remarks of
-[REVIEW.md](REVIEW.md) (the values for $`K_5`$, the 24-vertex example, the $`6k`$-vertex
-prism parameters and the array surplus) and the formulas for the least admissible edge
-counts are not
-formalized. The exact values of the two minima for general $`n`$ are not determined, here
-or in the written proof.
+Results that the written pages only cite are not formalized: the odd-length results of the 1988 paper, its Proposition 2 on imposing lengths $`2`$ and $`4`$ together, and the related work listed in `REVIEW.md`. Neither are the introductory three-vertex path example, the remarks in `REVIEW.md` on the four-vertex path at $`n=2`$ and on adding leaves, the one-vertex order of the host when $`n\le1`$, or the source and literature checks.

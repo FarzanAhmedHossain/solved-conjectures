@@ -1,38 +1,32 @@
-# The sharp threshold subgraph bound above Mantel’s theorem
+# Induced embeddings in path irregular graphs for each even length
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-Every graph on $`n`$ vertices with more than $`n^2/4`$ edges contains a threshold subgraph with **more than $`2n/3`$ edges**. The coefficient $`2/3`$ is best possible. We count edges, and we may delete edges of the host.
+**Every even integer $`k\ge2`$ works.** Given a finite simple graph $`G`$ and such a $`k`$, we construct a finite connected simple graph $`H`$ containing $`G`$ as an induced subgraph. The two ends of every path of exactly $`k`$ edges in $`H`$ have different degrees in $`H`$. The path may have chords. The host may depend on both $`G`$ and $`k`$.
 
-A graph is threshold if its vertices can be given nonnegative integer weights so that a set contains an edge exactly when its total weight exceeds a fixed threshold. To find a large one, take the star at a vertex $`u`$ and choose a neighbour $`v`$. Keep one more edge from $`v`$ to each common neighbour of $`u,v`$. This gives
+This answers Problem 3 of Y. Alavi, A. J. Boals, G. Chartrand, O. R. Oellermann and P. Erdős, *K-Path Irregular Graphs* (1988), p. 209, <https://users.renyi.hu/~p_erdos/1988-15.pdf#page=9>. The authors treated odd lengths. Alavi, Chartrand, Chung, Erdős, Graham and Oellermann proved the case $`k=2`$ in 1987, <https://fanchung.ucsd.edu/ron/papers/87_03_highly_irregular.pdf#page=4>.
 
-```math
-d(u)+|N(u)\cap N(v)|
-\ \ge\ \frac{\sum_x d(x)^2}{m}-\frac n3
-\ \ge\ \frac{4m}{n}-\frac n3
-```
+## Several lengths in one graph
 
-edges for a suitable choice of $`(u,v)`$, where $`m`$ is the host edge count. For each edge in a triangle, the proof divides its degree surplus equally among all triangles containing it. This locates the degree and the common neighbours on the same edge.
+For $`k=2t\ge4`$, the same host works for length $`2t`$ and **every positive odd length at most $`3t-2`$**. For example, if $`k=6`$ it works for lengths 1, 3, 5, 6 and 7.
 
-## Which constant does this determine?
+Adding leaves can give the original vertices distinct degrees. But attach a leaf to each end of a path of length $`2t-2`$ and we have a path of length $`2t`$ with both ends of degree 1. We let the branches grow instead. At intervals of $`t`$ levels we give each branch a smaller positive integer. This forces the trees to stop. Two vertices of the same degree can then be compared by looking back $`t-1`$ steps along their branches.
 
-P. Erdős, A. Gyárfás, E. T. Ordman and Y. Zalcstein give a lower bound of the form $`(1+c)n/2`$ for dense graphs and leave the constants to be determined. Their introduction takes $`m\ge n^2/4+1`$. See pp. 245–246 of their 1989 paper, <https://users.renyi.hu/~p_erdos/1989-38.pdf#page=1> and <https://users.renyi.hu/~p_erdos/1989-38.pdf#page=2>.
+For a connected input we can grow the trees directly from its vertices. Every added edge is then a bridge, so the embedding preserves all distances between original vertices and introduces no cycles.
 
-The sharp answer is **$`c=1/3`$**. For either the introduction’s cutoff or $`m>n^2/4`$, the minimum possible size of a largest threshold subgraph lies between $`\lceil(2n+2)/3\rceil`$ and $`\lceil2n/3\rceil+2`$ at every feasible order. The examples adapt a classical triangular prism construction, <https://arxiv.org/pdf/math/0405080#page=5>. The exact minimum at all orders is a separate question.
+## Proof and checks
 
-Theorem 4.3 on p. 249 instead prints $`m\ge n^2/4`$, <https://users.renyi.hu/~p_erdos/1989-38.pdf#page=5>. At equality the balanced complete bipartite graph has largest threshold subgraph size $`n/2`$. For the weak inequality printed there, the best uniform $`c`$ is zero.
+* The proof of Problem 3 is in §§1–4. Section 5 gives examples showing exactly which lengths this construction guarantees over all inputs. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-irregular-path-hosts/PROOF.md>
+* The source comparison, mathematical checks and limits of the literature search are at <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-irregular-path-hosts/REVIEW.md>.
 
-## Proof and review
+A separate construction in §6 bounds the maximum degree by a quadratic in $`|V(G)|+1`$ for fixed $`t`$. It guarantees length $`2t`$ and every shorter positive odd length.
 
-* The proof gives the stronger finite inequality, examples at every order and equality cases for the inequality. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-threshold-subgraphs/PROOF.md>
-* The review compares the two source statements, checks the counting argument and describes the earlier results on books in graphs. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-threshold-subgraphs/REVIEW.md>
-
-OpenAI Codex developed the proof and checked the argument in separate passes. The theorems were later [verified in Lean](FORMALIZATION.md). There is no external refereeing.
-**Lean status:** complete. The written theorems are [proved in Lean](FORMALIZATION.md). The [formalization plan](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-threshold-subgraphs-above-mantel) states them with proof placeholders.
+OpenAI Codex developed the tree construction, wrote the proof and checked the arguments in separate review passes. The theorems were later [verified in Lean](FORMALIZATION.md). There is no external refereeing.
+**Lean status:** complete. The written theorems are [proved in Lean](FORMALIZATION.md). The [formalization plan](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-path-irregular-even-host) states them with proof placeholders.
 
 <details>
 <summary>Citation</summary>
 
-If you use this proof, please cite OpenAI Codex and Cinna Davis, *The sharp threshold subgraph bound above Mantel’s theorem*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-threshold-subgraphs>. Credit the 1989 authors for the question. For the prism and array constructions, see the attributions in §§4–5 of the proof. For author context, see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+If you use this proof, please cite OpenAI Codex and Cinna Davis, *Induced embeddings in path irregular graphs for each even length*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-irregular-path-hosts>. Please credit the five authors of the 1988 paper for the question and the six authors of the 1987 paper for the length-two theorem. For author context, Cinna Davis is at <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
 
 </details>
