@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-hajnal-szemeredi-continuum-tree",
-      "title": "Formalize the continuum tree graph for the Erdős–Hajnal–Szemerédi problem in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-hajnal-szemeredi-continuum-tree.md"
+      "head": "FarzanAhmedHossain:claude/lean-conforti-cornuejols-rank-three",
+      "title": "Formalize the rank-three Conforti–Cornuéjols reduction in Lean",
+      "body_file": ".github/upstream-pr/lean-conforti-cornuejols-rank-three.md"
     }
   ]
 }
