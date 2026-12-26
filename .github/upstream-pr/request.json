@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-177-entropy-necessity",
-      "title": "Formalize the necessity half of the Erdős 177 entropy threshold in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-177-entropy-necessity.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-aggregate-power-sums",
+      "title": "Formalize the aggregate maximal power-sum bound in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-aggregate-power-sums.md"
     }
   ]
 }
