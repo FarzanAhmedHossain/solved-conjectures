@@ -1,58 +1,119 @@
-# Lean formalization of the continuum tree graph (partial)
+# Lean formalization: replication in rank three (partial)
 
-**Status: partial.** Lean checks the [continuum tree construction](continuum-tree.md) and its consequence under the continuum hypothesis, with the hypothesis stated explicitly in the theorem. This is the mathematical input to one side of the independence statement for [Erdős, Hajnal and Szemerédi, Problem 2](https://users.renyi.hu/~p_erdos/1982-11.pdf#page=4); the relative consistency of the continuum hypothesis is not formalized. The rest of the package is not covered by this module.
+**Status:** partial. This checks the partial theorem and the general reduction of the
+[written proof](PROOF.md), conditional on one published theorem. It does not prove the
+replication conjecture, or its rank-three case.
 
-Source: [ErdosHajnalSzemerediContinuumTree.lean](../../lean/Conjectures/ErdosHajnalSzemerediContinuumTree.lean), namespace `ErdosHajnalSzemerediContinuumTree`.
+Source: [ConfortiCornuejolsRankThree.lean](../../lean/Conjectures/ConfortiCornuejolsRankThree.lean),
+namespace `ConfortiCornuejolsRankThree`. The only axioms used by the main theorems are
+`propext`, `Classical.choice` and `Quot.sound`.
 
-## Theorems
+## Cited hypothesis
 
-`exists_continuum_graph`: there is a simple graph whose vertex set has cardinality the continuum, which has a proper coloring by $`\aleph_1`$ colors, in which every proper coloring uses a color type of cardinality at least $`\aleph_1`$, and in which every nonempty finite set $`S`$ of vertices contains an independent set $`T`$ with $`\lvert S\rvert+1\le 3\lvert T\rvert`$.
-
-**Lean excerpt**
-
-```lean
-theorem exists_continuum_graph :
-    ∃ (V : Type) (G : SimpleGraph V), #V = 𝔠 ∧
-      (∃ C : Type, #C = ℵ_ 1 ∧ Nonempty (G.Coloring C)) ∧
-      (∀ C : Type, Nonempty (G.Coloring C) → ℵ_ 1 ≤ #C) ∧
-      ∀ S : Finset V, S.Nonempty →
-        ∃ T ⊆ S, G.IsIndepSet (T : Set V) ∧ S.card + 1 ≤ 3 * T.card
-```
-
-`problem2_of_continuum_hypothesis`: if the continuum equals $`\aleph_1`$, there is such a graph on $`\aleph_1`$ vertices with chromatic number $`\aleph_1`$ and a constant $`c>0`$ such that every finite set $`S`$ of vertices contains an independent set of size at least $`c\lvert S\rvert`$. The proof takes $`c=1/3`$.
+That the packing property implies idealness is a published consequence of Lehman's theorem
+on minimally non-ideal clutters, as used by Cornuéjols, Guenin and Margot
+([The Packing Property](https://doi.org/10.1007/PL00011389)). It is **not** formalized. The three
+criteria and `exists_witness_of_not_mfmc` take it as the explicit hypothesis
+`PackingImpliesIdeal V`; `IsWitness.bounds` does not need it.
 
 **Lean excerpt**
 
 ```lean
-theorem problem2_of_continuum_hypothesis (CH : (𝔠 : Cardinal.{0}) = ℵ_ 1) :
-    ∃ (V : Type) (G : SimpleGraph V), #V = ℵ_ 1 ∧
-      (∃ C : Type, #C = ℵ_ 1 ∧ Nonempty (G.Coloring C)) ∧
-      (∀ C : Type, Nonempty (G.Coloring C) → ℵ_ 1 ≤ #C) ∧
-      ∃ c : ℝ, 0 < c ∧ ∀ S : Finset V,
-        ∃ T ⊆ S, G.IsIndepSet (T : Set V) ∧ c * S.card ≤ T.card
+def IsIdeal (H : Finset (Finset V)) : Prop :=
+  ∀ w t, IsCoverNumber H w t → ∃ y, IsFracPacking H w y ∧ ∑ E ∈ H, y E = t
+
+def PackingImpliesIdeal (V : Type*) [Fintype V] [DecidableEq V] : Prop :=
+  ∀ H : Finset (Finset V), IsClutter H → HasPackingProperty H → IsIdeal H
 ```
 
-The continuum hypothesis is a hypothesis of the second theorem, not an axiom. Both theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
+Idealness is used here in its linear programming dual form: at every nonnegative integer
+capacity vector a fractional packing attains the minimum cover weight. This follows from
+integrality of the set covering polyhedron by linear programming duality. That translation
+is part of the citation and is not checked in Lean.
 
-## What the definitions model
+## Definitions
 
-- Lengths are the elements of the well-order of type $`\omega_1`$, that is, the countable ordinals. Entries are the elements of the well-order whose order type is the initial ordinal of the continuum, with its least element in the role of $`0`$.
-- A node is a length together with a total function on the lengths that takes the value $`0`$ from that length on. The order is extension of sequences.
-- The written construction chooses an injection $`j_t`$ for each node $`t`$. Lean chooses a single injection of all nodes into the nonzero entries and uses its restriction for every $`t`$, which is one admissible choice.
-- Chromatic number exactly $`\aleph_1`$ is stated as the two coloring conditions above, with color types in `Type`.
+A clutter $`H`$ is a `Finset (Finset V)` on a finite type $`V`$, with no edge contained in
+another. Rank at most three means every edge has at most three vertices. Vertices on no
+edge are allowed.
 
-## Differences from the written proof
+- `IsCover H B`: the set $`B`$ meets every edge.
+- `IsPacking H w P`: $`P`$ is a multiset of edges whose load at each vertex is at most $`w`$.
+- `IsCoverNumber H w t`: $`t`$ is the minimum weight of a cover. No such $`t`$ exists when
+  the empty set is an edge.
+- `IsMFMC H`: for all capacities $`w`$ with a minimum cover weight $`t`$, there is a packing
+  with $`t`$ members.
+- `minor H D C`: drop the edges meeting $`D`$, remove $`C`$ from the others, keep the
+  inclusion-minimal sets.
+- `HasPackingProperty H`: in every minor, a packing at unit capacities attains the minimum
+  cover size (when there is a cover).
+- `HasLinkMatching H x k`: there are $`k`$ pairwise disjoint pairs, each forming an edge
+  together with $`x`$.
 
-The two conclusions are the same as on the written page; some arguments are organized differently.
+## The three criteria
 
-- The strict decrease of the sets of colors is iterated by one well-founded recursion along $`\omega_1`$. Each stage takes an upper bound of the earlier nodes, so limit stages are not treated separately.
-- The bound on the number of sources does not count edges of a finite branching tree. Each source in $`S`$ is sent to the lexicographically least maximal element of $`S`$ above it. This map is injective and misses the lexicographically least maximal element.
-- The graph on the maximal elements is two-colored by induction, adding the lexicographically largest vertex last, without passing through the statement that it is a forest.
+Let $`H`$ be a clutter of rank at most three with the packing property. Each of the
+following implies MFMC: at most three vertices meet every triple; no vertex has a link
+matching of size four or more; $`V`$ has at most fifteen elements.
+
+**Lean excerpt**
+
+```lean
+theorem mfmc_of_triple_cover (hCGM : PackingImpliesIdeal V) (H : Finset (Finset V))
+    (hc : IsClutter H) (hr : RankLeThree H) (hp : HasPackingProperty H) (C : Finset V)
+    (hC : C.card ≤ 3) (hmeet : ∀ E ∈ H, E.card = 3 → (E ∩ C).Nonempty) : IsMFMC H
+
+theorem mfmc_of_link_matching_le_three (hCGM : PackingImpliesIdeal V) (H : Finset (Finset V))
+    (hc : IsClutter H) (hr : RankLeThree H) (hp : HasPackingProperty H)
+    (hlink : ∀ x k, HasLinkMatching H x k → k ≤ 3) : IsMFMC H
+
+theorem mfmc_of_card_le_fifteen (hCGM : PackingImpliesIdeal V) (H : Finset (Finset V))
+    (hc : IsClutter H) (hr : RankLeThree H) (hp : HasPackingProperty H)
+    (hV : Fintype.card V ≤ 15) : IsMFMC H
+```
+
+## The general reduction
+
+**Lean excerpt**
+
+```lean
+theorem exists_witness_of_not_mfmc (hCGM : PackingImpliesIdeal V) (H : Finset (Finset V))
+    (hc : IsClutter H) (hr : RankLeThree H) (hp : HasPackingProperty H) (hn : ¬ IsMFMC H) :
+    ∃ w t F, IsWitness H w t F
+
+theorem IsWitness.bounds {H F : Finset (Finset V)} {w : V → ℕ} {t : ℕ} (h : IsWitness H w t F) :
+    16 ≤ Fintype.card V ∧ ∀ x, w x ≤ (Fintype.card V - 4) / 6
+```
+
+The structure `IsWitness H w t F` records the following.
+
+| Field | Content |
+| --- | --- |
+| `sub`, `three` | $`F`$ is a family of triples of $`H`$ |
+| `linear` | two distinct members share at most one vertex |
+| `degree`, `card` | each vertex $`x`$ has degree $`2w_x`$ in $`F`$, and $`F`$ has $`2t`$ members |
+| `no_even` | a nonempty subfamily with all degrees even is $`F`$ itself |
+| `four_le_cover` | a set meeting every member has at least four vertices |
+| `no_triangle` | no three distinct members meet in pairs at three different vertices |
+| `cover_number`, `no_packing` | the minimum cover weight of $`H`$ at $`w`$ is $`t`$, and no packing of $`H`$ has $`t`$ members |
+| `half_packing` | weight one half on each member of $`F`$ is a fractional packing of value $`t`$ |
+| `link` | each $`x`$ has a link matching of size $`2w_x`$ |
+| `three_mul_le`, `heavy`, `size` | $`3w_x\le t`$, some $`w_x\ge 2`$, and $`2t+4`$ is at most the size of $`V`$ |
+
+The link field gives $`w_x\le\lfloor m_x/2\rfloor`$, where $`m_x`$ is the link matching
+number. Together with `IsWitness.bounds` this is the weight bound of the written reduction.
 
 ## Not covered
 
-- The opposite consistency direction ([iteration](iteration.md), [forcing proof](coloring.md)). Lean does not prove that the question is independent of ZFC.
-- The [Baire tree refinement](baire.md), including the Burling property, and the [pseudotree obstruction](special.md).
-- The other results of the package. The [countable coloring criterion](PROOF.md) and the finite [Hall-ratio separation](vector-hall.md) have external Lean proofs outside the shared package, listed on the [result page](README.md); they were not checked here.
-- Priority of the construction, which the written page says has not been established.
-- The graph of `exists_continuum_graph` has continuum many vertices. Without the continuum hypothesis it does not have the order the problem asks for.
+- The theorem that the packing property implies idealness.
+- The rank-three case without one of the three conditions, and clutters of larger rank.
+- The remarks of the written page on earlier literature and priority.
+
+## Comparison with the written proof
+
+No error or gap in the argument was found while formalizing it. Two points differ.
+
+- The statement that every one-vertex contraction of the minimal failure is MFMC is used,
+  and proved in Lean, for vertices lying on some edge.
+- The written steps excluding a one-vertex cover and deducing $`t\ge 3`$ are not needed:
+  the bound $`t\ge 6`$ follows later from the existence of a heavy vertex.
