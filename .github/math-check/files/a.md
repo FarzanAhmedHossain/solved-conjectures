@@ -1,94 +1,95 @@
-# Lean formalization: a sharp line bound for finite linear spaces
+# Lean formalization
 
-Source: [`ErdosFowlerSosWilsonLines.lean`](../../lean/Conjectures/ErdosFowlerSosWilsonLines.lean) and [`Core.lean`](../../lean/Conjectures/ErdosFowlerSosWilsonLines/Core.lean), namespace `ErdosFowlerSosWilsonLines`. Written proof: [`PROOF.md`](PROOF.md).
+The written result in [PROOF.md](PROOF.md) is formalized in [PachRazSolymosiRigidity.lean](../../lean/Conjectures/PachRazSolymosiRigidity.lean). All names below are in the namespace `PachRazSolymosiRigidity`. The module contains no `sorry`, custom axiom or `native_decide`.
 
-Theorem 1, Theorem 2 with constructions A, B and C as written, and the statements about two disjoint lines are verified.
+## What the definitions model
 
-## Definitions
+A framework is a `SimpleGraph V` with a placement `p : V → EuclideanSpace ℝ (Fin 2)`. `SameBars G p q` says that `q` gives every bar the length it has under `p`.
 
-Points are `Fin (n ^ 2 + n + 1)` and a line family (`LineFamily n`) is a finite set of finite sets of points.
+* `Flexible G p`: every neighbourhood of `p` contains such a `q` that changes the distance between some pair of vertices.
+* `Rigid G p`: all such `q` close enough to `p` preserve every pair distance. `rigid_iff_not_flexible` proves that this is the negation of `Flexible`.
 
-* `IsTwoDesignOn S lines`: every line is a subset of $`S`$ with at least two points, and each pair of distinct points of $`S`$ lies on exactly one line. A linear space is `IsTwoDesignOn univ lines`.
-* `IsNearPencil`: a linear space with a line containing all points but one.
-* `IsProjectivePlane n`: $`n\ge 2`$ and a linear space on $`n^2+n+1`$ points with all lines of size $`n+1`$.
-* `IsOneLineBreak n`: a plane of order $`n`$ with one line replaced by a linear space, with at least two lines, on its points.
-* `IsTwoLineBreak n` (construction A): a plane of order $`n`$ with two different lines replaced by linear spaces with exactly $`n+1`$ lines each.
-* `IsPlaneDeletion n`: there are a plane of order $`n+1`$, an injection of the $`n^2+n+1`$ points into its points, and two different plane lines that each contain at most one image point, such that the lines are the preimages of plane lines with at least two points.
+Rigidity is that of the given placement, not generic rigidity. A subframework is any `G.Subgraph`, not necessarily induced, with the inherited placement.
 
-The first four agree with the definitions of the Prove2Me mission [`erdos-two-designs-line-bound`](../../integrations/prove2me/missions/erdos-two-designs-line-bound).
-
-## Theorems
+## The theorem
 
 **Lean excerpt**
 
 ```lean
-theorem line_bound (n : ℕ) (hn : 3 ≤ n) (lines : LineFamily n)
-    (hdesign : IsTwoDesignOn univ lines) (hb : 2 ≤ lines.card) (hnear : ¬ IsNearPencil lines)
-    (hplane : ¬ IsProjectivePlane n lines) (hbreak : ¬ IsOneLineBreak n lines) :
-    n ^ 2 + 3 * n + 1 ≤ lines.card
-
-theorem equality_iff (n : ℕ) (hn : 5 ≤ n) (lines : LineFamily n) :
-    (IsTwoDesignOn univ lines ∧ lines.card = n ^ 2 + 3 * n + 1 ∧ ¬ IsNearPencil lines ∧
-        ¬ IsProjectivePlane n lines ∧ ¬ IsOneLineBreak n lines) ↔
-      IsTwoLineBreak n lines ∨ IsPlaneDeletion n lines
-
-theorem equality_possible_iff (n : ℕ) (hn : 5 ≤ n) :
-    (∃ lines : LineFamily n, IsTwoDesignOn univ lines ∧ lines.card = n ^ 2 + 3 * n + 1 ∧
-        ¬ IsNearPencil lines ∧ ¬ IsProjectivePlane n lines ∧ ¬ IsOneLineBreak n lines) ↔
-      (∃ plane : LineFamily n, IsProjectivePlane n plane) ∨
-        ∃ plane : LineFamily (n + 1), IsProjectivePlane (n + 1) plane
-
-theorem disjoint_line_bound (n : ℕ) (hn : 3 ≤ n) (lines : LineFamily n)
-    (hdesign : IsTwoDesignOn univ lines) {A B} (hA : A ∈ lines) (hB : B ∈ lines)
-    (hAc : A.card = n + 1) (hBc : B.card = n + 1) (hAB : Disjoint A B) :
-    n ^ 2 + 3 * n + 1 ≤ lines.card
-
-theorem disjoint_equality_iff (n : ℕ) (hn : 5 ≤ n) :
-    (∃ lines : LineFamily n, IsTwoDesignOn univ lines ∧
-      lines.card = n ^ 2 + 3 * n + 1 ∧
-      ∃ A ∈ lines, ∃ B ∈ lines,
-        A ≠ B ∧ A.card = n + 1 ∧ B.card = n + 1 ∧ Disjoint A B) ↔
-    (∃ plane : LineFamily (n + 1), IsProjectivePlane (n + 1) plane)
-
-theorem disjoint_line_bound_of_no_plane (n : ℕ) (hn : 5 ≤ n)
-    (hno : ¬ ∃ plane : LineFamily (n + 1), IsProjectivePlane (n + 1) plane)
-    (lines : LineFamily n) (hdesign : IsTwoDesignOn univ lines) {A B} (hA : A ∈ lines)
-    (hB : B ∈ lines) (hAc : A.card = n + 1) (hBc : B.card = n + 1) (hAB : Disjoint A B) :
-    n ^ 2 + 3 * n + 2 ≤ lines.card
+theorem dense_flexible_frameworks (m : ℕ) (hm : 2 ≤ m) :
+    ∃ (G : SimpleGraph (Fin (4 * m))) (p : Fin (4 * m) → Plane),
+      Function.Injective p ∧ G.Colorable 2 ∧
+      G.edgeSet.ncard = 2 * m ^ 2 + 2 * m ∧
+      (∀ v, ¬ Collinear ℝ (p '' G.neighborSet v)) ∧
+      (∀ v x y, G.Adj v x → G.Adj v y → x ≠ y →
+        ¬ Collinear ℝ ({p v, p x, p y} : Set Plane)) ∧
+      ∀ H : G.Subgraph, 3 ≤ H.verts.ncard →
+        Flexible H.coe (fun v => p v.val)
 ```
 
-The statements of `line_bound` and `disjoint_equality_iff` are the two goals of the Prove2Me mission.
+This has the same statement as the [mission goal](../../integrations/prove2me/missions/pach-raz-solymosi-rigidity/goal.lean), which it therefore proves.
 
-## Constructions B and C
+## The statements of the source
 
-`AffinePlane q` is an affine plane of order $`q`$, given by its $`q+1`$ parallel classes. Constructions B and C are stated from it as in the written proof, up to a relabelling of the points.
+`DenseRigidity β` says that there are $`C>0`$ and $`N`$ such that every injectively placed framework on $`n\ge N`$ vertices, with at least $`Cn^\beta`$ bars and no vertex having all its neighbours on a line, has a rigid subframework on at least four vertices. Assuming injectivity only weakens the statement being refuted.
 
-| Lean theorem | Statement |
-|---|---|
-| `planeDeletion_iff` | for $`n\ge3`$, `IsPlaneDeletion` is equivalent to construction B or C |
-| `equality_iff_written` | for $`n\ge5`$, the equality cases are exactly constructions A, B and C |
-| `disjoint_classification` | for $`n\ge5`$, equality with two disjoint lines of size $`n+1`$ occurs exactly in construction C |
-| `deBruijn_erdos_eq`, `replacement_nearPencil_or_plane` | each replacement in construction A is a near pencil or a projective plane |
-| `exists_plane_of_prime` | there is a projective plane of every prime order |
+* `not_denseRigidity`: `DenseRigidity β` is false for every $`\beta\lt 2`$.
+* `not_conjecture7`: `¬ DenseRigidity (7 / 6)`.
+* `not_theorem5`: `¬ ∀ α : ℝ, 1 / 2 < α → DenseRigidity (1 + α)`, refuted at $`\alpha=3/4`$.
+* `edge_ratio_tendsto`: $`(2m^2+2m)/(4m)^{7/6}`$ tends to infinity.
+
+## Steps of the written proof
+
+* `flexible_of_moves` is the criterion for triangle-free frameworks in which every non-edge of the whole graph can be moved.
+* `norm_sq_bar` and `norm_class_ne` cover the Dixon motion, the latter for every time $`t\ne 0`$ with $`\lvert t\rvert\lt 1`$.
+* `norm_add_rot_frequently_ne` is the sinusoid argument, including a stationary starting angle.
+* `two_injective`, `eventually_injective`, `two_bars` and `two_neighbors` give the properties of the placement.
+
+## Product construction
+
+`product_frameworks` holds for all $`k\ge 2`$ and $`m\ge 2`$. There is an injective placement of the graph `prodGraph k m` with the following properties.
+
+* The graph is bipartite, has $`(2m)^k`$ vertices, all of degree $`km`$, and twice its number of edges is $`km(2m)^k`$.
+* No two bars at a vertex are collinear.
+* Every collinear set of points contains the images of at most $`m+k-1`$ neighbours of any vertex, and no neighbourhood is collinear.
+* Every subframework on at least three vertices is flexible.
+
+`prod_edges_rpow` gives the edge count $`\tfrac k4 n^{1+1/k}`$. `product_six` is the case $`k=6`$, with $`\tfrac32 n^{7/6}`$ edges and at most a fraction $`(m+5)/(6m)`$ of each neighbourhood on a line. `fraction_tendsto` shows that this fraction tends to $`1/6`$.
+
+The placement is the one in the written proof. The angles are chosen differently: `exists_angles` takes $`\theta_h=h\alpha`$ for a suitable $`\alpha`$, excluding a countable set of values. The line bound is proved by showing that only one coordinate can have two neighbours on a given line.
+
+## Scope and source comparison
+
+* `two_collinear_triple`: for $`m\ge 3`$ the two-copy placement has three collinear vertices.
+* `two_bar_lengths`: for $`m\ge 2`$ there are bars of different lengths.
+* `unit_neighbors_on_line`: in an injective unit embedding no three distinct neighbours of a vertex are collinear.
+
+Of the deduction in [SOURCES.md](SOURCES.md) that passes from three to four vertices, the elementary steps are formalized. `exists_bipartite_half` gives a bipartite subgraph with at least half the edges. `flexible_of_three` and `four_le_of_rigid` show that a rigid triangle-free subframework of an injective framework cannot have exactly three vertices. `Rigid.mono` shows that adding bars preserves rigidity.
+
+`displacement_a`, `displacement_b` and `rulings` check the displacement formulas and the identity $`4XY=tZ`$ for the two families of line coordinates.
 
 ## Not covered
 
-* The existence of projective planes of composite order. The equality statements are equivalences with the existence of a plane.
-* The exact minimum for disjoint lines when there is no plane of order $`n+1`$, which the written result also leaves open.
-* The remarks in the written pages on the theorems of Totten and Batten and on earlier examples.
+* The theorem of Raz and Solymosi on frameworks in general position, and its examples, are prior published results. They are neither proved nor assumed here.
+* The identification of the points in `rulings` with the lines of the source's line coordinates is not modelled, nor is the discussion of where the source's proof needs general position.
+* The literature search and the comparison of source versions are not mathematical statements.
 
-## Differences from the written proof
+## Checking
 
-* The de Bruijn–Erdős inequality comes from Mathlib (`Configuration.HasLines.card_le`). Its equality case is proved in the module.
-* The missing pairs in the case $`D=2`$ are reconstructed by the counting argument noted in the review, without a Gram representation.
-* The completion of Section 8 adds two coordinates to the rows. The plane obtained from all $`n+2`$ coordinates is written down directly in dual form (`dual_plane`), without first forming the affine plane.
+From the `lean` directory:
 
-## Check
-
-From `lean/`:
-
-```sh
-lake build Conjectures.ErdosFowlerSosWilsonLines
+```bash
+lake build Conjectures.PachRazSolymosiRigidity
 ```
 
-The theorems above depend only on `propext`, `Classical.choice` and `Quot.sound`. The files use no `sorry` and no `native_decide`.
+The main theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
+
+## Further claims of the written pages
+
+| Lean lemmas | Statement |
+|---|---|
+| `dist_a`, `dist_b`, `denominator_strictMono` | the within-class distance formulas and the monotone denominator |
+| `two_squares`, `two_sameBars`, `matching_length`, `two_eventually_injective`, `two_motion` | the two copies lie in their squares, keep all bars under the motion and stay injective for small parameters |
+| `slope_original`, `slope_matching`, `copy_neighbors_on_axis`, `cross_identity`, `two_edge_split` | bar slopes, neighbours on the axes, the cross-distance identity and the edge count split |
+| `prod_nb_line`, `prod_nb_collinear`, `prod_other_line`, `prod_collinear_triple`, `prod_bar_lengths` | neighbours on lines and the unequal bar lengths in the product examples |
+| `half_density`, `four_of_razSolymosi` | the density comparison and the passage from three to four vertices, with the Raz–Solymosi theorem as a stated hypothesis |
