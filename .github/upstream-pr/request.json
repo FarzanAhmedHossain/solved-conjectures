@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-aharoni-berger-even-cycles",
-      "title": "Formalize the even-cycle case of the Aharoni–Berger cycle blocks in Lean",
-      "body_file": ".github/upstream-pr/lean-aharoni-berger-even-cycles.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-hajnal-szemeredi-continuum-tree",
+      "title": "Formalize the continuum tree graph for the Erdős–Hajnal–Szemerédi problem in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-hajnal-szemeredi-continuum-tree.md"
     }
   ]
 }
