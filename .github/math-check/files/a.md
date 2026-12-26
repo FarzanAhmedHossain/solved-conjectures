@@ -1,80 +1,94 @@
-# Lean formalization of the induced-tree transition
+# Lean formalization: a sharp line bound for finite linear spaces
 
-The theorem of the [written proof](PROOF.md) is formalized in Lean 4 in
-[`ErdosSaksSosInducedTrees.lean`](../../lean/Conjectures/ErdosSaksSosInducedTrees.lean): both the limit and the two-sided estimate. No result from the literature is taken as a hypothesis. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
+Source: [`ErdosFowlerSosWilsonLines.lean`](../../lean/Conjectures/ErdosFowlerSosWilsonLines.lean) and [`Core.lean`](../../lean/Conjectures/ErdosFowlerSosWilsonLines/Core.lean), namespace `ErdosFowlerSosWilsonLines`. Written proof: [`PROOF.md`](PROOF.md).
+
+Theorem 1, Theorem 2 with constructions A, B and C as written, and the statements about two disjoint lines are verified.
 
 ## Definitions
 
-All names are in the namespace `ErdosSaksSosInducedTrees`. Graphs are Mathlib `SimpleGraph (Fin n)`, and an induced tree is a vertex set $`S`$ with `(G.induce S).IsTree`.
+Points are `Fin (n ^ 2 + n + 1)` and a line family (`LineFamily n`) is a finite set of finite sets of points.
 
-- `logLogTwo n` is $`L=\log_2\log_2 n`$.
-- `IsExcessGraph r G` says that $`G`$ is connected, has $`n-1+r`$ edges, $`n\ge1`$ and $`0\le r\le\binom{n-1}{2}`$.
-- `IsMinimaxOrder n r k` says that every such graph has an induced tree on at least $`k`$ vertices, and that some such graph has no induced tree on more than $`k`$ vertices. So $`k=f(n,r)`$. `IsMinimaxOrder.unique` shows that at most one $`k`$ qualifies.
+* `IsTwoDesignOn S lines`: every line is a subset of $`S`$ with at least two points, and each pair of distinct points of $`S`$ lies on exactly one line. A linear space is `IsTwoDesignOn univ lines`.
+* `IsNearPencil`: a linear space with a line containing all points but one.
+* `IsProjectivePlane n`: $`n\ge 2`$ and a linear space on $`n^2+n+1`$ points with all lines of size $`n+1`$.
+* `IsOneLineBreak n`: a plane of order $`n`$ with one line replaced by a linear space, with at least two lines, on its points.
+* `IsTwoLineBreak n` (construction A): a plane of order $`n`$ with two different lines replaced by linear spaces with exactly $`n+1`$ lines each.
+* `IsPlaneDeletion n`: there are a plane of order $`n+1`$, an injection of the $`n^2+n+1`$ points into its points, and two different plane lines that each contain at most one image point, such that the lines are the preimages of plane lines with at least two points.
 
-These repeat the definitions of the [mission goal](../../integrations/prove2me/missions/erdos-saks-sos-induced-tree-excess/goal.lean). The limit theorem has the same statement as that goal.
+The first four agree with the definitions of the Prove2Me mission [`erdos-two-designs-line-bound`](../../integrations/prove2me/missions/erdos-two-designs-line-bound).
 
-## Main theorems
-
-**Lean excerpt**
-
-```lean
-theorem sharp_induced_tree_limit (c : ℝ) (hc : 0 < c) (ρ : ℕ → ℤ)
-    (hρ : Filter.Tendsto (fun n : ℕ => (ρ n : ℝ) * logLogTwo n / (n : ℝ))
-      Filter.atTop (nhds c)) :
-    ∃ f : ℕ → ℕ,
-      (∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n → IsMinimaxOrder n (ρ n) (f n)) ∧
-      Filter.Tendsto (fun n : ℕ => (f n : ℝ) / logLogTwo n)
-        Filter.atTop (nhds (2 + 2 / c))
-```
+## Theorems
 
 **Lean excerpt**
 
 ```lean
-theorem sharp_induced_tree_bounds (a b : ℝ) (ha : 0 < a) :
-    ∃ C : ℝ, ∀ᶠ n : ℕ in Filter.atTop, ∀ r : ℤ,
-      a ≤ r * logLogTwo n / n → r * logLogTwo n / n ≤ b →
-      ∃ k : ℕ, IsMinimaxOrder n r k ∧
-        2 * logLogTwo n + 2 * n / r
-          - C * (1 + Real.logb 2 (Real.logb 2 (logLogTwo n))) ≤ k ∧
-        (k : ℝ) ≤ 2 * logLogTwo n + 2 * n / r + 2 * Real.logb 2 (logLogTwo n) + C
+theorem line_bound (n : ℕ) (hn : 3 ≤ n) (lines : LineFamily n)
+    (hdesign : IsTwoDesignOn univ lines) (hb : 2 ≤ lines.card) (hnear : ¬ IsNearPencil lines)
+    (hplane : ¬ IsProjectivePlane n lines) (hbreak : ¬ IsOneLineBreak n lines) :
+    n ^ 2 + 3 * n + 1 ≤ lines.card
+
+theorem equality_iff (n : ℕ) (hn : 5 ≤ n) (lines : LineFamily n) :
+    (IsTwoDesignOn univ lines ∧ lines.card = n ^ 2 + 3 * n + 1 ∧ ¬ IsNearPencil lines ∧
+        ¬ IsProjectivePlane n lines ∧ ¬ IsOneLineBreak n lines) ↔
+      IsTwoLineBreak n lines ∨ IsPlaneDeletion n lines
+
+theorem equality_possible_iff (n : ℕ) (hn : 5 ≤ n) :
+    (∃ lines : LineFamily n, IsTwoDesignOn univ lines ∧ lines.card = n ^ 2 + 3 * n + 1 ∧
+        ¬ IsNearPencil lines ∧ ¬ IsProjectivePlane n lines ∧ ¬ IsOneLineBreak n lines) ↔
+      (∃ plane : LineFamily n, IsProjectivePlane n plane) ∨
+        ∃ plane : LineFamily (n + 1), IsProjectivePlane (n + 1) plane
+
+theorem disjoint_line_bound (n : ℕ) (hn : 3 ≤ n) (lines : LineFamily n)
+    (hdesign : IsTwoDesignOn univ lines) {A B} (hA : A ∈ lines) (hB : B ∈ lines)
+    (hAc : A.card = n + 1) (hBc : B.card = n + 1) (hAB : Disjoint A B) :
+    n ^ 2 + 3 * n + 1 ≤ lines.card
+
+theorem disjoint_equality_iff (n : ℕ) (hn : 5 ≤ n) :
+    (∃ lines : LineFamily n, IsTwoDesignOn univ lines ∧
+      lines.card = n ^ 2 + 3 * n + 1 ∧
+      ∃ A ∈ lines, ∃ B ∈ lines,
+        A ≠ B ∧ A.card = n + 1 ∧ B.card = n + 1 ∧ Disjoint A B) ↔
+    (∃ plane : LineFamily (n + 1), IsProjectivePlane (n + 1) plane)
+
+theorem disjoint_line_bound_of_no_plane (n : ℕ) (hn : 5 ≤ n)
+    (hno : ¬ ∃ plane : LineFamily (n + 1), IsProjectivePlane (n + 1) plane)
+    (lines : LineFamily n) (hdesign : IsTwoDesignOn univ lines) {A B} (hA : A ∈ lines)
+    (hB : B ∈ lines) (hAc : A.card = n + 1) (hBc : B.card = n + 1) (hAB : Disjoint A B) :
+    n ^ 2 + 3 * n + 2 ≤ lines.card
 ```
 
-In words: for $`0\lt a`$, any $`b`$, all large $`n`$ and every integer $`r`$ with $`a\le rL/n\le b`$,
+The statements of `line_bound` and `disjoint_equality_iff` are the two goals of the Prove2Me mission.
 
-```math
-2L+\frac{2n}{r}-C\,(1+\log_2\log_2 L)\le f(n,r)\le 2L+\frac{2n}{r}+2\log_2 L+C.
-```
+## Constructions B and C
 
-The constant $`C`$ is chosen before $`n`$ and $`r`$. How large $`n`$ must be depends on $`a`$ and $`b`$.
-
-## Ingredients
-
-- `exists_induced_path_of_radius`: Fan Chung's theorem. A finite connected graph in which every vertex has some vertex at distance at least $`r`$ has an induced path on $`2r-1`$ vertices.
-- `exists_indep`, `layer_sq_le`, `exists_long_path`: the independent-set bound, the bound on consecutive distance layers and the resulting long induced path.
-- `core_decomp`: a connected vertex set splits into induced trees rooted on its 2-core.
-- `card_le_excess_mul`: the repeated deletion of the smaller end tree.
-- `lineG`, `lineG_tree_card`, `card_edges_lineG`, `exists_levels`: the upper construction.
-
-## Differences from the written proof
-
-The upper construction is still the line graph of a layered tree, but the tree is described by the number of nodes at each depth, with node $`j`$ of one depth attached to node $`j \bmod w`$ of the previous depth of size $`w`$.
-
-- The doubly exponential part has depth sizes that are powers of two, $`2^{M-(2^i+i-1)}`$ counted from the bottom (with truncated subtraction), where $`2^M`$ is the largest power of two not exceeding $`\lfloor r/L\rfloor`$. It replaces the branching sequence of the written proof.
-- The binary splits and the path extensions are added a whole depth at a time.
-- To bound induced trees, the proof shows that an induced tree of this line graph has at most two vertices at each depth. It does not pass through the statement that such a tree is a path.
-
-## Compiling
-
-From the `lean` directory, run `lake build Conjectures.ErdosSaksSosInducedTrees`.
-
-## Further claims of the written pages
+`AffinePlane q` is an affine plane of order $`q`$, given by its $`q+1`$ parallel classes. Constructions B and C are stated from it as in the written proof, up to a relabelling of the points.
 
 | Lean theorem | Statement |
 |---|---|
-| `levelTree_isTree`, `lineG_iso_lineGraph` | the graph of the upper construction is the line graph of a layered tree |
-| `lineGraph_induced_tree_degree` | an induced tree in a line graph has maximum degree at most two |
-| `limit_of_any` | the limit holds for every choice of minimal orders |
-| `example_four` | at excess $`\lceil n/L\rceil`$ the coefficient is four |
+| `planeDeletion_iff` | for $`n\ge3`$, `IsPlaneDeletion` is equivalent to construction B or C |
+| `equality_iff_written` | for $`n\ge5`$, the equality cases are exactly constructions A, B and C |
+| `disjoint_classification` | for $`n\ge5`$, equality with two disjoint lines of size $`n+1`$ occurs exactly in construction C |
+| `deBruijn_erdos_eq`, `replacement_nearPencil_or_plane` | each replacement in construction A is a near pencil or a projective plane |
+| `exists_plane_of_prime` | there is a projective plane of every prime order |
 
-The general formula for the excess of the line graph of a tree and the equality of $`t(L(T))`$ with the diameter of $`T`$ are not formalized. The construction used here does not need them.
+## Not covered
 
+* The existence of projective planes of composite order. The equality statements are equivalences with the existence of a plane.
+* The exact minimum for disjoint lines when there is no plane of order $`n+1`$, which the written result also leaves open.
+* The remarks in the written pages on the theorems of Totten and Batten and on earlier examples.
+
+## Differences from the written proof
+
+* The de Bruijn–Erdős inequality comes from Mathlib (`Configuration.HasLines.card_le`). Its equality case is proved in the module.
+* The missing pairs in the case $`D=2`$ are reconstructed by the counting argument noted in the review, without a Gram representation.
+* The completion of Section 8 adds two coordinates to the rows. The plane obtained from all $`n+2`$ coordinates is written down directly in dual form (`dual_plane`), without first forming the affine plane.
+
+## Check
+
+From `lean/`:
+
+```sh
+lake build Conjectures.ErdosFowlerSosWilsonLines
+```
+
+The theorems above depend only on `propext`, `Classical.choice` and `Quot.sound`. The files use no `sorry` and no `native_decide`.

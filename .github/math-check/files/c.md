@@ -1,62 +1,72 @@
-# Source comparison and review of the induced-tree transition
+# Review of the finite linear space bound
 
-OpenAI Codex and Cinna Davis · 26 December 2026
+## Which question the bound answers
 
-## Which question is answered?
+The source is P. Erdős, J. C. Fowler, V. T. Sós and R. M. Wilson, *On 2-designs*, Journal of Combinatorial Theory, Series A **38** (1985), 131–142, <https://doi.org/10.1016/0097-3165(85)90064-0>. Write $`n`$ for their $`p`$ and $`v=n^2+n+1`$.
 
-Paul Erdős, Michael Saks and Vera T. Sós, *Maximum induced trees in graphs*, Journal of Combinatorial Theory, Series B **41** (1986), 61–79, <https://doi.org/10.1016/0095-8956(86)90028-6>. The last paragraph of Section X on p. 79 asks for the leading term when the excess is $`cn/\log\log n`$. See <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=19>.
+* **Definition.** Pairs have unique lines and line sizes exceed one. We require $`b\ge 2`$. The pair axiom in isolation admits one full line, a counterexample at every order. Page 132 invokes $`b>1`$ in the minimum-line discussion, and Lemma 1 calls the one-line case degenerate. See <https://users.renyi.hu/~p_erdos/1985-22.pdf#page=1>, <https://users.renyi.hu/~p_erdos/1985-22.pdf#page=2> and <https://users.renyi.hu/~p_erdos/1985-22.pdf#page=5>.
+* **Problem 1.** Page 141 asks for a bounded additive error at $`n^2+3n`$ with the hypotheses of Theorem 4, p. 133. Theorem 4 excludes a near pencil, a plane and any replacement of one plane line by a linear space on those same points. Only Theorem 3 restricts the replacement to a near pencil or plane at its particular line count. See <https://users.renyi.hu/~p_erdos/1985-22.pdf#page=11> and <https://users.renyi.hu/~p_erdos/1985-22.pdf#page=3>. The proof gives $`b\ge v+2n`$ for every integer $`n\ge3`$. A one-line replacement can still produce counts below this bound. In a plane of order three, replacing a four-point line by its six pairs gives $`13-1+6=18`$ lines.
+* **Problem 5.** Page 142 asks for the minimum or an improved estimate with two disjoint lines of size $`n+1`$, <https://users.renyi.hu/~p_erdos/1985-22.pdf#page=12>. The question refers to Lemma 6. The disjoint-line argument appears in Lemma 5 on p. 136, <https://real.mtak.hu/110565/1/1-s2.0-0097316585900640-main.pdf#page=6>. The two specified lines need not be longest. The three excluded families cannot contain such a pair. This gives the improved estimate for $`n\ge3`$. The classification for $`n\ge5`$ gives the exact minimum $`v+2n`$ when a plane of order $`n+1`$ exists and the lower bound $`v+2n+1`$ otherwise. It gives no exact higher minimum.
 
-Pages 61–62 specify connected simple graphs, induced subgraphs on vertex sets, and base-two logarithms. The paper calls $`\rho=e-n+1`$ the acyclotomic number. A path on $`k`$ vertices counts as $`k`$ in the function $`p(G)`$, but has length $`k-1`$ for computing distances. The minimum defining $`f(n,\rho)`$ is over graphs with exactly $`n-1+\rho`$ edges. See <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=1> and <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=2>.
+## Earlier statements and examples
 
-With $`L=\log_2\log_2 n`$, the answer is $`f(n,\rho)/L\to 2+2/c`$ for every sequence of integers with $`\rho L/n\to c>0`$. This covers rounding either way. The error $`O_{a,b}(\log L)`$ is relative to $`2L+2n/\rho`$ when $`0\lt a\le\rho L/n\le b\lt\infty`$. It need not hold around $`(2+2/c)L`$ for slowly converging sequences. For example, taking $`\rho=\lfloor(c+L^{-1/2})n/L\rfloor`$ changes $`2n/\rho`$ from $`2L/c`$ by $`-2\sqrt L/c^2+O_c(1)`$.
+In *Problems and results on block designs and set systems*, Congressus Numerantium **35** (1982), 3–16, Erdős sets aside the one-block design on p. 3, <https://users.renyi.hu/~p_erdos/1982-23.pdf#page=1>. On pp. 9–10 he assumes the existence of a plane of order $`n`$, takes $`b>v`$ and suggests $`c=1`$ in $`b>n^2+(2+c)n`$ outside one-line replacements. See <https://users.renyi.hu/~p_erdos/1982-23.pdf#page=7> and <https://users.renyi.hu/~p_erdos/1982-23.pdf#page=8>. The integer bound proved here implies that proposal for $`n\ge3`$. The 1985 formulation drops the plane-existence assumption.
 
-The preceding paragraph on p. 79 is separate. Its comparison of two excesses points in the opposite direction from the displayed example after Proposition 4.8 on p. 67, <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=7>. We make no claim about a monotonicity law or about whether line graphs of trees always attain the exact minimum when $`f(n,\rho)\ge4`$.
+The earlier gap $`v\lt b\lt v+n`$ is already ruled out by Theorem 2 on p. 132 of the 1985 paper. The associated question at <https://www.erdosproblems.com/903> concerns that smaller interval. Totten's classification of restricted spaces assumes $`(b-v)^2\le v`$, which here implies $`b-v\le n`$, <https://www.cambridge.org/core/services/aop-cambridge-core/content/view/DC8ABEBF93ADAB218DF0541369BD29FB/S0008414X00020125a.pdf/classification-of-restricted-linear-spaces.pdf#page=1>. Theorem 4 of the 1985 paper gives $`b>n^2+(2+0.147899)n`$ with the structural exclusions.
 
-## What the 1986 estimates give
-
-On p. 66, <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=6>, Theorem 4.4 states for $`32\le\rho\le8n`$ that
-
-```math
-f(n,\rho)\le 2\log\log\rho+\frac{2n}{\rho}
-+\frac{c_1 n}{\rho\log\log\rho}+c_2\log\log\log\rho.
-```
-
-In the transition range, $`\log\rho=\log n-\log L+O_{a,b}(1)`$. Thus $`\log\log\rho=L+o(1)`$, the third term is bounded and the fourth is $`O(\log L)`$. This is the upper estimate needed for the leading term.
-
-Theorem 4.5 gives $`2n/(\rho+2)`$ as a lower bound. Theorem 4.6 gives a lower bound of $`(2-o(1))L`$ in the part of the transition where $`\rho\ge n/L`$. Below that threshold Theorem 4.5 alone suffices for the larger of the two coefficients. This accounts for the interval from $`\max(2,2/c)`$ to $`2+2/c`$ after Theorem 4.6. The bounds by themselves do not prove the existence of a limiting coefficient.
-
-The proof of Theorem 4.5 joins trees at two cyclic vertices by a shortest path and bases its deletion estimate on the two trees. The proof of Theorem 4.6 bounds the sizes of distance layers. See pp. 73–75, <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=13>, <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=14> and <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=15>. The lower bound here takes a longest induced path in each successive large 2-core. Its interior contributes to the count at every deletion. This gives the sum of the coefficients in a single lower bound.
-
-## Two details in the source
-
-**The radius theorem.** The statement $`p(G)\ge 2\,\mathop{\mathrm{rad}}(G)-1`$ is announced as Theorem 2.1 on p. 62. In Section II it is Theorem 2.2. Proposition 2.1 there is the diameter bound. The authors credit Fan Chung for the proof on pp. 64–65, <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=4> and <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=5>. The proof here minimizes the order among connected induced subgraphs of radius at least $`r`$. This justifies the strict drop below $`r`$ after removing a vertex that leaves the graph connected, without assuming radius is monotone under vertex deletion. The two shortest paths have lengths in edges $`r`$ and $`s\in\{r-2,r-1\}`$. The only possible cross edge allows the common start to be dropped when $`s=r-1`$.
-
-**The excess in the upper construction.** On p. 72, $`\rho_1=8n_1`$ bounds the excess of the first line graph $`L_1`$. On p. 73 the scan appears to give the same bound $`\rho_1`$ for the assembled graph $`L_3`$. See <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=12> and <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=13>. In this range $`\rho_1=o(\rho)`$, and the number $`m=m(L_1)`$ of copies attached is at most $`2n_1=o(\rho)`$. The ceiling defining $`\rho_2`$ on p. 72 gives
+Joel C. Fowler's 1984 Caltech thesis *Topics in Linear Spaces and Projective Planes*, <https://doi.org/10.7907/d8gp-ka37>, gives a related conjecture just after Theorem 2.10, p. 47, <https://thesis.caltech.edu/11254/2/Fowler_JC_1984.pdf#page=51>. For sufficiently large $`n`$ the stated range is
 
 ```math
-m\rho_2\ge \rho-\rho(L_1)-2m.
+n^2-n+2\le v\le n^2+n+1,\qquad b-v\le 2n-2.
 ```
 
-The copies alone therefore contribute at least $`\rho-o(\rho)`$ to the excess, larger than $`\rho_1`$ for large $`n`$. Joining them cannot reduce the sum of the excesses, by the tree degree formula. The proof here avoids that line and any inference of exact monotonicity. It uses Proposition 5.1 and Lemma 5.2 on pp. 68–69 and the branching sequence $`\sigma_{2,i}`$ on p. 71. See <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=8>, <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=9> and <https://users.renyi.hu/~p_erdos/1986-08.pdf#page=11>.
+Fowler allows deletion of affine points and a possibly degenerate linear space at infinity. At $`v=n^2+n+1`$ this requires all $`n^2`$ affine points and all $`n+1`$ directions, giving a plane or a one-line break. The near pencil must be allowed separately, since it has $`b=v`$ and a line of size $`v-1`$. With that exception Theorem 1 of this note gives the description at the upper point count through $`b-v\le 2n-1`$. It makes no assertion about smaller point counts in Fowler's interval.
 
-## Mathematical checks
+A. Blokhuis, R. J. M. Schmitt and H. A. Wilbrink studied this point count in *On the number of lines in a linear space on $`p^2+p+1`$ points*, Combinatorics ’88, vol. 1 (1991), starting on p. 201. See item 42 at <https://aartb.win.tue.nl/papers/node1.html> and the publication record at <https://research.tue.nl/p/en/research-outputs/on-the-number-of-lines-in-a-linear-space-on-p2p1-points>.
 
-An independent OpenAI Codex review checked the underlying written argument against the scan. The following points affect the constants and the quantifiers in the proof at <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-saks-sos-induced-trees/PROOF.md>.
+K. Metsch, *Linear Spaces with Few Lines*, Lecture Notes in Mathematics **1490** (1991), Section 9, pp. 86–93, <https://doi.org/10.1007/BFb0083254>, discusses the sharper cutoff. His account credits Blokhuis, Schmitt and Wilbrink with a square-root error. Theorem 9.1 also has a square-root loss for large orders. Page 86 already records the two examples using planes of orders $`n`$ and $`n+1`$. These are the two breaks and the affine deletion in Section 1 of the proof. The comparison uses the chapter preview, pp. 86–87. The proof here needs no estimate from either work.
 
-- A shortest path between farthest vertices can be too short. On a cycle of length $`2r`$ it has only $`r+1`$ vertices. The radius theorem gives an induced path on $`2r-1`$ vertices.
-- A 2-core can have cut vertices. Two triangles meeting at one vertex give an example. Each endpoint of a longest induced path can be removed without disconnecting the core, because a neighbor in a different component would extend the path. This ensures the excess drops by the core degree minus one, even if all remaining cycles disappear.
-- The layer estimate uses the original edge bound $`2n`$ for every new core. The discarded remainder has order at most $`tn/L^3`$ for $`t=t(G)=O_{a,b}(L)`$. Its contribution after division by $`\rho`$ is $`O_{a,b}(1/L)`$.
-- The underlying tree must have $`n`$ edges. Splitting a leaf changes its degree from one to three, adding one to the excess of the line graph. Adding paths changes only degrees one and two, hence adds zero excess. The shallowest-leaf rule keeps the extra binary height at most $`\log L+O(1)`$.
+The 1985 paper uses the Stanton–Kalbfleisch longest-line bound in Lemma 1 and orthogonal projections in the proofs of Theorems 2 and 3, <https://users.renyi.hu/~p_erdos/1985-22.pdf#page=5>, <https://users.renyi.hu/~p_erdos/1985-22.pdf#page=6>, <https://users.renyi.hu/~p_erdos/1985-22.pdf#page=7> and <https://users.renyi.hu/~p_erdos/1985-22.pdf#page=8>. Its projection acts on the space indexed by all lines. Section 4 of the present proof works on points and uses columns of a selected intersecting family. The equality case of de Bruijn and Erdős, <https://www.renyi.hu/~p_erdos/1948-01.pdf#page=1>, and the completion theorem of S. S. Shrikhande, <https://www.renyi.hu/~mweiner/shrikhande.pdf#page=3>, are classical. Sections 2 and 8 give the needed arguments.
 
-These are mathematical checks of a written proof. The theorems are also [proved in Lean](FORMALIZATION.md). There is no external referee report.
+## What the embedding theorems already give
 
-## Related results and search scope
+Write $`q=n+1`$ and $`m=q^2+q+1-b`$, so $`v=q^2-q+1`$ and $`b-v=2q-m`$. At equality $`m=2`$. Apart from the two-break case, Section 6 forces all but at most two points to have degree $`q+1`$. There is either one point of degree $`q-1`$, one point of degree $`q`$, or two points of degree $`q`$.
 
-A search on 26 December 2026 covered the paper's title and DOI, citing titles, and terms including *largest induced tree*, *acyclotomic number*, *cyclomatic number*, *fixed edge count* and *line graphs of trees*. It included the Semantic Scholar citation list at <https://api.semanticscholar.org/graph/v1/paper/DOI:10.1016/0095-8956(86)90028-6?fields=title,citationCount,citations.title,citations.year>. The following related results have different hypotheses or conclusions.
+For $`q\ge6`$ these conclusions meet the hypotheses of L. M. Batten, *A dual approach to embedding the complement of two lines in a finite projective plane* (1991), theorem on p. 428, <https://doi.org/10.1017/S1446788700034595>. Her theorem gives the embedding in a plane of order $`q`$ when at most $`m`$ points have degree different from $`q+1`$ in this range. With just one exceptional point, J. Totten, *Embedding the complement of two lines in a finite projective plane* (1976), theorem on p. 28, already suffices, <https://doi.org/10.1017/S1446788700013331>.
 
-- Jacob Fox, Po-Shen Loh and Benny Sudakov study graphs excluding a fixed clique, <https://arxiv.org/abs/0803.1637>. The transition permits cliques of unbounded order. In the construction, the edges at a vertex of large degree give such a clique in the line graph.
-- Alain Hertz, Odile Marcotte and David Schindl bound the difference between maximum induced forest and induced tree orders, <https://doi.org/10.2298/YJOR130402037H> and <https://www.gerad.ca/en/papers/G-2011-45>. Fix a spanning tree and delete one endpoint of each edge outside it. The remaining vertices induce a forest of order at least $`n-\rho`$. Combining this with the general difference bound gives only $`\lceil 2\sqrt{n-1}\rceil-\rho`$ for the induced tree, which is negative in the transition.
-- Jonas J. Gebendorfer, [*Induced trees in graphs with a cut vertex*](https://github.com/google-deepmind/formal-conjectures/issues/7663), uses a related argument. His proof reduces a minimal counterexample to a 2-connected core with pendant paths of equal positive length. An induced path in the core and the two paths at its ends then give a tree of order at least twice the radius. See [pp. 3–4](https://github.com/user-attachments/files/34088555/Gebendorfer_WOWII84.pdf#page=3). Here the attached trees may have different orders. Deleting the smaller end tree repeatedly bounds their combined contribution in terms of the excess.
-- Alper Ferudun proves bounds involving girth, local independence, distance from the periphery and second-smallest degree, <https://arxiv.org/pdf/2608.01396#page=1>.
+In such an embedding $`2q`$ points are deleted. Exactly two plane lines have at most one point left, since every other line contributes a distinct trace. Their union has $`2q+1`$ points. If their intersection survives it is the only survivor in the union. Otherwise one or two points survive there, with one exterior deletion precisely in the two-survivor case. In the dual plane take the line corresponding to the intersection as the line at infinity. The two plane lines become the two unused directions. The surviving points on them away from their intersection become the specified affine lines, and an exterior deletion removes a group entry. This gives B when the intersection survives and C otherwise.
 
-The sources checked did not yield the matching lower coefficient for the exact-excess problem. This search does not establish priority.
+Below equality the count alone cannot supply Batten's hypothesis. For $`m\ge3`$ the line bound in Section 3 forces maximum length at most $`q`$. The number $`R`$ of points of degree $`q`$ then satisfies
+
+```math
+R\ge v-\frac{q(b-v)}{2}=1+\frac{q(m-2)}{2},
+\qquad R-m\ge \frac{(q-2)(m-2)}2-1>0
+```
+
+for $`q\ge6`$. All these points count as exceptions in Batten's theorem. The lower bound needs the separate rank and reconstruction arguments of Sections 4 and 5.
+
+## Mathematical review
+
+Two separate OpenAI Codex reviews on 26 December 2026 examined the lower-bound argument and the equality argument in the source manuscript. The proof here incorporates their counting simplifications. Two additional independent OpenAI Codex reviews checked the assembled manuscript at SHA-256 `a2db21743262cc02fcab412dd0274a4741ec365cd2153ffcf43036db60048b1e`. One covered Sections 1–5 and the other the equality and disjoint-line arguments. The subsequent edits make explicit the zero-deficiency case, the count for a short group and which lines through a point are used. These are written mathematical checks. No external referee report is claimed. The theorems are also [proved in Lean](FORMALIZATION.md).
+
+### Lower bound
+
+The first review checked the integer endpoint in the longest-line estimate, the incidence rank and the reconstruction. The following checks isolate the hypotheses used at each step.
+
+1. A line of size $`n+2`$ forces at least $`n^2+3n-2/n`$ **other** lines to meet it. This rounds up to $`n^2+3n`$. Consequently such a line is impossible below equality and must meet every other line at equality.
+2. With $`q=n+1`$, the selected $`q`$-lines intersect pairwise. For two disjoint ones the matrix of inner products under $`(nI+J)^{-1}`$ would have diagonal one and off-diagonal $`-1/n`$, hence eigenvalue $`1+1/n`$. Including them would invalidate the projection argument. In the affine deletion example precisely one point has degree $`q`$, illustrating why equality requires a separate analysis.
+3. The bounds on the number $`F`$ of points of degree above $`q`$ use the strictly positive diagonal correction to a positive semidefinite matrix on the principal block of high-degree points and the moments of the selected incidences. At $`n=3`$ below equality, the two possible deficiencies $`D=3,4`$ beyond the desired range would require respectively $`F\ge9,10`$ and $`F\le8,9`$.
+4. For $`D=2`$ there is a second way to see the two cliques. At a point with $`s_x=1`$, every selected line avoiding it intersects its $`n`$ selected lines in distinct points. Only one place remains on that line for a missing neighbor. Thus no selected line contains two missing neighbors of this point. The resulting clique has $`q`$ points and includes the unique point with $`s=2`$. All its other vertices exhaust their missing neighbors there. The remaining $`n`$ vertices must form a second clique with the same shared point. In each clique a single replacement line would make its private points regular.
+
+### Equality
+
+The second review checked both maximum line sizes, the reconstruction of the rows and their completion.
+
+1. With a line of size $`q+1`$, the selected columns omit that line. Their residual matrix $`W`$ on the centers of the minimum partitions has diagonal two and off-diagonal one. Checking this block is essential because the diagonal correction vanishes there. Its positive definiteness yields $`h(n-1)\le2n`$ for the number $`h`$ of centers and forces $`h=2`$ in the stated range.
+2. With two marks there is one short group. Each point of an intact group is on exactly one row missing the short group. Each mark likewise has exactly one such row among its incident lines. Inserting the new entry therefore preserves both cross-group pairs and the pairwise disjointness of the rows from each mark.
+3. The graph on rows has degree $`2(q-1)`$, with $`q-2`$ common neighbors for an edge and two for a nonedge. The local counting argument needs $`q>4`$ and is used only for $`q\ge6`$. Every prescribed family of $`q`$ disjoint rows is a forced clique. Two prescribed families meet in the row from the join of their marks, so they lie in different added directions.
+4. Construction A leaves all its $`q`$-lines mutually intersecting. B has no line of that size. C has at least $`n-1`$ disjoint intact groups of that size. This distinction accounts for the different plane-existence criteria in the two problems.
+
+## Scope of the source search
+
+The search compared the 1985 questions with subsequent work on restricted linear spaces, inflated affine planes, line replacements and bounds for pairwise balanced designs. It covered the cited papers, bibliographic and citation searches, preprint and public proof catalogues, and the repository's result and issue records. The search found no earlier proof of the full structural bound in the records checked. Some comparisons used previews or bibliographic records. This is a bounded search and makes no claim of priority.
