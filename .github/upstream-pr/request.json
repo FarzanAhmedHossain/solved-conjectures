@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-ruzsa-periodic-attainment",
-      "title": "Formalize rows of Ruzsa’s explicit table for x+y=kz in Lean",
-      "body_file": ".github/upstream-pr/lean-ruzsa-periodic-attainment.md"
+      "head": "FarzanAhmedHossain:claude/lean-shallit-residue-length",
+      "title": "Formalize Shallit’s residue-length lemma for automata in Lean",
+      "body_file": ".github/upstream-pr/lean-shallit-residue-length.md"
     }
   ]
 }
