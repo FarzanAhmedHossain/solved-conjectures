@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-cilleruelo",
-      "title": "Prove Cilleruelo's infinite quasi-sum-Sidon question in Lean",
-      "body_file": ".github/upstream-pr/lean-cilleruelo.md"
+      "head": "FarzanAhmedHossain:claude/lean-ackelsberg-richter-bohr",
+      "title": "Formalize the Ackelsberg–Richter common-radius Bohr obstruction in Lean",
+      "body_file": ".github/upstream-pr/lean-ackelsberg-richter-bohr.md"
     }
   ]
 }
