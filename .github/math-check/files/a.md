@@ -1,108 +1,60 @@
-# Lean formalization of the finite proof
+# Lean formalization: prescribed critical points and the radius √3
 
-[Lean source](../../lean/Conjectures/ErdosAggregatePowerSums.lean), namespace `ErdosAggregatePowerSums`.
+This formalizes the answer to Erdős's question I.5(a) (1983, p. 491) proved in Sections 1–5 of the [written proof](PROOF.md), in [`ErdosPrescribedCriticalPoints.lean`](../../lean/Conjectures/ErdosPrescribedCriticalPoints.lean) (Lean 4 with Mathlib). The chord estimate is proved at the radius $`\sqrt3`$ used there. The side remarks in §1 on the choice $`C=F(0)`$, including the cited bound of Borwein, Chen and Dilcher, and the large-degree Appendix are not formalized.
 
-## Status
+## Main statements
 
-The theorem of [PROOF.md](PROOF.md) is verified in Lean, including the finite estimate (F), the
-limit superior form and the upper bound for the rotation by $`\sqrt2`$. No published result is
-assumed. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
-
-The sharp weighted minimum and the asymptotic coefficient for limit superiors in
-[SHARP.md](SHARP.md) are **not** formalized.
-
-## Conventions
-
-The points are `z : ℕ → ℂ` with every value of modulus one, indexed from zero, so `z 0` is the
-written $`z_1`$. `S z k m` is $`\sum_{j \lt m} z_j^k`$, the written $`S_m(k)`$. All logarithms
-are natural. `prefixSup` and `prefixLimsup` take values in the extended nonnegative reals, so
-they may be infinite. `R z n k b` is the written $`R_k`$ with centre `b`, and $`q=n+1`$.
-
-## The inequality
-
-`aggregate_prefix_bound` proves (2) of Erdős with $`c=1/(2\pi)`$ for every $`n\ge1`$, with each supremum over all positive prefix lengths.
+All names are in the namespace `ErdosPrescribedCriticalPoints`.
 
 **Lean excerpt**
 
 ```lean
-theorem aggregate_prefix_bound (z : ℕ → ℂ) (hz : IsUnitSequence z) (n : ℕ) (hn : 0 < n) :
-    ENNReal.ofReal ((n : ℝ) * Real.log (n : ℝ) / (2 * Real.pi)) <
-      ∑ k ∈ Finset.Icc 1 n, prefixSup z k
+def IsAntipodalPair (x : Fin n → ℂ) : Prop :=
+  n = 2 ∧ (∀ i, ‖x i‖ = 1) ∧ ∑ i, x i = 0
+
+theorem exists_polynomial_roots_le_sqrt_three (hn : 1 ≤ n) (x : Fin n → ℂ)
+    (hx : ∀ i, ‖x i‖ ≤ 1) :
+    ∃ P : ℂ[X], P.natDegree = n + 1 ∧ P.derivative = ∏ i, (X - C (x i)) ∧
+      (∀ z, P.IsRoot z → ‖z‖ ≤ Real.sqrt 3) ∧
+      (¬ IsAntipodalPair x → ∀ z, P.IsRoot z → ‖z‖ < Real.sqrt 3)
+
+theorem exists_root_norm_ge_sqrt_three (a : ℂ) (ha : ‖a‖ = 1) (P : ℂ[X])
+    (hP : P.natDegree = 3) (h1 : P.derivative.eval a = 0) (h2 : P.derivative.eval (-a) = 0) :
+    ∃ z, P.IsRoot z ∧ Real.sqrt 3 ≤ ‖z‖
+
+theorem exists_strict_iff (hn : 1 ≤ n) (x : Fin n → ℂ) (hx : ∀ i, ‖x i‖ ≤ 1) :
+    (∃ P : ℂ[X], P.natDegree = n + 1 ∧ (∀ i, P.derivative.eval (x i) = 0) ∧
+      ∀ z, P.IsRoot z → ‖z‖ < Real.sqrt 3) ↔ ¬ IsAntipodalPair x
+
+theorem sharp_uniform_radius : IsLeast {R : ℝ | IsUniformRadius R} (Real.sqrt 3)
 ```
 
-`aggregate_max_bound` is the stronger form with maxima over the lengths $`1\le m\le n`$. The
-length attaining the maximum may depend on $`k`$.
+In words:
 
-**Lean excerpt**
+* For every $`n\ge1`$ and every list of $`n`$ points of the closed unit disk, some polynomial of degree $`n+1`$ has derivative exactly $`\prod_i (X-x_i)`$, so repeated points keep their multiplicity, and all its roots have modulus at most $`\sqrt3`$. If the list is not a pair $`a,-a`$ with $`\lvert a\rvert=1`$, the roots of this polynomial all have modulus less than $`\sqrt3`$.
+* For such a pair, every cubic whose derivative vanishes at $`a`$ and $`-a`$ has a root of modulus at least $`\sqrt3`$.
+* Hence a polynomial of degree $`n+1`$ with vanishing derivative at the listed points and all roots of modulus less than $`\sqrt3`$ exists exactly when the list is not such a pair.
+* `IsUniformRadius R` asks, for every $`n\ge1`$ and every list, for a polynomial of degree $`n+1`$ with all roots of modulus at most $`R`$ whose derivative vanishes at each listed point. The least such real number is $`\sqrt3`$. The definition has the same text as the one used by the [formalization goal](../../integrations/prove2me/missions/erdos-critical-points-sharp-radius/goal.lean), so `sharp_uniform_radius` proves the goal's statement for an identical copy of that definition.
 
-```lean
-theorem aggregate_max_bound (z : ℕ → ℂ) (hz : ∀ j, ‖z j‖ = 1) (n : ℕ) (hn : 0 < n) :
-    (n : ℝ) * Real.log n / (2 * π) <
-      ∑ k ∈ Icc 1 n, (Icc 1 n).sup' (nonempty_Icc.mpr hn) fun m => ‖S z k m‖
-```
+## How the Lean proof follows the written one
 
-`sum_max_le_sum_prefixSup` states that the sum of these maxima is at most the sum of the
-suprema. `aggregate_limsup_bound` is the same strict lower bound for the sum of the limit
-superiors `prefixLimsup z k`.
+| Written proof | Lean |
+| --- | --- |
+| §1, degrees one and two | `small_degree` |
+| §1, sharpness for an antipodal pair | `exists_root_norm_ge_sqrt_three` |
+| §2, common point of disks | `exists_common_point` |
+| §3, chord estimate (2) and the constant (3) | `chord`, `exists_constant` |
+| §4, coincidence theorem for a disk | `substitution_ne_zero`, `coincidence_ne_zero` |
+| §4, lower bound (5) | `norm_S_ge` |
+| §5, $`M_n\lt B_n`$ | `M_lt_Bn` |
+| §5, location of the roots | `roots_lt_of_three_le` |
 
-## The finite estimate
+Some steps are carried out differently.
 
-`finite_estimate` is (F), both inequalities, for arbitrary complex centres.
+* No Rouché theorem or root count is used. Write $`G(z)=F(z)-F(z/3)`$ and $`E(z)=F(z/3)-C`$. The quotient of the degree $`n+1`$ reversals of $`E`$ and $`G`$ is holomorphic on a neighbourhood of the closed disk of radius $`1/\sqrt3`$ and has modulus at most $`M_n/B_n\lt1`$ on its boundary. The maximum modulus principle then shows that $`F-C=G+E`$ has no zero with $`\lvert z\rvert\ge\sqrt3`$.
+* The reduction of the chord estimate to the vertices writes each pair $`(A_j,B_j)`$ as a nonnegative combination of $`(1+r,1-r)`$ and $`(1-r,1+r)`$ and uses linearity in each pair (`chord_induction`), in place of the monotonicity of a quotient of affine functions.
+* The coincidence theorem is proved for a closed disk only, for a linear functional applied to $`\prod_j (1+w_jX)`$. The substitution step is the one in the written proof.
 
-**Lean excerpt**
+## Checks
 
-```lean
-theorem finite_estimate {z : ℕ → ℂ} (hz : ∀ j, ‖z j‖ = 1) {n : ℕ} (hn : 1 ≤ n) (b : ℕ → ℂ) :
-    Real.sqrt (((n : ℝ) + 1) / n) *
-        (((n : ℝ) + 1) * (∑ k ∈ range n, 1 / ((k : ℝ) + 1)) - π * n / (2 * ((n : ℝ) + 1)))
-      ≤ 2 * π * ∑ k ∈ Icc 1 n, R z n k (b k) ∧
-    ((n : ℝ) + 1) * Real.log n <
-      Real.sqrt (((n : ℝ) + 1) / n) *
-        (((n : ℝ) + 1) * (∑ k ∈ range n, 1 / ((k : ℝ) + 1)) - π * n / (2 * ((n : ℝ) + 1)))
-```
-
-Only the first `n` points enter the sum of the `R z n k (b k)`.
-
-## Order of growth
-
-`rot j` is $`\exp(2\pi i (j+1)\sqrt2)`$. The single sequence serves every $`n`$.
-
-**Lean excerpt**
-
-```lean
-theorem rotation_upper_bound (n : ℕ) :
-    ∑ k ∈ Finset.Icc 1 n, prefixSup rot k
-      ≤ ENNReal.ofReal (4 * n * ∑ k ∈ range n, 1 / ((k : ℝ) + 1))
-```
-
-## One difference from the written proof
-
-The written proof defines $`P=(DD^*)^{-1/2}`$ and obtains nonnegative entries from a binomial
-series. The Lean file defines the entries of $`P`$ by the sine eigenbasis. It proves that they
-are nonnegative through a telescoping identity: with $`q=n+1`$ and
-$`F(d)=\sum_{l=1}^{n}\cos(dl\pi/q)/\sin(l\pi/(2q))`$,
-
-```math
-F(d)-F(d+2)=\cot\frac{(d+\frac12)\pi}{2q}+\cot\frac{(d+\frac32)\pi}{2q}\ge0
-\qquad(0\le d,\ d+2\le q),
-```
-
-together with the symmetry $`F(2q-d)=F(d)`$. The Lean proof uses only the inequality. The norm
-identity $`\lVert PD\rVert=1`$ is replaced by the bilinear bound that the argument needs, from
-Parseval for the sine system and Bessel for the half-integer cosine system.
-
-## Mission statement
-
-`aggregate_prefix_bound` has the same statement as the goal of the
-[maximal prefix power sums mission](../../integrations/prove2me/missions/erdos-maximal-prefix-power-sums),
-with identical copies of its definitions in the namespace of this module. The
-[limit superior mission](../../integrations/prove2me/missions/erdos-limsup-power-sums) concerns
-SHARP.md and is not covered.
-
-## Check
-
-From `lean/`:
-
-```sh
-lake build Conjectures.ErdosAggregatePowerSums
-```
+The module compiles with warnings as errors, apart from notices about the Lean module system on imports. It has no `sorry`, custom axiom or native computation. `#print axioms` on the four theorems above reports only `propext`, `Classical.choice` and `Quot.sound`.
