@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-burr-erdos-perturbed-sequences",
-      "title": "Formalize the Burr-Erdős perturbation theorems in Lean",
-      "body_file": ".github/upstream-pr/lean-burr-erdos-perturbed-sequences.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-harary-klawe-residual-graphs",
+      "title": "Formalize the connected residual graph theorem in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-harary-klawe-residual-graphs.md"
     }
   ]
 }
