@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-conforti-cornuejols-rank-three",
-      "title": "Formalize the rank-three Conforti–Cornuéjols reduction in Lean",
-      "body_file": ".github/upstream-pr/lean-conforti-cornuejols-rank-three.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-509-quadratic-power-maps",
+      "title": "Formalize the quadratic composition bound for Erdős 509 in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-509-quadratic-power-maps.md"
     }
   ]
 }
