@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-loxton-chain-sums",
-      "title": "Formalize the primorial chain-sum power bound in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-loxton-chain-sums.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-triangle-degree-triples",
+      "title": "Formalize the sharp triangle degree bounds in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-triangle-degree-triples.md"
     }
   ]
 }
