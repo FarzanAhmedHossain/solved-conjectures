@@ -13,9 +13,11 @@ The positive answer to the combined-count question, the counterexample under omi
 ## The answer to Erdős
 
 - `norm_eval_le_of_liftCount`: for $`n\ge 1`$, $`P\ne 0`$ of degree at most $`n`$ and $`0\lt t_1\lt R`$, the count of angular preimages at every scale gives
-  ```math
-  \lvert P(\cos\theta)\rvert\le \exp\!\Big(\tfrac{2}{\pi}\big(dt_1-(d-1)R\big)\Big)\,\lVert P\rVert .
-  ```
+
+```math
+\lvert P(\cos\theta)\rvert\le \exp\left(\frac{2}{\pi}\left(dt_1-(d-1)R\right)\right)\,\lVert P\rVert .
+```
+
   `norm_eval_le_of_combinedCount` is the same under the literal count.
 - `norm_eval_lt_of_combinedCount` and `norm_eval_lt_of_clippedCount`: if $`d\gt 1`$, $`0\lt\eta\lt 1`$ and $`R\gt (dt_1+(\pi/2)\log(1/\eta))/(d-1)`$, then $`\lvert P(\cos\theta)\rvert\lt\eta\lVert P\rVert`$.
 - `both_endpoints_fit`: if $`R/\min(\theta,\pi-\theta)\le n`$, both angular endpoints lie in $`[0,\pi]`$ for every $`0\le t\lt R`$.
@@ -26,13 +28,17 @@ The positive answer to the combined-count question, the counterexample under omi
 ## The extremum
 
 - `sharp_peakSup`: for $`d,t_1\gt 0`$ there are $`c,C\gt 0`$ and $`R_0\gt t_1`$ such that for all $`R\ge R_0`$, every $`n`$ with $`R\sqrt R\le n`$ and each of the three conventions,
-  ```math
-  c\cdot\texttt{peakScale}(d,R)\le \texttt{peakSup}\le C\cdot\texttt{peakScale}(d,R).
-  ```
+
+```math
+c\cdot\texttt{peakScale}(d,R)\le \texttt{peakSup}\le C\cdot\texttt{peakScale}(d,R).
+```
+
 - `peakSup_le`: for every $`n\ge 1`$, $`d\ge 1`$, $`0\lt t_1\lt R`$ and each convention,
-  ```math
-  \texttt{peakSup}\le\sqrt{\frac{t_1+\pi/(2d)}{R}}\;e^{\,dt_1-K(d)R}.
-  ```
+
+```math
+\texttt{peakSup}\le\sqrt{\frac{t_1+\pi/(2d)}{R}}\;e^{\,dt_1-K(d)R}.
+```
+
   `upper_bound` is the underlying inequality for one polynomial. `peakSup_le_one` covers all densities.
 - `sharp_examples`: for large $`R`$ and every $`n`$ with $`R\sqrt R\le n`$ there is a set `S` of exactly $`n`$ points of $`(-1,1)`$. The monic polynomial with these roots meets the count at center $`0`$, with more than $`2dt/\pi`$ roots strictly inside each window, and its central value has the stated order.
 - `sharp_peak_order`: one statement with the upper bound for all $`n\ge 1`$ and, for $`R\sqrt R\le n`$, a real monic example of exact degree $`n`$ with distinct roots in $`(-1,1)`$. It is stated in the same words as the prove2me goal `erdos-polynomial-peak-order`.
