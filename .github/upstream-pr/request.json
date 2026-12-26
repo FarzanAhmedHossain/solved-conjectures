@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-prescribed-critical-points",
-      "title": "Formalize the sharp radius for prescribed critical points in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-prescribed-critical-points.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-vertex-critical-orientations",
+      "title": "Formalize the edge-deletion theorem at fixed dichromatic number in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-vertex-critical-orientations.md"
     }
   ]
 }
