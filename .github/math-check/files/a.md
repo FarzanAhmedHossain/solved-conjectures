@@ -1,78 +1,77 @@
-# Lean formalization of the path irregular host theorems
+# Lean formalization: families without weak Δ-systems of three sets
 
-[Lean source](../../lean/Conjectures/ErdosIrregularPathHosts.lean). The namespace is `ErdosIrregularPathHosts`. The module formalizes the theorems of the written proof (`PROOF.md` in this folder). It checks under Lean 4.35.0 and Mathlib 4.35.0, and the declarations named below depend only on `propext`, `Classical.choice` and `Quot.sound`.
+Source: [`ErdosWeakDeltaSystems.lean`](../../lean/Conjectures/ErdosWeakDeltaSystems.lean), namespace `ErdosWeakDeltaSystems`.
 
-## Attribution
-
-The question is Problem 3 of Alavi, Boals, Chartrand, Oellermann and Erdős, *K-Path Irregular Graphs* (1988). The case $`k=2`$, including the two-row construction formalized here, is Theorem 1 of Alavi, Chartrand, Chung, Erdős, Graham and Oellermann, *Highly Irregular Graphs* (1987). The tree construction for even $`k\ge4`$ and the bounds of Sections 5 and 6 are from the written result by OpenAI Codex and Cinna Davis.
+The theorem of the [written proof](PROOF.md) and its four-cycle example are checked in Lean: the finite construction, the upper bound for binary trees with nested cores, the sharp constant $`\sqrt 2`$ within that model, and the answer to the p. 312 question of Erdős and Szemerédi for sets of size $`\lfloor(\log n)^2\rfloor`$, for every logarithm base greater than one. The permitted axioms `propext`, `Classical.choice` and `Quot.sound` are the only ones used.
 
 ## Definitions
 
-Graphs are Mathlib `SimpleGraph`s and induced embeddings are graph embeddings `G ↪g H`. A path is a walk with no repeated vertex, so chords are allowed. Degrees are counted in the host.
+* `IsWeakDeltaTriple A B C`: three distinct subsets of `Fin n` with equal pairwise intersection sizes.
+* `IsAdmissible k F`: every member of `F` has size `k` and `F` contains no weak Δ-triple.
+* `weakMax n k`: the maximum size of an admissible family, written $`G(n,k,3)`$.
+* `CoreTree n`: a finite binary tree with a set at each leaf and a core at each internal node. `CoreTree.Valid k` says that leaf sets have size $`k`$, each core is contained in both child cores, and every intersection across a split is smaller than both child cores. Validity forces the leaf sets to be distinct.
+* `treeMax n k`: the maximum number of leaf sets of a valid tree, written $`B(n,k)`$ (zero if there is no valid tree).
 
-- `EndsDiffer H k`: the two ends of every path of exactly $`k`$ edges have different degrees.
-- `IsPathIrregular H k`: $`k\ge1`$, $`H`$ is connected and `EndsDiffer H k`.
-
-A host with no path of $`k`$ edges satisfies `EndsDiffer H k` trivially (`endsDiffer_of_card_le`). The theorems are not made trivial by this: the host contains the arbitrary graph $`G`$, a clique on $`k+1`$ vertices has a bad path (`clique_not_endsDiffer`), and `even_induced_host_nonvacuous` gives even hosts that contain a path of $`k`$ edges.
-
-- `InS t L`: $`L=2t`$, or $`L`$ is odd and $`L\le 3t-2`$.
-- `cone G`: the graph $`G`$ with one added vertex joined to all others.
-- `host B deg`: the base graph $`B`$ with a rooted tree at each vertex, where `deg` prescribes the degrees. A tree vertex is a base vertex together with the list of child indices leading to it.
-- `deg2 t N ord`: the degrees of Section 2. `Fresh t N B ord` says that the other degrees exceed $`2N`$ and are not repeated. The theorems hold for every such choice. The written rule of taking the next unused integer is such a choice, although that rule itself is not defined in Lean; `freshOrd` is an explicit instance.
-- `deg6 t N`: the degrees of Section 6.
-
-## Statements
-
-The main theorem, for every even length:
+## Theorems
 
 **Lean excerpt**
 
 ```lean
-theorem even_induced_host (k : ℕ) (hk : 2 ≤ k) (he : Even k) (n : ℕ) (G : SimpleGraph (Fin n)) :
-    ∃ (m : ℕ) (H : SimpleGraph (Fin m)),
-      Nonempty (SimpleGraph.Embedding G H) ∧ IsPathIrregular H k
+theorem treeMax_le_weakMax (n k : ℕ) : treeMax n k ≤ weakMax n k
+
+theorem logb_treeMax_le {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
+    Real.logb 2 (treeMax n k) ≤ Real.sqrt (2 * k * Real.logb 2 n)
+
+theorem two_pow_le_treeMax {n k b d : ℕ} {L : ℝ} (hk : 1 ≤ k) (hkn : k ≤ n)
+    (hb : b = Nat.log 2 (n / k)) (hL : L = b - Real.logb 2 k)
+    (hddef : d = ⌊Real.sqrt (2 * k * L) - b - 1⌋₊) (hL0 : 0 < L) (hd : 1 ≤ d) :
+    2 ^ d ≤ treeMax n k
 ```
 
-One host for several lengths, for $`t\ge2`$:
+The next three theorems take any `k : ℕ → ℕ` with the two hypotheses $`k(n)/\log_2 n\to\infty`$ and $`\log_2 k(n)/\log_2 n\to0`$, here named `hlarge` and `hsmall`.
 
 **Lean excerpt**
 
 ```lean
-theorem simultaneous_induced_host (t : ℕ) (ht : 2 ≤ t) (n : ℕ) (G : SimpleGraph (Fin n)) :
-    ∃ (m : ℕ) (H : SimpleGraph (Fin m)),
-      Nonempty (SimpleGraph.Embedding G H) ∧ IsPathIrregular H (2 * t) ∧
-      ∀ k : ℕ, Odd k → k ≤ 3 * t - 2 → IsPathIrregular H k
+theorem tendsto_logb_treeMax :
+    Tendsto (fun n : ℕ => Real.logb 2 (treeMax n (k n)) /
+      Real.sqrt (k n * Real.logb 2 n)) atTop (𝓝 (Real.sqrt 2))
+
+theorem eventually_lower_weakMax (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop,
+      (Real.sqrt 2 - ε) * Real.sqrt (k n * Real.logb 2 n) ≤ Real.logb 2 (weakMax n (k n))
+
+theorem tendsto_logb_weakMax_div :
+    Tendsto (fun n : ℕ => Real.logb 2 (weakMax n (k n)) / Real.logb 2 n) atTop atTop
 ```
 
-These two have the same statements as the goals in the mission files under `integrations/prove2me/missions/erdos-path-irregular-even-host`.
+For fixed real $`\beta\gt1`$, $`r\gt1`$ and any real $`C`$, with all large $`n`$:
 
-Sections 2 and 3:
+**Lean excerpt**
 
-- `tree_endsDiffer`: for $`t\ge2`$, any base graph $`B`$, any admissible `ord` and any $`L\ge1`$ in $`S_t`$, the tree host has `EndsDiffer` at $`L`$. Connectivity is `host_connected`, the prescribed degrees are `ncard_neighborSet`, and the depth bound $`Nt`$ is `depth_lt`.
-- `connected_host`: if $`G`$ is connected it can be the base. One host then preserves distances between vertices of $`G`$, every path between two of them stays in $`G`$, every edge with an end outside $`G`$ is a bridge, $`\lvert E(H)\rvert+\lvert V(G)\rvert=\lvert E(G)\rvert+\lvert V(H)\rvert`$, and `EndsDiffer` holds for every $`L\ge1`$ in $`S_t`$. The general forms are `host_structure` and `card_edgeSet_host`.
+```lean
+theorem pow_lt_weakMax_floor {β r : ℝ} (hβ : 1 < β) (hr : 1 < r) (C : ℝ) :
+    ∀ᶠ n : ℕ in atTop, (n : ℝ) ^ C < weakMax n ⌊(Real.logb β n) ^ r⌋₊
+```
 
-Section 4:
+`pow_lt_weakMax_ceil` is the same statement with the ceiling, and `const_mul_pow_lt_weakMax_floor` gives $`c\,n^r\lt G(n,\lfloor(\log_\beta n)^r\rfloor,3)`$ for every real $`c`$ and all large $`n`$. `growth_of_near_pow` shows that any function within one of $`(\log_\beta n)^r`$ satisfies both growth hypotheses. `eventually_lower_treeMax_sq` gives
 
-- `two_row_host`: for $`n\ge2`$ the two-row graph contains $`G`$ as an induced subgraph, is $`2`$-path irregular and has $`4n-4`$ vertices. Its degrees are computed in `twoRow_degree_column` and `twoRow_degree_added`, with columns numbered from $`0`$.
-- `two_path_induced_host`: the case $`k=2`$ for every $`n`$. `endsDiffer_two_iff` is the reformulation through distinct neighbor degrees.
+```math
+\log_2 B\bigl(n,\lfloor(\log_2 n)^2\rfloor\bigr)\ge(\sqrt2-\varepsilon)(\log_2 n)^{3/2}
+```
 
-Section 5:
+for every $`\varepsilon\gt0`$ and all large $`n`$.
 
-- `clique_leaves`: for $`t\ge2`$, $`L\ge1`$ outside $`S_t`$ and a clique base on $`N\ge L+2`$ vertices, two different vertices of degree $`1`$ are joined by a path of length $`L`$.
-- `guaranteed_lengths`: for $`t\ge2`$ and $`L\ge1`$, `EndsDiffer` holds at $`L`$ over every `cone G` with every admissible `ord` exactly when $`L\in S_t`$.
+`fourCycle_admissible` says that the four edges of a four-cycle on `Fin 4` form an admissible family with $`k=2`$, and `fourCycle_no_tree` that no valid tree has them as its leaf family.
 
-Section 6, with $`N=n+1`$, $`D=tN+(N-1)(tN+2t)`$ (`bound6 t N`) and $`t\ge2`$:
+`eventually_lower_weakMax_sq` states the squared-logarithm bound with its explicit constant for all weak $`\Delta`$-free families. `triangle_weak_not_sunflower` and `IsAdmissible.no_sunflower` record the comparison with sunflowers.
 
-- `bounded_host`: there is a host for length $`2t`$ and every odd length at most $`2t-1`$, with all degrees at most $`D`$ and at most $`N\sum_{j\lt Nt}D^j`$ vertices.
-- `order_bound_le_pow`: for $`N\ge2`$ that expression is at most $`N^{(t+4)Nt}`$. This makes the written $`N^{O_t(N)}`$ explicit.
-- `bounded_host_fails`: for $`t\ge3`$, over `cone` of $`K_2`$ the degrees of Section 6 give two vertices of equal degree joined by a path of length $`2t+1`$, a length in $`S_t`$. This is the example at the end of `REVIEW.md`.
+## Difference from the written proof
 
-## Differences from the written proof
+The lower bound follows the written construction: binary linear prefix maps and a union bound, counted over all choices of the matrices.
 
-- Base vertices and columns are numbered from $`0`$.
-- In Section 6 the written proof gives integers to the children of $`w`$ that lead to the group. The Lean definition gives the $`c`$-th smallest allowed integer to the $`c`$-th child, whether or not it leads there. The exclusions and the bound $`D`$ are unchanged.
-- The path arguments use the lemmas `tree_path` and `cross_path`, obtained by following a path upward from a vertex. The inequalities are the written ones, although the intermediate bounds $`2t+2`$ and $`3t`$ of Section 3 are not stated separately.
+The upper bound replaces conditional entropy by an equivalent direct count. For each threshold $`t`$, every leaf gets a set of its last-entering points and a weight equal to the product of branching proportions over the splits of weight more than $`t`$. Leaves with the same set have total weight at most one (`CoreTree.sum_exp_le`). Jensen's inequality for the exponential then gives the estimate that the written proof derives from entropy.
 
 ## Not covered
 
-Results that the written pages only cite are not formalized: the odd-length results of the 1988 paper, its Proposition 2 on imposing lengths $`2`$ and $`4`$ together, and the related work listed in `REVIEW.md`. Neither are the introductory three-vertex path example, the remarks in `REVIEW.md` on the four-vertex path at $`n=2`$ and on adding leaves, the one-vertex order of the host when $`n\le1`$, or the source and literature checks.
+Nothing is claimed about an upper bound for $`G(n,k,3)`$, about its optimal growth, or about families with varying set sizes; the written proof leaves these open too. The historical comparisons and the separate short argument in [REVIEW.md](REVIEW.md) are not formalized.

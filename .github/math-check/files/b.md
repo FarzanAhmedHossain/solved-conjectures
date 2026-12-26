@@ -1,32 +1,39 @@
-# Induced embeddings in path irregular graphs for each even length
+# Uniform families without weak Δ-systems of three sets
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-**Every even integer $`k\ge2`$ works.** Given a finite simple graph $`G`$ and such a $`k`$, we construct a finite connected simple graph $`H`$ containing $`G`$ as an induced subgraph. The two ends of every path of exactly $`k`$ edges in $`H`$ have different degrees in $`H`$. The path may have chords. The host may depend on both $`G`$ and $`k`$.
+Can we choose more than $`n^{2+c}`$ subsets of an $`n`$-element set, for some fixed $`c>0`$, each of size $`\lfloor(\log n)^2\rfloor`$, so that no three have all their pairwise intersections equal in size?
 
-This answers Problem 3 of Y. Alavi, A. J. Boals, G. Chartrand, O. R. Oellermann and P. Erdős, *K-Path Irregular Graphs* (1988), p. 209, <https://users.renyi.hu/~p_erdos/1988-15.pdf#page=9>. The authors treated odd lengths. Alavi, Chartrand, Chung, Erdős, Graham and Oellermann proved the case $`k=2`$ in 1987, <https://fanchung.ucsd.edu/ron/papers/87_03_highly_irregular.pdf#page=4>.
+**Yes. The family can be larger than any fixed power of $`n`$.** This holds for all sufficiently large $`n`$, even with set size $`\lfloor(\log_\beta n)^r\rfloor`$ for any fixed $`r>1`$ and $`\beta>1`$.
 
-## Several lengths in one graph
+Erdős and Szemerédi ask the question just after the lemma on p. 312 of *Combinatorial properties of systems of sets* (1978), <https://users.renyi.hu/~p_erdos/1978-08.pdf#page=5>. Erdős specifies the integer part on p. 172 of *Problems and results on finite and infinite combinatorial analysis II*, <https://users.renyi.hu/~p_erdos/1981-22.pdf#page=10>.
 
-For $`k=2t\ge4`$, the same host works for length $`2t`$ and **every positive odd length at most $`3t-2`$**. For example, if $`k=6`$ it works for lengths 1, 3, 5, 6 and 7.
+## How large a family?
 
-Adding leaves can give the original vertices distinct degrees. But attach a leaf to each end of a path of length $`2t-2`$ and we have a path of length $`2t`$ with both ends of degree 1. We let the branches grow instead. At intervals of $`t`$ levels we give each branch a smaller positive integer. This forces the trees to stop. Two vertices of the same degree can then be compared by looking back $`t-1`$ steps along their branches.
+Write $`G(n,k,3)`$ for the maximum with set size $`k`$. The excluded configuration is a **weak Δ-system**. Only the sizes of the intersections must coincide. For instance, the three edges of a triangle qualify.
 
-For a connected input we can grow the trees directly from its vertices. Every added edge is then a bridge, so the embedding preserves all distances between original vertices and introduces no cycles.
+When $`k/\log_2 n\to\infty`$ and $`\log k=o(\log n)`$, we obtain
 
-## Proof and checks
+```math
+\log_2 G(n,k,3)\ge
+\bigl(\sqrt 2-o(1)\bigr)\sqrt{k\log_2 n}.
+```
 
-* The proof of Problem 3 is in §§1–4. Section 5 gives examples showing exactly which lengths this construction guarantees over all inputs. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-irregular-path-hosts/PROOF.md>
-* The source comparison, mathematical checks and limits of the literature search are at <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-irregular-path-hosts/REVIEW.md>.
+The sets follow paths down a binary tree. At a split, every pair that stays together shares more points than any pair that separates. Linear maps let many paths reuse ground points while keeping this strict inequality. For sets of size $`\lfloor(\log_2 n)^2\rfloor`$, this gives at least $`2^{(\sqrt 2-o(1))(\log_2 n)^{3/2}}`$ sets.
 
-A separate construction in §6 bounds the maximum degree by a quadratic in $`|V(G)|+1`$ for fixed $`t`$. It guarantees length $`2t`$ and every shorter positive odd length.
+The constant $`\sqrt 2`$ is sharp **within the binary tree model of §1 of the proof**. The model requires nested common sets whose sizes exceed all intersections across the preceding split. Even the four edges of a four-cycle avoid weak triples without admitting such a tree. The proof leaves the optimal growth of $`G(n,k,3)`$ and of the maximum with varying set sizes undetermined.
 
-OpenAI Codex developed the tree construction, wrote the proof and checked the arguments in separate review passes. The theorems were later [verified in Lean](FORMALIZATION.md). There is no external refereeing.
-**Lean status:** complete. The written theorems are [proved in Lean](FORMALIZATION.md). The [formalization plan](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-path-irregular-even-host) states them with proof placeholders.
+## Proof and review
+
+* The proof gives the finite construction, the asymptotic estimate and the entropy bound for binary trees with nested cores. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-szemeredi-weak-delta-systems/PROOF.md>
+* The review checks the original question and the proof, compares earlier constructions and gives a short argument for the power gain alone. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-szemeredi-weak-delta-systems/REVIEW.md>
+
+OpenAI Codex developed the argument and checked it in separate review passes. The theorems were later [verified in Lean](FORMALIZATION.md). There is no external refereeing.
+**Lean status:** complete. The written theorems are [proved in Lean](FORMALIZATION.md). The [formalization plan](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-weak-delta-sparse-uniform) states them with proof placeholders.
 
 <details>
 <summary>Citation</summary>
 
-If you use this proof, please cite OpenAI Codex and Cinna Davis, *Induced embeddings in path irregular graphs for each even length*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-irregular-path-hosts>. Please credit the five authors of the 1988 paper for the question and the six authors of the 1987 paper for the length-two theorem. For author context, Cinna Davis is at <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+If you use this proof, please cite OpenAI Codex and Cinna Davis, *Uniform families without weak Δ-systems of three sets*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-szemeredi-weak-delta-systems>. Credit Erdős and Szemerédi for the question, Erdős, Milner and Rado for the prefix construction, Rödl and Thoma for overlapping labels, and Kostochka and Rödl for random prefix sets. The review also describes the related linear tree code argument for Schulman's theorem. For author context, see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
 
 </details>
