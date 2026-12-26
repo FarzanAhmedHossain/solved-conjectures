@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-triangle-degree-triples",
-      "title": "Formalize the sharp triangle degree bounds in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-triangle-degree-triples.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-threshold-subgraphs",
+      "title": "Formalize the sharp threshold subgraph bound in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-threshold-subgraphs.md"
     }
   ]
 }
