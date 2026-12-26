@@ -1,55 +1,63 @@
-# Erdős and Loxton’s question on distinct sums of divisor chains of a primorial
+# Sharp degree bounds on one triangle
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-**Every fixed exponent $`0<\delta<1`$ works for all sufficiently large primorials.** Let $`m`$ be the product of the first $`h`$ primes. At least $`m^\delta`$ different integers $`1\le n\le m`$ can be written as
+Every simple graph on $`n`$ vertices with more than $`n^2/4`$ edges contains **one triangle** whose degrees in the graph, in decreasing order, satisfy
 
 ```math
-n=a_1+\cdots+a_k,\qquad
-1\le a_1<\cdots\lt a_k,\qquad
-a_1\mid a_2\mid\cdots\mid a_k\mid m.
+d_1>n/2,\qquad d_2>(\sqrt2-1)n,\qquad d_3>n/3.
 ```
 
-We can even require $`k=h`$, the maximum possible number of terms. The threshold for $`h`$ may depend on $`\delta`$.
+This answers Problem 2 of L. Caccetta, P. Erdős and K. Vijayan, *On graphs with adjacent vertices of large degree* (1989), p. 222, <https://combinatorialpress.com/article/jcmcc/Volume%2005/vol-005-paper%2016.pdf#page=6>. The authors ask how large the third degree can be guaranteed to be when two degrees exceed $`(\sqrt2-1)n`$. The full $`n/3`$ bound still holds, and one of the first two degrees can simultaneously be required to exceed $`n/2`$.
 
-Erdős and Loxton asked whether some fixed $`\delta>0`$ works. Their question is the last paragraph of §2, p. 323 of *Some problems in partitio numerorum* (1979), <https://www.renyi.hu/~p_erdos/1979-19.pdf#page=5>. The parts are positive and distinct. There is no prescribed first term or length. The sum $`m`$ itself occurs as the singleton $`(m)`$.
-
-Write $`R(m)`$ for the number of different sums and $`R_h(m)`$ for the count at maximum length. For either count $`A`$ we prove
+Sort the nonnegative demands as $`a\ge b\ge c`$. With $`m_0=\lfloor n^2/4\rfloor+1`$ edges, the strict inequalities $`d_1>an`$, $`d_2>bn`$, $`d_3>cn`$ are feasible for all orders, or just for all sufficiently large orders, exactly when
 
 ```math
-\log\frac mA=h\log\log h+O(h).
+a\le1/2,\qquad b\le\sqrt2-1,\qquad c\le1/3.
 ```
 
-Thus the proportion of integers represented tends to zero even though $`\log A/\log m\to1`$. All logarithms are natural.
-
-## How the proof works
-
-Start with $`m`$ and divide out its prime factors one at a time. Sum the $`h`$ resulting quotients, including 1. Group the primes into intervals $`(t,2t]`$ and use the intervals from left to right. When two orders first differ, the smaller prime gives the larger sum. Permuting within the intervals gives enough different sums to answer the question.
-
-## Sharper growth estimates
-
-Allowing shorter chains changes the growth by an exponential factor in $`h`$. We prove
+If the order $`n\ge3`$ is fixed, the exact conditions become
 
 ```math
-R(m)^{1/h}\sim\frac{h}{e\log 2},
-\qquad R_h(m)^{1/h}\sim\frac he.
+an<\lfloor n/2\rfloor+1,\qquad
+bn<\lceil\sqrt{8m_0}\rceil-n,\qquad
+cn<\lfloor n/3\rfloor+1.
 ```
 
-A chain starting at 1 groups primes into blocks according to the successive ratios. Subtracting 1 from the sum reveals all primes of the first block among its divisors, sometimes along with extras. We bound how often extra primes occur as we recover the blocks. The estimates leave open whether either count is asymptotic to a positive constant times the corresponding number of chains.
+For example, at $`n=7`$ and $`m_0=13`$ the sharp integer bounds are $`(4,4,3)`$. The uniform middle inequality alone would give only $`d_2\ge3`$.
 
-## Proof and checks
+## Every edge count
 
-* Written proof, with the answer to the power question in §§1–3, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-loxton-chain-sums/PROOF.md>
-* Source, mathematical checks and limits of the literature search, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-loxton-chain-sums/REVIEW.md>
+For $`n^2/4<m\le\binom n2`$ put $`\rho=2m/n^2`$. The three sharp lower bounds on one triangle are
 
-OpenAI Codex developed the proofs, wrote the manuscript and checked the arguments in separate review passes. The power question has a [Lean proof](FORMALIZATION.md). No external refereeing is claimed.
-**Lean status:** partial. The power lower bound is [proved in Lean](FORMALIZATION.md); the growth asymptotics are not. The mission files below state both theorems with proof placeholders.
+```math
+\left(\left\lceil\frac{2m}{n}\right\rceil,
+\lceil\sqrt{8m}\rceil-n,\ \lceil nC(\rho)\rceil\right),
+\qquad
+C(\rho)=
+\begin{cases}
+(2-\sqrt{4-6\rho})/3 & \rho\le5/8,
+\\ \sqrt{2\rho-1} & \rho\ge5/8 .
+\end{cases}
+```
 
-[erdos-loxton-primorial-powers](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-loxton-primorial-powers) · [erdos-loxton-primorial-root](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-loxton-primorial-root)
+Each bound is best possible even if both other requirements are dropped. The graphs proving sharpness can differ. For every smaller edge count $`0\le m\le n^2/4`$, a bipartite graph shows that no triple is feasible.
+
+Caccetta, Erdős and Vijayan proved the two-vertex and common minimum bounds separately. For $`\rho\ge5/8`$ the simultaneous guarantee follows from Faudree's greedy rule and a count by Bollobás and Nikiforov, <https://emis.de/ft/7036#page=4>. At lower densities that rule can fail. We remove vertices below the third cutoff and choose a vertex of largest remaining degree among those meeting the first cutoff in the original graph. A weighted count of edges back to the removed vertices forces a suitable pair in its neighborhood.
+
+## Proof and review
+
+* The proof covers exact densities, strict edge thresholds and all integer rounding, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-triangle-degree-triples/PROOF.md>.
+* The review gives sources, an obstruction to a greedy choice and checks of sharpness, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-triangle-degree-triples/REVIEW.md>.
+
+OpenAI Codex developed the weighted argument, checked the bounds in separate mathematical reviews and wrote the proof. The result concerns triangle degree triples. The degree sum in Problem 1 and the suggested extension to longer cycles are separate questions.
+**Lean status:** complete. The written theorems are [proved in Lean](FORMALIZATION.md). The mission files below state two of them with proof placeholders.
+
+[cev-feasible-triples](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/cev-feasible-triples) · [cev-triangle-degrees](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/cev-triangle-degrees)
 
 <details>
 <summary>Citation</summary>
 
-If you use this proof, please cite OpenAI Codex and Cinna Davis, *Erdős and Loxton’s question on distinct sums of divisor chains of a primorial*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-loxton-chain-sums>. Please credit the question and the fixed-order construction to P. Erdős and J. H. Loxton. For author context, Cinna Davis is at <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+If you use this proof, please cite OpenAI Codex and Cinna Davis, *Sharp degree bounds on one triangle*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-triangle-degree-triples>. Please credit the question and the earlier individual bounds to Caccetta, Erdős and Vijayan. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
 
 </details>

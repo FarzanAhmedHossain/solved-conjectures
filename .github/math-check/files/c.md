@@ -1,72 +1,55 @@
-# Review of the Erdős–Loxton question on divisor-chain sums
+# Review of sharp degree bounds on one triangle
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-## Source and scope
+## Which problem is answered?
 
-The unnumbered question appears at the end of §2 of P. Erdős and J. H. Loxton, *Some problems in partitio numerorum*, Journal of the Australian Mathematical Society (Series A) **27** (3), May 1979, 319–331, <https://doi.org/10.1017/S144678870001243X>. On printed p. 323, after specifying the product of the first $`h`$ primes, the authors write
+L. Caccetta, P. Erdős and K. Vijayan, *On graphs with adjacent vertices of large degree*, Journal of Combinatorial Mathematics and Combinatorial Computing **5** (1989), 217–222, define the class of simple graphs with exactly $`n`$ vertices and $`m`$ edges on p. 217. Problem 2 on p. 222 asks to “Characterize the set of feasible triples.” All three signs in the printed display are strict. The triangle can be labeled after the graph is given, and the degrees are measured in the full graph. See <https://combinatorialpress.com/article/jcmcc/Volume%2005/vol-005-paper%2016.pdf#page=1> and <https://combinatorialpress.com/article/jcmcc/Volume%2005/vol-005-paper%2016.pdf#page=6>.
 
-> we cannot decide whether there are as many $`m^\delta`$ representable numbers for some $`\delta>0`$.
+The question fixes the edge count $`\lfloor n^2/4\rfloor+1`$ without explicitly quantifying $`n`$. Its examples and optimality language suggest constants uniform in the order. Section 5 of the proof also answers the fixed-order reading and the suggested extension to $`m=\alpha n^2`$.
 
-See the scan at <https://www.renyi.hu/~p_erdos/1979-19.pdf#page=5> and the journal copy at <https://www.cambridge.org/core/services/aop-cambridge-core/content/view/0EF53ED5F6F9CCA0FD425E8D82B89C35/S144678870001243Xa.pdf/some-problems-in-partitio-numerorum.pdf#page=5>. The exponent and the two weak endpoint inequalities are clear in print.
+Problem 1 on p. 221 asks about a degree **sum** on a cycle. The triangle sum is also the subject of G. Fan, *Degree sum for a triangle in a graph*, <https://doi.org/10.1002/jgt.3190120216>, and Erdős problem 1033, <https://www.erdosproblems.com/1033>. For the separate sum result and its credits see <https://github.com/1337isnot1337/solved-conjectures/blob/8a44b201982ed325968154ea3db7195a452cb831/results/erdos-1033-triangle-degree-sums/README.md>. We make no inference about the optimal sum or the suggested degree tuples on longer cycles.
 
-The authors’ $`p(m,n)`$ counts partitions of $`n`$ into distinct positive parts $`a_1\mid\cdots\mid a_k\mid m`$. In this notation the question concerns
+## Earlier results and constructions
 
-```math
-R(m)=\#\{n\in\mathbb Z:1\le n\le m,\ p(m,n)>0\}.
-```
+* In the 1989 paper Theorem 1 concerns an adjacent pair. Theorem 2 places a pair of the required degrees on a triangle above $`n^2/4`$ edges. Its proof and independent-set join appear on pp. 220–221, <https://combinatorialpress.com/article/jcmcc/Volume%2005/vol-005-paper%2016.pdf#page=4> and <https://combinatorialpress.com/article/jcmcc/Volume%2005/vol-005-paper%2016.pdf#page=5>.
+* The same authors' *Graphs with unavoidable subgraphs with large degrees*, Journal of Graph Theory **12** (1988), 17–27, <https://doi.org/10.1002/jgt.3190120104>, gives both joins for the smallest degree on pp. 19–20. Their Theorem 3 with $`k=2`$ and $`\alpha=\rho/2`$ gives $`C(\rho)`$. The change at $`\alpha=5/16`$ becomes $`\rho=5/8`$. The 1989 question cites their Theorem 4 on cycles. The explicit strict triangle bound appears in Remark 1 immediately after Theorem 3. See <https://users.renyi.hu/~p_erdos/1988-09.pdf#page=3>, <https://users.renyi.hu/~p_erdos/1988-09.pdf#page=5> and <https://users.renyi.hu/~p_erdos/1988-09.pdf#page=7>.
+* P. Erdős and R. Laskar already used a maximum-degree vertex, a high-degree neighbor and deletion of a low-degree third vertex in *A note on the size of a chordal subgraph*, pp. 84–85, <https://www.renyi.hu/~p_erdos/1985-03.pdf#page=4> and <https://www.renyi.hu/~p_erdos/1985-03.pdf#page=5>. Here all vertices below the third cutoff are removed at once. Among vertices meeting the first cutoff in the original graph, the proof maximizes the degree **after** removal.
 
-The preceding identity sums $`p_1(m,n)`$ over $`1\le n<m`$ and requires $`a_1=1`$. It counts representations with multiplicity. In the question the smallest part is unrestricted and $`(m)`$ counts. Section 3 then introduces a different problem allowing repetition.
+## What the greedy argument gives
 
-For any product of $`h`$ primes with multiplicity, the authors use subset sums of the $`h`$ prefix products beginning at 1 and ending one factor short of $`m`$. Each product exceeds the sum of its predecessors, by comparison with a finite geometric series. The same holds for $`m`$ itself. Thus the $`2^h`$ subset sums are distinct and below $`m`$. Replacing the empty sum by $`m`$ gives the stated count in the positive range. On primorials, $`2^h=m^{o(1)}`$.
+B. Bollobás and V. Nikiforov, *The sum of degrees in cliques*, Electronic Journal of Combinatorics **12** (2005), N21, attribute the greedy rule to R. J. Faudree, <https://doi.org/10.1002/jgt.3190160406>. The following deduction uses the partition and intersection estimates in their proof, equations (8)–(9), <https://emis.de/ft/7036#page=3> and <https://emis.de/ft/7036#page=4>. A related application in L. Gishboliner and B. Sudakov, *Maximal chordal subgraphs*, Lemma 2.2, credits Edwards and Faudree, <https://arxiv.org/pdf/2205.08474#page=4>.
 
-Theorem 1 answers the specific question for every fixed $`0<\delta<1`$ and all sufficiently large $`h`$. A single positive exponent works for every $`h\ge1`$. The finite lower bound in (1) holds for general $`m`$ and need not improve on $`2^h`$ for every $`m`$. No uniform asymptotic for general integers is claimed.
-
-## Mathematical checks
-
-### The first unequal prime
-
-A chain of $`h`$ proper terms uses all $`h`$ available prime factors in its successive quotients from $`m`$ down to 1. In particular a proper chain of maximum length contains 1. For $`h=1`$ the singleton $`(m)`$ supplies a second maximum-length chain. This is why the bound $`R_h(m)\le h!/\prod_{p\mid m}\nu_p(m)!`$ starts at $`h=2`$. At the other extreme, for $`m=2^h`$ the upper bound in (1) is exactly $`2^h`$ by binary expansion.
-
-The increasing order of the groups in §2 of the proof is needed for the bound on the tail. The open lower endpoint of a group gives $`r<2a`$ even if $`r`$ is its upper endpoint. When the first unequal primes are 2 and 3, both orders must still have a second factor in that group. It may be the final factor in the entire list. The strict inequality for the sum starting with $`M/3`$ comes from a finite geometric sum. Equal copies of a prime introduce no extra choices. In the count, the multinomial term is at most 1, giving a lower bound on the product of the group factorials.
-
-### Classical counts
-
-For squarefree $`m`$ the ordered factorization count is $`F_h=\sum_{k=1}^h k!S(h,k)`$, where $`S(h,k)`$ counts set partitions into $`k`$ blocks. See A. O. Munagi, *Labeled Factorization of Integers*, Electronic Journal of Combinatorics **16** (2009), R50, p. 2, <https://www.combinatorics.org/ojs/index.php/eljc/article/download/v16i1r50/pdf#page=2>, which also gives MacMahon’s formula by length. The doubling identity for the count of descending chains from $`m`$ is recorded by T. M. A. Fink, *Number of ordered factorizations and recursive divisors*, p. 2, <https://arxiv.org/pdf/2307.16691#page=2>. Dropping the initial $`m`$ and replacing the empty chain by $`(m)`$ gives the convention used here. The issue is how many different integers those chains represent.
-
-## Related work and limits of the search
-
-A pointwise bound on multiplicities could settle the power question indirectly. Let $`a(n)`$ count all partitions of $`n`$ into distinct parts forming a divisibility chain, without a prescribed $`m`$. Even just the maximum-length chains on a primorial give $`h!`$ representations. A bound $`a(n)\ll n^\theta`$ for some fixed $`0\le\theta<1`$ would therefore imply
+Choose a vertex of maximum degree and then its neighbor of largest degree. Divide their degrees by $`n`$ and call them $`p\ge q`$. With $`\rho=2m/n^2>1/2`$, summing outside and inside the first neighborhood gives
 
 ```math
-R(m)\gg h!/m^\theta=m^{1-\theta-o(1)}.
+p\ge\rho,\qquad \rho\le p(1-p)+pq\le(1+q)^2/4.
 ```
 
-Noah Lebowitz-Lockard’s *On a theorem of Erdős and Loxton* studies this $`a(n)`$. The paper estimates the leading constant for its summatory function and gives the pointwise upper bound $`2n^\alpha`$, where $`\zeta(\alpha)=2`$ and $`\alpha\approx1.73`$. The upper estimate with exponent $`\alpha-1`$ that would suffice here is part of **Conjecture 8**. See <https://arxiv.org/pdf/2504.03446#page=1> and <https://arxiv.org/pdf/2504.03446#page=5>. The comparison used the preprint and available excerpts of the journal article, <https://doi.org/10.1016/j.indag.2026.03.009>. The formal library discussion at <https://github.com/google-deepmind/formal-papers/blob/a83cc06f548cf3e81555fba2de928e8d66fbe8e5/PaperLib/NumberTheory/ArithmeticFunction/DivisorPartition/ErdosLoxton.lean#L21-L47> also distinguishes this conjecture from the summatory estimates.
+If $`p+q\le1`$ this would give $`\rho\le2p(1-p)\le1/2`$. Thus their common neighborhood has positive proportion $`u\ge p+q-1`$. Choose a vertex of largest normalized degree $`r`$ there. Since $`r\le q`$, splitting off this common neighborhood gives
 
-Other nearby results change the set of allowed parts or fix a single chain.
+```math
+\begin{aligned}
+\rho&\le p(1-p)+q(p-u)+ru
+\\ &\le p(1-p)+q(1-q)+(p+q-1)r
+\\ &=\frac{1+r^2}{2}
+-\left(p-\frac{1+r}{2}\right)^2
+-\left(q-\frac{1+r}{2}\right)^2 .
+\end{aligned}
+```
 
-* L. Imbert and F. Philippe, *Strictly chained $`(p,q)`$-ary partitions*, Proposition 4, <https://arxiv.org/pdf/1212.0048#page=12>, bound multiplicities by a sublinear power for two fixed coprime bases. A growing set of different primes falls outside that hypothesis.
-* Y. Guo, *On possible sums from multiset of mutually divisible natural numbers*, Theorems 3.1 and 3.2, <https://arxiv.org/pdf/2209.13798v2#page=4> and <https://arxiv.org/pdf/2209.13798v2#page=5>, treats the subset sums of a given multiset and compares entire sets of sums. The question here needs control of overlaps as the prime order varies.
-* Practical numbers allow incomparable divisors in the same sum. See A. Weingartner, <https://arxiv.org/pdf/1405.2585#page=1>. The sequence <https://oeis.org/A122651> concerns chain partitions of a specified integer, with no prescribed primorial.
+Consequently $`q\ge B(\rho)`$ and $`r\ge\sqrt{2\rho-1}`$. This supplies all three bounds for $`\rho\ge5/8`$ directly from the published method.
 
-The search through 26 December 2026 found no earlier answer to this precise primorial question. It included the original title and DOI, both authors, and variants of *chain partitions*, *divisor chains*, *ordered factorizations*, *recursive divisors*, *primorials*, *sums of prefix products*, *mixed radix* and *spans of mutually divisible numbers*. The journal’s five citing records were screened, some by bibliography alone, along with titles and available abstracts in Semantic Scholar. See the journal listing at <https://www.cambridge.org/core/journals/journal-of-the-australian-mathematical-society/article/some-problems-in-partitio-numerorum/0EF53ED5F6F9CCA0FD425E8D82B89C35>.
+**Why the third choice can fail.** Split a six-vertex clique into triples $`A,B`$. Add seven independent vertices $`Z`$ and two adjacent vertices $`v,w`$. Join both to every vertex of $`Z`$, join $`v`$ to $`A`$ and $`w`$ to $`B`$. Join four vertices of $`Z`$ to all of $`A`$ and the other three to all of $`B`$. There are $`15+1+14+6+21=57=\lfloor15^2/4\rfloor+1`$ edges. Only $`v,w`$ have degree 11. The degrees on $`A,B,Z`$ are 10, 9 and 5. Greedy choice in either order starts with $`v,w`$. Their only common neighbors have degree $`5=n/3`$. Even a triangle of degree sum 27 can therefore miss the strict third cutoff.
 
-The search also covered arXiv, DataCite, OEIS, indexed web and GitHub results, selected formal libraries, public problem catalogues and research registries. Some checks used file names or search indexes only. OpenAlex rate limits, DataCite timeouts and incomplete access to Conjectures.io and the Erdős Problems forum limited coverage. Unindexed work and papers using other terminology may have been missed. These checks do not establish priority.
+## Checks on the proof and rounding
 
-OpenAI Codex carried out the mathematical and source checks. This is an internal review of a written proof. No external refereeing is claimed. This review covers the written proof; the [Lean formalization](FORMALIZATION.md) of the power bound came later.
+The proof deletes degrees strictly below $`C`$, retaining equality. If the deleted set is empty the initial count already contradicts $`\rho>1/2`$. Otherwise its strict degree deficit survives the weighted count. Each crossing edge is charged once at its deleted endpoint and an additional fraction $`\lambda`$ at the surviving endpoint. No assumption on the sign of $`q-w`$ in Section 3 is needed. The selected vertex meets the largest demand even if another vertex of the final triangle has larger degree.
 
-## Checks on the sharper estimates
+At $`n=4,m=5`$, the graph $`K_4`$ minus an edge has the branch-point degrees $`(3,3,2)`$. At $`n=7,m=15`$, the density is below the transition but the last bound rounds up to $`4>n/2`$. The construction uses the rounded integer to choose its part sizes. At $`n=9,m=26`$ it joins a balanced complete bipartite graph on four vertices to two disjoint edges and an isolated vertex, giving $`4+20+2=26`$ edges. Demanding regularity on five vertices of degree one would fail.
 
-A separate mathematical review by OpenAI Codex covered both growth rates in (3). The following points matter for the recovery argument.
+**Separate extremal graphs can be necessary.** At $`n=5,m=7`$ the bounds are $`(3,3,2)`$. A vertex of degree four would lie in a triangle since its neighbors span three edges. If every triangle has largest degree at most three, the degree sum 14 therefore forces degrees $`3,3,3,3,2`$. Removing the degree-two vertex leaves five edges on four vertices and hence a triangle whose original degrees are all three. No graph realizes all three upper restrictions on every triangle.
 
-* **Information available.** The initial blocks are recorded explicitly. At every later step the unused set and $`N_i`$ are known, so the number of bits for that step is known before reading it. If $`N_i=1`$ on a valid input, the last block is exactly the unused set. The process stops when this set is exhausted, without being given the shape.
-* **Sampling.** Fixing the shape lets us use random positions. In the probability estimate the first $`s`$ blocks remain unrevealed, even though the reader of a record will know them. The sample without replacement is obtained by conditioning only the four or five selected draws on having distinct prime identities. The marked prime is averaged with its original uniform law given the shape. No estimate for primes in arithmetic progressions enters.
-* **Incidences.** In (6) the point depends only on $`A,C`$ and the line only on $`B,D,U`$. The nonzero intercept determines $`B`$ and hence the slope determines $`W`$. When $`U=0`$ we always have $`W=1`$. The factor two in the bound for the mass of a single line allows for this event. The second moment uses at most one intersection for distinct lines, including parallel pairs. For the corresponding unweighted incidence bound see L. A. Vinh, <https://arxiv.org/pdf/0711.4427#page=2>.
-* **Counting sums.** At least half the objects on $`G`$ satisfy the size and extra-prime bounds. The number of records controls only these objects for each sum. Restoring the omitted primes costs $`O(h/L)`$ in the logarithms of the counts. At maximum length the added terms are the same for every order and include $`P`$ but exclude $`m`$.
+## Limits of the review
 
-The estimates in (3) imply the root limits. The limits alone would give an unspecified $`o(h)`$ logarithmic error. Neither proves that $`R(m)/(2F_h)`$ or $`R_h(m)/h!`$ stays bounded away from zero. The finer expressions for $`\log(m/R(m))`$ and $`\log(m/R_h(m))`$ use the prime number theorem only in the last conversion. In particular $`\log(\log 2)<0`$, as expected from the larger count with unrestricted length.
-
-## Review of the assembled proof
-
-A further independent OpenAI Codex review checked the manuscript against the printed question. It covered the case of repeated prime factors in (1), the exceptional group containing 2 and 3, both ordered partition counts, the incidence estimate and the information needed to identify the next block. In the sampling step the unrevealed initial blocks supply the pool of choices even after the marked later prime is fixed. For the final block all remaining primes divide zero. The decoder then consumes all of them. The same review checked the maximum-length extension after restoring the omitted primes. No mathematical correction was required. The first example now makes the empty-choice convention explicit.
+Independent internal reviews checked the original proof, the exact integer constructions and the assembled manuscript. The final review matched both orders of quantification to the source, checked the endpoints of both density ranges and verified the maximum-degree condition in each construction. The proof uses no enumeration. The theorem statements were later [verified in Lean](FORMALIZATION.md); the supplementary remarks in this review are not formalized. Searches by title, author, problem wording and citations of the 1988 paper located the separate bounds and related work described above. Coverage was incomplete. Some later cycle papers were checked only through abstracts or reviews, and citation indexes for the 1989 paper were sparse. We found no earlier characterization in the material checked and draw no conclusion about priority.
