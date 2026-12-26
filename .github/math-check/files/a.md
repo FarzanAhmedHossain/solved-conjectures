@@ -1,119 +1,66 @@
-# Lean formalization: replication in rank three (partial)
+# Lean formalization: power maps and quadratic compositions
 
-**Status:** partial. This checks the partial theorem and the general reduction of the
-[written proof](PROOF.md), conditional on one published theorem. It does not prove the
-replication conjecture, or its rank-three case.
+**Partial.** This page covers part of the [power-map proof](POWER-MAPS.md) on [Erdős 509](https://www.erdosproblems.com/509). It does not prove the Erdős–Herzog–Piranian conjecture, that every monic nonconstant polynomial has a cover of cost at most $`2`$. That general statement has since been proved outside this repository by Leo Gao (see the [landing page](README.md)); the results here are separate estimates for special families.
 
-Source: [ConfortiCornuejolsRankThree.lean](../../lean/Conjectures/ConfortiCornuejolsRankThree.lean),
-namespace `ConfortiCornuejolsRankThree`. The only axioms used by the main theorems are
-`propext`, `Classical.choice` and `Quot.sound`.
-
-## Cited hypothesis
-
-That the packing property implies idealness is a published consequence of Lehman's theorem
-on minimally non-ideal clutters, as used by Cornuéjols, Guenin and Margot
-([The Packing Property](https://doi.org/10.1007/PL00011389)). It is **not** formalized. The three
-criteria and `exists_witness_of_not_mfmc` take it as the explicit hypothesis
-`PackingImpliesIdeal V`; `IsWitness.bounds` does not need it.
-
-**Lean excerpt**
-
-```lean
-def IsIdeal (H : Finset (Finset V)) : Prop :=
-  ∀ w t, IsCoverNumber H w t → ∃ y, IsFracPacking H w y ∧ ∑ E ∈ H, y E = t
-
-def PackingImpliesIdeal (V : Type*) [Fintype V] [DecidableEq V] : Prop :=
-  ∀ H : Finset (Finset V), IsClutter H → HasPackingProperty H → IsIdeal H
-```
-
-Idealness is used here in its linear programming dual form: at every nonnegative integer
-capacity vector a fractional packing attains the minimum cover weight. This follows from
-integrality of the set covering polyhedron by linear programming duality. That translation
-is part of the citation and is not checked in Lean.
+Source: [Erdos509QuadraticPowerMaps.lean](../../lean/Conjectures/Erdos509QuadraticPowerMaps.lean), namespace `Erdos509QuadraticPowerMaps`.
 
 ## Definitions
 
-A clutter $`H`$ is a `Finset (Finset V)` on a finite type $`V`$, with no edge contained in
-another. Rank at most three means every edge has at most three vertices. Vertices on no
-edge are allowed.
+`HasDiskCover E s` says that a finite list of closed disks, with nonnegative radii, covers the set $`E \subseteq \mathbb{C}`$ and that the radii sum to at most $`s`$. `diskCost E` is the infimum of such $`s`$ (the quantity $`H(E)`$ of the written proof). If $`E`$ has no finite disk cover, Lean's `diskCost E` is $`0`$ by convention, so the inequality below assumes $`E`$ bounded. `lemniscate P` is $`\{z : \lvert P(z)\rvert \le 1\}`$. `compList [q₁, …, q_k]` is $`q_1 \circ \cdots \circ q_k`$, and $`X`$ for the empty list.
 
-- `IsCover H B`: the set $`B`$ meets every edge.
-- `IsPacking H w P`: $`P`$ is a multiset of edges whose load at each vertex is at most $`w`$.
-- `IsCoverNumber H w t`: $`t`$ is the minimum weight of a cover. No such $`t`$ exists when
-  the empty set is an edge.
-- `IsMFMC H`: for all capacities $`w`$ with a minimum cover weight $`t`$, there is a packing
-  with $`t`$ members.
-- `minor H D C`: drop the edges meeting $`D`$, remove $`C`$ from the others, keep the
-  inclusion-minimal sets.
-- `HasPackingProperty H`: in every minor, a packing at unit capacities attains the minimum
-  cover size (when there is a cover).
-- `HasLinkMatching H x k`: there are $`k`$ pairwise disjoint pairs, each forming an edge
-  together with $`x`$.
-
-## The three criteria
-
-Let $`H`$ be a clutter of rank at most three with the packing property. Each of the
-following implies MFMC: at most three vertices meet every triple; no vertex has a link
-matching of size four or more; $`V`$ has at most fifteen elements.
+## Theorems
 
 **Lean excerpt**
 
 ```lean
-theorem mfmc_of_triple_cover (hCGM : PackingImpliesIdeal V) (H : Finset (Finset V))
-    (hc : IsClutter H) (hr : RankLeThree H) (hp : HasPackingProperty H) (C : Finset V)
-    (hC : C.card ≤ 3) (hmeet : ∀ E ∈ H, E.card = 3 → (E ∩ C).Nonempty) : IsMFMC H
+theorem cpow_mem_diameterDisk {p A B : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1) (hA : 0 ≤ A) (hAB : A ≤ B)
+    {w : ℂ} (hw : ‖w - (((A + B) / 2 : ℝ) : ℂ)‖ ≤ (B - A) / 2) :
+    ‖w ^ (p : ℂ) - (((A ^ p + B ^ p) / 2 : ℝ) : ℂ)‖ ≤ (B ^ p - A ^ p) / 2
 
-theorem mfmc_of_link_matching_le_three (hCGM : PackingImpliesIdeal V) (H : Finset (Finset V))
-    (hc : IsClutter H) (hr : RankLeThree H) (hp : HasPackingProperty H)
-    (hlink : ∀ x k, HasLinkMatching H x k → k ≤ 3) : IsMFMC H
+theorem HasDiskCover.preimage_pow {E : Set ℂ} {S : ℝ} (h : HasDiskCover E S) {m : ℕ}
+    (hm : 2 ≤ m) : HasDiskCover {z | z ^ m ∈ E} (((m : ℝ) * S) ^ (m : ℝ)⁻¹)
 
-theorem mfmc_of_card_le_fifteen (hCGM : PackingImpliesIdeal V) (H : Finset (Finset V))
-    (hc : IsClutter H) (hr : RankLeThree H) (hp : HasPackingProperty H)
-    (hV : Fintype.card V ≤ 15) : IsMFMC H
+theorem diskCost_preimage_pow_le {E : Set ℂ} (hE : Bornology.IsBounded E) {m : ℕ}
+    (hm : 2 ≤ m) : diskCost {z | z ^ m ∈ E} ^ m ≤ m * diskCost E
+
+theorem hasDiskCover_comp_compList {qs : List ℂ[X]}
+    (hqs : ∀ q ∈ qs, q.Monic ∧ q.natDegree = 2) {Q : ℂ[X]} {S : ℝ}
+    (h : HasDiskCover (lemniscate Q) S) :
+    HasDiskCover (lemniscate (Q.comp (compList qs)))
+      (2 * (S / 2) ^ ((2 : ℝ) ^ qs.length)⁻¹)
+
+theorem hasDiskCover_quadratic_composition {qs : List ℂ[X]}
+    (hqs : ∀ q ∈ qs, q.Monic ∧ q.natDegree = 2) :
+    HasDiskCover (lemniscate (compList qs))
+      ((2 : ℝ) ^ (1 - ((compList qs).natDegree : ℝ)⁻¹))
+
+theorem exists_quadratic_composition_sharp (k : ℕ) :
+    ∃ qs : List ℂ[X], qs.length = k ∧ (∀ q ∈ qs, q.Monic ∧ q.natDegree = 2) ∧
+      (compList qs).natDegree = 2 ^ k ∧
+      ∀ s, HasDiskCover (lemniscate (compList qs)) s →
+        (2 : ℝ) ^ (1 - ((2 : ℝ) ^ k)⁻¹) ≤ s
+
+theorem isGreatest_diskCost_quadratic_composition (k : ℕ) :
+    IsGreatest {c | ∃ qs : List ℂ[X], qs.length = k ∧ (∀ q ∈ qs, q.Monic ∧ q.natDegree = 2) ∧
+      c = diskCost (lemniscate (compList qs))} ((2 : ℝ) ^ (1 - ((2 : ℝ) ^ k)⁻¹))
 ```
 
-## The general reduction
+In words:
 
-**Lean excerpt**
+- For $`0 \lt p \lt 1`$ the principal power maps the closed disk with diameter $`[A,B]`$, $`0 \le A \le B`$, into the closed disk with diameter $`[A^p, B^p]`$.
+- For $`m \ge 2`$, a cover of $`E`$ of cost $`S`$ gives a cover of its inverse image under $`z \mapsto z^m`$ of cost at most $`(mS)^{1/m}`$. For bounded $`E`$ this gives $`H(\{z : z^m \in E\})^m \le m H(E)`$.
+- Precomposing $`Q`$ with $`k`$ monic quadratics turns a cover of its lemniscate of cost $`S`$ into one of cost at most $`2 (S/2)^{1/2^k}`$.
+- If a composition of monic quadratics has degree $`n`$, its lemniscate has a cover of cost at most $`2^{1-1/n}`$.
+- For every $`k`$, the largest value of $`H`$ over lemniscates of compositions of $`k`$ monic quadratics is exactly $`2^{1-1/2^k}`$.
 
-```lean
-theorem exists_witness_of_not_mfmc (hCGM : PackingImpliesIdeal V) (H : Finset (Finset V))
-    (hc : IsClutter H) (hr : RankLeThree H) (hp : HasPackingProperty H) (hn : ¬ IsMFMC H) :
-    ∃ w t F, IsWitness H w t F
-
-theorem IsWitness.bounds {H F : Finset (Finset V)} {w : V → ℕ} {t : ℕ} (h : IsWitness H w t F) :
-    16 ≤ Fintype.card V ∧ ∀ x, w x ≤ (Fintype.card V - 4) / 6
-```
-
-The structure `IsWitness H w t F` records the following.
-
-| Field | Content |
-| --- | --- |
-| `sub`, `three` | $`F`$ is a family of triples of $`H`$ |
-| `linear` | two distinct members share at most one vertex |
-| `degree`, `card` | each vertex $`x`$ has degree $`2w_x`$ in $`F`$, and $`F`$ has $`2t`$ members |
-| `no_even` | a nonempty subfamily with all degrees even is $`F`$ itself |
-| `four_le_cover` | a set meeting every member has at least four vertices |
-| `no_triangle` | no three distinct members meet in pairs at three different vertices |
-| `cover_number`, `no_packing` | the minimum cover weight of $`H`$ at $`w`$ is $`t`$, and no packing of $`H`$ has $`t`$ members |
-| `half_packing` | weight one half on each member of $`F`$ is a fractional packing of value $`t`$ |
-| `link` | each $`x`$ has a link matching of size $`2w_x`$ |
-| `three_mul_le`, `heavy`, `size` | $`3w_x\le t`$, some $`w_x\ge 2`$, and $`2t+4`$ is at most the size of $`V`$ |
-
-The link field gives $`w_x\le\lfloor m_x/2\rfloor`$, where $`m_x`$ is the link matching
-number. Together with `IsWitness.bounds` this is the weight bound of the written reduction.
+The extremal composition is $`q_0 \circ \cdots \circ q_{k-1}`$ with $`q_h(x) = x^2 - r_h`$ and $`r_h = 2^{1-1/2^h}`$. The lower bound uses only that its lemniscate contains the real segment $`[-r_k, r_k]`$. Lean does not identify it with a rescaled Chebyshev polynomial.
 
 ## Not covered
 
-- The theorem that the packing property implies idealness.
-- The rank-three case without one of the three conditions, and clutters of larger rank.
-- The remarks of the written page on earlier literature and priority.
+- Optimality of the factor $`m`$ in the inverse-image inequality (the construction $`E_N`$ and its radial measure argument).
+- The rotational-symmetry corollary, which uses Pommerenke's $`2.59`$ estimate.
+- The collinear-zeros, strip and two-component results, including the transfer of the collinear estimate through quadratic precompositions.
 
-## Comparison with the written proof
+## Relation to other Lean proofs
 
-No error or gap in the argument was found while formalizing it. Two points differ.
-
-- The statement that every one-vertex contraction of the minimal failure is MFMC is used,
-  and proved in Lean, for vertices lying on some edge.
-- The written steps excluding a one-vertex cover and deducing $`t\ge 3`$ are not needed:
-  the bound $`t\ge 6`$ follows later from the existence of a heavy vertex.
+Public Lean developments of the general Erdős 509 bound are linked from the [landing page](README.md) (Leo Gao) and at [ZENUE12/erdos-509-palomar](https://github.com/ZENUE12/erdos-509-palomar). Their radius bound is the degree-independent constant $`2`$, which does not imply the degree-dependent bound $`2^{1-1/n}`$ or the inverse-image inequality above. These developments were not built or audited here, and nothing from them is used.
