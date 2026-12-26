@@ -1,32 +1,41 @@
-# When does a saturated set determine a unique additive partition?
+# Two questions of Burr and Erdős on perturbed sequences
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-Split the positive integers into two classes. The split **avoids** a set $`S`$ if no two distinct members of one class have a sum in $`S`$. Call $`S`$ **saturated** if some split avoids it and no split avoids any enlargement by a missing sum $`m\ge3`$. The sums 1 and 2 impose no conditions. Interchanging the classes gives the same partition.
+Take a sequence of positive integers and form all sums over finite sets of distinct indices. Equal values at different indices can both be used. We include zero as the empty sum. The sequence is **complete** if these sums contain every sufficiently large integer and **subcomplete** if they contain an infinite arithmetic progression of positive step.
 
-Alladi, Erdős and Hoggatt ended their 1978 paper with two questions. Does saturation force uniqueness? Evans answered **no** in 1981 with a saturated set admitting exactly two partitions. The final, conditional question asks which saturated sets do give uniqueness. See p. 211 at <https://users.renyi.hu/~p_erdos/1978-16.pdf#page=11> and Evans's construction on pp. 244–245 at <https://mathweb.ucsd.edu/~revans/Additive.pdf#page=6> and <https://mathweb.ucsd.edu/~revans/Additive.pdf#page=7>.
+Stefan A. Burr and Paul Erdős asked two questions at the end of *Completeness properties of perturbed sequences*, Journal of Number Theory **13** (1981), 446–455, <https://doi.org/10.1016/0022-314X(81)90036-6>. See p. 455 at <https://users.renyi.hu/~p_erdos/1981-02.pdf#page=10>.
 
-**Criterion.** Start with $`S\cup\{1,2\}`$. Whenever $`u\lt v\lt2u`$ are present, insert $`2u-v`$. Include all integers obtainable by finitely many such steps. A saturated set determines a unique partition exactly when every consecutive pair $`u,v`$ in the resulting set with $`u\ge2`$ satisfies
+## Can every perturbation fail to produce a progression?
+
+Put $`\varphi=(1+\sqrt5)/2`$. At each index $`n\ge1`$ we may add any integer from 0 through $`\lfloor\beta^n\rfloor`$. For $`0\lt\beta\lt\varphi`$, Theorem 3.6 gives a sequence with $`s_{n+1}/s_n\to\varphi`$ for which every such perturbation fails to be complete. See <https://users.renyi.hu/~p_erdos/1981-02.pdf#page=8>.
+
+Can every such perturbation fail even to be subcomplete? **Yes exactly when $`0\lt\beta\le1`$.**
+
+- For each fixed integer $`B\ge0`$ we construct a sequence of this ratio limit for which every choice of increases from 0 through $`B`$ leaves arbitrarily large missing sums in every residue class of every modulus. This includes the unit bound at $`\beta=1`$.
+- For $`1\lt\beta\lt\varphi`$, every sequence of this ratio limit admits a perturbation whose sums contain a whole residue class from its least nonnegative member onward. Even the smaller bounds $`\lfloor n^p\rfloor`$ suffice eventually, for any fixed $`p>1`$. This also gives the progression for bases at or above $`\varphi`$.
+
+For the second part, a greedy choice leaves only $`O(n)`$ missing sums between zero and the total of the first $`n`$ terms. Stop at a large prefix with $`h`$ missing sums. At least one residue class modulo $`h+1`$ is full in that interval. Rounding each later term up to a multiple of $`h+1`$ keeps that same class full as the interval grows.
+
+## Can every unit perturbation of a subcomplete sequence be incomplete?
+
+**Yes, even with growth slower than $`2^n`$.** Let $`F_n`$ be the Fibonacci numbers starting with $`F_1=F_2=1`$. Take
 
 ```math
-v\lt2u.
+s_n=3(F_{n+2}-1),\qquad n\ge1.
 ```
 
-For example, consider $`S=\{1,2,6,7,13,19,25,\ldots\}`$, where the terms from 7 onward increase by six. The gap from 2 to 6 looks too large. But 6 and 7 give 5, then 5 and 6 give 4, and 4 and 5 give 3. The resulting list passes the test.
+The sequence starts $`3,6,12,21,36,60,\ldots`$. Its sums are exactly the nonnegative multiples of 3. It satisfies $`s_n=o(2^n)`$, yet every independent choice of adding 0 or 1 at each index leaves infinitely many missing integers. A second example allows increases up to $`\lfloor\varphi^n\rfloor`$ with the same conclusion. Both examples have successive ratios tending to $`\varphi`$.
 
-In fact the partition is given by repeating $`000111`$ from position 1. For a sum $`6j+1`$ the two residues lie in opposite classes, and at 6 the only exception would be the excluded pair $`3+3`$. The missing sums 3, 4 and 5 occur among the first three zeros. Each larger missing sum is $`6j+x+y`$ with $`j\ge1`$ and $`1\le x,y\le3`$, so the distinct positions $`x`$ and $`6j+y`$ are both zeros. The gap test gives uniqueness for every infinite avoidable set. Thus this partition is the only one that could avoid an enlargement, and the missing sums show that $`S`$ is saturated.
+OpenAI Codex developed the constructions and wrote the proof. Separate OpenAI Codex reviews checked the underlying mathematical arguments. The theorems were later [verified in Lean](FORMALIZATION.md). There is no external refereeing.
 
-Chow and Long already counted the partitions from the number of connected components of the additive graph, <https://timothychow.net/add.pdf#page=14>. The proof here finds the least vertex of every component directly from the gaps. It applies Fischler's overlap lemma to component labels and shows that every free choice in the closed list extends indefinitely. A separate rule tracks color differences to characterize avoidability and saturation. The review also derives the gap formula from earlier work on words with prescribed periods.
-
-OpenAI Codex developed the argument and wrote the proof. Separate OpenAI Codex reviews examined the mathematics and prior work. The theorems were later [verified in Lean](FORMALIZATION.md). The proof has no external refereeing.
-
-- Proof · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alladi-erdos-hoggatt-additive-partitions/PROOF.md>
-- Mathematical review and prior work · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alladi-erdos-hoggatt-additive-partitions/REVIEW.md>
-**Lean status:** complete. The written theorems are [proved in Lean](FORMALIZATION.md). The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/alladi-erdos-hoggatt-additive-partitions) states the main one with a proof placeholder.
+- Proof and constructions · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/burr-erdos-perturbed-sequences/PROOF.md>
+- Source comparison and checks · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/burr-erdos-perturbed-sequences/REVIEW.md>
+**Lean status:** complete. The written theorems are [proved in Lean](FORMALIZATION.md). The [formalization plan](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/burr-erdos-subcompleteness-threshold) states them with proof placeholders.
 
 <details>
 <summary>Citation</summary>
 
-If you use this proof, please cite OpenAI Codex and Cinna Davis, *When does a saturated set determine a unique additive partition?* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alladi-erdos-hoggatt-additive-partitions/PROOF.md>, and <https://itsdavis.com/>. Please credit Alladi, Erdős and Hoggatt for the question, Evans for the counterexample, and the original authors for the results you use. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+If you use this proof, please cite OpenAI Codex and Cinna Davis, *Two questions of Burr and Erdős on perturbed sequences* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/burr-erdos-perturbed-sequences/PROOF.md>, and <https://itsdavis.com/>. Please credit Burr and Erdős for the questions. The source comparison traces the missing sums to J. Folkman and the interval criterion to J. L. Brown, Jr. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
 
 </details>
