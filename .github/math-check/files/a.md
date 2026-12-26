@@ -1,76 +1,101 @@
-# Lean formalization: sharp degree bounds on one triangle
+# Lean formalization of the sharp threshold subgraph bound
 
-Source: [ErdosTriangleDegreeTriples.lean](../../lean/Conjectures/ErdosTriangleDegreeTriples.lean), namespace `ErdosTriangleDegreeTriples`. The written result is in [the proof](PROOF.md).
+Source: [ErdosThresholdSubgraphs.lean](../../lean/Conjectures/ErdosThresholdSubgraphs.lean),
+namespace `ErdosThresholdSubgraphs`. It formalizes the theorems of the
+[written proof](PROOF.md), sections 1 to 5. No `sorry`, `native_decide` or added axioms are
+used; the headline theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
 
-The theorem statements of the written result, including its answers to Problem 2, are proved in Lean. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
+## Definitions
 
-## Attribution
-
-L. Caccetta, P. Erdős and K. Vijayan posed the question (1989, Problem 2). Parts of the result follow from earlier work. They proved the bound for two vertices (1989, Theorem 2) and the bound for the smallest degree (1988, Theorem 3 and Remark 1). For $`\rho\ge5/8`$ all three bounds hold together by Faudree's greedy choice and the partition of Bollobás and Nikiforov. The joins showing sharpness adapt constructions of Caccetta, Erdős and Vijayan. See [the review](REVIEW.md) for the references. The Lean proof follows the written argument and does not separate the earlier cases.
-
-## What the definitions model
-
-A graph of order $`n`$ is a `SimpleGraph (Fin n)`, its size is `G.edgeSet.ncard`, and degrees are taken in the whole graph. `HasTriangleDegrees G d₁ d₂ d₃` says that some triangle has degrees $`d_1\ge d_2\ge d_3`$. `Meets G a b c` says that one triangle has $`d_1\gt an`$, $`d_2\gt bn`$, $`d_3\gt cn`$. With $`\rho=2m/n^2`$, the functions `B`, `C` and the integers `L₁ n m`, `L₂ n m`, `L₃ n m` are $`B(\rho)`$, $`C(\rho)`$ and the three bounds of the written theorem. `meets_iff_labelled` shows that for $`a\ge b\ge c`$ the sorted form agrees with labeling the triangle.
-
-## Theorems
-
-**Exact bounds.** For $`n^2\lt 4m`$ and $`m\le\binom n2`$, `sharp_triangle_degrees` says that every graph of order $`n`$ and size $`m`$ has one triangle with $`d_i\ge L_i`$ for all three $`i`$, and that for each $`i`$ some graph of the same order and size has $`d_i\le L_i`$ on every triangle.
+Graphs are Mathlib's `SimpleGraph`.
 
 **Lean excerpt**
 
 ```lean
-theorem sharp_triangle_degrees (n m : ℕ) (hlo : n ^ 2 < 4 * m) (hhi : m ≤ Nat.choose n 2) :
-    let μ : ℝ := 2 * (m : ℝ) / (n : ℝ) ^ 2
-    let B : ℝ := 2 * Real.sqrt μ - 1
-    let C : ℝ :=
-      if μ ≤ 5 / 8 then (2 - Real.sqrt (4 - 6 * μ)) / 3 else Real.sqrt (2 * μ - 1)
-    let D₁ := ⌈(n : ℝ) * μ⌉₊
-    let D₂ := ⌈(n : ℝ) * B⌉₊
-    let D₃ := ⌈(n : ℝ) * C⌉₊
-    (∀ G : SimpleGraph (Fin n), G.edgeSet.ncard = m →
-      ∃ d₁ d₂ d₃ : ℕ, HasTriangleDegrees G d₁ d₂ d₃ ∧ D₁ ≤ d₁ ∧ D₂ ≤ d₂ ∧ D₃ ≤ d₃) ∧
-    (∃ G : SimpleGraph (Fin n), G.edgeSet.ncard = m ∧
-      ∀ d₁ d₂ d₃ : ℕ, HasTriangleDegrees G d₁ d₂ d₃ → d₁ ≤ D₁) ∧
-    (∃ G : SimpleGraph (Fin n), G.edgeSet.ncard = m ∧
-      ∀ d₁ d₂ d₃ : ℕ, HasTriangleDegrees G d₁ d₂ d₃ → d₂ ≤ D₂) ∧
-    (∃ G : SimpleGraph (Fin n), G.edgeSet.ncard = m ∧
-      ∀ d₁ d₂ d₃ : ℕ, HasTriangleDegrees G d₁ d₂ d₃ → d₃ ≤ D₃)
+def IsThresholdSubgraphOf {V : Type*} (H G : SimpleGraph V) : Prop :=
+  H ≤ G ∧
+  ∃ (w : V → ℕ) (t : ℕ), ∀ S : Finset V,
+    (∃ u ∈ S, ∃ v ∈ S, H.Adj u v) ↔ t < ∑ x ∈ S, w x
 ```
 
-Related statements:
+`edges`, `deg` and `codeg` count edges, neighbours and common neighbours.
+`degreeSquareSum G` is $`Q`$. `book G` is $`M=\max (d_u+b_{uv})`$ over ordered adjacent
+pairs, and zero without edges. `tau G` is the largest number of edges of a threshold
+subgraph; `exists_tau` shows that it is attained. `Fstrict n` is the minimum of `tau` over
+graphs on `Fin n` with $`4m\gt n^2`$, and `Fplus n` over those with $`4m\ge n^2+4`$.
+`eps n` is $`\varepsilon`$. Since natural division rounds down,
+$`\lceil(2n+2)/3\rceil`$ appears as `(2 * n + 4) / 3` and $`\lceil 2n/3\rceil+2`$ as
+`(2 * n + 2) / 3 + 2`. When no graph is admissible (`Fstrict n` for $`n\le2`$, `Fplus n`
+for $`n\le3`$) the Lean value is 0; no theorem uses these cases.
 
-- `meets_of_mantel_succ`: every graph of order $`n`$ with more than $`n^2/4`$ edges satisfies `Meets G a b c` whenever $`a\le1/2`$, $`b\le\sqrt2-1`$ and $`c\le1/3`$.
-- `feasible_iff` and `feasible_at_least_iff`: for the same $`n,m`$, every graph with exactly (or at least) $`m`$ edges satisfies `Meets G a b c` if and only if $`an\lt L_1`$, $`bn\lt L_2`$, $`cn\lt L_3`$.
-- `infeasible_below`: for $`m\le\lfloor n^2/4\rfloor`$ there is a triangle-free graph of order $`n`$ and size $`m`$.
-- `max_edges`: for $`k_1,k_2,k_3\lt n`$, the largest size of a graph of order $`n`$ with no triangle having all $`d_i\gt k_i`$ is $`\max\{\lfloor n^2/4\rfloor,E_1(k_1),E_2(k_2),E_3(k_3)\}`$. The ordering $`k_1\ge k_2\ge k_3`$ of the written statement is not needed. Here $`E_1,E_2,E_3`$ are as in section 4 of [the proof](PROOF.md).
-
-**Problem 2.** `feasible_triples_iff` takes $`m_0=\lfloor n^2/4\rfloor+1`$ edges and all orders $`n`$ (orders below 3 have no such graph).
+## Main theorem and constant (section 1)
 
 **Lean excerpt**
 
 ```lean
-theorem feasible_triples_iff (a b c : ℝ)
-    (_hc : 0 ≤ c) (_hcb : c ≤ b) (_hba : b ≤ a) :
-    (∀ (n : ℕ) (G : SimpleGraph (Fin n)), G.edgeSet.ncard = n ^ 2 / 4 + 1 →
-      ∃ d₁ d₂ d₃ : ℕ, HasTriangleDegrees G d₁ d₂ d₃ ∧
-        a * (n : ℝ) < (d₁ : ℝ) ∧ b * (n : ℝ) < (d₂ : ℝ) ∧ c * (n : ℝ) < (d₃ : ℝ)) ↔
-    a ≤ 1 / 2 ∧ b ≤ Real.sqrt 2 - 1 ∧ c ≤ 1 / 3
+theorem sharp_bounds (n : ℕ) (hn : 4 ≤ n) :
+    (2 * n + 4) / 3 ≤ Fstrict n ∧ Fstrict n ≤ Fplus n ∧ Fplus n ≤ (2 * n + 2) / 3 + 2
+
+theorem Fstrict_three : Fstrict 3 = 3
+
+theorem sharp_constant :
+    IsGreatest {c : ℚ | ∀ (n : ℕ) (G : SimpleGraph (Fin n)), n ^ 2 < 4 * edges G →
+      (1 + c) * n / 2 < tau G} (1 / 3) ∧
+    IsGreatest {c : ℚ | ∀ (n : ℕ) (G : SimpleGraph (Fin n)), n ^ 2 + 4 ≤ 4 * edges G →
+      (1 + c) * n / 2 < tau G} (1 / 3)
 ```
 
-`feasible_triples_iff'` is the same without the three ordering hypotheses, and `feasible_triples_eventually_iff` requires the guarantee only for all sufficiently large orders. For one fixed order $`n\ge3`$, `fixed_order_iff` gives the conditions $`an\lt\lfloor n/2\rfloor+1`$, $`bn\lt\lceil\sqrt{8m_0}\rceil-n`$, $`cn\lt\lfloor n/3\rfloor+1`$.
+* `constant_optimal`: for every rational $`c\gt 1/3`$ and all large $`n`$ some graph with
+  $`m\ge n^2/4+1`$ has $`\tau\lt (1+c)n/2`$.
+* `weak_cutoff_constant`: with $`m\ge n^2/4`$ and the weak conclusion
+  $`\tau\ge(1+c)n/2`$, as printed in Theorem 4.3 of the 1989 paper, the largest valid
+  rational $`c`$ is zero. `bipartite_example` gives, for every $`q`$, a graph on $`2q`$
+  vertices with $`4m=(2q)^2`$ and $`\tau=q`$.
+* `tau_mono` and `delete_to_count`: deleting edges cannot increase $`\tau`$, and every
+  smaller edge count is reached by a subgraph.
 
-**Strict edge threshold** $`2\lvert E\rvert\gt tn^2`$.
+## Finite inequality (sections 2 and 3)
 
-- For $`1/2\le t\lt 1`$, `strict_threshold_all` (every order) and `strict_threshold_eventually` (all large orders) give the conditions $`a\le t`$, $`b\le B(t)`$, $`c\le C(t)`$.
-- For $`0\le t\lt 1/2`$, `strict_threshold_low` gives, at every large order, a graph above the threshold that misses any given demands.
-- For $`t\ge1`$, `strict_threshold_empty` says that no graph is above the threshold.
+These hold on any finite vertex type.
 
-**Exact density** $`2m=tn^2`$.
+* `star_triangle`: for every edge $`uv`$ there is a threshold subgraph with
+  $`d_u+b_{uv}`$ edges. Hence `book_le_tau`, $`M\le\tau`$, and `two_edges_le`,
+  $`2m\le n\tau`$.
+* `edges_le_book` and `tau_eq_book`: if $`G`$ is $`K_4`$-free then $`\tau=M`$.
+* `degree_book`: if $`4m\gt n^2`$ then $`3Q+\varepsilon m\le m(3M+n)`$.
+* `sq_edges_le`: $`4m^2\le nQ`$. `book_lower`: $`2n+\varepsilon\lt 3M`$, and
+  `book_lower_three`: $`2n+3\le 3M`$ when $`3\mid n`$.
+* `finite_inequality`: the chain
+  $`\tau\ge M\ge Q/m-(n-\varepsilon)/3`$ and
+  $`Q/m-(n-\varepsilon)/3\ge 4m/n-(n-\varepsilon)/3`$.
 
-- `admissible_iff`: some order $`n\gt0`$ and size $`m\le\binom n2`$ realize $`t`$ exactly when $`t`$ is rational and $`0\le t\lt 1`$.
-- `exact_density_low`: for $`t\le1/2`$, every such $`n,m`$ has a triangle-free graph.
-- `exact_density_all` and `exact_density_eventually`: for rational $`1/2\lt t\lt 1`$, at every admissible order, or at all sufficiently large admissible orders, the conditions are $`a\le t`$, $`b\le B(t)`$, $`c\le C(t)`$, with equality only at an irrational endpoint (`Endpt`).
+## Examples and equality cases (sections 4 and 5)
 
-## Scope
+* `prism_example`: for general part sizes there is a $`K_4`$-free graph (the proof uses the
+  prism blow-up) with the stated edge count and $`M\le A+t`$, together with matching lower
+  bounds on $`M`$ when the top parts are nonempty. `prism_exact` states
+  $`\tau=M=A+\max(a_k-r_k)`$ in that case.
+* `even_example`, `odd_strict_example`, `odd_plus_example`: $`4m-n^2`$ equal to 4, 3, 7 and
+  $`\tau`$ at most $`\lceil(2n+5)/3\rceil`$, $`\lceil(2n+3)/3\rceil`$,
+  $`\lceil(2n+6)/3\rceil`$. `upper_example` combines them for all $`n\ge4`$.
+* `array_equality` (with `arrayGraph_colorable`, tripartiteness): for $`k\ge5`$ and $`t\ge1`$ the $`3\times k`$ array graph has the stated
+  degrees and codegrees, is $`K_4`$-free, has $`4m\gt n^2`$, and
+  $`\tau=M=(3k-4)t=Q/m-n/3=4m/n-n/3`$.
+* `cycle_complement_equality`: the complement of the 7-cycle has
+  $`\tau=M=6=4m/7-(7-1)/3=Q/m-(7-1)/3`$.
 
-The supplementary remarks are not formalized: the separate derivation of the bounds from Faudree's greedy choice for $`\rho\ge5/8`$, the graph on which a greedy choice fails, the example showing that one graph cannot always witness all three upper bounds, and the other numerical examples in [the review](REVIEW.md) and [the landing page](README.md). The degree-sum question (Problem 1 of the same paper) and longer cycles are separate questions.
+## Mission statements
+
+`sharp_threshold_bound` and `degree_book_bound` have the same statements as the goals in
+[the mission folder](../../integrations/prove2me/missions/erdos-threshold-subgraphs-above-mantel),
+with the definitions restated in this namespace. A scratch file that copies the mission
+definitions proves both goals from these two theorems.
+
+## Not covered
+
+The attributions, the literature comparison and the illustrative numerical remarks of
+[REVIEW.md](REVIEW.md) (the values for $`K_5`$, the 24-vertex example, the $`6k`$-vertex
+prism parameters and the array surplus) and the formulas for the least admissible edge
+counts are not
+formalized. The exact values of the two minima for general $`n`$ are not determined, here
+or in the written proof.

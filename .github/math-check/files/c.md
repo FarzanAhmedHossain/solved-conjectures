@@ -1,55 +1,50 @@
-# Review of sharp degree bounds on one triangle
+# Review of the threshold subgraph bound
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-## Which problem is answered?
+## The statement in the 1989 paper
 
-L. Caccetta, P. Erdős and K. Vijayan, *On graphs with adjacent vertices of large degree*, Journal of Combinatorial Mathematics and Combinatorial Computing **5** (1989), 217–222, define the class of simple graphs with exactly $`n`$ vertices and $`m`$ edges on p. 217. Problem 2 on p. 222 asks to “Characterize the set of feasible triples.” All three signs in the printed display are strict. The triangle can be labeled after the graph is given, and the degrees are measured in the full graph. See <https://combinatorialpress.com/article/jcmcc/Volume%2005/vol-005-paper%2016.pdf#page=1> and <https://combinatorialpress.com/article/jcmcc/Volume%2005/vol-005-paper%2016.pdf#page=6>.
+P. Erdős, A. Gyárfás, E. T. Ordman and Y. Zalcstein, *The size of chordal, interval and threshold subgraphs*, Combinatorica **9** (3) (1989), 245–253, <https://doi.org/10.1007/BF02125893>. The page images in <https://users.renyi.hu/~p_erdos/1989-38.pdf> were checked for the inequalities and the definitions. The scan has SHA-256 `35ebe2d29eff1d401660a40905ab0ad9f97f9df055804ac9d4bed5cf4d01c8ac`.
 
-The question fixes the edge count $`\lfloor n^2/4\rfloor+1`$ without explicitly quantifying $`n`$. Its examples and optimality language suggest constants uniform in the order. Section 5 of the proof also answers the fixed-order reading and the suggested extension to $`m=\alpha n^2`$.
+* Page 245 defines the extremum at fixed order and edge count, notes the balanced bipartite example, takes $`m\ge n^2/4+1`$ for dense graphs and gives the threshold guarantee with a strict $`>(1+c)n/2`$. <https://users.renyi.hu/~p_erdos/1989-38.pdf#page=1>
+* Page 246 says that the constants generally remain to be determined. There is no numbered conjecture predicting $`1/3`$. Size means edge count. The threshold condition applies to all vertex subsets of the chosen subgraph. <https://users.renyi.hu/~p_erdos/1989-38.pdf#page=2>
+* Lemma 2.5 on p. 247 assumes a triangle and excludes $`K_4`$. The proof in §2 also handles a threshold subgraph without a triangle, which consists of a star and possible isolates if it has an edge. <https://users.renyi.hu/~p_erdos/1989-38.pdf#page=3>
+* Theorem 4.3 on p. 249 prints $`m\ge n^2/4`$ with conclusion $`\tau(G)\ge(1+c)n/2`$ and omits the proof. The assertion that some $`c>0`$ works fails for every even order at equality. Example 4.4 on pp. 249–250 gives the upper coefficient $`3/4`$, or $`c\le1/2`$. Its parameter $`1/3`$ specifies the sizes of the parts in that construction. <https://users.renyi.hu/~p_erdos/1989-38.pdf#page=5> and <https://users.renyi.hu/~p_erdos/1989-38.pdf#page=6>
 
-Problem 1 on p. 221 asks about a degree **sum** on a cycle. The triangle sum is also the subject of G. Fan, *Degree sum for a triangle in a graph*, <https://doi.org/10.1002/jgt.3190120216>, and Erdős problem 1033, <https://www.erdosproblems.com/1033>. For the separate sum result and its credits see <https://github.com/1337isnot1337/solved-conjectures/blob/8a44b201982ed325968154ea3db7195a452cb831/results/erdos-1033-triangle-degree-sums/README.md>. We make no inference about the optimal sum or the suggested degree tuples on longer cycles.
+N. V. R. Mahadev and U. N. Peled, *Threshold Graphs and Related Topics* (1995), §18.2, identify the dense assumption with the extra edge and describe the threshold answer as partial. Their Theorem 18.2.7 explains the positive constant by deleting low-degree vertices and combining a star with the triangles on an edge. In that proof the two constraints are $`c\le d\lt e^2/(1-e)`$ and $`c\le(1-4e)/3`$, with $`0\lt e\lt1/4`$. Taking $`e`$ small to improve the second bound forces the first toward zero. See <https://doi.org/10.1016/S0167-5060(06)80020-8>, the chapter preview <https://www.sciencedirect.com/science/chapter/bookseries/pii/S0167506006800208> and the excerpt containing the theorem <https://www.sciencedirect.com/topics/mathematics/induced-subgraph>.
 
-## Earlier results and constructions
+For $`n=2q+1`$, the strict Mantel cutoff starts at $`q(q+1)+1`$ edges and the introduction’s cutoff at $`q(q+1)+2`$. Both give the sharp leading coefficient $`2/3`$. The result concerns this coefficient. It leaves the exact minimum for general $`n,m`$ and the interval and triangle-star constants undetermined.
 
-* In the 1989 paper Theorem 1 concerns an adjacent pair. Theorem 2 places a pair of the required degrees on a triangle above $`n^2/4`$ edges. Its proof and independent-set join appear on pp. 220–221, <https://combinatorialpress.com/article/jcmcc/Volume%2005/vol-005-paper%2016.pdf#page=4> and <https://combinatorialpress.com/article/jcmcc/Volume%2005/vol-005-paper%2016.pdf#page=5>.
-* The same authors' *Graphs with unavoidable subgraphs with large degrees*, Journal of Graph Theory **12** (1988), 17–27, <https://doi.org/10.1002/jgt.3190120104>, gives both joins for the smallest degree on pp. 19–20. Their Theorem 3 with $`k=2`$ and $`\alpha=\rho/2`$ gives $`C(\rho)`$. The change at $`\alpha=5/16`$ becomes $`\rho=5/8`$. The 1989 question cites their Theorem 4 on cycles. The explicit strict triangle bound appears in Remark 1 immediately after Theorem 3. See <https://users.renyi.hu/~p_erdos/1988-09.pdf#page=3>, <https://users.renyi.hu/~p_erdos/1988-09.pdf#page=5> and <https://users.renyi.hu/~p_erdos/1988-09.pdf#page=7>.
-* P. Erdős and R. Laskar already used a maximum-degree vertex, a high-degree neighbor and deletion of a low-degree third vertex in *A note on the size of a chordal subgraph*, pp. 84–85, <https://www.renyi.hu/~p_erdos/1985-03.pdf#page=4> and <https://www.renyi.hu/~p_erdos/1985-03.pdf#page=5>. Here all vertices below the third cutoff are removed at once. Among vertices meeting the first cutoff in the original graph, the proof maximizes the degree **after** removal.
+## Why a bound on the largest book does not suffice
 
-## What the greedy argument gives
+A book consists of triangles sharing an edge. Write $`B=\max b_{uv}`$ for the largest booksize, $`T`$ for the number of triangles and $`Q=\sum d_u^2`$. The 1989 paper already invokes Edwards’s book theorem on p. 248, <https://users.renyi.hu/~p_erdos/1989-38.pdf#page=4>. For $`m>n^2/4`$ the bound $`B>n/6`$ is due independently to C. S. Edwards and to N. Khadžiivanov and V. Nikiforov. See the historical account in Y. Li, L. Liu and B. Ning, *The spectral Erdős book theorem*, <https://arxiv.org/pdf/2609.20225#page=2>.
 
-B. Bollobás and V. Nikiforov, *The sum of degrees in cliques*, Electronic Journal of Combinatorics **12** (2005), N21, attribute the greedy rule to R. J. Faudree, <https://doi.org/10.1002/jgt.3190160406>. The following deduction uses the partition and intersection estimates in their proof, equations (8)–(9), <https://emis.de/ft/7036#page=3> and <https://emis.de/ft/7036#page=4>. A related application in L. Gishboliner and B. Sudakov, *Maximal chordal subgraphs*, Lemma 2.2, credits Edwards and Faudree, <https://arxiv.org/pdf/2205.08474#page=4>.
-
-Choose a vertex of maximum degree and then its neighbor of largest degree. Divide their degrees by $`n`$ and call them $`p\ge q`$. With $`\rho=2m/n^2>1/2`$, summing outside and inside the first neighborhood gives
-
-```math
-p\ge\rho,\qquad \rho\le p(1-p)+pq\le(1+q)^2/4.
-```
-
-If $`p+q\le1`$ this would give $`\rho\le2p(1-p)\le1/2`$. Thus their common neighborhood has positive proportion $`u\ge p+q-1`$. Choose a vertex of largest normalized degree $`r`$ there. Since $`r\le q`$, splitting off this common neighborhood gives
+B. Bollobás and V. Nikiforov, *Books in graphs*, p. 4, attribute $`B\ge2m/n-n/3`$ to Edwards in Corollary 2. Their equation (8) gives more information, <https://arxiv.org/pdf/math/0405080#page=4>.
 
 ```math
-\begin{aligned}
-\rho&\le p(1-p)+q(p-u)+ru
-\\ &\le p(1-p)+q(1-q)+(p+q-1)r
-\\ &=\frac{1+r^2}{2}
--\left(p-\frac{1+r}{2}\right)^2
--\left(q-\frac{1+r}{2}\right)^2 .
-\end{aligned}
+(6B-n)T\ge B(Q-mn).
 ```
 
-Consequently $`q\ge B(\rho)`$ and $`r\ge\sqrt{2\rho-1}`$. This supplies all three bounds for $`\rho\ge5/8`$ directly from the published method.
+Here $`Q>mn`$ and some edge has degree sum greater than $`n`$, hence a common neighbour. Thus $`6B>n`$ and $`3T\le mB`$ yields $`B\ge Q/(2m)-n/3`$. The mean degree at a uniformly chosen edge endpoint is $`Q/(2m)`$. Adding the bounds gives an estimate for $`\Delta(G)+B`$. The proof needs a lower bound for $`\max_{(u,v)}(d_u+b_{uv})`$.
 
-**Why the third choice can fail.** Split a six-vertex clique into triples $`A,B`$. Add seven independent vertices $`Z`$ and two adjacent vertices $`v,w`$. Join both to every vertex of $`Z`$, join $`v`$ to $`A`$ and $`w`$ to $`B`$. Join four vertices of $`Z`$ to all of $`A`$ and the other three to all of $`B`$. There are $`15+1+14+6+21=57=\lfloor15^2/4\rfloor+1`$ edges. Only $`v,w`$ have degree 11. The degrees on $`A,B,Z`$ are 10, 9 and 5. Greedy choice in either order starts with $`v,w`$. Their only common neighbors have degree $`5=n/3`$. Even a triangle of degree sum 27 can therefore miss the strict third cutoff.
+For example, take three independent sets of eight vertices. Join the first completely to both others and put a 3-regular bipartite graph between the latter two, using cyclic offsets 0, 1 and 2 modulo 8. There are $`128+24=152>24^2/4`$ edges. Only the first set has degree at least 12. Edges from it have just three common neighbours, below $`24/6`$. The other edges have eight common neighbours but both degrees are 11. No orientation meets both separate guarantees, though the sum in the proof is 19 in the best orientation.
 
-## Checks on the proof and rounding
+Li, Liu and Ning, Appendix A, use the same neighbourhood count on a triangle in the equivalent form $`\sum_{uv\in E(\triangle)}(n-d_u-d_v+2b_{uv})\ge n`$. They count contributions with multiplicity $`b_{uv}`$ and bound it by $`B`$, <https://arxiv.org/pdf/2609.20225#page=27> and <https://arxiv.org/pdf/2609.20225#page=28>. The weighted book estimate of Y. Li, H. Liu and S. Zhang, Lemma 2.6, controls common-neighbour weight, <https://arxiv.org/pdf/2508.14366#page=6>. In §3 of this proof the divisor $`b_{uv}`$ makes each edge in a triangle contribute exactly once after summation, and the bound on either adjacent codegree keeps the degree of the appropriate endpoint.
 
-The proof deletes degrees strictly below $`C`$, retaining equality. If the deleted set is empty the initial count already contradicts $`\rho>1/2`$. Otherwise its strict degree deficit survives the weighted count. Each crossing edge is charged once at its deleted endpoint and an additional fraction $`\lambda`$ at the surviving endpoint. No assumption on the sign of $`q-w`$ in Section 3 is needed. The selected vertex meets the largest demand even if another vertex of the final triangle has larger degree.
+## Checks on the proof
 
-At $`n=4,m=5`$, the graph $`K_4`$ minus an edge has the branch-point degrees $`(3,3,2)`$. At $`n=7,m=15`$, the density is below the transition but the last bound rounds up to $`4>n/2`$. The construction uses the rounded integer to choose its part sizes. At $`n=9,m=26`$ it joins a balanced complete bipartite graph on four vertices to two disjoint edges and an isolated vertex, giving $`4+20+2=26`$ edges. Demanding regularity on five vertices of degree one would fail.
+**Threshold labels.** Giving $`v`$ label $`R-p`$ leaves room for all $`p`$ private leaves together. A single common neighbour exceeds that allowance by one. The labels work also when $`p=0`$ or $`b=0`$. Conversely deleting a maximum-label vertex preserves the defining condition on the remaining sets. The $`K_4`$ exclusion enters only in proving the upper bound. For instance $`K_5`$ itself is threshold with ten edges, while $`M=7`$.
 
-**Separate extremal graphs can be necessary.** At $`n=5,m=7`$ the bounds are $`(3,3,2)`$. A vertex of degree four would lie in a triangle since its neighbors span three edges. If every triangle has largest degree at most three, the degree sum 14 therefore forces degrees $`3,3,3,3,2`$. Removing the degree-two vertex leaves five edges on four vertices and hence a triangle whose original degrees are all three. No graph realizes all three upper restrictions on every triangle.
+**Signs and divisors.** Inclusion-exclusion gives $`d_w\le n+b+2M-2(L+s)`$ even when all three neighbourhoods intersect. The comparison in §3 reduces after clearing denominators to $`h(2b-s)\ge0`$. The smallest possible positive $`s`$ in the nonintegral case is $`2/3`$, exactly where $`2s-1=s/2`$. Edges in no triangle have disjoint neighbourhoods and contribute a nonpositive term without division. The sum uses unordered edges even though $`M`$ uses both orientations.
 
-## Limits of the review
+**Rounding.** The three prism choices have $`(D,\sum e_i^2)=(4,6),(3,3),(5,9)`$. They yield surpluses of $`1,3/4,7/4`$ over $`n^2/4`$. At the smallest orders $`4,3,5`$ respectively, the whole bottom row can be empty. The upper row consists of three nonempty parts in every case. It supplies both orientations for every unused part, and the degree comparison covers the vertical edges even if only one bottom part is occupied. For the regular array in §5, the surplus is $`3k(k-4)t^2/4`$, positive from $`k=5`$ onward. Equality in (1) is an assertion about the finite degree bound, separate from the all-order asymptotic.
 
-Independent internal reviews checked the original proof, the exact integer constructions and the assembled manuscript. The final review matched both orders of quantification to the source, checked the endpoints of both density ranges and verified the maximum-degree condition in each construction. The proof uses no enumeration. The theorem statements were later [verified in Lean](FORMALIZATION.md); the supplementary remarks in this review are not formalized. Searches by title, author, problem wording and citations of the 1988 paper located the separate bounds and related work described above. Coverage was incomplete. Some later cycle papers were checked only through abstracts or reviews, and citation indexes for the 1989 paper were sparse. We found no earlier characterization in the material checked and draw no conclusion about priority.
+## Earlier examples and limits of the search
+
+Bollobás and Nikiforov give both families on p. 5, <https://arxiv.org/pdf/math/0405080#page=5>. Example 5 cites Edwards’s unpublished 1977 manuscript and Khadžiivanov and Nikiforov (1979), references [3] and [10], <https://arxiv.org/pdf/math/0405080#page=12> and <https://arxiv.org/pdf/math/0405080#page=13>. For the two constant rows of sizes $`k+1,k-1`$ the prism has $`6k`$ vertices, $`9k^2+3`$ edges, maximum degree $`3k+1`$ and booksize $`k+1`$. The leading upper bound along these orders already follows by applying the 1989 root-edge description. Li, Liu and Ning give the two arbitrary constant rows in Example 3.9, <https://arxiv.org/pdf/2609.20225#page=16>.
+
+Example 4 credits the array to P. Erdős, R. J. Faudree and C. C. Rousseau, *Extremal problems and generalized degrees* (1994), <https://doi.org/10.1016/0012-365X(92)00473-5>. See also Example 3.7 of Li, Liu and Ning, <https://arxiv.org/pdf/2609.20225#page=14>. Both families are prior constructions. The attribution here follows the cited accounts.
+
+The 26 December 2026 search covered the source title and DOI, author names, threshold subgraphs, threshold dimension, chordal subgraphs, books, codegrees and degree sums. The query <https://api.semanticscholar.org/graph/v1/paper/DOI:10.1007/BF02125893/citations?fields=title,externalIds,publicationDate,abstract&limit=1000> returned eight citing titles with six abstracts. Among the related papers, L. Gishboliner and B. Sudakov study chordal subgraphs, <https://arxiv.org/pdf/2205.08474#page=1>. A chordal subgraph need not be threshold, as the four-vertex path shows. The earlier covering and partition problem at <https://doi.org/10.1137/0608012> asks how many pieces are needed to cover a graph.
+
+Checks also covered both repository branches and issue history, indexed GitHub material, arXiv, DataCite, selected formal libraries and public problem registries. They located no earlier determination of this threshold constant. The OpenAlex citation query was rate-limited, some file listings were truncated and some texts were available only in excerpts. These checks cannot establish priority. OpenAI Codex checked the written argument internally. A later [Lean formalization](FORMALIZATION.md) checks the proof. There has been no external refereeing.
