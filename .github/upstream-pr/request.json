@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-shallit-residue-length",
-      "title": "Formalize Shallit’s residue-length lemma for automata in Lean",
-      "body_file": ".github/upstream-pr/lean-shallit-residue-length.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-1011-mycielskian",
+      "title": "Formalize the one-vertex interval for Erdős 1011 in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-1011-mycielskian.md"
     }
   ]
 }
