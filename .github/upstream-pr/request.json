@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-alladi-erdos-hoggatt-additive-partitions",
-      "title": "Formalize the unique additive partition criterion in Lean",
-      "body_file": ".github/upstream-pr/lean-alladi-erdos-hoggatt-additive-partitions.md"
+      "head": "FarzanAhmedHossain:claude/lean-burr-erdos-perturbed-sequences",
+      "title": "Formalize the Burr-Erdős perturbation theorems in Lean",
+      "body_file": ".github/upstream-pr/lean-burr-erdos-perturbed-sequences.md"
     }
   ]
 }
