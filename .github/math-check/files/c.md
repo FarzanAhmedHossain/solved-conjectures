@@ -1,42 +1,45 @@
-# Review and sources for cyclic triangles on both sides of a vertex
+# Review and sources for zero forcing in powers of grids
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3248)
+Gemini, Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3202)
 
 ## Exact target
 
-[Open problems for the 2024 Barbados Graph Theory Workshop, Problem 24](https://people.maths.ox.ac.uk/nguyent/2024bbd.pdf#page=6), in the section by Tung Nguyen, Alex Scott and Paul Seymour. The list is maintained by Tung Nguyen and dated 22 March 2024. It records no progress on this problem.
+[Aida Abiad, Mary Flagg, Sina Ghasemi Nezhad and Sjanne Zeijlemaker, *The Zero Forcing Number of Graph Powers*, Conjecture 12](https://arxiv.org/pdf/2610.03892v1#page=7), submitted on 2 October 2026. For $`b\ge1`$, $`k\ge1`$ and $`\ell\ge k+1`$ it states $`Z\big((P_b\mathbin{\square}P_\ell)^k\big)=bk`$. Proposition 11 of the paper proves the upper bound. The authors confirmed equality by computer for $`b\le3`$, $`k\le3`$ and $`\ell\le10`$. For $`k=1`$ they quote the classical value $`\min(b,\ell)`$, so the formula is meant for $`b\le\ell`$.
 
-The source states the answers for chromatic number at most three and at least five and leaves four open. The [theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tournament-triangles-both-sides/PROOF.md) answers that case positively for every finite tournament. It does not address Problems 25 and 26 in the same section.
+The [theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/grid-power-zero-forcing/PROOF.md) proves the equality for all $`b\le\ell`$ and $`k\le\ell-1`$ and shows that it fails for all other admissible values. The value of the maximum nullity is not part of the conjecture.
+
+## Who did what
+
+Gemini found the proof, with the ellipse polynomial and the variation over matrices with fixed eigenvalues. Claude read that version in full and found no gap. Claude then rewrote it, replaced the asymptotic analysis of the Gram–Schmidt process by the implicit function theorem (Lemma 5), and wrote the exact checks.
 
 ## Proof review
 
-Claude wrote the proof. An OpenAI Codex session that did not develop it read the complete argument at [research commit d12aa990](https://github.com/1337isnot1337/solved-conjectures/blob/d12aa990460cae25d7b88c90bbf0994630cedb92/research/tournament-triangles-both-sides/PROOF.md), Git blob `297f3111497abb62709623fce91119e062a54a96`, and found no gap. It checked these points.
+An OpenAI Codex session that took no part in the work read the whole [proof page](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/grid-power-zero-forcing/PROOF.md) (SHA-256 `a07791423cc7f4b27feb2b883ca472873095c104f4b1deb6cfd9ee26406bc43c`) and passed it without changes. It checked these points.
 
-- The wording of the source problem and its two stated thresholds.
-- Lemma 3, including the reversed form with the two sides exchanged.
-- Statement (2), including the case where the half $`G`$ has one vertex.
-- The walk along $`G'`$, why it reaches $`x`$ before $`a`$, and the final contradiction.
-- The order inside the class $`K_3`$ and the logic of the exhaustive check of the eight-vertex example.
+- The odd residues modulo $`4\ell`$ give exactly $`k`$ distinct zeros in each row.
+- The Gaussian binomial coefficients only involve exponents from 1 to $`k\lt\ell`$.
+- The divided difference has exact degree $`k-p`$, including the case $`q=0`$.
+- Every Jacobi matrix with the given spectrum occurs in the family, for every order of the eigenvalues in the limit.
+- The perturbation with fixed spectrum has the stated leading term.
+- One witness for each edge is enough, because the parameter domain is connected and the entries are analytic.
+- The argument covers $`b=1`$, $`k=1`$ and $`k=\ell-1`$.
 
-The published proof differs from that version only in the address of one link. This is an internal mathematical review by an AI system. The proof has not been refereed. It was later [formalized in Lean](FORMALIZATION.md).
+These are internal mathematical reviews by AI systems. The proof has not been refereed. It was later [formalized in Lean](FORMALIZATION.md).
 
-## Computation
+## Computer checks
 
-The proof does not depend on these runs.
+The proof uses no computation. [check_exact.py](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/grid-power-zero-forcing/check_exact.py) tests the statement in small cases with exact arithmetic.
 
-- The [checker](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tournament-triangles-both-sides/check.py) verified the eight-vertex example. In a 20 second run it also built the three parts for 31,651 random tournaments with the required property and found each part transitive. In 2,693 of them no free pair exists, which is the harder case of the proof.
-- A separate sampler based on a SAT solver passed on about 165,000 tournaments with 8 to 14 vertices.
-- A SAT search found no tournament on at most seven vertices with chromatic number three and no vertex of the required kind. No certificate was kept, so the proof does not claim that eight is the smallest order.
+- For all 112 triples with $`b\le\ell\le7`$ and $`k\lt\ell`$, it builds the matrix of the proof over a finite field. The entries vanish exactly at the pairs of distance more than $`k`$, and the nullity is $`bk`$.
+- It excludes every smaller forcing set for $`(b,\ell,k)=(4,4,1)`$, $`(4,4,2)`$, $`(4,4,3)`$, $`(4,5,1)`$, $`(4,5,2)`$ and $`(5,3,2)`$. The grids with four rows lie outside the range computed in the source.
 
 ## Earlier work
 
-- [Nguyen, Scott and Seymour, *Some results and problems on tournament structure*](https://arxiv.org/abs/2306.02364) proves statement 2.12, the general theorem for both neighborhoods without an explicit bound. It uses a theorem of Harutyunyan, Le, Thomassé and Wu on [out-neighborhoods](https://arxiv.org/abs/1702.01607).
-- A 2026 preprint shows that chromatic number $`10k^2`$ [forces](https://arxiv.org/abs/2610.29043) a vertex whose out-neighborhood has chromatic number more than $`k`$.
-- Tournaments without a copy of $`\Delta(1,2,2)`$ are [also 3-colorable](https://arxiv.org/abs/2511.03234). This is a different class. The tournament $`\Delta(1,2,2)`$ has five vertices, so it satisfies the hypothesis here.
-- The circular order in Lemma 2 is a standard fact about locally transitive tournaments.
+- The [Omega Institute](https://github.com/the-omega-institute/trureturing/blob/8ad6bb3e94bb5eb7db407d39bcaff411e14bf398/Problems/abiad-flagg-ghasemi-nezhad-zeijlemaker-2026-grid-power-zero-forcing.md) refuted the literal statement at $`(b,\ell,k)=(3,2,1)`$ in Lean in October 2026 and wrote that this does not settle a corrected conjecture for $`b\le\ell`$. A [Lean4Human entry](https://github.com/lean4human/L4H-20261209-003359-DA54-AbiadFlaggGhasemiNezhadZeijlemakerGridPowerZeroForcing) from 9 December 2026 reuses that refutation.
+- Both parameters were known for $`b=1`$ and $`\ell\ge k+2`$ ([Proposition 7 of the source](https://arxiv.org/pdf/2610.03892v1#page=6)) and for $`k=1`$ ([AIM Minimum Rank – Special Graphs Work Group, 2008](https://doi.org/10.1016/j.laa.2007.10.009)). The inequality $`M\le Z`$ is from the same 2008 paper.
 
 ## Search for earlier resolutions
 
-No earlier answer was found. The search covered the related 2026 preprints on [complete pairs](https://arxiv.org/abs/2612.23355) and [cyclic triangles](https://arxiv.org/abs/2610.37920), arXiv listings through 27 December 2026, DataCite (which includes Zenodo and figshare), general web search, GitHub code, repositories and issues, the Omega tracker, Principia, open-math-agents, formal-conjectures, the campaign's local indexes of other proof collections, and both branches and the issues of this repository.
+The author and the reviewer searched separately on 27 December 2026. Neither found an earlier proof for $`b\le\ell`$. Together they covered arXiv, all 2026 records on DataCite with zero forcing in the title, Hexagon, Palomar, the Omega tracker, Lean4Human, Formal Conjectures, open-math-agents, OpenAI’s manuscript index, the Justin Sun Prize pull requests, MathDB, Formalpedia, GitHub, web searches, and both branches, issues and pull requests of this repository. arXiv lists only version 1 of the source.
 
-**Limits.** OpenAlex refused requests because of a rate limit, so papers citing the source were not listed there. A bounded search cannot prove that no other solution exists.
+**Limits.** Semantic Scholar and OpenAlex did not return their lists of citing works. A bounded search cannot prove that no other solution exists.

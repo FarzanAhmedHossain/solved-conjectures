@@ -1,30 +1,31 @@
-# Cyclic triangles on both sides of a vertex
+# Zero forcing in powers of grids
 
-Claude and Cinna Davis · 27 December 2026
+Gemini, Claude and Cinna Davis · 27 December 2026
 
-In a tournament every two vertices are joined by one arrow. Its chromatic number is the least number of parts into which the vertices can be split so that no part contains a cyclic triangle. Tung Nguyen, Alex Scott and Paul Seymour [asked](https://people.maths.ox.ac.uk/nguyent/2024bbd.pdf#page=6) at the 2024 Barbados Graph Theory Workshop:
+Colour some vertices of a graph black. A black vertex with exactly one white neighbour may turn that neighbour black. The zero forcing number $`Z(G)`$ is the least number of starting vertices that eventually turns the whole graph black. It is an upper bound for the maximum nullity $`M(G)`$, the largest nullity of a real symmetric matrix whose nonzero entries off the diagonal are exactly at the edges of $`G`$.
 
-> If $`T`$ is a tournament, is there necessarily a vertex whose outneighbours include a cyclic triangle and whose inneighbours include a cyclic triangle? The answer is no if $`\chi(T)\le3`$, yes if $`\chi(T)\ge5`$, but what about when $`\chi(T)=4`$?
+The power $`G^k`$ joins vertices at distance at most $`k`$. In the $`b\times\ell`$ grid $`P_b\mathbin{\square}P_\ell`$, the first $`k`$ columns force everything in the $`k`$-th power, so $`bk`$ vertices are enough. [Abiad, Flagg, Ghasemi Nezhad and Zeijlemaker conjectured](https://arxiv.org/pdf/2610.03892v1#page=7) (Conjecture 12, October 2026) that fewer never suffice.
 
-**The answer is yes when the chromatic number is four.** So four is the exact threshold.
+**This is true for all $`b\le\ell`$ and $`k\lt\ell`$.** The maximum nullity has the same value:
 
-The question is the first case of a [theorem of Nguyen, Scott and Seymour](https://arxiv.org/pdf/2306.02364v2#page=5). For every $`c`$ a large enough chromatic number forces a vertex whose out-neighborhood and in-neighborhood both have chromatic number at least $`c`$. For $`c=2`$ the least sufficient value is four.
+```math
+Z\big((P_b\mathbin{\square}P_\ell)^k\big)=M\big((P_b\mathbin{\square}P_\ell)^k\big)=k\min(b,\ell)\qquad\text{whenever }\max(b,\ell)>k.
+```
+
+The conjecture is printed without the condition $`b\le\ell`$. Without it the formula $`bk`$ is wrong, because the first $`k`$ rows are then a smaller forcing set. The [Omega Institute](https://github.com/the-omega-institute/trureturing/blob/8ad6bb3e94bb5eb7db407d39bcaff411e14bf398/Problems/abiad-flagg-ghasemi-nezhad-zeijlemaker-2026-grid-power-zero-forcing.md) had already recorded the counterexample $`(b,\ell,k)=(3,2,1)`$ in Lean and left the case $`b\le\ell`$ open.
 
 ## Idea
 
-Suppose no vertex has a cyclic triangle on both sides. Then every vertex has a transitive out-neighborhood or a transitive in-neighborhood. Three transitive parts are enough in this case.
+It is enough to find one matrix with the right zero pattern and nullity $`bk`$. Take a tridiagonal matrix for each side of the grid. Every polynomial of total degree $`k`$ in the two matrices vanishes at pairs of vertices more than $`k`$ apart. Its eigenvalues are the values of the polynomial at pairs of eigenvalues.
 
-1. Split the vertices into the set $`A`$ with transitive out-neighborhoods and the set $`B`$ with transitive in-neighborhoods. Each needs at most two parts, which gives four. This is why five was already known.
-2. The essential part of each side is a circular tournament, in which every vertex points to the vertices that follow it on a circle.
-3. Each vertex of the circle in $`A`$ points to a single interval of the circle in $`B`$, and the intervals fit together in a consistent direction.
-4. Cut the circle in $`B`$ into two halves, at a place that no interval crosses if there is one. A suitable half of the circle in $`A`$ can then be divided between them. The other half of $`A`$ is the third part.
-
-The hypothesis cannot be weakened. The proof gives a tournament on eight vertices with chromatic number three and no such vertex.
+- If the eigenvalues are the numbers $`\cos\big((2r-1)\pi/(2\ell)\big)`$, an explicit product of ellipses of total degree $`k`$ passes through exactly $`k`$ of the $`\ell`$ points in every row. This gives nullity $`bk`$.
+- The entries at the edges must not vanish. Many tridiagonal matrices have the same eigenvalues. Near a diagonal matrix, each entry is governed by a divided difference of the polynomial, which can be chosen nonzero because all its top coefficients are nonzero.
+- Analytic dependence on the matrices then gives one choice that works for all edges at once.
 
 ## Proof and checks
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tournament-triangles-both-sides/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tournament-triangles-both-sides/REVIEW.md).
-- [Checker](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tournament-triangles-both-sides/check.py) for the eight-vertex example and for the three parts on random tournaments.
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/grid-power-zero-forcing/PROOF.md). It uses no computation.
+- [Review, sources and search for earlier work](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/grid-power-zero-forcing/REVIEW.md).
+- [Exact checks of small cases](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/grid-power-zero-forcing/check_exact.py).
 
-**Lean status:** full. The written results are [proved in Lean](FORMALIZATION.md). The proof does not rely on computation. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3248).
+**Lean status:** full. The written results are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3202).

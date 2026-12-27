@@ -1,61 +1,51 @@
-# Lean formalization: cyclic triangles on both sides of a vertex
+# Lean formalization of zero forcing in powers of grids
 
-Source: [`TournamentTrianglesBothSides.lean`](../../lean/Conjectures/TournamentTrianglesBothSides.lean), namespace `TournamentTrianglesBothSides`. It formalizes [the written proof](PROOF.md): the theorem, Lemmas 1 to 3, property (R), (P1), (P2), the three classes (inside the proof of `three_classes`) and the eight-vertex example. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
+The [Lean source](../../lean/Conjectures/GridPowerZeroForcing.lean) formalizes the theorem, Lemmas 1 to 5, both upper bounds and the three remarks of the [written proof](PROOF.md). All names below are in the namespace `GridPowerZeroForcing`.
 
-## Main statements
+## Definitions
+
+- `grid b ℓ` is Mathlib's box product of the path graphs on `Fin b` and `Fin ℓ`.
+- `graphPower G k` joins distinct vertices whose extended graph distance in $`G`$ is at most $`k`$. The lemma `grid_power_adj` shows that in the grid this means $`\lvert i-i'\rvert+\lvert j-j'\rvert\le k`$.
+- `Forced G S` is the set of vertices that eventually turn black from $`S`$: the vertices of $`S`$, and each vertex $`v`$ adjacent to a black vertex all of whose other neighbours are black. `zeroForcingNumber G` is the least size of a finite set that forces every vertex.
+- `patternMatrices G` is $`\mathcal S(G)`$: real symmetric matrices whose off-diagonal entries are nonzero exactly on edges. `nullity` is the dimension of the kernel, `maxNullity` is $`M(G)`$ and `minRank` is $`\mathrm{mr}(G)`$.
+
+## Main theorems
+
+For natural numbers $`b,\ell,k\ge1`$ with $`k+1\le\max(b,\ell)`$, the theorems `zeroForcingNumber_grid_power` and `maxNullity_grid_power` give
+
+```math
+Z\big((P_b\mathbin{\square}P_\ell)^k\big)=M\big((P_b\mathbin{\square}P_\ell)^k\big)=k\min(b,\ell).
+```
 
 **Lean excerpt**
 
 ```lean
-theorem three_colorable [Finite V] (ht : IsTournament r)
-    (h : ∀ v, TransitiveSet r {u | r v u} ∨ TransitiveSet r {u | r u v}) : Colorable r 3
-
-theorem exists_vertex_both_sides [Finite V] (ht : IsTournament r) (h : 4 ≤ chi r) :
-    ∃ v, HasCyclicTriangle r {u | r v u} ∧ HasCyclicTriangle r {u | r u v}
-
-theorem isLeast_four :
-    IsLeast {d : ℕ | ∀ (W : Type) [Finite W] (s : W → W → Prop), IsTournament s → d ≤ chi s →
-      ∃ v, HasCyclicTriangle s {u | s v u} ∧ HasCyclicTriangle s {u | s u v}} 4
+theorem zeroForcingNumber_grid_power (b ℓ k : ℕ) (_hb : 1 ≤ b) (_hℓ : 1 ≤ ℓ) (hk : 1 ≤ k)
+    (h : k + 1 ≤ max b ℓ) :
+    zeroForcingNumber (graphPower (grid b ℓ) k) = k * min b ℓ
 ```
 
-- `three_colorable`: if every vertex of a finite tournament has a transitive out-neighborhood or a transitive in-neighborhood, the vertices split into three transitive sets.
-- `exists_vertex_both_sides`: if $`\chi(T)\ge4`$, some vertex has a cyclic triangle among its out-neighbors and one among its in-neighbors. `exists_vertex_of_not_colorable` is the same statement with the hypothesis that there is no partition into three transitive sets.
-- `isLeast_four`: four is the least $`d`$ such that $`\chi(T)\ge d`$ forces such a vertex in every finite tournament. The tournaments range over vertex types in `Type`.
-
-## Definitions
-
-- `IsTournament r`: the relation `r u v` (the arc from `u` to `v`) is asymmetric, so it has no loops, and holds in at least one direction between any two distinct vertices.
-- `TransitiveSet r S`: `S` contains no cyclic triangle. `HasCyclicTriangle r S` is its negation (`not_hasCyclicTriangle_iff`).
-- `Colorable r k`: there is a map from the vertices to `Fin k` with every fiber transitive. `chi r` is the infimum of such `k`; `colorable_chi` shows that it is attained for a finite tournament.
-- `Strong r S`: any vertex of `S` reaches any other by a directed path inside `S`.
-- `Cyc pos a b c`: `b` is met strictly between `a` and `c` going forward in the cyclic order given by the positions `pos : V → ℕ`. `seg pos S u w` is the segment $`[u,w]`$.
-- `IsRound r S pos`: `pos` is injective on `S`; every vertex of `S` has an out-neighbor and an in-neighbor in `S`; and for every arc from `u` to `w` in `S`, each `z` in `S` strictly between them has arcs from `u` to `z` and from `z` to `w`. This says that the out-neighbors of a vertex immediately follow it and its in-neighbors immediately precede it.
-- `Succ r S d c`: `c` comes immediately after `d`, stated as: `c` is the first vertex of the out-neighborhood of `d` in `S`.
-
-## Correspondence with the written proof
-
-| Written | Lean |
-| --- | --- |
-| Lemma 1 | `lemma1` |
-| The bound $`\chi(D)\le2`$ and the two transitive sets after Lemma 1 | `colorable_two_of_out_transitive`, `lemma1_two_classes` |
-| Lemma 2 | `lemma2` (the order can be started at any chosen vertex) |
-| Property (R) | `round_R` |
-| (P1), (P2) | `P1`, `P2` |
-| Lemma 3, part 1 | `lemma3_out_convex`, `lemma3_out_segment` |
-| Lemma 3, part 2 | `lemma3_subset` |
-| Lemma 3, part 3 | `lemma3_in_convex`, `lemma3_in_segment` |
-| Section 2 | `three_colorable` |
-| Section 3 | `three_classes` |
-| Section 4 | `exampleArc`, `example_isTournament`, `example_one_side`, `example_not_two_colorable`, `example_chi`, `example_no_vertex`, `isLeast_four` |
-
-The lemmas assume the facts about the two sides that their proofs use, not the whole setting of Section 2. The formal proof of Section 3 follows the written one, with two changes of bookkeeping: consecutive vertices are described by `Succ`, and the walk along $`G'`$ is an induction on positions.
+- `printed_conjecture_iff`: for $`b,k\ge1`$ and $`\ell\ge k+1`$, the printed formula $`Z=bk`$ of Conjecture 12 holds exactly when $`b\le\ell`$.
+- `minRank_grid_power`: for $`b\le\ell`$ and $`1\le k\lt\ell`$, the minimum rank is $`b(\ell-k)`$.
+- `range_best_possible`: for $`k\ge1`$, $`\max(b,\ell)\le k`$ and $`b\ell\ge2`$, one has $`Z\lt k\min(b,\ell)`$.
+- `one_variable_obstruction`: let $`b,k\ge1`$, let $`A,B`$ be real symmetric matrices of sizes $`b,\ell`$, each with distinct eigenvalues, and let $`h\ne0`$ have degree at most $`k`$. If $`h(A\otimes I+I\otimes B)`$ has nullity at least $`bk`$, then $`k+b\le\ell+1`$.
 
 ## Further statements
 
-- `lemma3_out_segment_mem`, `lemma3_in_segment_mem`: the segments of Lemma 3 with their endpoints in the set.
-- `transitiveSet_iff_exists_order`: a set is transitive exactly when it has an order in which all arcs go forward.
-- `exists_vertex_two_le_chi`: some vertex has both neighbourhoods of chromatic number at least two.
+- `fpoly_totalDegree`: the total degree of the polynomial is exactly $`k`$ when $`k\lt\ell`$.
+- `dd_eq_coeff_interpolate`: `dd` agrees with the definition of the divided difference for every function.
+- `minRank_add_maxNullity`: $`\mathrm{mr}(G)+M(G)=\lvert V\rvert`$.
+- `zeroForcingNumber_grid_three_two_one`, `printed_conjecture_false`: the value $`2`$ at $`(b,\ell,k)=(3,2,1)`$, so the conjecture as printed is false.
 
-## Not covered
+## Steps of the proof
 
-The script `check.py` and the computer runs described in [the review](REVIEW.md) are not formalized; the proof does not depend on them. The example is checked in Lean by kernel `decide`. Results of other papers quoted on the landing page, such as the general theorem of Nguyen, Scott and Seymour, are not formalized.
+- Upper bounds: `firstColumns_isZeroForcing`, `zeroForcingNumber_grid_le`, and, for every finite graph, `maxNullity_le_zeroForcingNumber`.
+- The polynomial `fpoly k ℓ` and the identity for $`f(x,\cos\beta)`$: `fval_cos`, `fval_swap`, `fpoly_degree`.
+- Lemma 1: `lemma1` and `lemma1_count`. Lemma 2: `lemma2`. Lemma 3: `lemma3`, with divided differences `dd` defined by the explicit sum over the nodes.
+- Lemma 4: `lemma4`. The map `Tmat μ` is real-analytic on the positive orthant and its image there is exactly the set of Jacobi matrices with characteristic polynomial $`\prod_r(x-\mu_r)`$, for distinct $`\mu_r`$.
+- Lemma 5: `lemma5` and, for the vanishing of low powers, `pow_tridiagonal`.
+- The lower bound, a matrix in $`\mathcal S`$ of nullity $`bk`$ for $`b\le\ell`$ and $`k\lt\ell`$: `exists_matrix`.
+
+Two steps differ in detail from the written proof. Lemma 2 uses a functional equation for $`\prod_{m\lt k}(x-\omega^m)`$ in place of the $`q`$-binomial theorem. Lemma 5 applies the implicit function theorem to the values of the characteristic polynomial at the $`\mu_r`$, and obtains the leading terms from a recursion for matrix powers and divided differences.
+
+The finite-field and exhaustive checks of `check_exact.py` are not formalized. The proofs do not depend on them.
