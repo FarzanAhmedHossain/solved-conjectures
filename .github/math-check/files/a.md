@@ -1,62 +1,70 @@
-# Lean formalization
+# Lean formalization: strong valency and countable colorings
 
-Source: [ErdosFaudreeSubdividedStars.lean](../../lean/Conjectures/ErdosFaudreeSubdividedStars.lean), namespace `ErdosFaudreeSubdividedStars`. Written proof: [PROOF.md](PROOF.md).
+Source: [ErdosGalvinHajnalStrongValency.lean](../../lean/Conjectures/ErdosGalvinHajnalStrongValency.lean), namespace `ErdosGalvinHajnalStrongValency`.
 
-## What is proved
-
-| Range of $`d`$ | Exact value $`\hat r(tK_2,T_d)=(d+1)t`$, every $`t`$ |
-| --- | --- |
-| $`d\ge5`$ | proved in Lean with no published theorem assumed |
-| $`d=3,4`$ | proved in Lean assuming the domination theorem of Shan, Sohn, Yuan and Henning |
-
-The written proof applies that domination theorem for every $`d\ge3`$. The theorem is not in Mathlib and is not proved here. It enters as the explicit hypothesis `ShanDominationBound`: every graph on $`n`$ vertices of minimum degree at least two, with $`n_2`$ vertices of degree two, has a dominating set $`D`$ with $`8\lvert D\rvert\le 3n+n_2`$.
-
-For $`d\ge5`$ the argument needs less than that theorem. The module proves what it needs (`domOK_of_five_le`) by choosing vertices greedily and tracking a potential on the undominated vertices and on closed neighbourhoods. The same table of weights works for all $`d\ge5`$. PROOF.md uses the published theorem here; [REVIEW.md](REVIEW.md) gives an elementary probabilistic argument for $`d\ge5`$, and the module instead uses a deterministic greedy argument.
+The Lean module proves the ZFC theorems and implications of the written account. It does not prove any consistency or independence statement, so it does not settle Problem 1 in ZFC.
 
 ## Statements
+
+`StrongValencyAssertion V` is the assertion of Problem 1 on a vertex set `V`: every family of subsets of `V` of size $`\aleph_1`$ with countable strong valency has a coloring `V → ℕ` taking at least two values on every edge. It is used with `#V = ℵ_ 1`.
 
 **Lean excerpt**
 
 ```lean
-theorem size_ramsey_minimum_of_five_le (d t : ℕ) (hd : 5 ≤ d) :
-    (∃ (n : ℕ) (F : SimpleGraph (Fin n)),
-      ArrowsMatchingStar F d t ∧ Nat.card F.edgeSet = (d + 1) * t) ∧
-    ∀ (V : Type u) (F : SimpleGraph V), Finite V → ArrowsMatchingStar F d t →
-      (d + 1) * t ≤ Nat.card F.edgeSet
+def HasCountableStrongValency {V : Type u} (H : Set (Set V)) : Prop :=
+  ∀ x : V, ∀ S : Set (Set V), S ⊆ H →
+    (∀ E ∈ S, ∀ F ∈ S, E ≠ F → E ∩ F = {x}) → S.Countable
 
-theorem size_ramsey_minimum (hShan : ShanDominationBound) (d t : ℕ) (hd : 3 ≤ d) :
-    (∃ (n : ℕ) (F : SimpleGraph (Fin n)),
-      ArrowsMatchingStar F d t ∧ Nat.card F.edgeSet = (d + 1) * t) ∧
-    ∀ (V : Type u) (F : SimpleGraph V), Finite V → ArrowsMatchingStar F d t →
-      (d + 1) * t ≤ Nat.card F.edgeSet
+def StrongValencyAssertion (V : Type u) : Prop :=
+  ∀ H : Set (Set V), (∀ E ∈ H, #E = ℵ_ 1) → HasCountableStrongValency H →
+    ∃ c : V → ℕ, ProperColoring H c
+
+theorem strongValencyAssertion_of_transversal {V : Type u} {I : Type v} (hV : #V = ℵ_ 1)
+    (hI : #I = ℵ_ 2) (ht : TransversalHypothesis I V) : StrongValencyAssertion V
 ```
 
-`sizeRamsey_of_five_le` and `sizeRamsey_of_shan` state the same values as `sizeRamsey (subdividedStar (d - 1)) t = (d + 1) * t`.
+`hasCountableStrongValency_iff` shows that, when `#V = ℵ_ 1`, the definition agrees with the wording of the written theorem: there are no point $`x`$ and $`\aleph_1`$ distinct edges meeting pairwise exactly in $`\{x\}`$.
 
-## Definitions
+`TransversalHypothesis I V` says that there are functions `f i : V → ℕ` for `i : I` such that any two distinct ones agree on a countable set only.
 
-* `HasMatching G t`: an injection of $`t`$ labelled pairs into the vertices, each pair an edge.
-* `HasSubdividedStar G d`: distinct vertices forming a centre with $`d`$ neighbours, one of which has one further neighbour. Extra edges are allowed. `subdividedStar_isContained` identifies this, for $`d\ge1`$, with containment of the graph `subdividedStar (d - 1)`.
-* `ArrowsMatchingStar F d t`: for every subgraph $`R`$ of $`F`$ (the red edges), $`R`$ has $`t`$ disjoint edges or the other edges of $`F`$ contain $`T_d`$. `Arrows H t F` is the same for a general graph $`H`$.
-* `sizeRamsey H t`: the least number of edges of a graph on some `Fin n` that arrows. Every finite host is isomorphic to such a graph.
+| Written claim | Lean theorem |
+|---|---|
+| Transversal hypothesis implies the assertion | `strongValencyAssertion_of_transversal` |
+| The same when edges are only assumed to have two or more points | `exists_coloring_of_transversal` |
+| Statement of the posted formalization goal, on `(ℵ_ 1).out` and `(ℵ_ 2).out` | `countably_colorable_of_transversal` |
+| Pairwise countable agreement means no monochromatic two-row rectangle of uncountable width | `countable_agreement_iff` |
+| Galvin's argument: a Kurepa tree gives transversal rows | `transversal_of_hasKurepaTree` |
+| A Kurepa tree implies the assertion | `strongValencyAssertion_of_hasKurepaTree`, `omega1_of_hasKurepaTree` |
+| Máté's counterexample from a dense ideal | `mate_counterexample`, `not_strongValencyAssertion_of_denseIdeal` |
+| The nonstationary ideal is proper, countably complete and contains the countable sets | `isUniformSigmaIdeal_nonstationary` |
+| Density of the nonstationary ideal refutes the assertion | `not_strongValencyAssertion_of_nonstationary_dense`, `omega1_not_of_nonstationary_dense` |
+| Uncountable edges without an uncountable disjoint subfamily can be countably colored (Ulam matrix) | `exists_coloring_of_noUncountableDisjoint` |
+| Every link of a family satisfying the valency bound can be countably colored | `exists_link_coloring` |
+| The same for a countable union of such families | `exists_coloring_iUnion` |
+| Common colorings of tails for all links, along a club | `exists_club_link_tail_coloring` |
+| At most $`\aleph_1`$ uncountable edges can be 2-colored | `exists_two_coloring_of_mk_le` |
+| The tail-edge example | `tail_example` |
+| The trimming example | `trimming_example` |
+| The link formulation of the valency bound, as an equivalence | `hasCountableStrongValency_iff_noUncountableDisjoint_link` |
+| A countable union of such families has no uncountable disjoint subfamily | `noUncountableDisjoint_iUnion` |
+| A counterexample has more than $`\aleph_1`$ edges | `aleph_one_lt_mk_of_not_properColoring` |
+| In the tail example, every two edges share an uncountable set | `tail_example_inter_not_countable` |
 
-## The other statements of the written proof
+## What the definitions model
 
-| Lean name | Content | Assumption |
-| --- | --- | --- |
-| `deletion_of_five_le`, `deletion_of_shan` | Deletion proposition: a set $`S`$ with $`(d+1)\lvert S\rvert\le e(F)`$ such that each component of $`F-S`$ is $`K_{1,d}`$ or has maximum degree below $`d`$ | $`d\ge5`$; or $`d\ge3`$ and the domination theorem |
-| `dominating_prescribed` | Lemma of Section 2, with the prescribed endpoints and the nonleaves next to leaves | $`d\ge3`$ and `DomOK d`, which follows from $`d\ge5`$ or from the domination theorem |
-| `four_cycle_deletion`, `sizeRamsey_four_cycle` | At most $`e(F)/4`$ vertices meet every four-cycle, and $`\hat r(tK_2,C_4)=4t`$ | none |
-| `ratio_limit` | For a finite graph with an edge, the limit of $`\hat r(tK_2,H)/(t\,e(H))`$ exists, is at most every term with $`t\ge1`$, and equals one exactly when all those terms do | none |
-| `ratio_one_examples` | A connected bipartite graph of order $`n`$, maximum degree $`n-2`$ and ratio one, for $`n=4`$ and $`n\ge7`$ | none |
-| `ratio_one_examples_of_shan` | The same for every $`n\ge4`$ | domination theorem |
-| `universal_vertex_of_small` | A connected graph on two or three vertices has a universal vertex | none |
-| `five_cycle_arrows_path`, `path4_ratio_le` | $`C_5\to(2K_2,P_4)`$, and the limit ratio of $`P_4`$ is at most $`5/6`$ | none |
-| `sizeRamsey_path3` | $`\hat r(tK_2,P_3)=2t`$ | none |
-| `sizeRamsey_le_of_components`, `connected_of_ratio_one` | For a target without isolated vertices with $`k`$ components, $`\hat r(tK_2,H)\le(t+k-1)(e-k+1)`$; so ratio one forces connectivity | none |
+* An ordinal of type $`\omega_1`$ is modelled by a well-order whose proper initial segments are countable, on a set of size $`\aleph_1`$. `Omega1` is Mathlib's type of ordinals below `(ℵ_ 1).ord`; `exists_omegaOne_order` puts such an order on any set of size $`\aleph_1`$.
+* "Countable" includes finite and empty.
+* `IsUniformSigmaIdeal J` says that `J` is closed under subsets and countable unions, contains every countable set and does not contain the whole space.
+* `HasDenseFamily J` gives sets `D i`, indexed by the vertex set, none in `J`, such that every `C` outside `J` has some `D i \ C` in `J`. This is a dense subset of size at most $`\aleph_1`$ in the nonzero part of the quotient.
+* `nonstationaryIdeal V` consists of the sets that are not stationary in the sense of Mathlib's `IsStationary`.
+* `CountableLevelTree V` is a tree with levels in `V`, countable levels and exactly one predecessor of each node on every lower level. `HasKurepaTree V` asks for such a tree with at least $`\aleph_2`$ cofinal branches, a branch being an increasing choice of one node on every level.
+
+The hypotheses of the two directions (the transversal hypothesis, a Kurepa tree, a dense ideal) are assumptions of the theorems. The module proves none of them.
 
 ## Not covered
 
-* The cases $`d=3,4`$ of the theorem, and the orders $`n=5,6`$ of the corollary, without the domination theorem.
-* The exact value $`\hat r(tK_2,P_4)=\lceil5t/2\rceil`$, the invariance under adding isolated vertices to the target, the small illustrative examples of the review page and the literature comparisons.
-* The [mission goal](../../integrations/prove2me/missions/erdos-faudree-subdivided-stars/goal.lean) asks for every $`d\ge3`$ with no hypothesis, so it is proved only for $`d\ge5`$.
+* Solovay's theorem that $`V=L`$ gives a Kurepa tree, and hence the statement that $`V=L`$ implies the assertion. The formal version starts from a Kurepa tree or from the transversal rows.
+* Gödel's relative consistency of $`V=L`$.
+* Woodin's theorem on the consistency of an $`\omega_1`$-dense nonstationary ideal.
+* Both consistency implications and the independence of the assertion from ZFC.
+* Theorem 4.2 of the 1975 paper (countable edges), which the written account cites and does not reprove. `exists_coloring_of_transversal` covers edges with two or more points only under the transversal hypothesis.

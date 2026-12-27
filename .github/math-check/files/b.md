@@ -1,48 +1,27 @@
-# Matchings versus stars with one edge subdivided
+# Strong valency and countable colorings
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-Start with a star with $`d`$ edges and insert one vertex into one edge. Call the resulting tree $`T_d`$. How many edges must a graph have to force either $`t`$ disjoint red edges or a blue $`T_d`$ in every red–blue coloring?
+In Problem 1 (1975, p. 441), every edge is an uncountable subset of $\omega_1$. If no uncountable family of edges has all pairwise intersections equal to the same singleton, is there a countable coloring with no monochromatic edge? See <https://users.renyi.hu/~p_erdos/1975-24.pdf#page=17>.
 
-For every $`d\ge3`$ and $`t\ge1`$ the exact minimum is
+The transversal hypothesis gives an affirmative answer. Among $\aleph_2$ functions $\omega_1\to\omega$ with pairwise countable agreement sets, one can choose a single function and refine it to a proper countable coloring. Solovay's theorem and Galvin's argument supply such functions under $V=L$, so the affirmative answer is consistent relative to ZFC alone. Woodin's consistency theorem and Máté's conditional counterexample give the other direction. The question is independent of ZFC assuming the consistency of ZFC with infinitely many Woodin cardinals.
 
-```math
-\hat r(tK_2,T_d)=(d+1)t.
-```
+## Which implication is new here
 
-The host can be any finite simple undirected graph. A copy may have extra edges among its vertices. Taking $`t`$ disjoint copies of the tree attains the minimum. For example, two copies of the five-vertex tree $`T_3`$ suffice, and every host with at most seven edges admits a coloring that avoids both outcomes. Lortz and Mengersen tabulate this value of eight in [Table 1, p. 11](https://ajc.maths.uq.edu.au/pdf/18/ocr-ajc-v18-p3.pdf#page=9).
+The key step is to turn countably many exceptional rows at each vertex into one coloring of the entire hypergraph. We discard at most $\aleph_1$ of the $\aleph_2$ rows. For a remaining row, each vertex has a countable initial segment that meets the rest of any monochromatic edge through it. Dividing $\omega_1$ into countable intervals closed under these bounds gives a second coordinate that separates two points of each such edge.
 
-## Why fewer edges cannot work
+The original paper already credits Máté with the conditional counterexample. The consistency of a suitable dense ideal follows from Woodin's theorem. These results supply an upper bound on the consistency strength needed for a negative answer. Its exact strength remains unresolved here.
 
-In any host with $`m`$ edges we can meet every $`T_d`$ with at most $`\lfloor m/(d+1)\rfloor`$ vertices. Color all edges touching those vertices red. Each red matching uses a different selected vertex for each edge, and the remaining blue graph has no $`T_d`$.
+* [Proof of the global coloring and both consistency implications](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-galvin-hajnal-strong-valency/TRANSVERSALS.md)
+* [Sources, comparisons and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-galvin-hajnal-strong-valency/SOURCES.md)
+* [Earlier reduction to colorings of vertex links](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-galvin-hajnal-strong-valency/LOCAL-COLORINGS.md)
 
-The key is what can survive the deletions. A vertex may still have degree $`d`$ if all its neighbors have become leaves. This lets us count the edges needed to extend a star, even when the host has many potential centers. The proof uses the domination bound of Shan, Sohn, Yuan and Henning, Theorem 2, <https://doi.org/10.1007/s10114-009-7617-6>.
-
-Yuan Si proved the same formula for $`t=2,\ d\ge4`$ and for $`t\ge2,\ d\ge t(t+3)/2`$ in *Size Ramsey Numbers Involving Double Stars and Brooms* (2021), Theorems 2.2.4 and 2.2.6, <https://doi.org/10.57709/23973288>. The argument here works for arbitrarily large matchings at each fixed $`d\ge3`$. We could not verify the full range of Si's 2025 article <https://doi.org/10.1142/S1793557124501365> and make no priority claim.
-
-## Connected examples at every feasible order
-
-Erdős and Faudree asked for an infinite family of graphs without a universal vertex for which the ratio
-
-```math
-\hat r_\infty(G)=\lim_{t\to\infty}\frac{\hat r(tK_2,G)}{t\,e(G)}
-```
-
-equals one. Here $`e(G)`$ counts edges. See the question after Theorem 15 on p. 260 of *Size Ramsey numbers involving matchings*, <https://users.renyi.hu/~p_erdos/1984-20.pdf#page=14>.
-
-Yaping Mao answered this question with a single edge and isolated vertices. Mao also constructed connected bipartite graphs with ratios tending to one as the order grows. See Corollaries 2.7 and 3.6, <https://arxiv.org/pdf/2604.16012#page=6> and <https://arxiv.org/pdf/2604.16012#page=11>.
-
-We obtain equality at **each fixed order**. Take $`C_4`$ at order four, the classical case of Erdős and Faudree, and $`T_{n-2}`$ at every order $`n\ge5`$. Each graph is connected and bipartite, has maximum degree $`n-2`$, and already gives ratio one for every matching size before taking the limit. No smaller connected graph with an edge lacks a universal vertex.
-
-OpenAI Codex developed the uniform deletion argument and wrote the proof. Separate OpenAI Codex reviews checked the argument and its sources. The theorem is [proved in Lean](FORMALIZATION.md) for $`d\ge5`$; for $`d=3,4`$ the Lean proof assumes the published domination theorem. There is no external refereeing.
-
-- Proof · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-faudree-subdivided-stars/PROOF.md>
-- Mathematical review and earlier results · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-faudree-subdivided-stars/REVIEW.md>
-**Lean status:** partial. The equality is [proved in Lean](FORMALIZATION.md) for $`d\ge5`$, and for $`d=3,4`$ assuming the domination theorem of Shan, Sohn, Yuan and Henning. The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-faudree-subdivided-stars) is a statement with a proof placeholder.
+The ZFC theorems and implications are [proved in Lean](FORMALIZATION.md); the consistency results are not. Independent mathematical reviews checked both directions of the relative consistency argument.
+**Lean status:** partial. The ZFC theorems and implications are [proved in Lean](FORMALIZATION.md), including the statement of the [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-galvin-hajnal-strong-valency). No consistency or independence statement is formalized.
 
 <details>
 <summary>Citation</summary>
 
-If you use the uniform proof, please cite OpenAI Codex and Cinna Davis, *Matchings versus stars with one edge subdivided* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-faudree-subdivided-stars/PROOF.md>, and <https://itsdavis.com/>. Please credit the original authors for the question, earlier cases and results you use. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+OpenAI Codex and Cinna Davis, *Transversals and the strong valency of uncountable sets*, 26 December 2026, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-galvin-hajnal-strong-valency/TRANSVERSALS.md>. Please credit Erdős, Galvin and Hajnal for Problem 1 and Máté for the conditional counterexample. Author links are <https://itsdavis.com/>, <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
 
 </details>
