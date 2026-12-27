@@ -1,72 +1,69 @@
-# Review of infinitely oscillating partitions of the squarefree integers
+# Source comparison and checks for the Erdős–Hanani signing problem
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-The main assertion concerns both parts of **one partition**, with every exchange inside the positive squarefree integers $`Q`$. We use the notation of <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-nathanson-squarefree-partitions/PROOF.md>.
+## What the two papers ask
 
-## What happens at equality?
+**1962.** Paul Erdős and Haim Hanani, *On C₁-summability of series*, Michigan Mathematical Journal **9** (1962), 1–14, <https://doi.org/10.1307/mmj/1028998613>.
 
-Erdős and Nathanson, *Bases and nonbases of square-free integers*, Journal of Number Theory **11** (1979), 197–208, <https://doi.org/10.1016/0022-314X(79)90039-8>, define the summands and targets on pp. 197–198, <https://users.renyi.hu/~p_erdos/1979-02.pdf#page=1> and <https://users.renyi.hu/~p_erdos/1979-02.pdf#page=2>. Their questions are in §5, <https://users.renyi.hu/~p_erdos/1979-02.pdf#page=11>. A target may be any sufficiently large integer, and a summand may be used twice.
+The definitions (1)–(5) on p. 1 take a real nonnegative sequence in its given order. A point of $`SC(a)`$ is the finite limit of the averages of the partial sums for a single sequence of signs. The averages start with $`s_1`$ and include $`s_N`$. In the family $`L(\delta,\{n_i\})`$ on p. 2, the indices $`n_1\lt n_2\lt\cdots`$ enumerate the positive terms exactly. Each such term is at least $`\delta\gt0`$. See <https://users.renyi.hu/~p_erdos/1962-11.pdf#page=1> and <https://users.renyi.hu/~p_erdos/1962-11.pdf#page=2>.
 
-In the definitions on p. 172 of Erdős and Nathanson, *Partitions of the natural numbers into infinitely oscillating bases and nonbases*, Commentarii Mathematici Helvetici **51** (1976), 171–182, <https://doi.org/10.1007/BF02568149>, <https://users.renyi.hu/~p_erdos/1976-32.pdf#page=2>, equality preserves each starting status. In particular, deleting one element from the nonbasis and adding one element of its complement must leave a nonbasis. This is why the inequality for becoming a basis on that side is strict.
+Zeros matter. For instance, the first three terms $`1,0,1`$ with positive signs give partial sums $`1,1,2`$ and mean $`4/3`$. Deleting the zero gives mean $`3/2`$. A counterexample without zeros needs control of the averages in that order from the outset.
 
-The 1979 one-element formulation has the same effect within $`Q`$. Write $`Q=A\sqcup B`$. If the strict rule holds for $`B`$, adjoining $`a\in A`$ increases its net gain by one, as computed in the proof. Conversely, suppose $`A`$ is a basis and every $`B\cup\{a\}`$ with $`a\in A`$ is an infinitely oscillating basis relative to $`Q`$. For finite $`F\subseteq A`$, $`G\subseteq B`$, choose $`a\in A\setminus F`$, possible since a basis is infinite. From $`B\cup\{a\}`$ delete $`G\cup\{a\}`$ and add $`F`$. The resulting $`(B\setminus G)\cup F`$ is a basis exactly when $`|G|+1\le |F|`$, as required.
+Problem 4 on p. 11 asks if $`SC(a)`$ must be empty or $`\mathbb R`$. The order symbols in the page image distinguish the two alternatives from Theorem 4 immediately below. Put $`g_i=n_{i+1}-n_i`$. <https://users.renyi.hu/~p_erdos/1962-11.pdf#page=11>
 
-The first squarefree question restricts the added set to $`Q\setminus A`$. The next question leaves the universe implicit. Theorem 3 on p. 205, <https://users.renyi.hu/~p_erdos/1979-02.pdf#page=9>, rules out the interpretation allowing unrestricted additions to the nonbasis. Section 1 of the proof gives a direct obstruction using residues modulo four.
+| Source | Range | $`g_i`$ | $`a_{n_i}`$ |
+| --- | --- | --- | --- |
+| Problem 4(a) | $`0\lt\gamma\le1`$ | $`o(n_i^\gamma)`$ | $`O(n_i^{1-\gamma})`$ |
+| Problem 4(b) | $`0\le\gamma\lt1`$ | $`O(n_i^\gamma)`$ | $`o(n_i^{1-\gamma})`$ |
+| Theorem 4 | $`0\lt\gamma\le1`$ | $`O(n_i^\gamma)`$ | $`O(n_i^{1-\gamma})`$ |
 
-## A shorter argument for the basis alone
+Theorem 4 gives a countable attainable set containing a prescribed countable set. Its construction on pp. 11–12 groups the support into fours. At its parameter $`\theta`$, gaps between groups have order $`n_i^\theta`$ and some terms have order $`n_i^{1-\theta}`$. Thus any power bounds as in the table require $`\gamma\ge\theta`$ from the gaps and $`\gamma\le\theta`$ from the terms. At equality neither little-o bound holds. See also <https://users.renyi.hu/~p_erdos/1962-11.pdf#page=12>.
 
-The first question admits a direct adaptation of Lemmas 3 and 6 of the 1979 squarefree paper. See <https://users.renyi.hu/~p_erdos/1979-02.pdf#page=4>, <https://users.renyi.hu/~p_erdos/1979-02.pdf#page=6> and <https://users.renyi.hu/~p_erdos/1979-02.pdf#page=7>. For a sufficiently large first term and $`w_{i+1}>8w_i+4`$, write $`W=\{w_i:i\ge1\}`$ and put
+For (a) at 1, Corollary 1(a) on p. 6 gives the whole line under precisely the required hypotheses, $`g_i=o(n_i)`$ and $`a_{n_i}=O(1)`$. Erdős and Hanani point this out on p. 11. This positive case is theirs. <https://users.renyi.hu/~p_erdos/1962-11.pdf#page=6>
+
+**1961.** Paul Erdős, *Some unsolved problems*, Publications of the Mathematical Institute of the Hungarian Academy of Sciences **6** (1961), 221–254, IV.10, p. 250. Bibliographic record at <https://real.mtak.hu/201135/> and text at <https://users.renyi.hu/~p_erdos/1961-22.pdf#page=30>.
+
+Erdős attributes the conjecture to Hanani and himself. The real terms $`b_n`$ satisfy $`|b_n|\gt c\gt0`$ everywhere and the given series already has a finite Cesàro sum. The question is whether sign changes can then give every real number. The full-support example in §5 of the proof gives a series with sum zero and no signing with sum one. The strict lower bound holds with $`c=1/2`$. This answers the general signing assertion. The next paragraph, continuing on <https://users.renyi.hu/~p_erdos/1961-22.pdf#page=31>, concerns rearrangements.
+
+## Earlier examples and the role of the bounds
+
+Erdős and Hanani’s construction in Theorem 4 already yields the unrestricted example. Their theorem states countability and containment. The following calculation gives equality for a special choice of the blocks. See <https://users.renyi.hu/~p_erdos/1962-11.pdf#page=11> and <https://users.renyi.hu/~p_erdos/1962-11.pdf#page=12>.
+
+End the four-term blocks at $`N_i=5\cdot 2^{i-1}`$ for $`i\ge1`$. Use $`(1,1,1,1)`$ in the first block, $`(1,1,2,2)`$ thereafter, and zeros elsewhere. Every signing has a constant even partial sum from $`N_i`$ through $`N_{i+1}-4`$. If the Cesàro averages converge, the average over these $`N_i-3`$ consecutive indices has the same limit by subtraction of the two prefix totals. Thus every finite limit is even. Opposite signs within each equal pair give a Cesàro sum of zero since the total cost up to $`n`$ is $`O(\log n)`$. Flipping finitely many signs on the unit terms realizes every even integer. The gaps between blocks are comparable to their positions.
+
+Jaime Nistal, with OpenAI Codex, gives an exact formula for sparse pairs in Lemma 3 of *Analytic-complete attainable sets for signed Cesàro-summable series*. See <https://conjectures.nist.al/results/erdos-hanani-1962-problem5/> and <https://conjectures.nist.al/papers/erdos-hanani-1962-problem5/paper.pdf#page=2>.
+
+Here is the specialization. Nistal takes labels $`j`$ in the union of integer intervals $`[L_k,U_k]`$ with $`L_0=4`$, $`U_k=L_k^2`$ and $`L_{k+1}=U_k^2`$. Put all perturbations equal to zero, so each pair at $`j^2,j^2+1`$ has terms $`j,j`$. The formula gives twice the finite sums of $`j\eta_j`$, where the signs satisfy
 
 ```math
-S(w)=\{q\in Q:w/2\le q\le w,\ w-q\in Q\},
-\qquad A(W)=Q\setminus\bigcup_{i\ge1}S(w_i).
+\frac1n\sum_{\substack{j\ \mathrm{a\ label}\\j^2\le n}} j\eta_j\longrightarrow0.
 ```
 
-Lemma 6 gives a useful property of $`A(W)`$. Even after a fixed finite deletion it represents all sufficiently large integers outside $`W`$. Indeed the deleted points lie below some $`w_t`$, so the lemma applies beyond $`w_{t+1}/2`$.
+Alternating by label parity gives this limit. Consecutive pairs of labels contribute differences of magnitude one, and the unpaired endpoints sum in absolute value to $`O(\sqrt n)`$ by geometric growth. Finite changes preserve the limit. Two labels a distance $`|h|`$ apart in a sufficiently long interval, with the appropriate opposite signs, give any nonzero integer $`h`$ as a finite sum. The empty sum gives zero. This use of the formula and the sign choices of §6, <https://conjectures.nist.al/papers/erdos-hanani-1962-problem5/paper.pdf#page=5>, yields exactly $`2\mathbb Z`$.
 
-Start with an integer $`w_0`$ above the lemma's initial bound and put all of $`Q\cap[1,w_0]`$ in $`A`$. List all disjoint finite pairs $`R,T\subseteq Q`$ with $`|R|=|T|+1`$, each infinitely often. When considering a pair at stage $`i`$, require $`R,T`$ to lie in $`H_i=Q\cap[1,w_{i-1}]`$, with $`R`$ in $`A`$ and $`T`$ outside $`A`$. If any requirement fails, use $`R=\{1\}`$, $`T=\varnothing`$. By Lemma 3 choose $`w_i>8w_{i-1}+4`$ with $`w_i-H_i\subseteq Q`$.
+From the occupied position $`U_k^2+1`$ the next occupied position is $`U_k^4`$. These gaps violate every row of the table. Under either alternative of Problem 4 we have $`a_{n_i}g_i/n_i\to0`$. In particular a jump of size comparable with $`a_{n_i}`$ held for one gap contributes only $`o(n_i)`$ to the sum of partial sums. The proof here controls the weighted contributions of an entire interval.
 
-In $`Q\cap(w_{i-1},w_i]`$ include in $`A`$ all points outside $`S(w_i)`$. From $`S(w_i)`$ include exactly
+Two other questions in the 1962 paper concern a forward sum of terms and sufficient criteria for emptiness. Nistal’s sharp coefficient result for Problem 1 and the examples for Problem 2 by Nistal and by 久远寺有珠 give empty attainable sets in their counterexamples. Emptiness is allowed in Problem 4. See <https://conjectures.nist.al/results/erdos-hanani-1962-problem1/>, <https://conjectures.nist.al/results/erdos-hanani-1962-problem2/> and <https://www.alphaxiv.org/abs/2612.erdos-hanani-cesaro-summability.pdf#page=1>.
 
-```math
-\{w_i-x:x\in R\cup(H_i\setminus(A\cup T))\}.
-```
+Arithmetic progressions also occur as sets of Cesàro sums under permutations. See F. Bagemihl and P. Erdős, *Rearrangements of C₁-summable series* (1954), <https://users.renyi.hu/~p_erdos/1954-06.pdf#page=1>. The allowed operation in the present question is choosing signs at fixed positions.
 
-Here membership in $`A`$ on the right is already fixed. Each $`S(w_i)`$ lies wholly in its own interval, so $`A`$ contains $`A(W)`$. All valid final pairs recur.
+## Mathematical checks
 
-Fix a finite exchange deleting $`F\subseteq A`$ and adding $`G\subseteq Q\setminus A`$. For all large $`i`$ these points are old. Any representation of $`w_i`$ has an upper summand in $`S(w_i)`$. Each included upper summand has an old partner, and the possible midpoint is excluded. The old partners available after the exchange are exactly
+OpenAI Codex checked the construction at $`9/16`$ in separate readings, then checked the proof for full support and the alternative proof for interior exponents in separate mathematical reviews. The following points distinguish the conclusions of those arguments.
 
-```math
-(R\setminus F)\cup(G\setminus T).
-```
+**One sequence at a given exponent.** In §2 both ratios have exponent $`-1/16`$ in their upper bounds. The two strict estimates hold for the same sequence at $`9/16`$. In §5 we first fix $`\gamma`$ and then choose the blocks. For $`0\lt\gamma\lt1`$ both strict estimates again hold together. At zero only (b) is asked, and every index is occupied. The statement does not require one sequence to work for every exponent.
 
-When $`|F|\le |G|`$, emptiness would give $`|T|+1=|R|\le |F|\le |G|\le |T|`$, a contradiction. For $`|F|>|G|`$, take $`T=G`$ and $`R\subseteq F`$ of size $`|G|+1`$. Every sufficiently late occurrence of this pair gives a missed sum. Lemma 6 handles all sufficiently large sums outside $`W`$.
+**All signings in the exclusion argument.** The factor $`1-u/N`$ in (1) runs from 1 to $`1/N`$. In §2 rounding the two weights of a pair to the same $`q-p`$ makes their signed sum even, including when the signs agree. In §5 the weights are individually close to even integers. The sums of absolute errors tend to zero. The ordinary partial sum at the start may be large, but its parity is known. Convergence of $`2\sigma_{2N}-\sigma_N`$ uses the original full limit without a rate assumption.
 
-**Why this does not give the partition.** The complement is contained in $`\bigcup_i [w_i/2,w_i]`$. Even after any fixed finite modification, for all large $`i`$ it has no point strictly between $`w_i`$ and $`w_{i+1}/2`$. Its double sumset therefore misses the entire interval $`(2w_i,w_{i+1}/2)`$. Adding a single element cannot make this complement a basis.
+**The adjacent denominators.** For (5) sparsity of the sites with small gcd only controls the large denominators. Equation (6) excludes equal fractions by removing an interval about each possible common center. In (8) cancellation takes place for the high digits at fixed low digits. The bound of two roots uses the prime $`P`$ and does not require either factor to be invertible modulo $`M`$. The two estimates overlap at $`M^{4/5}`$.
 
-### The balanced exchange in the published constructions
+**A nonzero input at every step.** In §4 the intervening contribution $`Y`$ is included before rounding. Omitting zero from the allowed multiples at worst doubles the usual nearest-point bound. At the entrance to a center the prediction is $`A/b-R`$. Rounding against $`A/b`$ alone makes $`(pc_\ell+A)/b`$ integral in (12). The signed remainder from earlier indices is already bounded by (10). This uses the preceding prefix only. The last two terms cancel the ordinary sum and occur after the interval tested by (1).
 
-Theorem 2 of the squarefree paper with $`r=1`$ constructs a minimal basis, <https://users.renyi.hu/~p_erdos/1979-02.pdf#page=8>. For a fixed member $`a`$, infinitely many of its designated sums $`w`$ have just $`w-a`$ restored from $`S(w)`$. Delete $`a`$ and add a fixed squarefree outsider $`b`$. At every sufficiently large such $`w`$, the added $`b`$ lies below $`w/2`$. The only available upper summand still needs $`a`$. This balanced exchange leaves a nonbasis.
+**One signing for attainment.** The bound on $`x_k`$ is for every prefix. In §5 each grid value of the ordinary partial sum persists for exactly $`w`$ indices, so the intermediate sums of partial sums interpolate between successive grid values. At $`w=1`$ there are no omitted positions. Reversing finitely many unit signs can destroy the later returns to zero, but its effect on the limiting average is an exact translation.
 
-Theorem 4 with $`s=1`$ constructs a nonbasis maximal relative to $`Q`$, <https://users.renyi.hu/~p_erdos/1979-02.pdf#page=9> and <https://users.renyi.hu/~p_erdos/1979-02.pdf#page=10>. Here a fixed squarefree outsider $`b`$ has its partner $`w-b`$ restored at every sufficiently late designated sum. Adding $`b`$ and deleting one fixed member preserves all these representations for large $`w`$. Lemma 6 gives the remaining coverage despite the deletion. This balanced exchange leaves a basis. Thus both examples illustrate why one must control the additions and deletions together.
+**The separate construction in §6.** The two random parameters are common to all cells. Only linearity of expectation is needed across cells, and the parameters are fixed before a signing is tested. The subset sums give a zero signed total in each full group. Reversing the signs of a whole group bounds the contribution of every initial segment of the block. The moving interval has length $`M/B`$ with $`2\le B\le3`$, so the difference of two Cesàro numerators divided by that length still detects the full limit. The two partial end weights contribute $`o(1)`$ for each convergent signing.
 
-## The simultaneous argument and its sources
+## Literature search
 
-**Repeated exchanges.** The 1976 paper tests finite pairs repeatedly by prescribing reflected summands at a sequence of special sums, pp. 180–182, <https://users.renyi.hu/~p_erdos/1976-32.pdf#page=10>, <https://users.renyi.hu/~p_erdos/1976-32.pdf#page=11> and <https://users.renyi.hu/~p_erdos/1976-32.pdf#page=12>. Theorem 1 here requires the prescribed partners to be squarefree. Lemma 3 of the squarefree paper provides simultaneous reflections of each old finite set. The sum itself need not be squarefree. For example, reflecting $`1,2,3`$ into $`Q`$ forces the sum to be divisible by four.
-
-**The probability estimate.** Erdős and Nathanson, *Systems of distinct representatives and minimal bases in additive number theory*, Lecture Notes in Mathematics **751** (1979), 89–107, <https://doi.org/10.1007/BFb0062704>, Lemma 1, <https://www.theoryofnumbers.com/melnathanson/pdfs/nath1979-38.pdf#page=4>, gives the bound used in Section 4. In the lemma take the first family to consist of the $`s`$ random groups incident with the retained matching, padding each singleton by a fresh dummy point of opposite color. The second family consists of its $`m`$ edges. Each family is disjoint internally. No two-point group equals an edge, because their sums differ or the group uses a dummy. There are $`2^s`$ equally likely choices of one undesired-color representative from each group. Failure means these representatives meet every edge. The lemma bounds the number of such choices by $`2^s(3/4)^m`$. The proof gives a direct comparison with independent fair coins for this case.
-
-In the same paper Theorems 9–11 use finite reflection and a logarithmic representation bound to obtain a nonbasis maximal relative to the given set of summands, <https://users.renyi.hu/~p_erdos/1979-25.pdf#page=15> and <https://users.renyi.hu/~p_erdos/1979-25.pdf#page=16>. For $`U=\{u_1<u_2<\cdots\}`$ the logarithm there uses the index $`j`$ of $`u_j`$. A fixed coefficient strictly larger than $`1/\log(4/3)`$ suffices for the series in Theorem 2. At equality the comparison gives only a harmonic upper bound.
-
-**Why random coloring alone fails.** Compare Erdős and Nathanson, *Partitions of bases into disjoint unions of bases*, Journal of Number Theory **29** (1988), 1–9, <https://doi.org/10.1016/0022-314X(88)90088-1>, especially <https://users.renyi.hu/~p_erdos/1988-25.pdf#page=2>, <https://users.renyi.hu/~p_erdos/1988-25.pdf#page=3> and <https://users.renyi.hu/~p_erdos/1988-25.pdf#page=5>. Under the summability hypothesis here, simply coloring all points independently makes both colors bases for $`U`$ almost surely, even after any finite deletion. For fixed $`K`$ the probability of missing $`n`$ in one color after deleting $`K`$ is at most $`(3/4)^{r(n)-|K|}`$. Sum over $`U`$ and intersect the probability-one events for both colors and all finite $`K`$. This would preclude even the empty-exchange requirement on $`B`$.
-
-## Checks on the construction
-
-1. **Order of choices.** The bound $`L_i`$ counts reservations through stage $`i`$ and is known before choosing $`b_i`$. The series tail can therefore pay for all those points. The bound on $`e(n)`$ stays valid between $`w_i`$ and $`b_{i+1}`$, since the next reservations begin at or above $`b_{i+1}`$. Convergence forces $`r(n)\to\infty`$ along all of $`U`$, including the possibly sparse set of available reflections.
-2. **Conditioning.** The unreserved groups are determined before any test is chosen. Only their coins enter the failure estimate. Conditioning instead on the realized list of tests could reveal earlier coin values. A fixed finite deletion destroys at most one edge per deleted point at a given sum. The countable intersection allows the exchange to be chosen after seeing the colors. The cutoff beyond which all required representations exist may depend on the exchange.
-3. **The diagonal and the other color.** At a sum testing $`C`$, a midpoint in $`X`$ is assigned to the other color. Without this rule a double could survive a test designed to omit that sum. The protected pairs have both endpoints new and therefore survive every exchange supported in the old set. One pair would suffice at each stage.
-4. **Infinitely many failures.** The two sets of eligible old partners, $`R\setminus P`$ and $`J\setminus T`$, are disjoint. Their total size counts exactly the surviving unordered representations at a late test for $`C`$. At the empty test for $`B`$ with no exchange this number is zero. More generally, each exchange that should leave a nonbasis has a valid test recurring at infinitely many distinct targets.
-5. **Necessity in Theorem 2.** The proof of necessity only uses $`r(n)\to\infty`$ along $`U`$ to rule out a finite complement. For any given finite $`H`$, the same deficient exchange leaves every point of $`H`$ outside the modified set. Adding any one of them restores a basis. Finitely many eventual coverage conditions then hold together on arbitrarily large missing targets. This gives a single reflection working for all of $`H`$.
-
-The argument proves existence. It gives no threshold for necessity of the series hypothesis, no effective procedure for choosing a successful infinite sequence of colors and no higher-order result. Nathanson's constructive question for the positive integers concerns a different ambient set, <https://arxiv.org/pdf/2310.18277#page=7>. The reviews are mathematical readings by OpenAI Codex. The proof has no external referee report. The theorems were later [proved in Lean](FORMALIZATION.md).
+The search on 26 December 2026 used the authors’ names, both source titles, the 1962 DOI, the question numbers, and variants of *signed series*, *attainable set*, *choice of signs*, *domain of sums* and *Cesàro summability*. It covered citation records in Crossref, OpenAlex, Semantic Scholar and zbMATH, indexed preprints and deposits, the two repository branches and their issue and pull request history, and selected public problem and formal proof registries. It found no earlier answer to the two strict alternatives or the general full-support signing conjecture in the material examined.

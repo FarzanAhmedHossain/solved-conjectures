@@ -1,69 +1,69 @@
-# Lean formalization
+# Lean formalization of the signed Cesàro construction
 
-Source: [ErdosNathansonSquarefreePartitions.lean](../../lean/Conjectures/ErdosNathansonSquarefreePartitions.lean). All names below are in the namespace `ErdosNathansonSquarefreePartitions`. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`, and no published theorem is taken as a hypothesis.
+The written result is [PROOF.md](PROOF.md). The root module is [ErdosHananiSignedCesaro.lean](../../lean/Conjectures/ErdosHananiSignedCesaro.lean). All names below are in the namespace `ErdosHananiSignedCesaro`.
 
-## Definitions
+## What the definitions model
 
-- `Q` is the set of positive squarefree natural numbers.
-- `IsBasis S` says that every sufficiently large natural number is $`x+y`$ with $`x,y\in S`$, allowing $`x=y`$. `IsBasisFor U S` asks this only for the sufficiently large members of $`U`$.
-- `r X n` counts the pairs $`x\lt y`$ in $`X`$ with $`x+y=n`$.
-- `Reflects X U` is condition (1) of Theorem 2: for every finite $`H\subseteq X`$ there are arbitrarily large $`w\in U`$ with $`w-h\in X`$ for all $`h\in H`$. Subtraction is truncated; when $`X`$ consists of positive integers, $`w-h\in X`$ forces $`h\lt w`$.
-- `OscillatingBasis X U A` is the first equivalence of Theorem 1, for bases for $`U`$, over all finite $`F\subseteq A`$ and $`G\subseteq X\setminus A`$. `OscillatingPartition X U A` is both equivalences.
+[Framework.lean](../../lean/Conjectures/ErdosHananiSignedCesaro/Framework.lean) defines the objects of §1.
 
-## Main theorems
+* `cesaroMean a ε N` is the average of the first $`N`$ partial sums of $`\sum_{j\ge1}\varepsilon_ja_j`$. The value at index zero is not used.
+* `cesaroAttainable a` is $`SC(a)`$: all finite limits of those averages over sign sequences with values in $`\{-1,1\}`$.
+* `evenIntegers` is $`2\mathbb Z`$ inside the reals.
+* `IsLSeries δ a n` says that $`\delta\gt0`$, that `n` is a strictly increasing sequence of positive indices, that $`a_j\ge0`$, that $`a_{n_i}\ge\delta`$ and that $`a_j=0`$ away from the range of `n`.
+
+## Main statements
+
+The theorem of §1 is `main_theorem`.
 
 **Lean excerpt**
 
 ```lean
-theorem theorem1 :
-    ∃ A B : Set ℕ, Disjoint A B ∧ A ∪ B = Q ∧
-      ∀ F G : Set ℕ, F ⊆ A → G ⊆ B → F.Finite → G.Finite →
-        (IsBasis ((A \ F) ∪ G) ↔ F.ncard ≤ G.ncard) ∧
-        (IsBasis ((B \ G) ∪ F) ↔ G.ncard < F.ncard)
-
-theorem theorem2 {X U : Set ℕ} (hX : ∀ x ∈ X, 0 < x) (hU : U.Infinite)
-    (hs : Summable fun n : U => (3 / 4 : ℝ) ^ r X n) :
-    List.TFAE [Reflects X U, ∃ A ⊆ X, OscillatingBasis X U A,
-      ∃ A ⊆ X, OscillatingPartition X U A]
+theorem main_theorem (γ : ℝ) (h0 : 0 ≤ γ) (h1 : γ < 1) :
+    ∃ a : ℕ → ℕ, ∃ n : ℕ → ℕ,
+      IsLSeries 1 (fun j => (a j : ℝ)) n ∧ Tendsto n atTop atTop ∧
+      cesaroAttainable (fun j => (a j : ℝ)) = evenIntegers ∧
+      (fun i => (a (n i) : ℝ)) =o[atTop] (fun i => (n i : ℝ) ^ (1 - γ)) ∧
+      (γ = 0 → n = Nat.succ) ∧
+      (0 < γ → (fun i => (n (i + 1) : ℝ) - n i) =o[atTop] (fun i => (n i : ℝ) ^ γ))
 ```
 
-`theorem1` answers both questions with exchanges inside $`Q`$. `theorem2` is the criterion for a prescribed set of summands. It does not require the members of $`U`$ to be positive.
-
-## Other statements of the written proof and review
-
-| Statement | Lean name |
+| Lean name | Statement |
 | --- | --- |
-| The oscillating partition of $`Q`$, with $`B=Q\setminus A`$ | `exists_oscillatingPartition_squarefree` |
-| For an oscillating partition, $`B\cup\{a\}`$ with $`a\in A`$ is an oscillating basis relative to $`X`$, and both parts are infinite when $`U`$ is | `adjoin_oscillatingBasis`, `infinite_parts` |
-| The converse: that property for every $`a\in A`$, with $`A`$ infinite, gives the strict rule for $`B`$ | `strict_of_adjoin` |
-| A nonbasis inside $`Q`$ stays one after adjoining one of $`4,9,18,27`$, so no maximal nonbasis lies in $`Q`$ | `exists_outsider_nonbasis`, `no_maximal_nonbasis` |
-| With arbitrary natural additions there is no oscillating nonbasis and no oscillating basis inside $`Q`$ | `no_unrestricted_oscillating_nonbasis`, `no_unrestricted_oscillating_basis` |
-| $`r(n)\ge\lvert X\cap[1,n)\rvert-n/2`$ | `two_mul_count_le` |
-| $`r(n)\ge(n-37)/72`$ for $`Q`$, and simultaneous reflections in $`Q`$ | `le_r_squarefree`, `reflects_squarefree` |
-| Lower density above $`1/2`$ gives a linear lower bound on $`r(n)`$ and the series hypothesis | `linear_of_density`, `summable_of_density` |
-| The positive integers in residues $`0,1,2,4`$ modulo $`7`$ have density $`4/7`$, fail reflection and admit no oscillating basis for any infinite $`U`$ | `density_X7`, `not_reflects_X7`, `no_oscillatingBasis_X7` |
-| $`0\le r^*(n)-r(n)\le1`$ and $`q^{r(n)}\le(4/3)q^{r^*(n)}`$ with $`q=3/4`$ | `r_le_rStar`, `pow_r_le_rStar` |
-| $`r(u_j)\ge c\log j`$ for large $`j`$, with $`c\gt 1/\log(4/3)`$, implies the series hypothesis | `summable_of_log` |
-| Under the series hypothesis, independent colouring makes both colours bases for $`U`$ almost surely, even after finite deletions | `ae_random_colouring` |
-| Reflecting $`1,2,3`$ into $`Q`$ forces $`4\mid w`$ | `four_dvd_of_reflects` |
+| `full_support` | There are positive integers $`a_j=o(j)`$, $`j\ge1`$, with $`SC(a)=2\mathbb Z`$. |
+| `rescale` | If $`a`$ has lower bound one and $`SC(a)=2\mathbb Z`$, then for $`0\lt\delta\le c`$ the sequence $`ca`$ has lower bound $`\delta`$ and $`SC(ca)=2c\mathbb Z`$, which is neither empty nor the whole line. |
+| `problem_four_a_false` | Part (a) of Problem 4 of Erdős and Hanani has a negative answer for every $`0\lt\gamma\lt1`$. |
+| `problem_four_b_false` | Part (b) has a negative answer for every $`0\le\gamma\lt1`$. |
+| `signingConjecture_false` | The signing conjecture recorded by Erdős in 1961, stated as `SigningConjecture`, is false. |
+| `signingConjecture_iff` | That conjecture is equivalent to `FullSupportPartB`, part (b) at $`\gamma=0`$ for full support. |
+| `identity_one` | Identity (1). |
 
-In `summable_of_density`, lower density above $`1/2`$ is expressed as: for some $`\delta\gt 1/2`$, all large $`N`$ satisfy $`\lvert X\cap[1,N]\rvert\ge\delta N`$. In `summable_of_log`, $`u_j`$ is `Nat.nth (· ∈ U) (j - 1)`.
+## The separate constructions
 
-## Proof route
+* §2. `short_example` gives gaps at most $`2n_i^{1/2}`$ and terms at most $`n_i^{3/8}`$ with $`SC(a)=2\mathbb Z`$. `short_example_isLittleO` states the consequence with little-o of $`n_i^{9/16}`$ and $`n_i^{7/16}`$.
+* §§3 and 4. `block_lemma` gives, for each $`D\ge10`$, arbitrarily large even $`M`$ and nonzero integers $`c_0,\ldots,c_{M+1}`$ with total zero, $`\lvert c_j\rvert\le32M/D`$, error sum at most $`1/D`$ and $`\lvert x_k\rvert\le56/D`$ for $`k\le M`$. The limit (5), in the form of `numbers_small`, is proved in [BlockNumbers.lean](../../lean/Conjectures/ErdosHananiSignedCesaro/BlockNumbers.lean); the induction of §4 is in [Block.lean](../../lean/Conjectures/ErdosHananiSignedCesaro/Block.lean).
+* §5. `full_range` is the infinite sequence, in [FullRange.lean](../../lean/Conjectures/ErdosHananiSignedCesaro/FullRange.lean).
+* §6. `power_saving` takes $`0\lt\alpha`$ and $`\max\{1-2\alpha,2(1-\alpha)/3\}\lt\beta\lt1-\alpha`$ and gives gaps $`O(n_i^\alpha\log n_i)`$, terms $`O(n_i^\beta)`$ and $`SC(a)=2\mathbb Z`$. `power_saving_interior` gives, for every $`0\lt\gamma\lt1`$, both bounds with powers strictly below $`\gamma`$ and $`1-\gamma`$. It uses [Cells.lean](../../lean/Conjectures/ErdosHananiSignedCesaro/Cells.lean) and [PowerSaving.lean](../../lean/Conjectures/ErdosHananiSignedCesaro/PowerSaving.lean) and does not use the block lemma.
 
-The construction follows sections 3 and 4 of the written proof. The sums $`w_i`$, the reserved points and the tests are chosen as there, and independent fair coins colour the remaining pairs and singletons. The estimate $`(3/4)^m`$ for a matching with $`m`$ edges (`coins_good_le`) is proved by counting: replacing a shared coin by two independent coins doubles the number of all colourings and at least doubles the number with no monochromatic edge, which is the comparison used in the written proof. The first Borel–Cantelli lemma is applied to Mathlib's product measure.
+## Differences from the written argument
+
+The statements above are those of the written result. Some internal estimates are proved differently.
+
+* In §4 the bound on the set-aside sites uses a larger constant than (10); $`M`$ is chosen accordingly.
+* In §6 the indicator of $`\lVert qx\rVert\le s`$ is replaced by the triangle function of half-width $`s`$, the divisor sums are bounded using $`\tau(n)^K=O_K(n)`$ for a large fixed $`K`$, and the moving-interval argument is an instance of the general theorem `Blocks.limit_even`.
 
 ## Further claims of the written pages
 
 | Lean theorem | Statement |
 |---|---|
-| `exactly_one_basis` | after every finite exchange exactly one part is a basis |
-| `theorem2_nonvacuous` | the hypotheses of Theorem 2 are satisfiable |
-| `strict_of_adjoin_of_basis` | the converse with one element moved, assuming a basis |
-| `not_isBasis_of_sparse`, `review_complement_not_basis` | why the review's second construction does not give the partition |
+| `identity_one_middle`, `identity_one_tendsto` | the middle equality of identity (1) and the limit of its left side |
+| `explicit_1961` | the explicit counterexample to the 1961 conjecture |
+| `main_theorem_delta` | the theorem with any positive lower bound, keeping both growth bounds |
+| `product_littleO` | the review's remark on the product bound |
 
 ## Not covered
 
-- The review's second argument for the basis alone, which adapts Lemmas 3 and 6 of the 1979 squarefree paper. Its conclusion follows from `theorem1`.
-- The review's remarks on why the constructions in Theorems 2 and 4 of the 1979 paper do not give the partition.
-- Results of Erdős and Nathanson that are cited for context, such as their Theorems 9 to 11 on maximal nonbases.
+The positive answer to part (a) at $`\gamma=1`$ is Corollary 1(a) of Erdős and Hanani and is not formalized here. The unrestricted examples from earlier work mentioned in the landing page are not formalized either. The other calculations on the review page and the internal estimates of the proof are not all stated as separate theorems. No published theorem is taken as a hypothesis.
+
+## Checks
+
+The modules compile with `lake env lean -j1 -DwarningAsError=true -M4500`. The main statements depend only on `propext`, `Classical.choice` and `Quot.sound`.

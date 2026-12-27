@@ -1,47 +1,39 @@
-# Infinitely oscillating partitions of the squarefree integers
+# Signed Cesàro sums under the gap and size bounds of Erdős and Hanani
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-Can we split the positive squarefree integers into two parts so that moving any one element from the basis to the nonbasis reverses their roles, and keep doing this indefinitely?
+There is a sequence of **positive integers** $`a_n=o(n)`$ for which changing signs gives exactly the even integers as finite Cesàro sums. One choice of signs gives zero. No choice gives one.
 
-Yes, with every move inside the squarefree integers. A **basis** here represents every sufficiently large integer as a sum of two of its elements, allowing repetition. The targets include nonsquarefree integers.
+Here a Cesàro sum is the limit of the averages of the first $`N`$ partial sums. We choose a single infinite sequence of signs and keep the terms in their original order. Write $`SC(a)`$ for the set of all such limits.
 
-There is a partition $`Q=A\sqcup B`$ of the positive squarefree integers for which every finite exchange $`F\subseteq A`$, $`G\subseteq B`$ obeys
+## The question of Erdős and Hanani
 
-```math
-\begin{aligned}
-(A\setminus F)\cup G \text{ is a basis}
-  &\iff |F|\le |G|,
-\\ (B\setminus G)\cup F \text{ is a basis}
-  &\iff |G|<|F|.
-\end{aligned}
-```
+Allow zeros. Suppose the positive terms occur at $`n_1\lt n_2\lt\cdots`$ and are bounded below by a fixed $`\delta\gt0`$. Put $`g_i=n_{i+1}-n_i`$. In Problem 4 of *On C₁-summability of series* (1962), p. 11, Paul Erdős and Haim Hanani ask whether $`SC(a)`$ must be empty or the whole real line under either of the following conditions. <https://users.renyi.hu/~p_erdos/1962-11.pdf#page=11>
 
-Thus $`A`$ begins as a basis and $`B`$ as a nonbasis. Moving three elements of $`A`$ to $`B`$ and two back makes the $`B`$ side a basis. Moving one more back restores the original roles. The identities of the moved elements do not matter.
+| Part | Exponents | Gaps | Terms |
+| --- | --- | --- | --- |
+| (a) | $`0\lt\gamma\le1`$ | $`o(n_i^\gamma)`$ | $`O(n_i^{1-\gamma})`$ |
+| (b) | $`0\le\gamma\lt1`$ | $`O(n_i^\gamma)`$ | $`o(n_i^{1-\gamma})`$ |
 
-## The questions
+For **each fixed** $`0\lt\gamma\lt1`$ we construct one sequence satisfying both little-o bounds with $`SC(a)=2\mathbb Z`$. The sequence can depend on $`\gamma`$. At $`\gamma=0`$ the positive integer example above answers (b) negatively even with $`g_i=1`$. At $`\gamma=1`$ Erdős and Hanani already proved that (a) gives the whole line, by Corollary 1(a). <https://users.renyi.hu/~p_erdos/1962-11.pdf#page=6>
 
-P. Erdős and M. B. Nathanson asked about a basis in $`Q`$ with the first property, then about the simultaneous partition, in *Bases and nonbases of square-free integers* (1979), §5, p. 207, <https://users.renyi.hu/~p_erdos/1979-02.pdf#page=11>. Their definitions for the natural numbers appear in *Partitions of the natural numbers into infinitely oscillating bases and nonbases* (1976), p. 172, <https://users.renyi.hu/~p_erdos/1976-32.pdf#page=2>.
+The example without zeros also disproves the general signing conjecture of Erdős and Hanani recorded in Erdős’s *Some unsolved problems* (1961), IV.10, p. 250. Take the terms with the signs that give zero. The resulting series is already Cesàro summable and every term has absolute value at least one. Changing its signs still gives just $`2\mathbb Z`$. <https://users.renyi.hu/~p_erdos/1961-22.pdf#page=30>
 
-The first squarefree question specifies the universe of additions. The partition question leaves it implicit. Both answers above use $`Q`$ throughout. If one allows arbitrary nonnegative integers to be added, even a maximal nonbasis contained in $`Q`$ is impossible by their 1979 Theorem 3, <https://users.renyi.hu/~p_erdos/1979-02.pdf#page=9>. The higher-order question is separate.
+## How the construction works
 
-## How to make both parts work
+If the averages tend to $`t`$, so does the average of the partial sums numbered $`N+1`$ through $`2N`$. On selected intervals we make this last average close to an even integer for **every** signing. The main difficulty is to keep all the intermediate averages small for **one** signing while putting a nonzero term at every index.
 
-Choose a sparse sequence of sums. At each chosen sum, test one part by prescribing exactly which old summands can still participate after an exchange. Set aside fresh pairs that give the other part representations of that same sum. Every exchange that should destroy the basis property then has infinitely many witnesses.
+The construction in Erdős and Hanani’s Theorem 4 already yields $`SC(a)=2\mathbb Z`$ without the strict growth bounds. See <https://users.renyi.hu/~p_erdos/1962-11.pdf#page=11>. Another unrestricted example follows from Jaime Nistal’s sparse-pair formula, Lemma 3 of *Analytic-complete attainable sets for signed Cesàro-summable series*. The gap and term bounds are essential here. <https://conjectures.nist.al/papers/erdos-hanani-1962-problem5/paper.pdf#page=2>
 
-At all other sums, both parts must keep representing every sufficiently large integer after any fixed finite deletion. The proof first chooses where the prescribed points will be. It then splits the remaining pairs of each chosen sum by independent fair coins. An estimate of Erdős and Nathanson bounds the chance of missing any other sum. The locations of the prescribed points ensure these bounds have finite sum.
+* For a short example at $`\gamma=9/16`$, see §§1–2 of the proof. Sections 3–5 cover the full range, including the case without zeros. Section 6 gives a separate proof with power savings for interior exponents. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-hanani-signed-cesaro/PROOF.md>
+* Source comparison, earlier work and mathematical checks appear at <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-hanani-signed-cesaro/REVIEW.md>.
 
-Theorem 2 gives a criterion for more general sets of summands $`X`$ and infinite target sets $`U`$. Let $`r(n)`$ count pairs $`x<y`$ in $`X`$ with $`x+y=n`$. Under $`\sum_{n\in U}(3/4)^{r(n)}<\infty`$, the partition exists exactly when every finite $`H\subseteq X`$ admits arbitrarily large $`w\in U`$ with $`w-H\subseteq X`$. The same condition characterizes existence of the basis alone.
-
-OpenAI Codex developed the simultaneous construction and wrote the proof. Separate OpenAI Codex reviews examined the underlying partition argument and its sources. The existence theorem is [proved in Lean](FORMALIZATION.md). There has been no external refereeing.
-
-- Proof · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-nathanson-squarefree-partitions/PROOF.md>
-- Mathematical review and the shorter argument for the basis alone · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-nathanson-squarefree-partitions/REVIEW.md>
-**Lean status:** complete. The theorems are [proved in Lean](FORMALIZATION.md). The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-nathanson-squarefree-partitions) is a statement with a proof placeholder.
+OpenAI Codex developed the constructions, wrote the proof and checked the arguments in separate review passes.
+**Lean status:** complete. The results of the paper are [proved in Lean](FORMALIZATION.md). The [formalization plan](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-hanani-problem-four) groups the statements with proof placeholders.
 
 <details>
 <summary>Citation</summary>
 
-If you use this proof, please cite OpenAI Codex and Cinna Davis, *Infinitely oscillating partitions of the squarefree integers* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-nathanson-squarefree-partitions/PROOF.md>, and <https://itsdavis.com/>. Please credit Erdős and Nathanson for the questions and the results of theirs you use. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+If you use this proof, please cite OpenAI Codex and Cinna Davis, *Signed Cesàro sums under the gap and size bounds of Erdős and Hanani*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-hanani-signed-cesaro>. Please credit Erdős and Hanani for the questions and the positive endpoint, and Nistal for the earlier sparse-pair formula. For author context, Cinna Davis is at <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
 
 </details>
