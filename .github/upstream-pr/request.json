@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-cho-rainbow-rectangles",
-      "title": "Formalize the rainbow rectangle classification in Lean",
-      "body_file": ".github/upstream-pr/lean-cho-rainbow-rectangles.md"
+      "head": "FarzanAhmedHossain:claude/lean-achour-saturation",
+      "title": "Formalize the disproof of Achour’s saturation conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-achour-saturation.md"
     }
   ]
 }
