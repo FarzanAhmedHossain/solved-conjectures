@@ -1,70 +1,80 @@
-# Source comparison and review of the rigidity counterexample
+# Review of optimal sampling of polynomials with all zeros on the unit circle
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-## Which conjecture?
+The theorem and equation numbers below refer to <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-polynomial-sampling/PROOF.md>.
 
-János Pach, Orit E. Raz and József Solymosi, *Erdős’s Unit Distance Problem and Rigidity*, SoCG 2026, article 83, <https://doi.org/10.4230/LIPIcs.SoCG.2026.83>.
+## The original question
 
-The arXiv history at <https://arxiv.org/abs/2507.15679> lists one version, submitted 21 July 2025. The proceedings appeared on 27 May 2026. The following page numbers refer to the preprint and to the article within the proceedings, respectively.
+P. Erdős, *Extremal problems on polynomials*, Approximation Theory II (1976), 347–355, §8, p. 354, <https://static.renyi.hu/~p_erdos/1976-12.pdf#page=8>. The unnumbered display immediately after (2) defines $`A_n(w_1,\ldots,w_{n+1})`$. The scan matters because the search text loses most of the display.
 
-* Pages 3 and 83:3 give Definition 2. Rigidity concerns the specified placement. Within some neighborhood of that placement in $`(\mathbb R^2)^n`$, equality of all edge lengths must imply equality of all labeled pair distances. Definition 3 concerns generic placements and would give a different question.
-* Pages 4 and 83:4 give Theorem 5. For fixed $`\alpha>1/2`$ the edge hypothesis is $`\Omega(n^{1+\alpha})`$. The paragraph following the theorem explicitly discusses the change from global general position to a condition on neighborhoods.
-* Pages 5 and 83:5 give Conjecture 7 with $`\lvert E\rvert\gtrsim n^{7/6}`$. Both statements exclude a line containing the entire neighborhood of any vertex. A collinear triple in a larger neighborhood is allowed. The conclusion in both statements is a rigid subgraph on at least four vertices at the inherited placement.
+The samples are fixed before the minimization. Erdős takes a product of $`n`$ monic linear factors with unit roots and measures its largest modulus at the $`n+1`$ samples. He asks whether the $`(n+1)`$st roots of unity maximize the resulting minimum and asks for its value. Theorem 1 answers both questions. The preceding inequalities concern maxima on arcs between zeros. The next question allows disk roots and varies the radius. Neither is part of this result.
 
-The checked PDFs were <https://arxiv.org/pdf/2507.15679v1#page=5> and <https://drops.dagstuhl.de/storage/00lipics/lipics-vol367-socg2026/LIPIcs.SoCG.2026.83/LIPIcs.SoCG.2026.83.pdf#page=5>. The corresponding SHA-256 digests are `a5dc130ee4d329a31e5dd6b89331b18045ab700a92d37d4d3537aecb0a1c5734` and `324c82398b01cbc014543a36eecc750b50ce7226c75ab2455bba515b36ab5209`.
+The sentence following $`w_j^{n+1}=1`$ specifies the full set of roots. Individual power equations alone would permit repetitions, which give minimum zero. Equivalently, a maximizing tuple has distinct entries and a common $`N`$th power of modulus one. Indeed the $`N`$ roots of $`z^N=u`$ for $`|u|=1`$ are distinct and form exactly one rotated regular polygon. No condition requires real coefficients, conjugate pairs of zeros or a prescribed constant coefficient.
 
-The proceedings HTML agrees on these points. Sections 1.3 and 2 distinguish an arbitrary realization from a unit embedding, which is injective with all bars of length one. Theorem 6 supplies unit embeddings. Theorem 8 uses Conjecture 7 in that setting. The counterexample refutes the general premise and leaves both the structure theorem and the conditional implication untouched. See <https://drops.dagstuhl.de/storage/00lipics/lipics-vol367-socg2026/html/LIPIcs.SoCG.2026.83/LIPIcs.SoCG.2026.83.html>.
+## Relation to previous results
 
-## What Raz and Solymosi proved
+### Real data in Lagrange interpolation
 
-Both versions of the later paper cite the journal article *Dense Graphs Have Rigid Parts*, as reference 20 in the preprint and 18 in the proceedings. There are three relevant records.
+The 1976 paper lists as reference [6] P. Erdős, *Some remarks on polynomials*, Bull. Amer. Math. Soc. 53 (1947), 1169–1176. See <https://www.renyi.hu/~p_erdos/1976-12.pdf#page=9> and the proof of Theorem 7 on pp. 1175–1176, <https://www.renyi.hu/~p_erdos/1947-08.pdf#page=7> and <https://www.renyi.hu/~p_erdos/1947-08.pdf#page=8>.
 
-* Theorem 1.1 of the 2019 preprint gives the edge scale $`C_0 n^{3/2}\log n`$ at <https://arxiv.org/pdf/1901.10631v1#page=2>.
-* Theorem 1 on page 65:2 of the 2020 proceedings prints $`C_0 n^{3/2}(\log n)^\beta`$ at <https://drops.dagstuhl.de/storage/00lipics/lipics-vol164-socg2020/LIPIcs.SoCG.2020.65/LIPIcs.SoCG.2020.65.pdf#page=2>.
-* The journal abstract specifies absolute constants $`C_0>0`$ and $`\beta`$ in the latter bound. See *Discrete & Computational Geometry* 69 (2023), 1079–1094, <https://doi.org/10.1007/s00454-022-00477-7>. The comparison here uses the public abstract for the journal version.
+Erdős bounds a complex evaluation of a polynomial from real data at Chebyshev extrema on an interval. He reduces the maximum modulus of a Lagrange sum to sign choices and compares the directions of the alternating vectors. This is a precedent for (3)–(4). In the circle problem the complex functional is the leading coefficient. The half angles and the factors $`1/|W'(w_j)|`$ both depend on the samples. The maximizing direction determines where the sign pattern changes, and one must still recover a polynomial with all its roots on the circle.
 
-All three require no collinear triple among the vertices and guarantee a rigid part on at least three vertices. The 2019 and 2020 theorem statements specify an injective placement and an induced subgraph. Theorem 2 of the 2020 paper also gives examples in general position with $`n\log_2 n/2`$ edges and no rigid part on three or more vertices.
+### What was known for a fixed sample set
 
-**Why the change from three to four is harmless in general position.** Under the earlier geometric hypothesis, take a bipartite subgraph on the same vertices with at least half the edges. A random two-coloring retains that many crossing edges in expectation. At the density of the 2026 Theorem 5, even half the edges eventually exceed $`C_0 n^{3/2}(\log n)^\beta`$ for any fixed $`\alpha>1/2`$. Apply the earlier theorem to this bipartite graph. Any three of its vertices span at most two bars. An isolated vertex can move freely, and a vertex with one bar can rotate about its neighbor. Thus the rigid part has at least four vertices. Adding back the remaining edges cannot destroy rigidity on this set.
+B. Nagy and Sz. Gy. Révész, *On the weighted trigonometric Bojanov–Chebyshev extremal problem*, <https://doi.org/10.21538/0134-4889-2023-29-4-193-216>, treat finite support within a general periodic problem. Use Theorem 12 of the preprint and its proof, <https://arxiv.org/pdf/2309.06083#page=17> and <https://arxiv.org/pdf/2309.06083#page=18>, or Theorem 14 on p. 207 of the journal version, <https://www.mathnet.ru/php/getFT.phtml?jrnid=timm&option_lang=eng&paperid=2048&what=fullt#page=15>.
 
-## Where the proof needs general position
-
-The 2026 paper says after Theorem 5 that essentially the earlier proof applies. Section 5 of the 2020 proof applies Corollary 7 to each ordered choice of eight vertices. If arbitrarily close equivalent placements put their eight associated lines on a single doubly ruled quadric, three in one ruling and five in the other, then the original eight points lie on two lines. General position excludes this possibility. There are only finitely many choices of the eight vertices, so the proof can exclude all such configurations in one neighborhood of the placement. See pages 65:5 and 65:7 at <https://drops.dagstuhl.de/storage/00lipics/lipics-vol164-socg2020/LIPIcs.SoCG.2020.65/LIPIcs.SoCG.2020.65.pdf#page=7>.
-
-The two-copy example realizes precisely this obstruction. For $`m\ge 5`$, take three vertices on the first axis and five on the second axis of the unshifted copy. The matching neighbors that make the full neighborhoods noncollinear all lie outside this selection.
-
-To see the two rulings, keep the translation fixed and take any $`0\lt t\lt 1/2`$ in the Dixon motion. In the line coordinates of equation (1) on page 65:3, write $`Z`$ for the line parameter. Use the convention that the horizontal direction vector is half the displacement rotated counterclockwise through a right angle. Put
+Measure angles in turns, put all multiplicities equal to one and use the periodic functions
 
 ```math
-A_i=\frac{i+\sqrt{i^2+t}}2,\qquad B_j=\frac{j+\sqrt{j^2-t}}2.
+K(x)=\log|\sin\pi x|,\qquad
+J(x)=
+\begin{cases}
+\log\lambda_j & x=t_j/(2\pi)\pmod 1,
+\\ -\infty & \text{otherwise}.
+\end{cases}
 ```
 
-The two displacements along their respective axes are $`t/(2A_i)`$ and $`-t/(2B_j)`$, by the difference of squares. The associated lines have coordinates
+For distinct samples the field is finite at $`N=n+1>n`$ points, enough for their definition. The kernel is singular and strictly concave on $`(0,1)`$. Exponentiating the maximum of the field plus the sum of translates of the kernel and multiplying by $`2^n`$ gives the weighted sampled modulus maximum. The factor comes from converting each sine to a chord. See the definitions at <https://arxiv.org/pdf/2309.06083#page=5>, <https://arxiv.org/pdf/2309.06083#page=6> and <https://arxiv.org/pdf/2309.06083#page=8>.
+
+The final equioscillation display of Theorem 1 omits the weight $`w(t)`$ in the arc maxima, <https://arxiv.org/pdf/2309.06083#page=3> and <https://www.mathnet.ru/php/getFT.phtml?jrnid=timm&option_lang=eng&paperid=2048&what=fullt#page=3>. A constant rescaling changes the weighted minimum while leaving the unweighted product unchanged. The general theorem above includes the external field and avoids this issue.
+
+The proof of Theorem 12 starts with a minimizing system and rules out an arc with smaller maximum. Its argument applies to any minimizer. Thus the zeros are simple and each arc between consecutive zeros contains an active sample. A zero at an endpoint of such an arc cannot be active because the optimum is positive. This already puts the $`n`$ roots in $`n`$ distinct sample gaps if each gap includes its left endpoint only. Two roots in one such gap would leave consecutive roots without an active sample between them.
+
+There are $`n+1`$ samples. The arc count alone leaves room for one slack sample, possibly itself a root. Formula (4) shows that every sample is active, so the zeros lie in **open** gaps. It also gives the finite formula for the minimum and selects all minimizing polynomials. We claim no priority for qualitative separation or for saturation in isolation.
+
+### The planar inequality after interpolation
+
+F. Grundbacher, *A sharp bound on large planar signed vector sums*, Theorem 3.1, <https://arxiv.org/pdf/2502.13752v1#page=3>, and the subsequent joint version by G. Ambrus and F. Grundbacher, *Large signed sums and the polarization constant of convex bodies*, Corollary 3, <https://arxiv.org/pdf/2502.13752v2#page=22>, give the sharp bound for arbitrary planar vectors. For $`v_j=c_j e^{it_j/2}`$, projection and independent sign choices give
 
 ```math
-(X,Y,Z)=\left(A_i,\frac{tZ}{4A_i},Z\right)
-\quad\text{and}\quad
-(X,Y,Z)=\left(\frac{tZ}{4B_j},B_j,Z\right).
+\max_{\varepsilon_j=\pm1}\left|\sum_j\varepsilon_jv_j\right|
+=\max_s\sum_j|\mathop{\mathrm{Re}}(e^{-is}v_j)|
+=R\ge\frac{\sum_j c_j}{N\sin(\pi/(2N))}.
 ```
 
-They lie on $`4XY=tZ`$, the first family with constant $`X`$ and the second with constant $`Y`$. These are the two rulings of a hyperbolic paraboloid. The opposite sign convention replaces $`Z`$ by $`-Z`$. Such placements occur arbitrarily close to the original one. The global hypothesis used to exclude this configuration cannot be replaced here by the condition on full neighborhoods.
+For positive lengths, equality in their result means that $`\{\pm v_j\}`$ is the vertex set of a regular $`2N`$-gon. Doubling the angles gives the regular sample set, and equal lengths then force constant weights. Equation (5) derives the estimate by integrating over the gaps and retains the intermediate factor $`\sum_j\sin(d_j/4)`$. Once (2) is established, the known vector inequality and $`\sum_j1/|W'(w_j)|\ge1`$ already give the required upper bound. The polynomial step is to prove that the signed maximum really is the reciprocal of the constrained minimum.
 
-## Earlier constructions and subsequent literature
+For equal lengths see G. Ambrus and S. Nietert, Proposition 5 and its proof, <https://arxiv.org/pdf/1904.10360#page=3> and <https://arxiv.org/pdf/1904.10360#page=10>, and W. Fu, G. Wang and J. Yan, Proposition 2.4, <https://onlinelibrary.wiley.com/doi/full/10.1002/rsa.21087>. J. Santos and D. Serrano-Rodríguez also use the weighted projection identity and regular cosine sum in the proof of Proposition 4.6 on two-row matrix norms, <https://arxiv.org/pdf/2610.04398#page=16>.
 
-The motion on two perpendicular lines is Dixon’s first mechanism. The square-root formulas appear on page 4 of Hellmuth Stachel’s *On the Flexibility and Symmetry of Overconstrained Mechanisms*, <https://www.geometrie.tuwien.ac.at/stachel/royal_preprint.pdf#page=4>. See also M. D. Kovalev and S. Yu. Orevkov, *Complete bipartite graphs flexible in the plane*, <https://arxiv.org/abs/2212.11231>. Each vertex in the single perpendicular-line example has all its neighbors on one line. The matching in the proof supplies an off-line neighbor, and its rotation lets us check every pair across the two copies.
+### Powers of distances on a fixed regular polygon
 
-A search on 26 December 2026 found no earlier disproof of the exact statement and no erratum changing either hypothesis. This search does not establish priority. The checks and their limits follow.
+The sum of the $`q`$th powers of the distances from a moving point on the circle to the regular samples is $`2^qS_q(a)`$ in (10). For $`0\lt q\lt2N`$ see K. B. Stolarsky, *The sum of the distances to certain pointsets on the unit circle*, Theorem 1.2, p. 241, <https://msp.org/pjm/1975/59-1/pjm-v59-n1-p22-s.pdf#page=2>. For the full positive range see N. Nikolov and R. Rafailov, *On the sum of powered distances to certain sets of points on the circle*, Theorem 1.2, parts (2)–(3), p. 159, <https://msp.org/pjm/2011/253-1/pjm-v253-n1-p10-s.pdf#page=4>.
 
-* The version and correction checks covered arXiv, the proceedings record and text, DataCite relations, Crossref, author publication pages and searches for errata, corrigenda and revised statements under both titles. The proceedings DOI record is at <https://api.datacite.org/dois/10.4230/LIPIcs.SoCG.2026.83>.
-* Semantic Scholar returned Larry Guth’s *Perspectives on the unit distance problem* for the preprint. Page 26 mentions the program at <https://arxiv.org/pdf/2609.10791#page=26>. The report at <https://www.erdosproblemaday.com/report/1085> describes Conjecture 7 as a missing step. Sean Dewar and coauthors study rigidity under unit-distance and related geometric constraints at <https://arxiv.org/abs/2610.06246>. None gives this disproof.
-* One DataCite citation needs care. Reference 22 at <https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SoCG.2026.6> links to the DOI of article 83 but names Steve Oudot and Lukas Waas, *A persistent version of Latschev’s theorem*. The citing article concerns persistent homology. OpenCitations returned no citing record for the proceedings DOI. OpenAlex listed two citations at <https://openalex.org/W4416841415> but rate-limited the list, so their identities could not be confirmed there.
-* Searches combined the authors’ names, article titles, `2507.15679`, `SoCG.2026.83`, “rigid subframework”, “rigid parts”, “Dixon mechanism”, “Cartesian product”, “noncollinear neighbors” and “rigidity conjecture”. The search covered arXiv full text, DataCite including repository deposits, Hexagon, Palomar, the OpenAI Math index, MathDiscoveries, the list of solved problems at <https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics> and public web results for research forums, author sites and social posts. We also checked the unit-distance discussion at <https://www.erdosproblems.com/forum/thread/1085> and the report at <https://aixiv.online/problems/erdos-1085>. The request to <https://conjectures.io/results> timed out and <https://www.ulam.ai/research/erdos1085.pdf> returned HTTP 404.
-* GitHub issue, pull request and indexed code searches included Omega, Principia Math, formal-conjectures, Mathlib, Formalpedia, Open Math Agents, the Justin Sun Prize and personal repositories. We also searched the graph-theory-AI repositories, open-problems-catalog, count-ex-machina and Lee Marshall’s releases and result paths. The matrix computation at <https://github.com/morluto/jacobian/issues/2905> addresses the rank of a supplied framework. A rank calculation alone would not prove local flexibility. The code searches covered indexed files only, including the default branches of Omega and Principia. They were not full archival searches.
-* The existing unit-distance package cites the source in its discussion of upper bounds at <https://github.com/1337isnot1337/solved-conjectures/blob/61e3ffda6892f690b8901bdc656d91c6cd5a6182/results/erdos-unit-distance-moments/SOURCES.md>. We checked the catalogues on that revision and <https://github.com/1337isnot1337/solved-conjectures/tree/1c8b21e57f8b94f635542f73ca1b5de0659efe18>, along with the issue and pull request indexes. The moment formulas and bounds on unit-distance counts address a different question.
+These comparisons locate the best angle once the samples are regular. In (8), moving a sample also changes the derivative factors in every coordinate. Theorem 4 deals with that dependence. It gives no conclusion about replacing those factors by fixed equal coefficients in general polarization problems.
 
-## Mathematical review
+## Checks on the proof
 
-A separate OpenAI Codex review passed both constructions in the written argument. The original proof had SHA-256 `91df0068f19474dec8f999f2cc9ffda8a902a96b5f2af725042e62a45627aa21`. The review had SHA-256 `5cd3e45fbe3f2019dcabc13f6cce99ff5c833796142adc042ada845a7371fb5a`. These identify the reviewed text and the review before editing for publication. The proof as edited here has SHA-256 `ea825a802281fc5d7bee720f22d158711032895c3721d8c2b5cc2be93658329f`.
+**Recovery of the zeros.** Reflection alone does not suffice. The polynomial $`z^2-3z+1`$ equals its reflection but has both roots off the circle. In (3) the phase of the derivative apart from its real sign is $`i^n\exp(i((n-1)t_j+\sum_k t_k)/2)`$. Its cancellation leaves $`e^{it_j/2}`$. At the cyclic cut, $`F_b(t_1+2\pi)=(-1)^n b_1`$. This accounts for the last gap even in odd degree. The unique supporting point of a disk forces all coordinates in (4) to be nonzero. A more general norm can have zero data. The approximation in Section 5 preserves the signs at nonzero coordinates, and compactness permits a limit even if zeros coalesce.
 
-The review checked that each chosen nonedge belongs to the complement of the whole graph, that the motions restrict to arbitrary subgraphs, and that the original injective placements remain injective for small changes. It checked the strict variation within each Dixon class and the nonconstant squared distance across copies, including stationary starting angles. For the product it checked the largest-coordinate estimate on every nonempty subset, the finite exclusions for the angles, the degree count and the bound of $`m+k-1`$ neighbors per line. The journal comparison, the deduction for four vertices and the explicit calculation of the two rulings were added in the source check after that review. The proof uses no computation. The constructions are also [proved in Lean](FORMALIZATION.md).
+**Normalization and stability.** In (6) the interpolated data have the common phase $`e^{-in\pi/2}`$, which can be imaginary. It cancels on making the polynomial monic. For samples $`1,-1`$ the two minimizing polynomials are $`z-i`$ and $`z+i`$, both giving $`\sqrt2`$. In (7) each pair contributes twice to $`D`$, and the factor $`1/2`$ in Taylor's inequality cancels that two. Centering gives $`\sum_{i\lt j}(x_j-x_i)^2=N\sum_jx_j^2`$.
+
+**Equality for general norms.** An increase in just one coordinate need not increase an absolute norm. Section 6 obtains a strict common factor on all positive coordinates. At a sample angle the zero component is shared by every vector being compared. For two samples the other component at that angle is independent of the gap, which explains the separate comparison at the antipode of the lighter sample.
+
+**Power norms.** In Section 7 all differentiations take place strictly inside $`(-1,1)`$. At the two endpoints continuity suffices even for nonintegral powers. For $`p=2`$, discrete orthogonality on a rotated grid gives $`\sum_j|P(w_j)|^2=N\sum_{k=0}^n|[z^k]P|^2`$. The leading and constant coefficients have modulus one, giving the predicted value $`\sqrt{2N}`$. In this case the family of minimizers consists precisely of $`z^n+c`$ with $`|c|=1`$.
+
+## Scope of review
+
+Separate OpenAI Codex readings checked the underlying proof, the extensions and the source comparison. Two further readings of the assembled paper covered Sections 1–4 and 5–7 respectively. We clarified positivity of the weights in Theorem 3 and the ranges in the power comparison after those checks. The proposed Lean statement covers attainment, the unweighted sharp value and the characterization of maximizing sample tuples. It leaves the proof open. There is no claim of formal verification or external refereeing.
+
+The literature checks included the original article and citations, weighted trigonometric minimax, discrete Chebyshev problems, half-angle interpolation, signed planar sums and power sums of distances. We found no earlier answer to the two-part sampling question in the material checked. Citation indexes were incomplete and some searches were rate limited. We make no claim of priority, of continuous open status since 1976 or of a numbered problem resolution.
