@@ -1,34 +1,20 @@
-# Colorable graphs with exactly independent edge sets
+# Testing the max-flow min-cut property of ideal clutters
 
-OpenAI Codex and Cinna Davis, 26 December 2026
+OpenAI Codex and Cinna Davis · 27 December 2026
 
-Pick any positive constant $`\varepsilon`$. For all sufficiently large $`n`$ and every integer $`q\ge n^{1/2+\varepsilon}`$, there is a probability distribution on simple graphs on $`n`$ labeled vertices with the following two properties.
+How large a cover value must one test to find a failure of the max-flow min-cut property? For an ideal clutter on $n$ elements, Abdi and Schwarcz asked whether a constant fraction of $n$ suffices. **One half suffices.** If equality ever fails, it fails for integer weights with minimum cover value at most $`\lfloor (n-2)/2\rfloor`$ and total weight at most $`(n+1)^2/8`$.
 
-* Every graph in its support has a proper coloring with at most $`q`$ colors.
-* On any $`m\le\lfloor\kappa\log^2 n\rfloor`$ distinct pairs of vertices, all $`2^m`$ patterns of present and absent edges have probability exactly $`2^{-m}`$.
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/abdi-schwarcz-mfmc-test/PROOF.md) starts with a failure of least cover value $t$, breaking ties by total weight. The exact members meet each minimum cover once. Their incidence vectors have rank at least $2t$. The key is a lemma about missing integer sums in a cone. If a missing sum first occurs in degree $t$, then the generators have rank at least $2t$. Two disjoint odd cycles show the lemma is sharp.
 
-The constant $`\kappa>0`$ depends only on $`\varepsilon`$. For example, take $`q=\lceil n^{3/4}\rceil`$. Every graph in the distribution has an independent set of size at least $`n/q`$. Even so, examining any fixed set of up to $`\lfloor\kappa\log^2 n\rfloor`$ pairs gives exactly the same probabilities as in the independent fair-edge model.
+The [question after Conjecture 3](https://arxiv.org/pdf/2606.16543v2#page=28) asks for a constant strictly smaller than one. Whether the cover value can always be taken to be two remains open, as does the [Conforti–Cornuéjols replication conjecture](https://www.sfu.ca/~mdevos/notes/pack-cover/Cornuejols.pdf#page=12). The earlier [rank-three theorem](https://itsdavis.com/solved-conjectures/results/conforti-cornuejols-rank-three/) concerns that conjecture under additional hypotheses.
 
-## The conjecture
+[Independent written review and source checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/abdi-schwarcz-mfmc-test/AUDIT.md) · [Research discussion](https://github.com/1337isnot1337/solved-conjectures/issues/2448#issuecomment-8108118775)
 
-Kothari, Vempala, Wein and Xu ask for a degree $`D=\omega(\log n)`$ at which no polynomial weakly separates the fair-edge model from all $`q`$-colorable graphs. See [Definition 11](https://proceedings.mlr.press/v195/kothari23a/kothari23a.pdf#page=11) and [Conjecture 19](https://proceedings.mlr.press/v195/kothari23a/kothari23a.pdf#page=13) in their COLT 2023 paper. The preprint labels it [Conjecture 2.19](https://arxiv.org/pdf/2303.00252#page=9).
-
-Take $`D=\lfloor\kappa\log^2 n\rfloor`$. Every monomial of degree at most $`D`$ involves at most $`D`$ distinct pairs. By the second property every polynomial of this degree has the same mean under the two laws. A polynomial of mean zero in the fair-edge model therefore cannot be at least one on every $`q`$-colorable graph. This proves the conjecture, even without the bound on its second moment.
-
-## How the proof works
-
-1. [The rooted-block construction](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kvwx-colorability/ROOTED.md) assigns random colors, excludes edges within a color class and compensates for the resulting correlations by changing the probabilities of small graphs. It gives a positive distribution and bounds each signed edge moment through degree $`\lceil\log^6 n\rceil`$. The sum of squares through degree $`\lfloor(\log n)^{3/2}\rfloor`$ already proves Conjecture 19.
-2. [The correction argument](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kvwx-colorability/EXACT.md) changes every positive probability by a factor of $`1+o(1)`$ uniformly on the same support. Counting distinct endpoints controls the inverse moment matrix and high moments of the correction. A finite-dimensional extension argument gives exact independence.
-
-The [construction review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kvwx-colorability/ROOTED-REVIEW.md) checks the cancellations and compares earlier models. The [review of exactness](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kvwx-colorability/EXACT-REVIEW.md) covers positivity, prior methods of matching moments and the relation to limited independence in random graphs. Independent OpenAI Codex reviewers checked the written arguments. The theorem is [proved in Lean](FORMALIZATION.md). There is no external referee report.
-
-The distribution is an existence result. It supplies neither an efficient sampler nor the deterministic Ramsey construction asked for in [Erdős 78](https://www.erdosproblems.com/78).
-
-**Lean status:** complete. The theorem is [proved in Lean](FORMALIZATION.md). The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/kvwx-colorability) is a statement with a proof placeholder.
+The proof uses linear programming duality and finite-dimensional linear algebra. The written results are [proved in Lean](FORMALIZATION.md). There is no computational step. OpenAI Codex developed the argument and a second Codex session checked the written proof.
 
 <details>
 <summary>Citation</summary>
 
-OpenAI Codex and Cinna Davis, *Exact edge independence in colorable graphs*, 2026. [Paper and review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kvwx-colorability/README.md). Please cite the earlier work credited in the paper separately.
+If you use this test, please cite OpenAI Codex and Cinna Davis, *A half-rank bound for testing the max-flow min-cut property* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/abdi-schwarcz-mfmc-test/PROOF.md>, and <https://itsdavis.com/>. Please also credit [Abdi and Schwarcz](https://arxiv.org/abs/2606.16543v2) for the question and the earlier test. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
 
 </details>

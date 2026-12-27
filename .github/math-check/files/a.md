@@ -1,49 +1,71 @@
-# Lean formalization: exact edge independence in colorable graphs
+# Lean formalization: a half-rank bound for testing the max-flow min-cut property
 
-The main theorem of [EXACT.md](EXACT.md) is fully formalized, with the constructions and estimates of [ROOTED.md](ROOTED.md) that it uses. The source is [KVWXColorability.lean](../../lean/Conjectures/KVWXColorability.lean) and the modules in [KVWXColorability](../../lean/Conjectures/KVWXColorability). No published theorem is assumed: hypercontractivity on the sign cube and the finite dimensional Hahn-Banach step are proved there or taken from Mathlib. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
+[Lean source](../../lean/Conjectures/AbdiSchwarczMfmcTest.lean) · [Written proof](PROOF.md)
 
-## Main theorem
+The theorem of the written proof, the test it gives, the lemma on integer sums and the two-cycle sharpness example are proved in Lean, in the namespace `AbdiSchwarczMfmcTest`. No published result is assumed: linear programming duality is proved in the file from a separation theorem in Mathlib.
 
-`KVWXColorability.exact_moments`: for every real $`\varepsilon\gt 0`$ there are $`\kappa\gt 0`$ and $`N`$ such that for all $`n\ge N`$ and all integers $`q\ge n^{1/2+\varepsilon}`$ there is a finitely supported probability law on $`q`$-colorable graphs on $`n`$ labelled vertices under which every set $`A`$ of at most $`\kappa(\log n)^2`$ pairs shows each of its $`2^{|A|}`$ patterns with probability exactly $`2^{-|A|}`$.
+## What the definitions model
+
+The ground set is a finite type `V` with $`n`$ elements, and `H : Finset (Finset V)` is the family of members. The theorems hold for every such family, so in particular for every clutter; neither the antichain condition nor nonemptiness of the members is a hypothesis. A family with an empty member has no cover, hence no failure.
+
+* `IsCover H B`: the set `B` meets every member. `IsCoverNumber H w t`: $`t`$ is the minimum weight of a cover for the weights $`w : V \to \mathbb{N}`$.
+* `IsPacking H w P`: `P` is a multiset of members whose incidence vectors sum to at most $`w`$. `IsPackingNumber H w p`: the largest size of a packing is $`p`$.
+* `IsMFMC H`: whenever the cover value is $`t`$, some packing has $`t`$ members.
+* `coverPoly H`: the real vectors $`x \ge 0`$ with $`x(E) \ge 1`$ for every member $`E`$. `IsIdeal H`: every extreme point of `coverPoly H` is an integer vector.
+* `IsFailure H w t`: the cover value is $`t`$ and no packing has $`t`$ members. `IsLeastFailure H w t`: moreover $`t`$ is least among all failures and, for that $`t`$, the total weight is least.
+* `supp w`: the elements of positive weight. `exactMembers H w`: the members inside `supp w` which meet every minimum cover of the restriction to `supp w` exactly once. `exactRank H w`: the real rank of their incidence vectors.
+
+## The theorem
 
 **Lean excerpt**
 
 ```lean
-theorem exact_moments (ε : ℝ) (hε : 0 < ε) :
-    ∃ κ : ℝ, 0 < κ ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
-      ∀ q : ℕ, (n : ℝ) ^ ((1 : ℝ) / 2 + ε) ≤ (q : ℝ) →
-        ∃ S : Finset (Finset (Fin n × Fin n)),
-        ∃ w : Finset (Fin n × Fin n) → ℝ,
-          (∀ E ∈ S, 0 ≤ w E ∧
-            ∃ c : Fin n → Fin q, ∀ e ∈ E, e.1 < e.2 ∧ c e.1 ≠ c e.2) ∧
-          (∑ E ∈ S, w E) = 1 ∧
-          ∀ A : Finset (Fin n × Fin n), (∀ e ∈ A, e.1 < e.2) →
-            (A.card : ℝ) ≤ κ * (Real.log n) ^ 2 →
-            ∀ B : Finset (Fin n × Fin n), B ⊆ A →
-              (∑ E ∈ S, if E ∩ A = B then w E else 0) = ((1 : ℝ) / 2) ^ A.card
+theorem half_rank {H : Finset (Finset V)} (hI : IsIdeal H) {w : V → ℕ} {t : ℕ}
+    (hw : IsLeastFailure H w t) :
+    IsPackingNumber H w (t - 1) ∧
+      (∀ v, ∃ B, IsCover H B ∧ wt w B = t ∧ v ∈ B) ∧
+      (∀ E ∈ exactMembers H w, 3 ≤ E.card) ∧
+      2 * t ≤ exactRank H w ∧ exactRank H w + 2 ≤ (supp w).card ∧
+      ∑ v, w v ≤ t * ((supp w).card + 1 - 2 * t) ∧
+      8 * (t * ((supp w).card + 1 - 2 * t)) ≤ ((supp w).card + 1) ^ 2
 ```
 
-A graph is its set of edges `(i, j)` with `i < j`. The logarithm is natural. The constants do not depend on $`q`$.
+With $`k`$ the number of positive coordinates and $`r`$ the exact rank, this says $`p(w) = t - 1`$, every element lies in a minimum cover, every exact member has at least three elements, $`2t \le r \le k - 2`$ and
 
-## Other statements
+```math
+\sum_i w_i \le t(k + 1 - 2t) \le \frac{(k+1)^2}{8}.
+```
 
-* `no_weak_separation` is the form of Conjecture 2.19 of Kothari, Vempala, Wein and Xu. Take $`n\ge N`$ and $`q\ge n^{1/2+\varepsilon}`$, and a real combination $`f`$ of the monomials in the edge indicators on at most $`\kappa(\log n)^2`$ pairs. If $`f\ge 1`$ on every $`q`$-colorable graph then the mean of $`f`$ under $`G(n,1/2)`$ is at least one. No bound on the variance is used.
-* `correction` (in [Moments.lean](../../lean/Conjectures/KVWXColorability/Moments.lean)) is the general correction argument, for every $`b\gt 1/2`$ and $`K\ge 1`$. A law whose moments satisfy the bound (1) of EXACT.md up to size $`(\log n)^6`$ can be multiplied by a density $`1-r`$ which matches all fair moments up to degree $`\kappa(\log n)^2`$. Here $`\lvert r\rvert\le 1/2`$ and also $`\lvert r\rvert\le 3n^{-(\min(b,1)-1/2)/16}`$, so the density is uniformly close to one.
-* `approximate_moments` is Lemma 1 of ROOTED.md in the range $`q\lt n`$ and for edge sets of size at most $`(\log n)^6`$. The law is `law q T` on `Outcome n q`, where `T` is any positive integer with $`T\ge 1/\varepsilon`$. Its weights are nonnegative (`law_nonneg`) with total one (`sum_law_eq_one`), and every outcome is properly colored (`sample_proper`).
-* `signed_expansion` and `signed_bound` are the signed expansion and its bound. `hypercontractive` (in [Cube.lean](../../lean/Conjectures/KVWXColorability/Cube.lean)) is the moment inequality for polynomials on the sign cube.
+`exists_least_failure` shows that every family without the max-flow min-cut property has a least failure.
 
-## Where the Lean proof differs from the written one
+## The test
 
-* The row cutoff is $`T=\lceil 1/\varepsilon\rceil+1`$. The written proof takes $`T\gt 2/\varepsilon`$.
-* The equality pieces are the maximal blocks of the set of equality pairs, not its connected components.
-* The facts about blocks and incidence trees are derived from one forest inequality for hypergraphs and an ear lemma for maximal blocks ([Blocks.lean](../../lean/Conjectures/KVWXColorability/Blocks.lean), [Trees.lean](../../lean/Conjectures/KVWXColorability/Trees.lean)).
-* Positive definiteness of the moment matrix uses a Schur test instead of eigenvalue bounds. The dimension of the index space is bounded by $`n^{3d}`$.
-* Configurations are counted by filling row slots with labels and then choosing the hidden slots.
+`exists_small_failure`: if `H` is ideal and fails the max-flow min-cut property, some failure has $`t \le \lfloor (n-2)/2 \rfloor`$ and $`8 \sum_i w_i \le (n+1)^2`$.
 
-## Signed moments
+`isMFMC_iff_small_tests`: an ideal family has the max-flow min-cut property if and only if a packing of size $`t`$ exists for all weights with cover value $`t \le \lfloor (n-2)/2 \rfloor`$ and $`8 \sum_i w_i \le (n+1)^2`$. The subtraction is in the natural numbers.
 
-`Extra.signed_moment_zero` and `Extra.sum_sq_signed_moments_zero` show that for a law with exact uniform marginals every signed moment of a nonempty edge set in the degree range is zero. This is the analogue for the exact law of the sum of squares bound in the construction page.
+## Idealness under restriction
 
-## Not formalized
+`isIdeal_restrict`: if `H` is ideal, so is the family of members contained in a set `S`. The restriction is taken on the same ground set `V`; the coordinates outside `S` vanish at every extreme point, so this is the same as idealness on `S`. The proof of `half_rank` works with the original family and does not need this statement.
 
-The bound (1) of ROOTED.md on the sum of squared moments is not stated separately. For the exact law every moment in that sum vanishes once $`(\log n)^{3/2}\le\kappa(\log n)^2`$. The remarks in the two review files (small cycles, comparison with other models, the upper bound on the degree) are not formalized. `no_weak_separation` is stated for multilinear polynomials in the edge indicators; the reduction of a general polynomial to this form is not part of the Lean statement.
+## The lemma on integer sums
+
+Here `A` is a finite set of integer vectors, `InCone A u` says that $`u`$ lies in its nonnegative real cone, `IsSum A u` that it is a sum of generators with repetition, `IsHole A u` that the first holds and the second fails, `rank A` is the real rank, and `IsDegree A h` says that the linear functional $`h`$ is one on each generator and integral on integer vectors.
+
+* `two_mul_degree_le_rank`: a hole of least degree has degree at most half of `rank A`.
+* `exists_least_hole`: if there is a hole, there is one of least degree, and that bound holds.
+* `isSum_of_two_nsmul`: the halving step, for any integer $`t`$ such that `rank A` is less than $`2t`$ and every integer cone vector of degree below $`t`$ is a sum.
+
+## Sharpness of the lemma
+
+`cycles_sharp`: take two disjoint cycles of odd length $`s \ge 3`$, and for each edge the vector with a leading one followed by its vertex incidences. These are zero-one vectors of rank $`2s`$, the leading coordinate is a degree, half the sum of all of them is a hole of degree $`s`$, and every hole has degree at least $`s`$. As in the written proof, this concerns the lemma alone.
+
+## A concrete example and further statements
+
+The triangles of the complete graph on four vertices give an ideal clutter `Q6` that fails the property (`Q6_clutter`, `Q6_ideal`, `Q6_failure`, `Q6_not_MFMC`). All one weights with $`t=2`$ are a least failure (`Q6_least`), so the main theorem is not vacuous, and `Q6_tight` shows that the rank inequalities are equalities there.
+
+`isMFMC_iff_eq` gives the equivalence with equality of packing and cover numbers when members are nonempty. `extreme_restrict_vanishes`, `drop_one` and `rank_add_card_le` state steps of the written proof.
+
+## Not covered
+
+The bounds of Abdi and Schwarcz's Theorem 14, quoted for comparison, are not formalized. The open conjectures mentioned in the written proof are not addressed.
