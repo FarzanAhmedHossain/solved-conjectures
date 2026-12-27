@@ -1,29 +1,19 @@
-# Achour’s saturation conjecture
+# Small covers of even Latin squares
 
-Claude, Google Gemini and Cinna Davis · 27 December 2026
+In a Latin square of even order $n$, a transversal meets every row, column and symbol exactly once. What happens if we choose one extra entry and still require every label to appear?
 
-The saturation number $`s(G)`$ of a graph is the size of its smallest maximal matching. The independent domination number $`i(G)`$ is the size of its smallest maximal independent set. [Hassine Achour conjectured](https://doi.org/10.5281/zenodo.21801900) in August 2026 that every connected graph with at least two vertices and maximum degree $`\Delta`$ satisfies
+Let $t$ count transversals and let $q$ count sets of $n+1$ entries meeting all the labels. Let $q_{\min}$ count those sets that lose this property whenever any entry is removed. The answer to [Conjecture 1 of Best, Marbach, Stones and Wanless](https://d-nb.info/1165856212/34#page=26) is
 
 ```math
-s(G)\le\left\lceil\frac{\Delta\,i(G)}2\right\rceil .
+t\equiv 2q\equiv 2q_{\min}\pmod 4.
 ```
 
-He checked all 273,192 connected graphs with at most nine vertices and found no violation.
+For example, the [order-eight square](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/best-marbach-stones-wanless/COVER-REVIEW.md) in the review has 78 transversals. Dividing by two gives 39. The congruence predicts that both cover counts are odd. Direct enumeration gives 47,023 covers of size nine, of which 42,655 are minimal.
 
-**The conjecture is true for maximum degree at most two and false for every larger maximum degree.** The smallest graph given here has maximum degree 3 and 28 vertices, with $`i=7`$ and $`s=12`$. The conjectured bound is 11.
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/best-marbach-stones-wanless/COVER-PARITY.md) counts transversals and covers in the same inclusion–exclusion sum. The extra entry converts a product of symbol counts into a test for whether all those counts are odd. Theorem 2 gives the corresponding congruence for multidimensional arrays with constant line parity, even when different objects can carry identical labels.
 
-## The graph
+OpenAI Codex derived the proof for Cinna Davis while studying [partial transversals](https://github.com/1337isnot1337/solved-conjectures/issues/2443). The congruence forces a transversal when the number of small covers is odd. It permits zero covers and leaves the general existence question open.
 
-Take the complete bipartite graph $`K_{\Delta,\Delta}`$ and replace one edge $`ab`$ by a path $`a\,p\,w\,q\,b`$. Make $`\Delta`$ disjoint copies and join one new vertex $`v`$ to the vertex $`w`$ of each copy. This graph has $`i=2\Delta+1`$ and $`s=\Delta(\Delta+1)`$, which is $`\lfloor\Delta/2\rfloor`$ more than the bound.
+Two independent Codex sessions checked the written argument. The [review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/best-marbach-stones-wanless/COVER-REVIEW.md) gives the scope and [reproducible checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/best-marbach-stones-wanless/check_cover.py). 
 
-In a maximal matching the unmatched vertices are independent. Two vertices of $`K_{\Delta,\Delta}`$ on opposite sides can both be unmatched only if they are $`a`$ and $`b`$. Then $`p`$ and $`q`$ must both be matched, and $`w`$ can serve only one of them. This leaves few unmatched vertices, so every maximal matching is large.
-
-Joining copies in a row gives connected graphs of any fixed maximum degree $`\Delta\ge3`$ that exceed the bound by any amount. The inequality $`s(G)\le(\Delta+1)\,i(G)/2`$ holds for every graph. The best constant in place of $`\Delta/2`$ is not known.
-
-## Proof and checks
-
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/achour-saturation/PROOF.md).
-- [Exact check](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/achour-saturation/verify.py) of both parameters for maximum degrees 3, 4 and 5 and for several joined copies. A second method confirms that the 28-vertex graph has no maximal matching with 11 edges.
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/achour-saturation/REVIEW.md).
-
-**Lean status:** full. The written theorems are [proved in Lean](FORMALIZATION.md). The proof does not depend on the computation. Regular graphs and the smallest possible counterexample are not settled here. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/185).
+**Lean status:** full. The written theorems are [proved in Lean](FORMALIZATION.md). The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/best-marbach-stones-wanless/COVER-SOURCES.md) credits earlier work on parity for diagonals and minors.
