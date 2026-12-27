@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-petrov-pair-triple-sums",
-      "title": "Formalize Petrov’s distinct pair and triple sums question in Lean",
-      "body_file": ".github/upstream-pr/lean-petrov-pair-triple-sums.md"
+      "head": "FarzanAhmedHossain:claude/lean-hindman-leader-strauss-consecutive-triples",
+      "title": "Formalize the Hindman–Leader–Strauss finite sums answers in Lean",
+      "body_file": ".github/upstream-pr/lean-hindman-leader-strauss-consecutive-triples.md"
     }
   ]
 }
