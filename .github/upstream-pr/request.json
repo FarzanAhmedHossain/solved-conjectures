@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-squco-chromatic-number",
-      "title": "Formalize unbounded chromatic number of square-complementary graphs in Lean",
-      "body_file": ".github/upstream-pr/lean-squco-chromatic-number.md"
+      "head": "FarzanAhmedHossain:claude/lean-alon-erdos-holzman-krivelevich",
+      "title": "Formalize the Alon–Erdős–Holzman–Krivelevich saturation conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-alon-erdos-holzman-krivelevich.md"
     }
   ]
 }
