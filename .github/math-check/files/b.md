@@ -1,29 +1,19 @@
-# Hà–Stokes–Zanello’s shifted-sum conjecture
+# Komornik’s upper gap conjecture
 
-OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
+**Partial theorem.** Form all finite sums of powers of a real number $`q>1`$, starting with the zeroth power and using integer digits from 0 through $`m\ge1`$. List the distinct sums in increasing order. Throughout $`1\lt q\le\sqrt{m+1}`$, the consecutive gaps tend to zero if and only if $`q`$ is not a Pisot number.
 
-**Counterexample.** The shifted sum of two pure O-sequences can fail to be pure even when the shorter input is dominated in every coefficient and its first differences are dominated through the prescribed midpoint. This disproves [Hà, Stokes and Zanello, Conjecture 3.1](https://arxiv.org/pdf/1006.0325v2#page=5). The first example uses just one monomial for each input.
+The new case is a non-Pisot base whose square is Pisot. For example, the gaps tend to zero for binary digits at the square root of the golden ratio. The [proof](square-pisot.md) separates even and odd powers. More generally, for a Pisot number $`1\lt\beta\le m+1`$ and the corresponding digit set of sums $`X`$, the gaps in $`X+\lambda X`$ tend to zero for positive $`\lambda`$ outside $`\mathbb Q(\beta)`$. Inside the field the distinct points are uniformly separated.
 
-```math
-(1,5,10,10,5,1)+(0,1,2,3,2,1)=(1,6,12,13,7,2).
-```
+**Gaps at rational and transcendental bases.** Let $`\rho=1.521379\ldots`$ solve $`\rho^3=\rho+2`$. For $`\sqrt2\lt q\lt\rho`$, [three-digit blocks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/three-digit-blocks.md) give vanishing binary gaps unless $`q`$ is an algebraic integer of absolute norm one or two. In particular the gaps tend to zero at $`q=3/2`$. If the upper gap is positive in this interval, [every conjugate](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/three-digit-conjugates.md) has modulus strictly between $`1/\gamma`$ and $`\gamma`$, where $`\gamma\gt1`$ solves $`\gamma^3=\gamma^2+2`$.
 
-The left input counts the divisors of a squarefree quintic. The shorter one counts the divisors of $`x^2y^2`$. The sum would require two maximal quintics in six variables, with seven distinct quartic divisors and 41 divisors altogether. Those demands are incompatible.
+**Almost every binary base up to 1.543689…** Let $`\kappa`$ be the positive root of $`q^3(q-1)=2`$. The [sparse remainder argument](sparse-remainders.md) proves that the gaps also vanish for Lebesgue-almost every $`q`$ in $`[\sqrt2,\kappa]`$. For each base with vanishing gaps, every point strictly between 0 and $`1/(q-1)`$ has a binary expansion containing every finite binary word.
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hsz-shifted-sums/PROOF.md) gives a counterexample in every degree from five on. It also proves the degree-four implication whenever the second input counts the divisors of one cubic. The argument leaves degree four with a general second input open.
+**Every interior point without exact overlaps.** If $`1\lt q\lt(1+\sqrt5)/2`$ and distinct binary words of the same length give distinct finite sums, then **every** $`x\in(0,1/(q-1))`$ has a binary expansion containing all finite words. This includes all rational and transcendental bases in the interval. The [proof](universal-expansions.md) bounds how much a porous set grows when translated by finitely many shifts. It gives approximation after a bounded choice of rescalings. The gap conjecture requires approximation at the original scale.
 
-The two ideals need not arise as a deletion and a link in one matroid. [Stanley’s matroid conjecture](https://github.com/1337isnot1337/solved-conjectures/issues/336) remains open. A [previous disproof of a different sufficient condition](https://github.com/Okidoki9903/unsolved-science/pull/717) uses inputs that violate the domination requirements here.
+**How often the remainders cover the interval.** Suppose that, along arbitrarily large lengths $`k`$, the sums of different binary words are separated by $`e^{-Ck}`$ for a fixed $`C\gt0`$. Below the golden ratio, the remainders of a point after exactly $`n`$ digits approximate the entire remainder interval to any fixed tolerance for a [fraction tending to one](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/residual-limits.md) of the depths in a long block. This holds uniformly in the location of the block and in the starting point on compact interior intervals. The theorem applies outside a set of bases of Hausdorff dimension zero. It allows isolated missed depths.
 
-## Verification
+**All binary Garsia bases.** Let $q$ be a real algebraic integer between one and two of absolute norm two with all conjugates outside the closed unit disk. For $q$ below the golden ratio, every sufficiently large consecutive gap starting at $z$ has order $`z^{-\log_q(2/q)}`$. Above it, the upper limit is positive. The [proof](expanding-bases.md) also gives a Hölder continuous Bernoulli convolution density and uniform counts in shrinking intervals for every such base. It treats larger alphabets when their size equals the absolute norm. See the [source comparison and exact examples](expanding-checks.md).
 
-The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hsz-shifted-sums/AUDIT.md) records the source comparison, scope, independent internal reviews and checks. The written proof has no external refereeing.
+**What remains open.** [Akiyama and Komornik, Section 7, Question (2)](https://arxiv.org/pdf/1103.4508v1#page=14) asks for vanishing binary gaps for every non-Pisot base below the golden ratio. The general pointwise assertion remains open between the square root of two and the golden ratio.
 
-**Lean status:** partial. The counterexamples and the degree-four results are [proved in Lean](FORMALIZATION.md); the statement that five is the first failing degree for a principal second input assumes the published Theorem 3.9 of the source. The [Python checker](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hsz-shifted-sums/check_shifted_sum.py) verifies the inputs in degrees 5 to 100 and independently examines all 31,626 pairs of distinct quintics on six variables.
-
-Run from the repository root with Python 3.10 or later.
-
-```sh
-python3 -I -B -O results/hsz-shifted-sums/check_shifted_sum.py
-```
-
-The [research record](https://github.com/1337isnot1337/solved-conjectures/commit/d1b64e828ce5b976c80d45d3dc74aa8e48de6272) preserves the initial paper and audit.
+**Lean status:** partial. The [square-Pisot theorem](FORMALIZATION.md) on $`X_m(\beta)+\lambda X_m(\beta)`$ is formalized; and so is the [equivalence on upper gaps](FORMALIZATION.md) up to the square root of $`m+1`$, including Feng’s Theorem 1.4. The other proofs have no Lean verification. The [three-digit proofs](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/three-digit-review.md) and the [density theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/residual-review.md) also received independent mathematical review within the project. The finite checks cover [three sample nets](check-squares.py), [five signed words](check-sparse.py) and [the translation and branching examples](check-universal.py). See the [source and proof audit](AUDIT.md) and [research discussion](https://github.com/1337isnot1337/solved-conjectures/issues/1759).

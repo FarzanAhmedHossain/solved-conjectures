@@ -1,60 +1,99 @@
-# Lean formalization
+# Lean formalization of the upper gap theorem up to the square root of the alphabet size
 
-Source: [HszShiftedSums.lean](../../lean/Conjectures/HszShiftedSums.lean), namespace `HszShiftedSums`.
+Sources: [KomornikSquarePisot.lean](../../lean/Conjectures/KomornikSquarePisot.lean) and [KomornikFeng.lean](../../lean/Conjectures/KomornikFeng.lean). They formalize the [written proof for square roots of Pisot numbers](square-pisot.md) and the published results it cites to obtain the equivalence on $`1\lt q\le\sqrt{m+1}`$.
 
-This covers the theorems of the [written proof](PROOF.md). Only the allowed axioms are used: `propext`, `Classical.choice` and `Quot.sound`.
+**Coverage.** For every integer $`m\ge1`$ and real $`1\lt q\le\sqrt{m+1}`$, the gaps of $`X_m(q)`$ tend to zero if and only if $`q`$ is not a Pisot number. This has no unproved hypotheses: Feng's Theorem 1.4, which the first module assumes as `FengInput`, is proved in the second. The theorem on $`X_m(\beta)+\lambda X_m(\beta)`$ is also formalized completely. Komornik's conjecture stays open: for binary digits it is not decided in general between $`\sqrt2`$ and the golden ratio, and the formalized equivalence stops at $`\sqrt{m+1}`$. The other files in this folder ([sparse remainders](sparse-remainders.md), [universal expansions](universal-expansions.md), [expanding bases](expanding-bases.md), [three-digit blocks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/three-digit-blocks.md), [conjugate bounds](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/three-digit-conjugates.md) and [density of good depths](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/residual-limits.md)) are not covered.
 
-## Model
+## Definitions
 
-A monomial in $`n`$ variables is its exponent vector `Fin n → ℕ`, and divisibility is the pointwise order. An order ideal (`IsOrderIdeal`) is a finite nonempty set closed under divisors. It is pure (`IsPureOrderIdeal`) when all its maximal monomials have the same degree. `IsOSequence h` and `IsPureOSequence h` say that `h : ℕ → ℕ` counts such a set by degree, in any finite number of variables. `HasSocleDegree h e` says that $`h_e`$ is nonzero and all later entries vanish.
+- `IsPisot β`: $`\beta`$ is a real algebraic integer, $`\beta\gt1`$, and every other complex root of its minimal polynomial over $`\mathbb Q`$ has modulus less than one. Rational integers greater than one qualify.
+- `digitSums m q`: the set $`X_m(q)`$ of finite sums of powers of $`q`$ with natural digits at most $`m`$.
+- `sumSpectrum m β lam`: the set $`X_m(\beta)+\lambda X_m(\beta)`$.
+- `GapsTendToZero S`: for every positive $`\varepsilon`$, every large enough real number is within $`\varepsilon`$ of a point of $`S`$.
+- `UniformlySeparated S`: distinct points of $`S`$ are at distance at least a fixed positive constant.
+- `KomornikFeng.diffSums m q`: the set $`Y_m(q)`$ of differences of two digit words of the same length.
+- `KomornikFeng.Separated m q`: zero is an isolated point of $`Y_m(q)`$.
 
-`Conjecture31 e` is Conjecture 3.1 of Hà, Stokes and Zanello in socle degree $`e`$, with first differences compared through $`\lceil e/2\rceil`$ and coefficients through $`e-1`$. `Principal31 e` restricts the second input to the divisors `Iic w` of one monomial $`w`$ of degree $`e-1`$.
+## The equivalence
 
-## Counterexamples in every degree from five on
-
-**Lean excerpt**
-
-```lean
-theorem conjecture31_false (e : ℕ) (he : 5 ≤ e) : ¬ Conjecture31 e
-theorem principal31_false (e : ℕ) (he : 5 ≤ e) : ¬ Principal31 e
-theorem counterexample (k : ℕ) :
-    IsPureOSequence (famP k) ∧ HasSocleDegree (famP k) (k + 5) ∧
-    IsPureOSequence (famQ k) ∧ HasSocleDegree (famQ k) (k + 5 - 1) ∧
-    Dominated (k + 5) (famP k) (famQ k) ∧ ¬ IsPureOSequence (shiftedSum (famP k) (famQ k))
-```
-
-Here $`e=k+5`$. The sequence `famP k` counts the divisors of the squarefree monomial `uP (k + 5)` of degree $`e`$, and `famQ k` counts the divisors of `uQ k`, which is $`x^2y^2`$ times $`k`$ further variables. `example_five` checks the degree-five sum $`(1,6,12,13,7,2)`$. The theorem `shiftedSum_family_not_pure` excludes every pure realization in any number of variables, so it includes the finite search over pairs of quintics in the Python checker.
-
-## Degree four
+The theorems in this section are in the namespace `KomornikFeng`; `FengInput`, `IsPisot`, `digitSums` and `GapsTendToZero` are in `KomornikSquarePisot`.
 
 **Lean excerpt**
 
 ```lean
-theorem degree_four_cubic (h : ℕ → ℕ) (hh : IsPureOSequence h) (hs : HasSocleDegree h 4)
-    {m : ℕ} (w : Mono m) (hw : deg w = 3) (h1 : count (Iic w) 1 ≤ h 1) :
-    IsPureOSequence (shiftedSum h (count (Iic w)))
-theorem principal_four : Principal31 4
-theorem least_principal_failure (thm39 : ∀ e, 1 ≤ e → e ≤ 3 → Conjecture31 e) :
-    IsLeast {e | 1 ≤ e ∧ ¬ Principal31 e} 5
+theorem fengInput (m : ℕ) : FengInput m
+
+theorem gaps_tendsto_zero_iff {m : ℕ} (hm : 1 ≤ m) {q : ℝ} (hq : 1 < q)
+    (hqm : q ≤ Real.sqrt (m + 1)) : GapsTendToZero (digitSums m q) ↔ ¬ IsPisot q
+
+theorem consecutive_gaps_tendsto_zero_iff {m : ℕ} (hm : 1 ≤ m) {q : ℝ} (hq : 1 < q)
+    (hqm : q ≤ Real.sqrt (m + 1)) {x : ℕ → ℝ} (hx : StrictMono x)
+    (hrange : range x = digitSums m q) :
+    Tendsto (fun n => x (n + 1) - x n) atTop (𝓝 0) ↔ ¬ IsPisot q
+
+theorem exists_enumeration_of_not_pisot {m : ℕ} (hm : 1 ≤ m) {q : ℝ} (hq : 1 < q)
+    (hqm : q ≤ Real.sqrt (m + 1)) (hnot : ¬ IsPisot q) :
+    ∃ x : ℕ → ℝ, StrictMono x ∧ range x = digitSums m q ∧
+      Tendsto (fun n => x (n + 1) - x n) atTop (𝓝 0)
 ```
 
-Only domination of the linear coefficients is used. The statement that five is the first failing degree for a principal second input is conditional: `thm39` is Theorem 3.9 of Hà, Stokes and Zanello, a published result that is not proved in Lean here.
+`FengInput m` says: if $`1\lt q\lt\sqrt{m+1}`$ and $`q^2`$ is not Pisot, then the gaps of $`X_m(q)`$ tend to zero. `exists_enumeration_digitSums` gives the increasing enumeration for every $`q\gt1`$ and $`m\ge1`$. The last two theorems state the result for the increasing enumeration of the distinct points, that is, for $`L_m(q)=\limsup(x_{n+1}-x_n)`$.
 
-## Differentiability and the earlier example
+## The published results proved along the way
 
 **Lean excerpt**
 
 ```lean
-theorem family_unimodal (k : ℕ) : ∃ m, (∀ i < m, famH k i ≤ famH k (i + 1)) ∧
-    ∀ i, m ≤ i → famH k (i + 1) ≤ famH k i
-theorem family_differentiable (k m : ℕ) (hm : ∀ i < m, famH k i ≤ famH k (i + 1)) :
-    ∃ d : ℕ → ℕ, IsOSequence d ∧ ∀ i, (d i : ℤ) = if i ≤ m then firstDiff (famH k) i else 0
-theorem no_dominated_inputs_136 (h h' : ℕ → ℕ) (hh : IsOSequence h) (h'0 : h' 0 = 1)
-    (dom : h' 1 ≤ h 1) : ¬ (shiftedSum h h' 1 = 3 ∧ shiftedSum h h' 2 = 6)
+theorem finite_of_separated (hq : 1 < q) (hqm : q ≤ m + 1) (hsep : Separated m q) :
+    {z ∈ diffSums m q | |z| ≤ m / (q - 1)}.Finite
+
+theorem isPisot_of_finite {m : ℕ} {q : ℝ} (hq : 1 < q) (hqm : q ≤ m + 1)
+    (hfin : {z ∈ diffSums m q | |z| ≤ m / (q - 1)}.Finite) : IsPisot q
+
+theorem gaps_tendsto_zero_of_accumulation {m : ℕ} {q : ℝ} (hq : 1 < q) (hqm : q ^ 2 ≤ m + 1)
+    (hsep : ¬ Separated m (q ^ 2)) : GapsTendToZero (digitSums m q)
 ```
 
-The last theorem is the remark in the [audit](AUDIT.md) that inputs dominated as in Conjecture 3.1 cannot produce a shifted sum beginning $`(1,3,6)`$.
+- `finite_of_separated` is the implication of [Feng](https://arxiv.org/pdf/1109.1407), Theorems 1.6 and 1.11, restricted to the window $`\lvert z\rvert\le m/(q-1)`$.
+- `isPisot_of_finite` is the hard direction of [Akiyama and Komornik](https://arxiv.org/pdf/1103.4508), Theorem 1.1, after Erdős and Komornik, with the hypothesis on the same window.
+- `gaps_tendsto_zero_of_accumulation` is Lemma 2.5 of Akiyama and Komornik in the case of squares.
 
-## Not covered
+Differences from the papers:
 
-The audit's remark that the sums are not matroid h-vectors relies on a published theorem about matroids of small type and is not formalized. The earlier disproof of assumption (b) by another author is cited, not reproduced. The degree-four question for general second inputs is open, as is Stanley's matroid conjecture.
+- Feng's argument is written with integer digit words instead of an iterated function system.
+- On the unit circle, a conjugate of $`q`$ is not a root of unity, so only one of the two cases of the direction lemma of Akiyama and Komornik occurs. The argument that the partial sums cannot lie on finitely many circles uses convergence of the real parts and one subsequence of the imaginary parts, without tangent directions.
+
+## The sumset theorem
+
+These names are in the namespace `KomornikSquarePisot`.
+
+**Lean excerpt**
+
+```lean
+theorem gaps_tendsto_zero {m : ℕ} {β lam : ℝ} (hβ : IsPisot β) (hm : β ≤ m + 1)
+    (hlam : 0 < lam) (hK : lam ∉ IntermediateField.adjoin ℚ {β}) :
+    GapsTendToZero (sumSpectrum m β lam)
+
+theorem consecutive_gaps_tendsto_zero {m : ℕ} {β lam : ℝ} (hβ : IsPisot β) (hm : β ≤ m + 1)
+    (hlam : 0 < lam) (hK : lam ∉ IntermediateField.adjoin ℚ {β}) :
+    ∃ e : ℕ → ℝ, StrictMono e ∧ range e = sumSpectrum m β lam ∧
+      Tendsto (fun n => e (n + 1) - e n) atTop (𝓝 0)
+
+theorem uniformlySeparated_of_mem {m : ℕ} {β lam : ℝ} (hβ : IsPisot β)
+    (hK : lam ∈ IntermediateField.adjoin ℚ {β}) :
+    UniformlySeparated (sumSpectrum m β lam)
+```
+
+The separation statement needs neither $`\beta\le m+1`$ nor $`\lambda\gt0`$. `dichotomy` collects the two cases. `gaps_tendsto_zero_of_sq_pisot` and `not_gaps_tendsto_zero_of_pisot` give the corollaries for $`X_m(q)`$ used above.
+
+Differences from the written proof:
+
+- The proof of the theorem on the sumset uses no number-field embeddings; only the square-root step of the corollary uses the embeddings of $`\mathbb{Q}(q)`$ into $`\mathbb{C}`$. An element of $`\mathbb Z[\beta]`$ is its integer coefficient vector on the powers of $`\beta`$, and the other conjugates are the other complex roots of the minimal polynomial. The distinguished basis vector of the written proof is the coefficient vector of the Lagrange basis polynomial at $`\beta`$.
+- The character form of Kronecker's theorem is proved by comparing Fourier coefficients of Haar measures on the closures of the lines.
+- The limit states use the product topology and ultrafilters in place of locally uniform convergence along sequences.
+- The finite-fibre statement is proved only for the zero phase, which is all the argument needs.
+- In the last step the large points far from the sumset are handled by closures of tails, and one approximating pair is enough.
+
+## Checks
+
+Both modules compile under the pinned toolchain with warnings as errors, apart from the notices about the `module` keyword in `lake build`. The theorems named above depend only on `propext`, `Classical.choice` and `Quot.sound`. There is no independent human review of the written proof or of the Lean statements. Formalizing the results did not turn up an error in the written argument.
