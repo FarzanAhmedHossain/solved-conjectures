@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-hsz-shifted-sums",
-      "title": "Formalize the shifted-sum counterexamples in Lean",
-      "body_file": ".github/upstream-pr/lean-hsz-shifted-sums.md"
+      "head": "FarzanAhmedHossain:claude/lean-komornik-feng",
+      "title": "Prove Feng’s theorem for the upper gap equivalence in Lean",
+      "body_file": ".github/upstream-pr/lean-komornik-feng.md"
     }
   ]
 }
