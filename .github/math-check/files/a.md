@@ -1,63 +1,49 @@
-# Lean formalization
+# Lean formalization: exact edge independence in colorable graphs
 
-Source: [`lean/Conjectures/NguyenSplitting.lean`](../../lean/Conjectures/NguyenSplitting.lean), namespace `NguyenSplitting`.
+The main theorem of [EXACT.md](EXACT.md) is fully formalized, with the constructions and estimates of [ROOTED.md](ROOTED.md) that it uses. The source is [KVWXColorability.lean](../../lean/Conjectures/KVWXColorability.lean) and the modules in [KVWXColorability](../../lean/Conjectures/KVWXColorability). No published theorem is assumed: hypercontractivity on the sign cube and the finite dimensional Hahn-Banach step are proved there or taken from Mathlib. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
 
-Theorems 1, 3 and 4 and Corollary 2 of [PROOF.md](PROOF.md) are formalized. Nguyen's Lemma 3.5, which the proof cites, is proved in the same file following his [Appendix B](https://arxiv.org/pdf/2610.24887v2#page=33), so no published result is assumed.
+## Main theorem
 
-## Definitions
+`KVWXColorability.exact_moments`: for every real $`\varepsilon\gt 0`$ there are $`\kappa\gt 0`$ and $`N`$ such that for all $`n\ge N`$ and all integers $`q\ge n^{1/2+\varepsilon}`$ there is a finitely supported probability law on $`q`$-colorable graphs on $`n`$ labelled vertices under which every set $`A`$ of at most $`\kappa(\log n)^2`$ pairs shows each of its $`2^{|A|}`$ patterns with probability exactly $`2^{-|A|}`$.
 
-Graphs are Mathlib simple graphs and copies of a pattern are induced embeddings.
+**Lean excerpt**
 
-- `PureBetween G A B`: all pairs between $`A`$ and $`B`$ are edges, or all are nonedges.
-- `HasPureBlockade G Z k w`: $`k`$ disjoint nonempty subsets of $`Z`$, each of size at least $`w`$, pairwise pure.
-- `HasSemidenseBlockade G Z k x w`: the same with each pair anticomplete, or with every vertex of either block missing fewer than $`x`$ times the size of the other.
-- `PathSplittable G S r x`: every partition of $`S`$ into $`X,Y`$ with $`x\lvert S\rvert\le\lvert X\rvert`$ and $`Y`$ nonempty admits an induced $`r`$-vertex path starting in $`Y`$ and continuing in $`X`$.
-- `RootedSplittable H z G S x`: the same for an induced copy of $`H`$ with the root $`z`$ in $`Y`$.
-- `ThinRoot H z`: the root has at most one neighbour and at most one nonneighbour among the other vertices.
+```lean
+theorem exact_moments (ε : ℝ) (hε : 0 < ε) :
+    ∃ κ : ℝ, 0 < κ ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+      ∀ q : ℕ, (n : ℝ) ^ ((1 : ℝ) / 2 + ε) ≤ (q : ℝ) →
+        ∃ S : Finset (Finset (Fin n × Fin n)),
+        ∃ w : Finset (Fin n × Fin n) → ℝ,
+          (∀ E ∈ S, 0 ≤ w E ∧
+            ∃ c : Fin n → Fin q, ∀ e ∈ E, e.1 < e.2 ∧ c e.1 ≠ c e.2) ∧
+          (∑ E ∈ S, w E) = 1 ∧
+          ∀ A : Finset (Fin n × Fin n), (∀ e ∈ A, e.1 < e.2) →
+            (A.card : ℝ) ≤ κ * (Real.log n) ^ 2 →
+            ∀ B : Finset (Fin n × Fin n), B ⊆ A →
+              (∑ E ∈ S, if E ∩ A = B then w E else 0) = ((1 : ℝ) / 2) ^ A.card
+```
 
-Throughout, the parameters satisfy $`0\lt x\le y\le 1/256`$ where both occur.
+A graph is its set of edges `(i, j)` with `i < j`. The logarithm is natural. The constants do not depend on $`q`$.
 
-## Theorems
+## Other statements
 
-**Theorem 1** (`theorem_one`). For each $`\alpha\gt 0`$ there are $`m\gt 0`$ and $`C`$ such that there are arbitrarily large graphs $`K`$ on $`n`$ vertices with these properties.
+* `no_weak_separation` is the form of Conjecture 2.19 of Kothari, Vempala, Wein and Xu. Take $`n\ge N`$ and $`q\ge n^{1/2+\varepsilon}`$, and a real combination $`f`$ of the monomials in the edge indicators on at most $`\kappa(\log n)^2`$ pairs. If $`f\ge 1`$ on every $`q`$-colorable graph then the mean of $`f`$ under $`G(n,1/2)`$ is at least one. No bound on the variance is used.
+* `correction` (in [Moments.lean](../../lean/Conjectures/KVWXColorability/Moments.lean)) is the general correction argument, for every $`b\gt 1/2`$ and $`K\ge 1`$. A law whose moments satisfy the bound (1) of EXACT.md up to size $`(\log n)^6`$ can be multiplied by a density $`1-r`$ which matches all fair moments up to degree $`\kappa(\log n)^2`$. Here $`\lvert r\rvert\le 1/2`$ and also $`\lvert r\rvert\le 3n^{-(\min(b,1)-1/2)/16}`$, so the density is uniformly close to one.
+* `approximate_moments` is Lemma 1 of ROOTED.md in the range $`q\lt n`$ and for edge sets of size at most $`(\log n)^6`$. The law is `law q T` on `Outcome n q`, where `T` is any positive integer with $`T\ge 1/\varepsilon`$. Its weights are nonnegative (`law_nonneg`) with total one (`sum_law_eq_one`), and every outcome is properly colored (`sample_proper`).
+* `signed_expansion` and `signed_bound` are the signed expansion and its bound. `hypercontractive` (in [Cube.lean](../../lean/Conjectures/KVWXColorability/Cube.lean)) is the moment inequality for polynomials on the sign cube.
 
-- No disjoint sets of size at least $`\alpha n`$ form a pure pair.
-- Every set $`S`$ of at least two vertices has a partition into $`X`$ and nonempty $`Y`$ with $`\lvert S\rvert\le 2\lvert X\rvert`$ such that the nonneighbours in $`X`$ of each vertex of $`Y`$ are stable.
-- No such $`S`$ is $`(r,x)`$-splittable for any $`r\ge 4`$ and $`x\le 1/2`$.
-- Each vertex misses at most $`C`$ vertices outside its residue class modulo $`m`$ (the terminal parts).
+## Where the Lean proof differs from the written one
 
-**Corollary 2** (`four_vertex_counterexamples`). For every admissible $`x,y`$ there are graphs of arbitrarily large order $`n\gt x^{-4}`$ with no pure blockade of width $`n/k^8`$ and length at least $`k`$, for any integer $`k\in[y^{-1/2},x^{-1}]`$, and no $`(4,x)`$-splittable set of at least $`y^2n`$ vertices.
+* The row cutoff is $`T=\lceil 1/\varepsilon\rceil+1`$. The written proof takes $`T\gt 2/\varepsilon`$.
+* The equality pieces are the maximal blocks of the set of equality pairs, not its connected components.
+* The facts about blocks and incidence trees are derived from one forest inequality for hypergraphs and an ear lemma for maximal blocks ([Blocks.lean](../../lean/Conjectures/KVWXColorability/Blocks.lean), [Trees.lean](../../lean/Conjectures/KVWXColorability/Trees.lean)).
+* Positive definiteness of the moment matrix uses a Schur test instead of eigenvalue bounds. The dimension of the index space is bounded by $`n^{3d}`$.
+* Configurations are counted by filling row slots with labels and then choosing the hidden slots.
 
-**Lemma 3.5 of Nguyen** (`nguyen_lemma`). Every graph on $`n\gt x^{-4}`$ vertices has a pure blockade of length $`k\in[y^{-1/2},x^{-1}]`$ and width $`n/k^8`$, or a $`(3,x)`$-splittable set of at least $`y^2n`$ vertices.
+## Signed moments
 
-**Theorem 3.**
+`Extra.signed_moment_zero` and `Extra.sum_sq_signed_moments_zero` show that for a law with exact uniform marginals every signed moment of a nonempty edge set in the degree range is zero. This is the analogue for the exact law of the sum of squares bound in the construction page.
 
-- `rooted_alternative`: if the root is thin, the alternative of Lemma 3.5 holds with splittability for $`(H,z,x)`$.
-- `rooted_counterexamples`: if the root is not thin, then for each $`\alpha\gt 0`$ there are arbitrarily large graphs with no pure pair of width $`\alpha n`$ and no set of at least two vertices splittable for $`(H,z,x)`$ at any $`x\le 1/2`$.
-- `rooted_classification`: for fixed admissible $`x,y`$, the alternative holds for all graphs on more than $`x^{-4}`$ vertices exactly when `ThinRoot H z`.
+## Not formalized
 
-**Theorem 4** (`semidense_alternative`). Let $`d_2=8`$ and $`d_r=20(d_{r-1}+3)`$ (`blockExp`). For $`r\ge 2`$, every graph on $`n\gt x^{-d_r}`$ vertices has a $`(1-x)`$-semidense blockade of width $`n/k^{d_r}`$ for some integer $`k\in[y^{-1/2},x^{-1}]`$, or an $`(r,x)`$-splittable set of at least $`y^2n`$ vertices.
-
-## Further claims of the written pages
-
-| Lean theorem | Statement |
-|---|---|
-| `obstruction_parts`, `theorem_one_terminal` | the terminal parts are stable in the counterexample graph |
-| `pathSplittable_iff_rooted` | path splittability is rooted splittability at an endpoint |
-| `thinRoot_iff` | a characterization of the thin rooted graphs |
-| `four_vertex_any_fraction` | the four-vertex failure for any fixed positive width fraction |
-
-The count of exactly five rooted types and the linear size of each terminal part are not stated as theorems.
-
-## Differences from the written proof
-
-- The sparse graph without large anticomplete pairs comes from random maps instead of random permutations. Vertices of large in-degree and vertices on triangles are deleted, and the same graph serves Theorem 1 and the triangle case of Theorem 3. The order is then any large integer the construction yields, so the bisection is by residue classes modulo powers of two.
-- In Lemma 3.5 the modular decomposition tree is replaced by a strong induction on vertex sets, with disconnected sets split in two.
-
-## Related goal
-
-The statement in [`integrations/prove2me/missions/nguyen-splitting/goal.lean`](../../integrations/prove2me/missions/nguyen-splitting/goal.lean) follows from `four_vertex_counterexamples` by unfolding its definitions and turning the four-vertex tuple into a path embedding. This derivation was compiled separately and is not part of the source file.
-
-## Checks
-
-The module compiles with warnings as errors under a 4500 MB memory limit. The main theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
+The bound (1) of ROOTED.md on the sum of squared moments is not stated separately. For the exact law every moment in that sum vanishes once $`(\log n)^{3/2}\le\kappa(\log n)^2`$. The remarks in the two review files (small cycles, comparison with other models, the upper bound on the degree) are not formalized. `no_weak_separation` is stated for multilinear polynomials in the edge indicators; the reduction of a general polynomial to this form is not part of the Lean statement.

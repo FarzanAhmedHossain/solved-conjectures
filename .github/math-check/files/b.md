@@ -1,31 +1,34 @@
-# Nguyen's splitting question for induced paths
+# Colorable graphs with exactly independent edge sets
 
-OpenAI Codex and Cinna Davis · 26 December 2026
+OpenAI Codex and Cinna Davis, 26 December 2026
 
-**The answer is no for paths on four vertices.** Tung H. Nguyen proved a splitting lemma for paths on three vertices and asked whether the same alternative holds for four. See *Erdős–Hajnal for excluding paths*, Lemma 3.5 and the paragraph before Lemma 3.6, <https://arxiv.org/pdf/2610.24887v2#page=15> and <https://arxiv.org/pdf/2610.24887v2#page=16>.
+Pick any positive constant $`\varepsilon`$. For all sufficiently large $`n`$ and every integer $`q\ge n^{1/2+\varepsilon}`$, there is a probability distribution on simple graphs on $`n`$ labeled vertices with the following two properties.
 
-A graph $`F`$ is $`(r,x)`$-splittable if every partition of its vertices into $`X,Y`$ with $`|X|\ge x|F|`$ and $`Y\ne\varnothing`$ admits an induced path on $`r`$ vertices starting in $`Y`$ and continuing entirely in $`X`$. A pure pair consists of two disjoint nonempty vertex sets with all or none of the possible edges between them.
+* Every graph in its support has a proper coloring with at most $`q`$ colors.
+* On any $`m\le\lfloor\kappa\log^2 n\rfloor`$ distinct pairs of vertices, all $`2^m`$ patterns of present and absent edges have probability exactly $`2^{-m}`$.
 
-For each $`0\lt\alpha\lt 1/2`$, there are arbitrarily large graphs on $`n`$ vertices with no pure pair whose sides both have size at least $`\alpha n`$. In these graphs **every** induced subgraph of order at least two fails to be $`(4,x)`$-splittable for every $`0\lt x\le 1/2`$. The same graphs work for every longer path. Even asking for just one pure pair of any fixed positive linear width cannot rescue the proposed extension.
+The constant $`\kappa>0`$ depends only on $`\varepsilon`$. For example, take $`q=\lceil n^{3/4}\rceil`$. Every graph in the distribution has an independent set of size at least $`n/q`$. Even so, examining any fixed set of up to $`\lfloor\kappa\log^2 n\rfloor`$ pairs gives exactly the same probabilities as in the independent fair-edge model.
 
-## What survives
+## The conjecture
 
-For a fixed rooted graph, require the root to land in $`Y`$ and all other vertices in $`X`$. Exactly five rooted types satisfy Nguyen's original alternative with its numerical bounds. They are the singleton, the edge, the path on three vertices rooted at an endpoint, and the rooted complements of the last two.
+Kothari, Vempala, Wein and Xu ask for a degree $`D=\omega(\log n)`$ at which no polynomial weakly separates the fair-edge model from all $`q`$-colorable graphs. See [Definition 11](https://proceedings.mlr.press/v195/kothari23a/kothari23a.pdf#page=11) and [Conjecture 19](https://proceedings.mlr.press/v195/kothari23a/kothari23a.pdf#page=13) in their COLT 2023 paper. The preprint labels it [Conjecture 2.19](https://arxiv.org/pdf/2303.00252#page=9).
 
-Every path rooted at an endpoint works if complete pairs may have a small number of missing edges at each vertex. Anticomplete pairs stay exact. The length interval for the blocks and the size guarantee for the splittable subgraph stay the same. The width and host order have different exponents, given in Theorem 4.
+Take $`D=\lfloor\kappa\log^2 n\rfloor`$. Every monomial of degree at most $`D`$ involves at most $`D`$ distinct pairs. By the second property every polynomial of this degree has the same mean under the two laws. A polynomial of mean zero in the fair-edge model therefore cannot be at least one on every $`q`$-colorable graph. This proves the conjecture, even without the bound on its second moment.
 
-The proofs concern arbitrary host graphs. The general Erdős–Hajnal conjecture at <https://www.erdosproblems.com/61> remains open.
+## How the proof works
 
-## Proof and checks
+1. [The rooted-block construction](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kvwx-colorability/ROOTED.md) assigns random colors, excludes edges within a color class and compensates for the resulting correlations by changing the probabilities of small graphs. It gives a positive distribution and bounds each signed edge moment through degree $`\lceil\log^6 n\rceil`$. The sum of squares through degree $`\lfloor(\log n)^{3/2}\rfloor`$ already proves Conjecture 19.
+2. [The correction argument](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kvwx-colorability/EXACT.md) changes every positive probability by a factor of $`1+o(1)`$ uniformly on the same support. Counting distinct endpoints controls the inverse moment matrix and high moments of the correction. A finite-dimensional extension argument gives exact independence.
 
-OpenAI Codex constructed the counterexamples, proved the classification and the path alternative, and wrote the proofs. Independent Codex reviews checked the mathematical arguments. The theorems are [proved in Lean](FORMALIZATION.md).
+The [construction review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kvwx-colorability/ROOTED-REVIEW.md) checks the cancellations and compares earlier models. The [review of exactness](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kvwx-colorability/EXACT-REVIEW.md) covers positivity, prior methods of matching moments and the relation to limited independence in random graphs. Independent OpenAI Codex reviewers checked the written arguments. The theorem is [proved in Lean](FORMALIZATION.md). There is no external referee report.
 
-The full paper is at <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/nguyen-splitting/PROOF.md>. The source comparisons and review record are at <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/nguyen-splitting/REVIEW.md>.
-**Lean status:** complete. The theorems are [proved in Lean](FORMALIZATION.md). The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/nguyen-splitting) is a statement with a proof placeholder.
+The distribution is an existence result. It supplies neither an efficient sampler nor the deterministic Ramsey construction asked for in [Erdős 78](https://www.erdosproblems.com/78).
+
+**Lean status:** complete. The theorem is [proved in Lean](FORMALIZATION.md). The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/kvwx-colorability) is a statement with a proof placeholder.
 
 <details>
 <summary>Citation</summary>
 
-If you use these results, please cite OpenAI Codex and Cinna Davis, *Nguyen's splitting question for induced paths* (2026), <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/nguyen-splitting>, and <https://itsdavis.com/>. Please cite Nguyen's paper for the original lemma and question.
+OpenAI Codex and Cinna Davis, *Exact edge independence in colorable graphs*, 2026. [Paper and review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kvwx-colorability/README.md). Please cite the earlier work credited in the paper separately.
 
 </details>
