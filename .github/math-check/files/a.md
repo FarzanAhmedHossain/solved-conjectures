@@ -1,89 +1,61 @@
-# Lean formalization of Baek's laced cups
+# Lean formalization of the equal-matchings threshold
 
-The written result of [PROOF.md](PROOF.md) is formalized in
-[`BaekLacedCups.lean`](../../lean/Conjectures/BaekLacedCups.lean), namespace `BaekLacedCups`. It
-uses no `sorry`, custom axiom or `native_decide`; the axioms of the theorems below are
-`propext`, `Classical.choice` and `Quot.sound`.
+This formalizes the written [result](README.md). The [Lean source](../../lean/Conjectures/GyarfasSarkozyEqualMatchings.lean) uses the namespace `GyarfasSarkozyEqualMatchings`. It has no unproved assumptions; the main theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
 
-## Main theorem
+## Main statements
 
 **Lean excerpt**
 
 ```lean
-theorem interweaving (n k N : ℕ) (hn : 3 ≤ n) (hk : 1 ≤ k)
-    (hN : Nat.choose (n - 1) 2 + k ≤ N) (C : Coloring N)
-    (hcap : ∀ p q : Fin N, ¬ Chain C false 3 p q)
-    (hcup : ∀ p q : Fin N, ¬ Chain C true (n - 1) p q) :
-    ∃ p q : Fin k → Fin N, StrictMono p ∧ StrictMono q ∧
-      (∀ i j : Fin k, p i ≤ q j) ∧
-      ∀ i : Fin k, Laced C n (p i) (q i)
+theorem exact_threshold :
+    (∀ t : ℕ, 0 < t →
+      IsGreatest (fractions (fun _ _ f => AColoring f) t) (optimum t) ∧
+      IsGreatest (fractions (fun _ _ f => CColoring f) t) (optimum t) ∧
+      optimum t ∈ fractions (fun _ _ f => SquareFreeStar f) t) ∧
+    IsGreatest (unboundedFractions fun _ _ f => AColoring f) (2 / 3) ∧
+    IsGreatest (unboundedFractions fun _ _ f => CColoring f) (2 / 3)
 ```
 
-This is Baek's Conjecture 5 for every $`n\ge3`$, every $`k\ge1`$ and every number $`N`$ of
-ordered vertices at least $`\binom{n-1}{2}+k`$. It concerns arbitrary two-colourings of the
-triples, with no geometric condition.
+For every $`t\ge 1`$, `optimum t` is the largest ratio $`r/n`$, over all $`n\ge 1`$ and $`r\ge 1`$, such that some bipartite graph with $`n`$ vertices per part has an A-coloring with $`t`$ color classes of $`r`$ edges each. The same holds for C-colorings, and a graph without four-cycles attains the value. For A and for C, $`2/3`$ is the largest ratio that is attained with more than $`k`$ colors for every $`k`$. With $`s=\lfloor t/3\rfloor`$, `optimum t` is $`3(s+1)(2s+1)/(3s+2)^2`$ when $`t\equiv 2\pmod 3`$ and $`(2s+1)/(3s+1)`$ otherwise.
 
-## Definitions
+`graph_exact_threshold` states the same for `SimpleGraph`: graphs on `Fin n ⊕ Fin n` below the complete bipartite graph, a coloring of unordered vertex pairs, and `graphFractions` counting the edges of each color.
 
-* `Coloring N` is a function `Fin N → Fin N → Fin N → Bool`. Only increasing triples are
-  inspected. `true` is the cup colour and `false` is the cap colour.
-* `Chain C b m p q` says that there is an increasing sequence of $`m+1`$ vertices from
-  $`p`$ to $`q`$ whose consecutive triples all have colour $`b`$. So `Chain C false 3` is a
-  cap on four vertices and `Chain C true (n - 1)` is a cup on $`n`$ vertices.
-* `Laced C n p q` says that there is a cup on $`n-1`$ vertices from $`p`$ to $`q`$, a cup
-  ending at $`p`$ and a cup starting at $`q`$, the last two with vertex counts adding to
-  $`n-1`$.
+## What the definitions model
 
-These agree with the definitions of the
-[formalization goal](../../integrations/prove2me/Definitions/Def_Prove2MeBaekLacing.lean), and the
-goal statement follows from `interweaving` by direct application.
+- `Table L R C` is `L → R → Option C`: a simple bipartite graph with colored edges, `none` meaning no edge.
+- `AColoring` is a proper coloring in which no walk of four edges, from either part, has colors $`a,b,a,b`$ with $`a\ne b`$. `CColoring` adds that every four-cycle has four colors. `SquareFreeStar` is an A-coloring of a graph without four-cycles.
+- `IsStarEdgeColoring` says that the coloring is proper and that no path and no cycle of four edges uses at most two colors. `FourCyclesRainbow` and `FourCycleFree` are stated with Mathlib cycles. `aColoring_tableOf`, `cColoring_tableOf` and `squareFreeStar_tableOf` prove that these agree with the table conditions.
 
-## Statements of the written proof
+## Steps of the written proof
 
-| Written claim | Lean name |
+| Written step | Lean name |
 | --- | --- |
-| Labels on a cap triple are 2 then 1 | `cap_labels` |
-| Every admissible path is a cup | `chain_of_path` |
-| $`a\le b`$, $`c\le d`$, $`a+d\le u`$, $`b+c\le u`$ | `rankA_le_rankB`, `rankC_le_rankD`, `rankA_add_rankD`, `rankB_add_rankC` |
-| Strict increase of the ranks along edges | `rankA_lt`, `rankD_lt`, `rankB_lt`, `rankC_lt` |
-| Lacing witnesses exist exactly when $`b(p)+d(q)\ge u-1`$ | `witnesses_iff` |
-| One-cup lemma for every ordered graph with two edge labels | `one_path` |
-| No end precedes a start | `start_le_end` |
-| Cell bounds, strict increases, distinct cells, product order | `cell_bounds`, `cell_step`, `cell_inj`, `lt_of_cell_le` |
-| The rules agree at a vertex that is a start and an end | `rules_agree` |
-| At most $`\binom{u+2}{2}`$ vertices | `card_le`, `card_le_choose` |
-| Cells of starts and ends | `cell_start`, `cell_end` |
-| Turn of a path in the reordered graph, and the length bounds in every restriction | `new_path`, `bounded_new`, `turned_of_path`, `length_le_of_end`, `length_le_of_start` |
-| Transfer of paths of length $`u`$ to the old graph | `transfer`, `old_path` |
-| Matching of $`k`$ starts and ends | `matching` |
-| Exchanging pieces of paths to sort the starts, then the ends | `sort_paths`, `sorted_paths` |
-| Sorted indices satisfy $`j_r\le i_r+1`$ | `sorted_le` |
+| Moment bound $`3\sum d^2\le(2t+1)\sum d`$, via arrows at each vertex | `moment_bound` |
+| Integer step and the upper bound | `class_size_bound`, `ratio_le_optimum` |
+| Local tournaments give an A-coloring of a $`t!`$-fold cover | `tournament_cover`, `tournament_cover_isCover` |
+| Lift over a prime field, removing four-cycles | `shift_lift` |
+| Base graphs for $`t=3s+1`$, $`t=3s`$, $`t=3s+2`$ | `attains_one`, `attains_zero`, `attains_two` |
 
-Here $`u=n-2`$. The one-cup case is also stated for colourings as `one_laced_cup`.
-`lt_of_hypotheses` shows that the hypotheses force $`k\lt n`$. `mutually_interweaved_iff` shows
-that for $`k\ge2`$ the indexed order of endpoints is equivalent to pairwise interweaving in the
-sense of Definition 4.4, stated here as `Interweaved`. `three_vertex_example` is the case
-$`n=3`$, $`k=2`$ where the last start equals the first end.
+`tournament_cover` needs $`t\ge 1`$. It also proves that every copy keeps the degree of its base vertex, that the color classes have equal size, and that at a copy the color of a second edge occurs at the other end of the first edge exactly when the tournament points from the first to the second.
 
-## Route
+## Consequences
 
-The proof follows the written one. Kőnig's theorem is taken from
-`RainbowSevenCycle.konig_bipartite_matching` in the shared package. The two sortings are one
-exchange lemma, `sort_paths`, applied to the rightward parts read by columns and to the upward
-parts read from the top row downwards. Instead of exchanging adjacent inversions one at a time
-until none remain, it takes an arrangement that maximizes a weighted sum of the start heights.
-
-## Further claims of the written pages
-
-| Lean theorem | Statement |
-|---|---|
-| `witnesses_iff_cells`, `restricted_witnesses_le`, `equal_increments` | the witness criterion in cell coordinates and the increment rule |
-| `R1_new`, `R2_new`, `turned_isPath` | the sorted paths are admissible in the new graph |
-| `Chain.shorten`, `laced_of_le` | witnesses may be shortened |
-| `extremal_example`, `interweaving_sharp` | the hypotheses hold on $`\binom{n}{2}`$ vertices, so the theorem applies with $`k=n-1`$ for every $`n\ge3`$ |
+- `optimum_eq_bound`, `optimum_le` and `optimum_small`: the value equals $`(2t+1)/(3t)`$ for $`t\equiv 1\pmod 3`$, never exceeds it, and is $`3/4`$ for $`t=2,3,4`$.
+- `two_thirds_lt_optimum` and `tendsto_optimum`: $`c_t\gt 2/3`$ and $`c_t\to 2/3`$.
+- `eventually_two_thirds`: for each $`t\ge 1`$ and all large $`m`$, there is a graph without four-cycles with $`3m`$ vertices per part and an A-coloring with $`t`$ classes of size $`2m`$.
+- `exists_colors_tendsto`: the number of colors in such colorings can be chosen to tend to infinity with $`m`$.
+- `max_colors_tendsto`: for all large $`m`$ the largest number of colors at $`n=3m`$, $`r=2m`$ exists, and it tends to infinity. The theorem applies to A-colorings and to C-colorings.
+- `one_matching`: one color class of size $`2m`$ exists for every $`m`$.
 
 ## Not covered
 
-The literature comparison in [REVIEW.md](REVIEW.md) is not formalized; this includes its account
-of earlier boundary cases and the relation to the planar convex polygon problem. The remark that shorter
-paths of the reordered graph need not transfer is not used and is not formalized.
+The formalization does not include results that the written page cites from other papers (the Dvořák, Mohar and Šámal cube-cover theorem, the perfect matchings for condition B alone, and the earlier proofs of the upper bound), its remark about the Knödel-graph coloring in another paper, its literature search, or its remarks on questions that remain open. The reading of the source question is the one described under Scope on the result page.
+
+## Further claims of the written page
+
+| Lean theorem | Statement |
+|---|---|
+| `tournament_cover_isCover` | the tournament construction, including that every new edge lies over an old one and each old edge lifts to a matching |
+| `max_colors_A`, `max_colors_C` | the maximum number of colors tends to infinity under each condition |
+| `three_copies` | three disjoint copies, trimmed |
+| `shift_lift_colors` | the shift lift keeps the color set at every vertex |
