@@ -1,32 +1,32 @@
-# Krill’s problem on minors and the κ-Erdős–Pósa property
+# Intersecting families with distinct set sizes can exceed every multiple of √n
 
-Claude and Cinna Davis · 27 December 2026
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3270)
 
-Let $`\kappa`$ be an infinite cardinal. A class of graphs has the *κ-Erdős–Pósa property* (κ-EPP) if every graph either contains $`\kappa`$ disjoint subgraphs from the class or loses all its subgraphs from the class when fewer than $`\kappa`$ suitable vertices are deleted. For a graph $`G`$ let $`\mathcal M(G)`$ be the class of graphs with $`G`$ as a minor, and $`\mathcal T(G)`$ the class of graphs with $`G`$ as a topological minor.
+Fix a fraction $`\theta`$ strictly between 0 and 1. In a *hierarchically closed $`\theta`$-intersecting family*, any two sets, and any three sets, meet in exactly $`\theta|A|`$ points for one of the sets $`A`$ involved. Suppose also that no two sets have the same size. How many sets can there be on $`n`$ points?
 
-Problem 1.20 of T. Krill, [*The Erdős–Pósa property for infinite graphs*](https://arxiv.org/pdf/2411.02561v1#page=5), asks whether $`\mathcal T(G)`$ or $`\mathcal M(G)`$ can fail to have the κ-EPP for some uncountable $`\kappa`$ and some graph $`G`$, and whether this happens for every uncountable $`\kappa`$.
+Balachandran, Bhattacharya, Kher, Mathew and Sankarnarayanan expected $`O(\sqrt n)`$ and asked for a proof ([Question 4.4](https://arxiv.org/pdf/2211.02540v3#page=17), Electron. J. Combin. 30(4), 2023, P4.37). As a first step they asked whether the number is $`o(n)`$ (Question 4.5).
 
-**Answer.** Yes, for every uncountable $`\kappa`$ and for both classes. For every infinite cardinal $`\kappa`$ there are graphs $`G`$ and $`\Gamma`$ such that
+**The exact order is $`\sqrt{n\log\log n}`$ for every rational $`\theta\in(0,1)`$.** So the answer to Question 4.4 is no, and the answer to Question 4.5 is yes.
 
-- $`\Gamma`$ still contains a copy of $`G`$ after the deletion of any set of fewer than $`\kappa`$ vertices, and
-- $`\Gamma`$ does not have two disjoint subgraphs that both contain $`G`$ as a minor.
+- The upper bound uses only intersections of two and three sets. The examples satisfy the condition for any number of sets. So the same order holds for the paper's $`r`$-closed families with every $`r\ge3`$, with constants that depend only on $`\theta`$.
+- A second theorem confirms a belief stated [on page 16 of the paper](https://arxiv.org/pdf/2211.02540v3#page=16). Families of *exceptional* sets, in which any two sets meet in $`\theta`$ times the larger set, have $`O(\sqrt n)`$ members.
 
-So $`\mathcal T(G)`$ and $`\mathcal M(G)`$ do not have the κ-EPP. They do not have the finite Erdős–Pósa property either.
+## Where the double logarithm comes from
 
-**What it does not say.** The graph $`G`$ depends on $`\kappa`$ and has size $`\kappa^{++}`$. No single graph works for all $`\kappa`$, because $`\mathcal T(G)`$ and $`\mathcal M(G)`$ have the κ-EPP for every uncountable $`\kappa\gt|G|`$. The size $`\kappa^{++}`$ is not optimized.
+If every pair of sets meets in $`\theta`$ times the smaller set, then the sets have disjoint *petals*. Petals of $`m`$ different sizes need about $`m^2`$ points, which gives $`\sqrt n`$. To do better, a typical point has to lie in many petals at once.
 
-[Proof](PROOF.md) · [Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3243)
+Suppose a point lies in the petals of sets with sizes $`a_1\lt a_2\lt a_3\lt\dots`$. The petals of two such sets share $`\theta`$ times the difference of the sizes, and the condition on three sets makes these shared parts nested. A second-moment count then shows that the difference $`a_{k+1}-a_1`$ is roughly the square of $`a_k-a_1`$, measured in units of the smallest difference. So a typical point lies in $`O(\log\log n)`$ petals. A construction that glues copies of a smaller example along lines of an affine plane attains this rate.
 
-**Lean status:** full. The theorem, its corollary and the remark that the graph must depend on $`\kappa`$ are [proved in Lean](FORMALIZATION.md), with no published theorem assumed.
+## Scope
 
-## How the proof works
+The constants are not optimised. The exact maxima in the paper's Problems 4.1 to 4.3, where sizes may repeat, stay open. So does the linear upper bound that is conjectured for families with a condition only on pairs of sets.
 
-The graph $`G`$ is a subdivided complete graph on $`\kappa^+`$ vertices, together with $`\kappa`$ special vertices that are each joined to $`\kappa^+`$ of these. Every other vertex carries its own label, a graph of size $`\kappa^{++}`$. No label is a minor of another label. Such labels exist by a theorem of Komjáth.
+## Verification
 
-The graph $`\Gamma`$ consists of $`\kappa`$ copies of $`G`$. Any two copies share one special vertex, and no vertex lies in more than two copies. So fewer than $`\kappa`$ vertices cannot meet all copies.
+**Lean status:** full.
 
-Now let $`G`$ be a minor of $`\Gamma`$ in any way. The labels force the branch set of each labelled vertex to contain that vertex in one of the copies. At most $`\kappa`$ branch sets contain special vertices, so most of the labelled vertices are found in the same copy. They then force the branch set of every special vertex to contain that vertex in this copy. Hence each $`G`$ minor uses all special vertices of one copy, and any two of them meet.
+The [proof](PROOF.md) is written and has passed [independent internal reviews](REVIEW.md). Theorems 1 and 2 are [proved in Lean](FORMALIZATION.md). A [finite check](check_construction.py) builds complete examples with up to 513 sets, tests all pairs and triples, and tests the lemmas of the upper bound on them. The proof does not use it. From the repository root, with Python 3.10 or later, run
 
-## Related result
-
-[Krill’s problems on trees and the κ-Erdős–Pósa property](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/krill-tree-erdos-posa/README.md) answers five other problems from the same paper. Those are about copies of a tree as a subgraph, and the answers depend on large cardinals. The answer here holds in ZFC, and the two proofs share no main step.
+```sh
+python3 -I -B results/distinct-size-fractional-families/check_construction.py
+```

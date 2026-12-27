@@ -1,56 +1,67 @@
-# Lean formalization
+# Lean formalization of the exact order for distinct set sizes
 
-The Lean development proves the theorem and the corollary of [PROOF.md](PROOF.md) for every infinite cardinal $`\kappa`$. No published theorem is assumed. The case of Komjáth's theorem that the construction uses is proved in Lean, following the shorter argument of [Pitz](https://arxiv.org/pdf/2005.05816).
+Theorems 1 and 2 of the [written proof](PROOF.md) are proved in Lean, with no assumed results. The final statements are in [DistinctSizeFractionalFamilies.lean](../../lean/Conjectures/DistinctSizeFractionalFamilies.lean), in the namespace `DistinctSizeFractionalFamilies`.
 
-## Main statements
+## Definitions
 
-All names are in the namespace `KrillMinorClass`.
+- `IsClosedIntersecting θ r F`: for every subfamily `S` of the finite family `F` with $`2\le \lvert S\rvert\le r`$, the common intersection of the members of `S` has size $`\theta\lvert A\rvert`$ for some `A` in `S`. The number `θ` is rational and the equation is an equation of rational numbers.
+- `DistinctSizes F`: two members of `F` with the same size are equal.
+- `IsExceptional θ F A`: $`\lvert A\cap B\rvert=\theta\lvert B\rvert`$ for every member `B` other than `A` with $`\lvert B\rvert\ge\lvert A\rvert`$.
+- `maxFamily r θ n`: the largest number of members of an `r`-closed `θ`-intersecting family of subsets of `Fin n` with distinct sizes. This is $`f_{r,\theta}(n)`$. The lemmas `le_maxFamily` and `maxFamily_attained` show that it is the maximum.
 
-- `exists_graphs` is the theorem. For every infinite $`\kappa`$ there are graphs $`G`$ and $`\Gamma`$ such that $`\Gamma-X`$ contains a copy of $`G`$ for every set $`X`$ of fewer than $`\kappa`$ vertices, and no two disjoint subgraphs of $`\Gamma`$ both have $`G`$ as a minor. The graph $`G`$ has exactly $`\kappa^{++}`$ vertices.
-- `exists_graph_no_epp` is the corollary. For every infinite $`\kappa`$ there is a graph $`G`$ with $`\kappa^{++}`$ vertices such that no class $`\mathcal G`$ with $`G\in\mathcal G\subseteq\mathcal M(G)`$ has the $`\kappa`$-EPP or the EPP.
-- `krill_problem_1_20` states this for the classes $`\mathcal T(G)`$ and $`\mathcal M(G)`$, with the same graph $`G`$ for both.
-- `hasKappaEPP_of_card_lt` is the statement in the second remark of Section 5. If $`\kappa`$ is uncountable and $`G`$ has fewer than $`\kappa`$ vertices, then $`\mathcal T(G)`$ and $`\mathcal M(G)`$ have the $`\kappa`$-EPP. So $`G`$ has to depend on $`\kappa`$.
+## Main theorems
+
+**Theorem 1** is `maxFamily_bounds`. For every rational $`\theta`$ with $`0\lt\theta\lt 1`$ there are $`c,C\gt 0`$ and $`n_0`$ such that both bounds hold for all $`r\ge 3`$ and all $`n\ge n_0`$. The constants are chosen before $`r`$.
 
 **Lean excerpt**
 
 ```lean
-theorem krill_problem_1_20 (κ : Cardinal.{u}) (hκ : ℵ₀ ≤ κ) :
-    ∃ (V : Type u) (G : SimpleGraph V), #V = succ (succ κ) ∧
-      ¬ HasKappaEPP (topologicalMinorClass G) κ ∧ ¬ HasKappaEPP (minorClass G) κ ∧
-      ¬ HasEPP (topologicalMinorClass G) ∧ ¬ HasEPP (minorClass G)
+theorem maxFamily_bounds {θ : ℚ} (hθ : 0 < θ) (hθ1 : θ < 1) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ n₀ : ℕ, ∀ r ≥ 3, ∀ n ≥ n₀,
+      c * √(n * Real.log (Real.log n)) ≤ maxFamily r θ n ∧
+      (maxFamily r θ n : ℝ) ≤ C * √(n * Real.log (Real.log n))
 ```
 
-## Definitions
+- `exists_family_closed_for_all`: for all large $`n`$ one family of subsets of `Fin n` with distinct sizes is `r`-closed for every `r` and has at least $`c\sqrt{n\log\log n}`$ members.
+- `maxFamily_isTheta`: the same order in Mathlib's `=Θ[atTop]` notation, for fixed $`r\ge 3`$.
+- `not_isBigO_sqrt`: for $`r\ge 3`$ the maximum is not $`O(\sqrt n)`$, so the answer to Question 4.4 is no.
+- `isLittleO_id`: for $`r\ge 3`$ the maximum is $`o(n)`$, so the answer to Question 4.5 is yes.
 
-- `IsMinor` uses branch sets: nonempty, connected, pairwise disjoint vertex sets, which may be infinite, with an edge between the sets of any two adjacent vertices.
-- `IsTopologicalMinor` uses distinct branch vertices and one path for each edge. A path contains no branch vertices except its ends, and paths for different edges meet only in branch vertices.
-- `GraphClass` is a class of graphs that is closed under isomorphism. The graphs have their vertices in one universe, which is also the universe of $`\kappa`$.
-- `HasKappaEPP` and `HasEPP` are the two Erdős–Pósa properties as defined in Section 1 of the written proof. Disjoint subgraphs are given as an indexed family (for the graph without vertices the same empty subgraph may be used for all indices), and $`\Gamma-X`$ is the subgraph induced by the complement of $`X`$.
+**Theorem 2** is `exceptional_card_le`.
 
-## Dependence on the cardinal
+**Lean excerpt**
 
-`hasKappaEPP_of_card_lt` gives both classes the property for every uncountable $`\kappa\gt|G|`$. So for every graph $`G`$ there is an uncountable cardinal from which on both classes have it (`exists_uncountable_hasKappaEPP`), and no single graph works for all $`\kappa`$.
+```lean
+theorem exceptional_card_le {θ : ℚ} (hθ : 0 < θ) (hθ1 : θ < 1) (n : ℕ)
+    (F : Finset (Finset (Fin n))) (hd : DistinctSizes F) (hex : ∀ A ∈ F, IsExceptional θ F A) :
+    (F.card : ℝ) ≤ 2 * √(3 * (1 - θ) * n / θ) + 1
+```
 
-## Proof steps
+There is no separate hypothesis that the family is $`\theta`$-intersecting, because the hypothesis on exceptional members implies it when the sizes are distinct.
 
-- `treeGraph_not_minor` is Pitz's theorem. For disjoint sets $`S`$ and $`R`$ of points of cofinality $`\omega`$ in an uncountable regular cardinal, where $`S`$ is stationary, the tree of finite sequences with tops for $`S`$ is not a minor of the one with tops for $`R`$.
-- `exists_disjoint_stationary` gives $`\theta^+`$ pairwise disjoint stationary sets of such points in $`\theta^+`$ by Ulam's argument. Fodor's lemma is taken from Mathlib.
-- `IsMinor.of_plus` is Lemma 1. `exists_labels` is the part of Fact 2 that is used: for every infinite $`\theta`$ there are $`\theta^+`$ suitable graphs of size $`\theta^+`$.
-- `copy_avoiding` is part (1) of the theorem.
-- `exists_block`, `exists_root` and `exists_index` are statement (a), Claim 1 and statement (∗) of Section 4. `not_disjoint` is part (2).
+## Where the steps are
+
+| Written proof | Lean module | Main lemmas |
+| --- | --- | --- |
+| Section 2 | [Exceptional](../../lean/Conjectures/DistinctSizeFractionalFamilies/Exceptional.lean) | `exceptional_core`, `exceptional_family_bound` |
+| Section 3, Lemma 1 | [Petals](../../lean/Conjectures/DistinctSizeFractionalFamilies/Petals.lean) | `exists_core`, `exists_petals`, `exists_petalSystem` |
+| Section 4, Lemmas 2 and 3 | [Growth](../../lean/Conjectures/DistinctSizeFractionalFamilies/Growth.lean) | `growth`, `psi_step` |
+| Section 4, Lemma 4 and the upper bound | [UpperBound](../../lean/Conjectures/DistinctSizeFractionalFamilies/UpperBound.lean) | `potential_gain`, `sum_later_le`, `upper_bound_explicit` |
+| Section 5, Lemma 5 | [Tower](../../lean/Conjectures/DistinctSizeFractionalFamilies/Tower.lean) | `Tower`, `Tower.next`, `exists_tower` |
+| Section 6.1 | [Sizes](../../lean/Conjectures/DistinctSizeFractionalFamilies/Sizes.lean) | `del_le`, `dd_le` |
+| Section 6.2 | [Block](../../lean/Conjectures/DistinctSizeFractionalFamilies/Block.lean) | `wt_spec`, `mult_pair`, `inc_of_inc`, `mult_single` |
+| Sections 6.3 and 6.4 | [Realize](../../lean/Conjectures/DistinctSizeFractionalFamilies/Realize.lean), [Blocks](../../lean/Conjectures/DistinctSizeFractionalFamilies/Blocks.lean) | `realize`, `allSize_injective`, `tower_family` |
+| Section 6.5 | [LowerBound](../../lean/Conjectures/DistinctSizeFractionalFamilies/LowerBound.lean) | `size_bound`, `exists_height`, `lower_bound` |
+
+## Differences from the written proof
+
+- The potential function is $`\psi(z)=22\ln(1+\ln z)`$, with natural logarithms, in place of $`2\log_{10/9}(1+\log_2z)`$. So the explicit bound `upper_bound_explicit` has the form of the last display of Section 4 with this $`\psi`$.
+- In Lemma 2 the number $`M`$ is a non-negative integer. This is enough because the median used in Lemma 4 is an integer.
+- Lemma 4 is proved by induction on a threshold for the later indices, not on the sets of a laminar family. The inequality (4.2) for each step is the same.
+- Levels of a tower are numbered from 0. A node of level $`k`$ is a pair of $`k`$ and an element of one set of size $`H`$.
+- Divisibility of the numbers $`G_k`$ is proved in `exists_tower`, but the construction uses rounded-down quotients and does not need it.
+- The constant in (6.4) is $`5g+4g^2+1+a(2+4g)`$, where $`\theta=a/(a+g)`$ in lowest terms. The height is $`\lfloor w/D\rfloor`$, where $`w=\lfloor\log_2\lfloor\log_2n\rfloor\rfloor`$ and $`D`$ depends only on $`\theta`$, in place of $`\lfloor\frac12\log_2\log_2n\rfloor`$.
 
 ## Not covered
 
-- Komjáth's theorem in full, with $`2^\mu`$ graphs for every uncountable $`\mu`$. The construction needs only $`\kappa^+`$ graphs of size $`\kappa^{++}`$.
-- The remarks that cite Krill's results on trees or mention the ray for $`\kappa=\aleph_0`$.
-
-## Sources
-
-- [Main statements](../../lean/Conjectures/KrillMinorClass.lean)
-- [Definitions](../../lean/Conjectures/KrillMinorClass/Basic.lean)
-- [Stationary sets](../../lean/Conjectures/KrillMinorClass/Stationary.lean)
-- [Label graphs](../../lean/Conjectures/KrillMinorClass/Labels.lean)
-- [The graphs $`G`$ and $`\Gamma`$](../../lean/Conjectures/KrillMinorClass/Core.lean)
-- [Graphs with fewer than $`\kappa`$ vertices](../../lean/Conjectures/KrillMinorClass/Small.lean)
-
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The remarks in Section 7 and the finite checks in `check_construction.py` are not formalized. Theorem 2 assumes distinct sizes, as in the written statement. For families whose members are all exceptional in the sense of the paper this holds automatically (`distinctSizes_of_tor_eq_empty`), and `card_le_of_tor_eq_empty` gives the bound without that assumption. Nothing is claimed for $`r=2`$ apart from Theorem 2.
