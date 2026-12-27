@@ -1,61 +1,69 @@
-# Lean formalization of the equal-matchings threshold
+# Lean formalization
 
-This formalizes the written [result](README.md). The [Lean source](../../lean/Conjectures/GyarfasSarkozyEqualMatchings.lean) uses the namespace `GyarfasSarkozyEqualMatchings`. It has no unproved assumptions; the main theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
+Source: [ErdosNathansonSquarefreePartitions.lean](../../lean/Conjectures/ErdosNathansonSquarefreePartitions.lean). All names below are in the namespace `ErdosNathansonSquarefreePartitions`. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`, and no published theorem is taken as a hypothesis.
 
-## Main statements
+## Definitions
+
+- `Q` is the set of positive squarefree natural numbers.
+- `IsBasis S` says that every sufficiently large natural number is $`x+y`$ with $`x,y\in S`$, allowing $`x=y`$. `IsBasisFor U S` asks this only for the sufficiently large members of $`U`$.
+- `r X n` counts the pairs $`x\lt y`$ in $`X`$ with $`x+y=n`$.
+- `Reflects X U` is condition (1) of Theorem 2: for every finite $`H\subseteq X`$ there are arbitrarily large $`w\in U`$ with $`w-h\in X`$ for all $`h\in H`$. Subtraction is truncated; when $`X`$ consists of positive integers, $`w-h\in X`$ forces $`h\lt w`$.
+- `OscillatingBasis X U A` is the first equivalence of Theorem 1, for bases for $`U`$, over all finite $`F\subseteq A`$ and $`G\subseteq X\setminus A`$. `OscillatingPartition X U A` is both equivalences.
+
+## Main theorems
 
 **Lean excerpt**
 
 ```lean
-theorem exact_threshold :
-    (∀ t : ℕ, 0 < t →
-      IsGreatest (fractions (fun _ _ f => AColoring f) t) (optimum t) ∧
-      IsGreatest (fractions (fun _ _ f => CColoring f) t) (optimum t) ∧
-      optimum t ∈ fractions (fun _ _ f => SquareFreeStar f) t) ∧
-    IsGreatest (unboundedFractions fun _ _ f => AColoring f) (2 / 3) ∧
-    IsGreatest (unboundedFractions fun _ _ f => CColoring f) (2 / 3)
+theorem theorem1 :
+    ∃ A B : Set ℕ, Disjoint A B ∧ A ∪ B = Q ∧
+      ∀ F G : Set ℕ, F ⊆ A → G ⊆ B → F.Finite → G.Finite →
+        (IsBasis ((A \ F) ∪ G) ↔ F.ncard ≤ G.ncard) ∧
+        (IsBasis ((B \ G) ∪ F) ↔ G.ncard < F.ncard)
+
+theorem theorem2 {X U : Set ℕ} (hX : ∀ x ∈ X, 0 < x) (hU : U.Infinite)
+    (hs : Summable fun n : U => (3 / 4 : ℝ) ^ r X n) :
+    List.TFAE [Reflects X U, ∃ A ⊆ X, OscillatingBasis X U A,
+      ∃ A ⊆ X, OscillatingPartition X U A]
 ```
 
-For every $`t\ge 1`$, `optimum t` is the largest ratio $`r/n`$, over all $`n\ge 1`$ and $`r\ge 1`$, such that some bipartite graph with $`n`$ vertices per part has an A-coloring with $`t`$ color classes of $`r`$ edges each. The same holds for C-colorings, and a graph without four-cycles attains the value. For A and for C, $`2/3`$ is the largest ratio that is attained with more than $`k`$ colors for every $`k`$. With $`s=\lfloor t/3\rfloor`$, `optimum t` is $`3(s+1)(2s+1)/(3s+2)^2`$ when $`t\equiv 2\pmod 3`$ and $`(2s+1)/(3s+1)`$ otherwise.
+`theorem1` answers both questions with exchanges inside $`Q`$. `theorem2` is the criterion for a prescribed set of summands. It does not require the members of $`U`$ to be positive.
 
-`graph_exact_threshold` states the same for `SimpleGraph`: graphs on `Fin n ⊕ Fin n` below the complete bipartite graph, a coloring of unordered vertex pairs, and `graphFractions` counting the edges of each color.
+## Other statements of the written proof and review
 
-## What the definitions model
-
-- `Table L R C` is `L → R → Option C`: a simple bipartite graph with colored edges, `none` meaning no edge.
-- `AColoring` is a proper coloring in which no walk of four edges, from either part, has colors $`a,b,a,b`$ with $`a\ne b`$. `CColoring` adds that every four-cycle has four colors. `SquareFreeStar` is an A-coloring of a graph without four-cycles.
-- `IsStarEdgeColoring` says that the coloring is proper and that no path and no cycle of four edges uses at most two colors. `FourCyclesRainbow` and `FourCycleFree` are stated with Mathlib cycles. `aColoring_tableOf`, `cColoring_tableOf` and `squareFreeStar_tableOf` prove that these agree with the table conditions.
-
-## Steps of the written proof
-
-| Written step | Lean name |
+| Statement | Lean name |
 | --- | --- |
-| Moment bound $`3\sum d^2\le(2t+1)\sum d`$, via arrows at each vertex | `moment_bound` |
-| Integer step and the upper bound | `class_size_bound`, `ratio_le_optimum` |
-| Local tournaments give an A-coloring of a $`t!`$-fold cover | `tournament_cover`, `tournament_cover_isCover` |
-| Lift over a prime field, removing four-cycles | `shift_lift` |
-| Base graphs for $`t=3s+1`$, $`t=3s`$, $`t=3s+2`$ | `attains_one`, `attains_zero`, `attains_two` |
+| The oscillating partition of $`Q`$, with $`B=Q\setminus A`$ | `exists_oscillatingPartition_squarefree` |
+| For an oscillating partition, $`B\cup\{a\}`$ with $`a\in A`$ is an oscillating basis relative to $`X`$, and both parts are infinite when $`U`$ is | `adjoin_oscillatingBasis`, `infinite_parts` |
+| The converse: that property for every $`a\in A`$, with $`A`$ infinite, gives the strict rule for $`B`$ | `strict_of_adjoin` |
+| A nonbasis inside $`Q`$ stays one after adjoining one of $`4,9,18,27`$, so no maximal nonbasis lies in $`Q`$ | `exists_outsider_nonbasis`, `no_maximal_nonbasis` |
+| With arbitrary natural additions there is no oscillating nonbasis and no oscillating basis inside $`Q`$ | `no_unrestricted_oscillating_nonbasis`, `no_unrestricted_oscillating_basis` |
+| $`r(n)\ge\lvert X\cap[1,n)\rvert-n/2`$ | `two_mul_count_le` |
+| $`r(n)\ge(n-37)/72`$ for $`Q`$, and simultaneous reflections in $`Q`$ | `le_r_squarefree`, `reflects_squarefree` |
+| Lower density above $`1/2`$ gives a linear lower bound on $`r(n)`$ and the series hypothesis | `linear_of_density`, `summable_of_density` |
+| The positive integers in residues $`0,1,2,4`$ modulo $`7`$ have density $`4/7`$, fail reflection and admit no oscillating basis for any infinite $`U`$ | `density_X7`, `not_reflects_X7`, `no_oscillatingBasis_X7` |
+| $`0\le r^*(n)-r(n)\le1`$ and $`q^{r(n)}\le(4/3)q^{r^*(n)}`$ with $`q=3/4`$ | `r_le_rStar`, `pow_r_le_rStar` |
+| $`r(u_j)\ge c\log j`$ for large $`j`$, with $`c\gt 1/\log(4/3)`$, implies the series hypothesis | `summable_of_log` |
+| Under the series hypothesis, independent colouring makes both colours bases for $`U`$ almost surely, even after finite deletions | `ae_random_colouring` |
+| Reflecting $`1,2,3`$ into $`Q`$ forces $`4\mid w`$ | `four_dvd_of_reflects` |
 
-`tournament_cover` needs $`t\ge 1`$. It also proves that every copy keeps the degree of its base vertex, that the color classes have equal size, and that at a copy the color of a second edge occurs at the other end of the first edge exactly when the tournament points from the first to the second.
+In `summable_of_density`, lower density above $`1/2`$ is expressed as: for some $`\delta\gt 1/2`$, all large $`N`$ satisfy $`\lvert X\cap[1,N]\rvert\ge\delta N`$. In `summable_of_log`, $`u_j`$ is `Nat.nth (· ∈ U) (j - 1)`.
 
-## Consequences
+## Proof route
 
-- `optimum_eq_bound`, `optimum_le` and `optimum_small`: the value equals $`(2t+1)/(3t)`$ for $`t\equiv 1\pmod 3`$, never exceeds it, and is $`3/4`$ for $`t=2,3,4`$.
-- `two_thirds_lt_optimum` and `tendsto_optimum`: $`c_t\gt 2/3`$ and $`c_t\to 2/3`$.
-- `eventually_two_thirds`: for each $`t\ge 1`$ and all large $`m`$, there is a graph without four-cycles with $`3m`$ vertices per part and an A-coloring with $`t`$ classes of size $`2m`$.
-- `exists_colors_tendsto`: the number of colors in such colorings can be chosen to tend to infinity with $`m`$.
-- `max_colors_tendsto`: for all large $`m`$ the largest number of colors at $`n=3m`$, $`r=2m`$ exists, and it tends to infinity. The theorem applies to A-colorings and to C-colorings.
-- `one_matching`: one color class of size $`2m`$ exists for every $`m`$.
+The construction follows sections 3 and 4 of the written proof. The sums $`w_i`$, the reserved points and the tests are chosen as there, and independent fair coins colour the remaining pairs and singletons. The estimate $`(3/4)^m`$ for a matching with $`m`$ edges (`coins_good_le`) is proved by counting: replacing a shared coin by two independent coins doubles the number of all colourings and at least doubles the number with no monochromatic edge, which is the comparison used in the written proof. The first Borel–Cantelli lemma is applied to Mathlib's product measure.
 
-## Not covered
-
-The formalization does not include results that the written page cites from other papers (the Dvořák, Mohar and Šámal cube-cover theorem, the perfect matchings for condition B alone, and the earlier proofs of the upper bound), its remark about the Knödel-graph coloring in another paper, its literature search, or its remarks on questions that remain open. The reading of the source question is the one described under Scope on the result page.
-
-## Further claims of the written page
+## Further claims of the written pages
 
 | Lean theorem | Statement |
 |---|---|
-| `tournament_cover_isCover` | the tournament construction, including that every new edge lies over an old one and each old edge lifts to a matching |
-| `max_colors_A`, `max_colors_C` | the maximum number of colors tends to infinity under each condition |
-| `three_copies` | three disjoint copies, trimmed |
-| `shift_lift_colors` | the shift lift keeps the color set at every vertex |
+| `exactly_one_basis` | after every finite exchange exactly one part is a basis |
+| `theorem2_nonvacuous` | the hypotheses of Theorem 2 are satisfiable |
+| `strict_of_adjoin_of_basis` | the converse with one element moved, assuming a basis |
+| `not_isBasis_of_sparse`, `review_complement_not_basis` | why the review's second construction does not give the partition |
+
+## Not covered
+
+- The review's second argument for the basis alone, which adapts Lemmas 3 and 6 of the 1979 squarefree paper. Its conclusion follows from `theorem1`.
+- The review's remarks on why the constructions in Theorems 2 and 4 of the 1979 paper do not give the partition.
+- Results of Erdős and Nathanson that are cited for context, such as their Theorems 9 to 11 on maximal nonbases.
