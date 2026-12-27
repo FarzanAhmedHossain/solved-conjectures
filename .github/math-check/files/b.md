@@ -1,47 +1,50 @@
-# Almost disjoint families at singular cardinals and Hajnal’s Problem 37(A)
+# Common neighbors in the Bollobás–Erdős graph for a fixed irrational parameter
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-Under $`2^{\aleph_\omega}=\aleph_{\omega+1}`$, one can choose an almost disjoint family of $`\aleph_\omega`$-element subsets of $`\aleph_{\omega+1}`$ so that every set of order type **$`\omega_\omega\cdot\omega`$** contains a whole member. Every smaller order type fails in ZFC. Theorem 1 determines this threshold at every singular cardinal under the corresponding local equality.
+Join distinct integers $`i,j\in\{1,\ldots,p\}`$ if the fractional part of $`\alpha(i-j)^2`$ is less than $`d`$. Fix an irrational $`\alpha`$. At $`d=1/2`$ every vertex has $`p/2+o(p)`$ neighbors. For any fixed positive difference $`j-i`$, the two vertices have $`p/4+o(p)`$ common neighbors. How far can the count move if we choose the pair after seeing the graph?
 
-**Problem 37(A) has an affirmative answer under GCH.** It asks for an almost disjoint family as above on any ground set of size $`\aleph_{\omega+1}`$, with containment required only in subsets of that same size. Almost disjointness means that each pair of distinct members intersects in fewer than $`\aleph_\omega`$ points. P. Erdős and A. Hajnal credit the question to Hajnal and assume the generalized continuum hypothesis on p. 35 of their 1971 collection, <https://users.renyi.hu/~p_erdos/1971-28.pdf#page=19>. Hajnal’s Problem 5 (1960), <https://real-j.mtak.hu/7407/1/MTA_ActaMathHung_11.pdf#page=332>, gives no separate GCH assumption.
+Along one sequence of orders there are pairs whose proportion of common neighbors tends to a limit at most $`9/40`$. Along another sequence the corresponding limit is at least $`11/40`$. This happens for **every fixed irrational** $`\alpha`$. At every fixed threshold $`0\lt d\lt1`$ there are deviations on both sides of $`d^2`$, with constants depending on $`d`$.
 
-This cardinal answer follows by a short modification of P. Komjáth’s proof of Theorem 4 (1984), <https://old.renyi.hu/bolyai_archivum/37-2.PDF#page=94> and <https://old.renyi.hu/bolyai_archivum/37-2.PDF#page=95>. Komjáth proves a theorem for countably infinite members and credits S. Shelah with an independent proof. His branching argument gives enough points to choose much larger members.
+## Consequence for short paths
 
-## How small can the test sets be?
+Bollobás and Erdős wanted at least $`k`$ paths of length at most two between every pair at order $`p=\lfloor ck\rfloor`$. See the definition on p. 281 and Remark 2 on p. 283 of *An extremal problem of graphs with diameter 2* (1975), <https://users.renyi.hu/~p_erdos/1975-04.pdf#page=1> and <https://users.renyi.hu/~p_erdos/1975-04.pdf#page=3>.
 
-Let $`\mu`$ be any infinite singular cardinal and put $`\theta=\mathop{\mathrm{cf}}(\mu)`$. Assume $`2^\mu=\mu^+`$. On $`\mu^+`$ there is one family with all three properties below.
+Take $`1\lt c\lt (3+\sqrt5)/2`$ as in the paper and put $`d_0=c^{-1/2}`$. For every fixed irrational $`\alpha`$, infinitely many $`k`$ admit a pair with fewer than $`k`$ short paths, even with the direct edge counted. At each of these orders the same pair works simultaneously for all
 
-- Each member has order type $`\mu`$.
-- Distinct members have intersection of size less than $`\mu`$.
-- Every set of order type at least $`\mu\cdot\theta`$ contains exactly $`\mu^+`$ distinct members.
+```math
+d=d_0+\epsilon,\qquad
+0\le\epsilon\le\frac{\min(d_0,1-d_0)^2}{100}.
+```
 
-The product is ordinal. At $`\aleph_\omega`$ the threshold consists of countably many successive blocks, each of type $`\omega_\omega`$. The whole test still has just $`\aleph_\omega`$ points.
+The graph has the expected $`dp^2/2+o(p^2)`$ edges throughout. This answers the fixed-irrational question in Remark 2 in the negative. The paper's extremal theorem stands.
 
-**The lower bound holds in ZFC.** Given any family of almost disjoint $`\mu`$-element sets on $`\mu^+`$ and any smaller order type, some set of that type leaves $`\mu`$ points of each member outside it. This holds even if the family members have arbitrary order types.
+## Why the pair matters
 
-Section 2 adapts the interval argument in Komjáth’s Theorem 5(b), <https://old.renyi.hu/bolyai_archivum/37-2.PDF#page=96>. Fix a partition into intervals below each possible supremum of a test. A test consisting of $`\theta`$ successive blocks of type $`\mu`$ must have $`\mu`$ points in arbitrarily late intervals. On each such interval we bound both the number of points chosen and the number of previous sets avoided by the same infinite cardinal below $`\mu`$. These bounds grow to $`\mu`$. Each previous member with the same supremum is eventually avoided, and at every step there are enough points left to choose.
+For a potential common neighbor $`t`$, the two quadratic expressions differ by
 
-## How much cardinal arithmetic is needed?
+```math
+2\alpha(j-i)\left(t-\frac{i+j}{2}\right).
+```
 
-For tests of size $`\mu^+`$, when $`\mathop{\mathrm{cf}}(\mu)=\omega\lt\mu`$, the equality $`\mu^{\aleph_0}=2^\mu`$ suffices. This includes every singular strong limit of countable cofinality. Section 4 adapts Komjáth’s branching argument to this equality and takes increasing numbers of points along each branch. Each test of size $`\mu^+`$ contains $`2^\mu`$ members. The smaller ordinal tests above use the hypothesis of Theorem 1.
+Choose $`j-i`$ so that the coefficient of $`t`$ is very close to an integer. Modulo one, the difference then moves slowly across the circle. Center the vertices and choose the graph order so that the difference travels one and a half turns, then use the same gap at another order for two and a half turns. The last half turn samples opposite halves of the circle in the two cases. This changes the sign of the error.
 
-At $`\aleph_\omega`$ the cardinal statement with the GCH assumption removed is independent of ZFC, even with CH added, assuming ZFC is consistent. The GCH answer gives the positive direction. For the negative direction, a chain condition recorded by Shelah and attributed there to J. E. Baumgartner, <https://shelah.logic.at/files/95364/861.pdf#page=3>, bounds almost disjoint families of $`\aleph_\omega`$-sets on $`\aleph_{\omega+1}`$ by $`\aleph_{\omega+1}`$ in the extension. For each proposed list of that size, an unused row of Cohen coordinates gives a test containing no listed member. Section 5 also proves the family size bound directly.
+For each fixed $`\eta>0`$, only $`o(p)`$ vertex differences can give an error of at least $`\eta p`$. The graph remains $`(d,o(p))`$-jumbled. The proof gives an estimate valid for all pairs and compares it with the bounds in Thomason's Theorem 5.3 and Bollobás's Theorem 13.17.
 
-## Sources and proof status
+A parameter chosen separately at each order can give the uniform count for all pairs. The original paper credits Cassels with a varying rational choice. Section 6 gives varying **irrationals** that work even when their irrational limit is prescribed.
 
-Hajnal’s Theorem 10 gives the regular ordinal case under GCH, <https://real-j.mtak.hu/7407/1/MTA_ActaMathHung_11.pdf#page=330>. The cardinal answer to 37(A) also follows by a reduction in Section 6 from either of two solutions of the related free-set problem, W. Howe, G. Huffman, J. Kohlmeyer and L. Kruer, <https://hexagonmath.org/pdf/2611.00784v1#page=1>, and A. Gomez and D. Motwani, <https://raw.githubusercontent.com/divij-mot/erdos1173/e473185945ca3fc44a9d1c6a1ac49e0924cec2fd/paper.pdf#page=1>.
+## Proof and review
 
-OpenAI Codex wrote the proof and the comparison with earlier work. Separate OpenAI Codex readings checked the underlying arguments and source statements. [Theorems 1 and 2 are proved in Lean](FORMALIZATION.md); the independence argument is not. There is no external refereeing. The source comparison makes no priority claim.
+- Written proof · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bollobas-erdos-fixed-irrational/PROOF.md>
+- Sources, comparisons and mathematical checks · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bollobas-erdos-fixed-irrational/REVIEW.md>
 
-- Proof · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hajnal-singular-cardinal-threshold/PROOF.md>
-- Source comparison and mathematical checks · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hajnal-singular-cardinal-threshold/REVIEW.md>
+Earlier approximation results already give both signs for almost every parameter, as explained in the review. The proof here includes badly approximable irrationals. OpenAI Codex developed and wrote the argument. Separate OpenAI Codex readings checked the original question and the two deviations. The written results are [proved in Lean](FORMALIZATION.md). There is no external refereeing.
 
-**Lean status:** partial. [Theorems 1 and 2 are proved in Lean](FORMALIZATION.md). The independence argument has a written proof only. The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/hajnal-singular-cardinal-threshold) is a statement with a proof placeholder.
+**Lean status:** full. The written results are [proved in Lean](FORMALIZATION.md). The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/bollobas-erdos-fixed-irrational) is a statement with a proof placeholder.
 
 <details>
 <summary>Citation</summary>
 
-If you use this result, please cite OpenAI Codex and Cinna Davis, *Almost disjoint families at singular cardinals and Hajnal’s Problem 37(A)* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hajnal-singular-cardinal-threshold/PROOF.md>, and <https://itsdavis.com/>. Please credit Hajnal for the question and regular ordinal theorem and Erdős and Hajnal for the 1971 formulation. Sections 2 and 4 draw on Komjáth’s constructions, with independent credit to Shelah for the countable-member theorem behind Section 4. Please credit Baumgartner and Shelah for the chain-condition results behind Section 5 and the authors of the free-set theorems when using Section 6. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+If you use the result, please cite OpenAI Codex and Cinna Davis, *Common neighbors in the Bollobás–Erdős graph for a fixed irrational parameter* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bollobas-erdos-fixed-irrational/PROOF.md>, and <https://itsdavis.com/>. Please also cite Bollobás and Erdős for the construction and question, and the sources in the review for the specific earlier results you use. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
 
 </details>

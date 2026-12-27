@@ -1,58 +1,63 @@
-# Lean formalization: almost disjoint families at singular cardinals
+# Lean formalization
 
-Source: [HajnalSingularCardinalThreshold.lean](../../lean/Conjectures/HajnalSingularCardinalThreshold.lean), namespace `HajnalSingularCardinalThreshold`. The written argument is in [PROOF.md](PROOF.md).
+Source: [BollobasErdosFixedIrrational.lean](../../lean/Conjectures/BollobasErdosFixedIrrational.lean), namespace `BollobasErdosFixedIrrational`. It covers the written results of sections 1 to 7 of the [proof](PROOF.md). The only axioms used are `propext`, `Classical.choice` and `Quot.sound`. No published theorem is assumed: the differencing estimate, the equidistribution of the pair of phases and the overlap formula are proved in the file.
 
-Theorems 1 and 2 are proved in full. The independence statement of Theorem 3 is not formalized. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
+## Definitions
 
-## Model
+- `BelowThreshold α d i j` is $`\{\alpha(i-j)^2\}\lt d`$ for natural numbers $`i,j`$.
+- `simultaneous α d p i j` is the set of $`t\in\{1,\ldots,p\}`$ passing the test with both $`i`$ and $`j`$ (the count of Remark 2), `codegree` removes $`i,j`$ from it, and `shortPaths` adds the edge indicator.
+- `graph α d p` is the `SimpleGraph` on $`\{1,\ldots,p\}`$. `ncard_neighborSet`, `ncard_commonNeighbors` and `ncard_paths` identify `degree`, `codegree` and `shortPaths` with the degree, the number of common neighbors and the number of paths of length at most two of distinct vertices. `ncard_simultaneous_eq` shows that the count of Remark 2 is $`C_p(i,j)+2a_{ij}`$.
+- `halfPeriodBias d` is $`A(d)`$, `F d y` is $`F_d(y)`$, `g d y` is $`g_d(y)`$, and `e x` is $`E(x)`$.
 
-Cardinals and ordinals are Mathlib's `Cardinal.{0}` and `Ordinal.{0}`, and `μ.IsSingular` means that $`\mu`$ is infinite with cofinality different from $`\mu`$. The ground set `Ground μ` is the well-ordered type of the initial ordinal of $`\mu^+`$. The order type `subsetOrderType S` is that of `S` in the inherited order. The threshold `ordinalThreshold μ` is the ordinal product $`\mu\cdot\mathop{\mathrm{cf}}(\mu)`$. `IsAlmostDisjointFamily μ F` says that every member of `F` has cardinality $`\mu`$ and that distinct members meet in fewer than $`\mu`$ points.
-
-## Theorem 1
+## The main statements
 
 **Lean excerpt**
 
 ```lean
-theorem sharp_ordinal_threshold :
-    ∀ μ : Cardinal.{0}, μ.IsSingular →
-      ((2 : Cardinal.{0}) ^ μ = Order.succ μ →
-        ∃ F : Set (Set (Ground μ)), IsAlmostDisjointFamily μ F ∧
-          (∀ A ∈ F, subsetOrderType A = μ.ord) ∧
-          ∀ Y : Set (Ground μ), ordinalThreshold μ ≤ subsetOrderType Y →
-            Cardinal.mk {A : Set (Ground μ) // A ∈ F ∧ A ⊆ Y} = Order.succ μ) ∧
-      (∀ F : Set (Set (Ground μ)), IsAlmostDisjointFamily μ F →
-        ∀ γ : Ordinal.{0}, γ < ordinalThreshold μ →
-          ∃ Y : Set (Ground μ), subsetOrderType Y = γ ∧
-            ∀ B ∈ F, Cardinal.mk (B \ Y : Set (Ground μ)) = μ)
+theorem codegree_deviations_and_short_paths :
+    (∀ α d c : ℝ, Irrational α → 0 < d → d < 1 → 1 < c →
+      0 < halfPeriodBias d ∧
+      ∀ η : ℝ, 0 < η →
+        (HasArbitrarilyLargePairs c fun _ p i j =>
+          AllThreeRatesSatisfy α d p i j fun x => x < d ^ 2 - 2 * halfPeriodBias d / 5 + η) ∧
+        (HasArbitrarilyLargePairs c fun _ p i j =>
+          AllThreeRatesSatisfy α d p i j fun x => d ^ 2 + 2 * halfPeriodBias d / 5 - η < x)) ∧
+    ∀ c : ℝ, 1 < c → c < (3 + Real.sqrt 5) / 2 →
+      ∃ ε₀ : ℝ, 0 < ε₀ ∧ 1 / Real.sqrt c + ε₀ < 1 ∧
+      ∀ α : ℝ, Irrational α →
+        HasArbitrarilyLargePairs c fun k p i j =>
+          ∀ d : ℝ, d ≤ 1 / Real.sqrt c + ε₀ → shortPaths α d p i j < k
 ```
 
-Part 1 is also stated alone as `exists_family` and part 2 as `exists_set_avoiding`. In part 1 one family serves all test sets `Y`. In part 2 the set `Y` may depend on `F` and `γ`, works for every member of `F` at once, and no arithmetic hypothesis is used. This statement matches the goal in [the mission file](../../integrations/prove2me/missions/hajnal-singular-cardinal-threshold/goal.lean), with the same definitions.
+`HasArbitrarilyLargePairs c P` says that for every $`K`$ there are $`k\gt K`$, $`p=\lfloor ck\rfloor\gt k`$ and $`1\le i\lt j\le p`$ with `P k p i j`. With the definitions of the [mission statement](../../integrations/prove2me/missions/bollobas-erdos-fixed-irrational/goal.lean), which are the same as those here, this theorem proves that statement.
 
-## The cardinal question
+- `theorem_one` is Theorem 1 in the $`\liminf`$ and $`\limsup`$ form of (1), for each of the three counts.
+- `table_same_differences` is the table of section 3: one sequence of differences serves both orders for every $`d`$ and $`c`$, with the sign fixed by the parity of $`aq`$. `two_orders` states the two resulting limits.
+- `weyl_Icc`, `sum_e_int`, `exceptional_partners`, `corollary_moving`, `corollary_graph`, `half_threshold` and `fract_sq_inj` cover further remarks of the written pages.
+- `corollary` is the Corollary for every $`c\gt 1`$ with the explicit slack $`\epsilon_0(c)=\min(d_0,1-d_0)^2/100`$. Its conclusion holds for all $`d\le d_0+\epsilon_0(c)`$, including nonpositive $`d`$.
+- `dense_threshold`: for fixed $`(1+1/c)/2\lt d\lt 1`$ every pair has more than $`k`$ common neighbors once $`k`$ is large.
 
-`Containment μ` is the property $`\Phi(\mu)`$: every type `S` of cardinality $`\mu^+`$ (in universe 0) carries an almost disjoint family of $`\mu`$-element sets with a member inside every subset of cardinality $`\mu^+`$.
+## The other sections
 
-- `containment_of_two_power`: if $`\mu`$ is singular and $`2^\mu=\mu^+`$, then $`\Phi(\mu)`$.
-- `containment_aleph_omega0`: if $`2^{\aleph_\omega}=\aleph_{\omega+1}`$, then $`\Phi(\aleph_\omega)`$.
+In the following, $`\alpha_p`$ tends to an irrational number, as in Proposition 2. Uniformity in the threshold is over $`0\le d\le 1`$.
 
-## Theorem 2
+| Written claim | Lean theorem |
+| --- | --- |
+| Overlap formula (3) and vanishing integral | `overlap_eq` (for $`0\lt d\lt 1`$), `integral_g` |
+| Estimate (5), uniform in the linear coefficient, with the sum over $`0\le t\lt p`$ | `weyl` |
+| Proposition 2: formula (4) | `simultaneous_estimate`, `codegree_estimate` |
+| Proposition 2: degrees and edge count | `degree_estimate`, `edge_count` |
+| Fourier series of $`F_d`$ and formula (8) | `overlap_hasSum`, `formula_eight` |
+| The bound on the geometric mean $`D_p`$ (stated for the sum) | `norm_sum_e_le` |
+| Each fixed difference gives $`d^2`$ | `fixed_difference` |
+| Proposition 3: only $`o(p)`$ exceptional differences | `exceptional_differences` |
+| Proposition 3: jumbledness (9) with $`\lambda_p=o(p)`$ | `jumbled`, `jumbled_uniform` |
+| Proposition 4: varying irrational parameters | `varying_parameters` |
+| The path property at $`d=c^{-1/2}+\epsilon\lt 1`$ for those parameters | `varying_parameters_paths` |
+| Section 7: the two printed bounds fail | `not_upper_bound`, `not_two_sided_bound` |
 
-`countable_cofinality_family` assumes $`\aleph_0\lt\mu`$, $`\mathop{\mathrm{cf}}(\mu)=\aleph_0`$ and $`\mu^{\aleph_0}=2^\mu`$. It gives an almost disjoint family on `Ground μ` such that every set of cardinality $`\mu^+`$ contains at least $`2^\mu`$ members.
-
-The two sufficient conditions for the arithmetic hypothesis are `power_aleph0_of_two_power` (from $`2^\mu=\mu^+`$) and `power_aleph0_of_isStrongLimit` (from $`2^\kappa\lt\mu`$ for all $`\kappa\lt\mu`$), both at cofinality $`\aleph_0`$.
-
-## Further statements
-
-`containment_of_power_aleph0` gives containment under the hypothesis of Theorem 2, and `ordinalThreshold_aleph_omega0` computes the threshold at $`\aleph_\omega`$. `exists_family_card`, `ordinal_multiplicity`, `cardinal_multiplicity`, `lt_card_of_containment` and `exists_set_not_almost_containing` record counting remarks around the two theorems.
-
-## Differences from the written proof
-
-- A test of order type $`\mu\cdot\mathop{\mathrm{cf}}(\mu)`$ is handled as a strictly increasing map from the lexicographic product, which gives the successive blocks directly.
-- The interval partition below a supremum uses a strictly increasing cofinal sequence. Continuity of the sequence and the value zero at the start are not needed.
-- In Theorem 2 the points of the ground set are labelled by sequences through an injection, instead of working on a set of sequences and transporting the family afterwards.
+The proof of jumbledness bounds the quadratic form by the Cauchy–Schwarz inequality and the row sums of the square of the centered adjacency matrix, without using operator norms.
 
 ## Not covered
 
-- Section 5 (Theorem 3): the forcing argument, the chain condition and the independence of $`\Phi(\aleph_\omega)`$.
-- Section 6: the deduction from set mappings without large free sets is not formalized as an argument, and the cited existence of such mappings is not formalized. The conclusion $`\Phi(\mu)`$ under the hypotheses of that section already follows from `containment_of_two_power`.
-- The literature comparisons in [REVIEW.md](REVIEW.md), the stick type equivalence and the refinement of members stated there.
+The historical attributions, and the deductions from earlier approximation theorems described in the [review](REVIEW.md), are not formalized. Section 7 is formalized only as the failure of the two inequalities; nothing is said about the cited articles themselves.
