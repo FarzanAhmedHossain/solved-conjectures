@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-grid-power-zero-forcing",
-      "title": "Formalize zero forcing in grid powers in Lean",
-      "body_file": ".github/upstream-pr/lean-grid-power-zero-forcing.md"
+      "head": "FarzanAhmedHossain:claude/lean-gilboa-hefetz-degree",
+      "title": "Formalize the Gilboa–Hefetz comparison in Lean",
+      "body_file": ".github/upstream-pr/lean-gilboa-hefetz-degree.md"
     }
   ]
 }
