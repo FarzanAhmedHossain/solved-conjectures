@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-abdi-schwarcz-mfmc-test",
-      "title": "Formalize the Abdi–Schwarcz test for ideal clutters in Lean",
-      "body_file": ".github/upstream-pr/lean-abdi-schwarcz-mfmc-test.md"
+      "head": "FarzanAhmedHossain:claude/lean-transitive-spheres",
+      "title": "Formalize the Seymour orientation classification in Lean",
+      "body_file": ".github/upstream-pr/lean-transitive-spheres.md"
     }
   ]
 }
