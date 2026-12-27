@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-hindman-leader-strauss-consecutive-triples",
-      "title": "Formalize the Hindman–Leader–Strauss finite sums answers in Lean",
-      "body_file": ".github/upstream-pr/lean-hindman-leader-strauss-consecutive-triples.md"
+      "head": "FarzanAhmedHossain:claude/lean-simplified-de-bruijn",
+      "title": "Formalize Huang–Kitaev–Pyatkin’s de Bruijn graph question in Lean",
+      "body_file": ".github/upstream-pr/lean-simplified-de-bruijn.md"
     }
   ]
 }
