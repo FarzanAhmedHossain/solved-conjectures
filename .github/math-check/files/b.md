@@ -1,25 +1,30 @@
-# Petrov’s question on distinct pair and triple sums
+# Hindman–Leader–Strauss on finite sums and image maximality
 
-OpenAI Codex and Cinna Davis, 27 December 2026 UTC
+OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
 
-For a set of $`n`$ distinct integers let $`W_j`$ be the number of different sums of $`j`$ different elements. [Fedor Petrov](https://mathoverflow.net/questions/454590/is-number-of-different-sums-monotone/454618#comment1176994_454618) asked whether $`W_2\le W_3`$ always holds for $`n\ge6`$.
-
-**Affirmative answer.** The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/petrov-pair-triple-sums/PROOF.md) compares integer sums using the residues of the interior pair sums modulo the diameter. The inequality is strict for $`n\ge7`$. For $`n=6`$, equality holds precisely for translates of
+Every finite coloring of the positive integers admits a strictly increasing sequence $`y_1,y_2,\ldots`$ for which **all** of the following numbers have a single color.
 ```math
- \{0,i,i+j,3i+j,3i+2j,4i+2j\}
- \qquad(i,j\text{ positive integers}).
+\sum_{i\in F}y_i\quad (F\subset\mathbb N\text{ finite and nonempty}),
+\qquad
+y_i+2y_{i+1}+y_{i+2}\quad (i\ge1).
 ```
-This confirms the family reported in [a comment by ho boon suan](https://mathoverflow.net/questions/454590/is-number-of-different-sums-monotone/454618#comment1177362_454618), with positive parameters so that the points are listed in increasing order. [Counterexamples at every later step](https://mathoverflow.net/questions/454590/is-number-of-different-sums-monotone/454618#comment1176909_454618) were already known.
+For example, the color of $`y_1`$ must also occur on $`y_2+y_4`$, on $`y_1+y_3+y_5`$ and on $`y_{17}+2y_{18}+y_{19}`$. This answers [Question 3.5](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v22i2p29/pdf/#page=11) of Hindman, Leader and Strauss affirmatively.
 
-## Quantitative results
+## Which sliding patterns work?
 
-* [Sharp asymptotic ratio](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/petrov-pair-triple-sums/ASYMPTOTIC.md). The minimum of $`W_3/W_2`$ over all sets of size $`n`$ tends to $`5/4`$. A family approaching that value consists of the integers from $`0`$ to $`b`$ together with $`-b`$ and $`2b`$.
-* [Higher orders](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/petrov-pair-triple-sums/UNIFORM.md). For $`n\ge 2k+2`$,
+Take any fixed list of at least two integer coefficients with nonzero ends. We can require all its consecutive shifts along with all the finite subsums exactly when the first and last coefficients are one. The authors proved necessity in [Theorem 3.6](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v22i2p29/pdf/#page=12). The [proof of sufficiency](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-leader-strauss-consecutive-triples/PROOF.md) works even inside any prescribed central set. It allows varying patterns and signed interior coefficients, provided only finitely many extra forms begin at each index.
+
+To see the role of overlap, write $`y_i=u_i+w_{i+1}`$. Each consecutive triple then becomes
 ```math
- \frac{W_{k+1}}{W_k}\ge 1+2^{-12k^2}-\frac{k}{n}.
+u_i+(2u_{i+1}+w_{i+1})+(u_{i+2}+2w_{i+2})+w_{i+3}.
 ```
-For every fixed $`k`$ there are examples of all sufficiently large sizes with ratio tending to $`1+2/(3^k-1)`$. The two estimates leave a gap for $`k\ge3`$.
+Each parenthesis uses both coordinates chosen at one stage. One can absorb the first parenthesis from the left and the second from the right in an ordered sum of ultrafilters. At the same time, distinct terms $`y_i`$ use disjoint coordinate positions, keeping all ordinary subsums available.
 
-[Source comparison and prior search](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/petrov-pair-triple-sums/SCREEN.md) · [Checks and review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/petrov-pair-triple-sums/REVIEW.md) · [Issue 3269](https://github.com/1337isnot1337/solved-conjectures/issues/3269).
+## Two consequences for the Deuber–Hindman matrix
 
-These are written arguments. They require no computation. Independent readers checked all three arguments. **Lean status:** full. The written theorems are [proved in Lean](FORMALIZATION.md).
+A matrix image is the set of outputs on one positive integer input vector. The Deuber–Hindman matrix $`D`$ combines every finite image partition regular matrix on its own block of columns. Any image of $`D`$ therefore contains an image of every one of those finite matrices.
+
+* **[Question 5.10](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v22i2p29/pdf/#page=22) has a negative answer.** Keep just the singleton and triple rows. They give a centrally image partition regular matrix with absolute row sums at most four. One image of $`D`$ contains no image of this matrix.
+* **[Conjecture 5.2](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v22i2p29/pdf/#page=17) is false.** Adjoin the triple rows to $`D`$ on carefully chosen existing columns. The extension remains centrally image partition regular, and that same image of $`D`$ contains no image of the extension. Thus $`D`$ fails image maximality.
+
+The [two counterexamples](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-leader-strauss-consecutive-triples/DOMINATION.md) use a choice of scale in each block that forces every triple equation to hold separately in each block. The [sources and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-leader-strauss-consecutive-triples/AUDIT.md) record the exact statements, prior work and independent internal reviews. **Lean status:** full. The written results are [proved in Lean](FORMALIZATION.md).
