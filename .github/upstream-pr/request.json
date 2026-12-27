@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-fractional-erdos-hajnal",
-      "title": "Formalize the fractional Erdős–Hajnal disproof in Lean",
-      "body_file": ".github/upstream-pr/lean-fractional-erdos-hajnal.md"
+      "head": "FarzanAhmedHossain:claude/lean-tournament-triangles-both-sides",
+      "title": "Formalize cyclic triangles on both sides of a vertex in Lean",
+      "body_file": ".github/upstream-pr/lean-tournament-triangles-both-sides.md"
     }
   ]
 }
