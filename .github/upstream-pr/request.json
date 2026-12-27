@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-polynomial-sampling",
-      "title": "Formalize the polynomial sampling results in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-polynomial-sampling.md"
+      "head": "FarzanAhmedHossain:claude/lean-baek-laced-cups",
+      "title": "Formalize the laced cups conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-baek-laced-cups.md"
     }
   ]
 }
