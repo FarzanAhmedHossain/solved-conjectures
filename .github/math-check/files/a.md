@@ -1,53 +1,58 @@
-# Lean formalization of the classification of vertex-transitive Seymour orientations
+# Lean formalization: almost disjoint families at singular cardinals
 
-[Lean source](../../lean/Conjectures/TransitiveSpheres.lean), namespace `TransitiveSpheres`. It formalizes the written [proof](PROOF.md) and proves the sphere inequality that the written proof cites from Hamidoune.
+Source: [HajnalSingularCardinalThreshold.lean](../../lean/Conjectures/HajnalSingularCardinalThreshold.lean), namespace `HajnalSingularCardinalThreshold`. The written argument is in [PROOF.md](PROOF.md).
+
+Theorems 1 and 2 are proved in full. The independence statement of Theorem 3 is not formalized. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Model
 
-A digraph is a relation `A : V → V → Prop`; `A x y` is an arc from $`x`$ to $`y`$, and `flip A` is the reverse digraph. In the statements below $`V`$ is finite.
+Cardinals and ordinals are Mathlib's `Cardinal.{0}` and `Ordinal.{0}`, and `μ.IsSingular` means that $`\mu`$ is infinite with cofinality different from $`\mu`$. The ground set `Ground μ` is the well-ordered type of the initial ordinal of $`\mu^+`$. The order type `subsetOrderType S` is that of `S` in the inherited order. The threshold `ordinalThreshold μ` is the ordinal product $`\mu\cdot\mathop{\mathrm{cf}}(\mu)`$. `IsAlmostDisjointFamily μ F` says that every member of `F` has cardinality $`\mu`$ and that distinct members meet in fewer than $`\mu`$ points.
 
-- `IsOrientation A`: no loops and no opposite arcs.
-- `IsVertexTransitive A`: for all $`x,y`$ some automorphism (`A ≃r A`) takes $`x`$ to $`y`$.
-- `out A x`: the out-neighbors of $`x`$. `secondSphere A x`: the vertices $`z \ne x`$ that are not out-neighbors of $`x`$ but are reached by a path of two arcs.
-- `lexProd Q H`: the lexicographic product. `cyclePower n k`: on `ZMod n`, the forward steps $`1,\ldots,k`$. `IsRegularTournament A`: a vertex-transitive regular tournament.
-- `IsIterated A`: the smallest class, up to isomorphism, that contains the finite edgeless digraphs, `cyclePower n k` with $`1\le k`$ and $`2k\lt n`$, and the vertex-transitive regular tournaments, and is closed under `lexProd`.
-
-## Classification
+## Theorem 1
 
 **Lean excerpt**
 
 ```lean
-theorem classification {V : Type u} [Fintype V] (A : V → V → Prop) :
-    (IsOrientation A ∧ IsVertexTransitive A ∧
-      ∀ x, (secondSphere A x).card ≤ (out A x).card) ↔ IsIterated A
+theorem sharp_ordinal_threshold :
+    ∀ μ : Cardinal.{0}, μ.IsSingular →
+      ((2 : Cardinal.{0}) ^ μ = Order.succ μ →
+        ∃ F : Set (Set (Ground μ)), IsAlmostDisjointFamily μ F ∧
+          (∀ A ∈ F, subsetOrderType A = μ.ord) ∧
+          ∀ Y : Set (Ground μ), ordinalThreshold μ ≤ subsetOrderType Y →
+            Cardinal.mk {A : Set (Ground μ) // A ∈ F ∧ A ⊆ Y} = Order.succ μ) ∧
+      (∀ F : Set (Set (Ground μ)), IsAlmostDisjointFamily μ F →
+        ∀ γ : Ordinal.{0}, γ < ordinalThreshold μ →
+          ∃ Y : Set (Ground μ), subsetOrderType Y = γ ∧
+            ∀ B ∈ F, Cardinal.mk (B \ Y : Set (Ground μ)) = μ)
 ```
 
-So a finite digraph is a vertex-transitive Seymour orientation exactly when it is an iterated product. The converse with equality of the two spheres is `secondSphere_eq_of_iterated`:
+Part 1 is also stated alone as `exists_family` and part 2 as `exists_set_avoiding`. In part 1 one family serves all test sets `Y`. In part 2 the set `Y` may depend on `F` and `γ`, works for every member of `F` at once, and no arithmetic hypothesis is used. This statement matches the goal in [the mission file](../../integrations/prove2me/missions/hajnal-singular-cardinal-threshold/goal.lean), with the same definitions.
 
-**Lean excerpt**
+## The cardinal question
 
-```lean
-theorem secondSphere_eq_of_iterated {V : Type u} [Fintype V] {A : V → V → Prop}
-    (h : IsIterated A) : IsOrientation A ∧ IsVertexTransitive A ∧
-      ∀ x, (secondSphere A x).card = (out A x).card
-```
+`Containment μ` is the property $`\Phi(\mu)`$: every type `S` of cardinality $`\mu^+`$ (in universe 0) carries an almost disjoint family of $`\mu`$-element sets with a member inside every subset of cardinality $`\mu^+`$.
 
-`cayley_classification` is the Cayley case (Conjecture 7.3 of Guo, Kang and Zwaneveld): for a finite group $`G`$ and a set $`S`$ with $`s^{-1}\notin S`$ for every $`s\in S`$, if the Cayley digraph with arcs $`x\to y`$ for $`x^{-1}y\in S`$ satisfies the Seymour inequality, then it is an iterated product.
+- `containment_of_two_power`: if $`\mu`$ is singular and $`2^\mu=\mu^+`$, then $`\Phi(\mu)`$.
+- `containment_aleph_omega0`: if $`2^{\aleph_\omega}=\aleph_{\omega+1}`$, then $`\Phi(\aleph_\omega)`$.
 
-## Ingredients
+## Theorem 2
 
-- `moser_bound`: in a finite vertex-transitive orientation of outdegree $`d`$, if a set $`B`$ contains $`v`$ and no in-neighbor of $`v`$, then at least $`d`$ vertices outside $`B`$ are out-neighbors of members of $`B`$. This is the finite, oriented case of [Hamidoune's Theorem 5(i)](https://arxiv.org/pdf/0902.1680#page=7); it is proved in the module, not assumed. Digraphs with opposite arcs, infinite digraphs and cofinite sets are not covered.
-- `two_ball_bound` and `card_out_le_card_secondSphere`: the closed ball of radius two has at least $`2d+1`$ vertices, so every second sphere is at least as large as the out-neighborhood.
-- `fragment_divisibility`: the size of a smallest fragment of either direction, when the minimum boundary is below the degree, divides the order, the minimum boundary and every fragment size. The statement takes that fragment to be a forward one and does not need strong connectivity.
+`countable_cofinality_family` assumes $`\aleph_0\lt\mu`$, $`\mathop{\mathrm{cf}}(\mu)=\aleph_0`$ and $`\mu^{\aleph_0}=2^\mu`$. It gives an almost disjoint family on `Ground μ` such that every set of cardinality $`\mu^+`$ contains at least $`2^\mu`$ members.
 
-## Intermediate statements
+The two sufficient conditions for the arithmetic hypothesis are `power_aleph0_of_two_power` (from $`2^\mu=\mu^+`$) and `power_aleph0_of_isStrongLimit` (from $`2^\kappa\lt\mu`$ for all $`\kappa\lt\mu`$), both at cofinality $`\aleph_0`$.
 
-`block_degree` and `blocks_iso` give the degree bound and isomorphism of the induced blocks. `product_decomp` states the splitting into a quotient and a block, `cycle_power_case` identifies the single cycle case as a cycle power, and `tournament_case` treats $`n=2d+1`$.
+## Further statements
 
-## Girth application
+`containment_of_power_aleph0` gives containment under the hypothesis of Theorem 2, and `ordinalThreshold_aleph_omega0` computes the threshold at $`\aleph_\omega`$. `exists_family_card`, `ordinal_multiplicity`, `cardinal_multiplicity`, `lt_card_of_containment` and `exists_set_not_almost_containing` record counting remarks around the two theorems.
 
-`girth_equality`: let a finite vertex-transitive orientation of outdegree $`d`$ have no closed directed walk of positive length below $`g\ge4`$, and exactly $`(g-1)d+1`$ vertices. Then every closed ball of radius $`j\le g-2`$ has $`jd+1`$ vertices, both spheres have equal size at every vertex, and the digraph is an iterated product. If moreover $`d\gt0`$ and every isomorphism with a lexicographic product has a one-vertex factor (`IsPrime`), then it is a power of a directed cycle. The Caccetta–Häggkvist conjecture itself is not addressed.
+## Differences from the written proof
 
-## Example
+- A test of order type $`\mu\cdot\mathop{\mathrm{cf}}(\mu)`$ is handled as a strictly increasing map from the lexicographic product, which gives the successive blocks directly.
+- The interval partition below a supremum uses a strictly increasing cofinal sequence. Continuity of the sequence and the value zero at the start are not needed.
+- In Theorem 2 the points of the ground set are labelled by sequences through an injection, instead of working on a set of sequences and transporting the family afterwards.
 
-`example_five_three`: a directed triangle substituted at every vertex of a directed five-cycle has both spheres of size four at every vertex.
+## Not covered
+
+- Section 5 (Theorem 3): the forcing argument, the chain condition and the independence of $`\Phi(\aleph_\omega)`$.
+- Section 6: the deduction from set mappings without large free sets is not formalized as an argument, and the cited existence of such mappings is not formalized. The conclusion $`\Phi(\mu)`$ under the hypotheses of that section already follows from `containment_of_two_power`.
+- The literature comparisons in [REVIEW.md](REVIEW.md), the stick type equivalence and the refinement of members stated there.
