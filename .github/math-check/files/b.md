@@ -1,33 +1,29 @@
-# Alon–Erdős–Holzman–Krivelevich clique saturation conjecture
+# Ruzsa’s exponent gap for higher sumsets
 
-OpenAI Codex and Cinna Davis, 27 December 2026.
+OpenAI Codex and Cinna Davis · 27 December 2026
 
-How few edges can a maximal $`K_k`$-free graph have if its maximum degree
-is at most a fixed fraction of its order, strictly less than one?
+Suppose adding a set $`B`$ of integers to an $`m`$-element set $`A`$ makes it grow by exactly $`D`$ points. How much larger can it get when we add $`B`$ again?
 
-Alon, Erdős, Holzman and Krivelevich asked whether for every $`k\ge4`$
-the leading coefficient $`2(k-2)`$ can still be attained under this
-restriction. Their [Conjecture 1](https://web.math.princeton.edu/~nalon/PDFS/aehk1.pdf#page=22)
-is true. The same threshold works for every $`k\ge4`$.
-
+**The largest second increase is of order $`D^{3/2}`$ for $`1\le D\le m`$.** This settles the exponent comparison after (1.10.5) in [Ruzsa, *Cardinality inequalities*, §1.10, pp. 111–113](https://doi.org/10.1007/978-3-7643-8962-8_10). More precisely, over finite nonempty subsets of any nontrivial torsion-free abelian group,
 ```math
- K_k(c)=2(k-2)\qquad (2/3\le c<1).
+ \frac{D^{3/2}}{24}
+ \le \max_{\substack{|A|=m\\|A+B|=m+D}}
+ \big(|A+2B|-|A+B|\big)
+ \le D\sqrt{\frac{1+2D+D^2/m}{2}} .
 ```
+Here $`2B=B+B`$ includes repeated summands. If $`|A+B|=\alpha m`$, the excess is of order $`(\alpha-1)^{3/2}m^{3/2}`$ uniformly for $`1+1/m\le\alpha\le2`$.
 
-Here $`K_k(c)`$ is the weighted core parameter from their paper. For fixed
-$`k\ge4`$ and $`2/3\lt c<1`$, the minimum number of edges on $`n`$ vertices under
-the degree bound $`\lfloor cn\rfloor`$ is $`2(k-2)n+O_{k,c}(1)`$.
+The [proof](PROOF.md) uses a set $`B`$ that supplies one digit at a time in a two-digit expansion. A long interval of starting points absorbs the cost of its diameter. Separated starts gain all the two-digit sums at the next step. Adjusting a single gap keeps $`|A+B|`$ exact.
 
-The construction uses three neighborhoods. In the complement of the core,
-a six-cycle or a nine-cycle can contribute one extra independent vertex
-only if all three labels are used. Edges between ordered cycles prevent
-a second such gain, yet let any prescribed vertex witness the first one.
+The [general theorem](EXACT.md) treats growth from $`A+rB`$ to $`A+hB`$ for any fixed positive orders $`r\lt h`$. With $`|A+rB|=m+D`$, the largest excess has order
+```math
+ \begin{cases}
+ D^{2-r/h},&0\lt D\le m,
+ \\ m^{2-r/h}(D/m)^{h/r},&D\ge m.
+ \end{cases}
+```
+This holds at every attainable pair of sizes. Constants may depend on $`r,h`$. No optimal leading constant or uniform dependence on growing orders is claimed.
 
-* [Proof of the conjecture](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alon-erdos-holzman-krivelevich/saturation.md) gives the construction, both lower bounds and the finite graphs.
-* [When the clique size varies](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alon-erdos-holzman-krivelevich/uniform.md) proves absolute-constant estimates in two parameters. In particular the smallest possible maximum degree has order $`\sqrt{(k-2)n}`$ for all $`3\le k\le n`$.
-* [Sources and review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alon-erdos-holzman-krivelevich/REVIEW.md) describes the independent readings and the scope of the [finite checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alon-erdos-holzman-krivelevich/check_saturation.py).
-* [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3116) records the discovery and publication.
+The [source comparison](SCREEN.md) distinguishes the earlier general-group constructions and the question about dependence on the number of summands. The [review record](REVIEW.md) gives independent readings and two calculations that check the size adjustments.
 
-**Lean status:** full. The written theorems are [proved in Lean](FORMALIZATION.md); the finite Python checks are not reproduced. We do not determine the best
-threshold for each size, the finite endpoint at $`c=2/3`$ for every size, or the
-sharp constant for the minimum maximum degree.
+**Lean status:** full. The written theorems are [proved in Lean](FORMALIZATION.md). [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3206)
