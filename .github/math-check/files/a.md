@@ -1,70 +1,87 @@
-# Lean formalization: strong valency and countable colorings
+# Lean formalization: the fractional Erdős–Hajnal conjecture
 
-Source: [ErdosGalvinHajnalStrongValency.lean](../../lean/Conjectures/ErdosGalvinHajnalStrongValency.lean), namespace `ErdosGalvinHajnalStrongValency`.
+Source: [`FractionalErdosHajnal.lean`](../../lean/Conjectures/FractionalErdosHajnal.lean)
+(namespace `FractionalErdosHajnal`). The written argument is in [PROOF.md](PROOF.md).
 
-The Lean module proves the ZFC theorems and implications of the written account. It does not prove any consistency or independence statement, so it does not settle Problem 1 in ZFC.
-
-## Statements
-
-`StrongValencyAssertion V` is the assertion of Problem 1 on a vertex set `V`: every family of subsets of `V` of size $`\aleph_1`$ with countable strong valency has a coloring `V → ℕ` taking at least two values on every edge. It is used with `#V = ℵ_ 1`.
+## What is proved
 
 **Lean excerpt**
 
 ```lean
-def HasCountableStrongValency {V : Type u} (H : Set (Set V)) : Prop :=
-  ∀ x : V, ∀ S : Set (Set V), S ⊆ H →
-    (∀ E ∈ S, ∀ F ∈ S, E ≠ F → E ∩ F = {x}) → S.Countable
+theorem exists_graph_kst_free_colorable (s t q : ℕ) (hs : 1 ≤ s) (ht : 1 ≤ t) :
+    ∃ (n : ℕ) (G : SimpleGraph (Fin n)), (q : ℝ) < fracChromaticNumber G ∧
+      ∀ H : G.Subgraph, (completeBipartiteGraph (Fin s) (Fin t)).Free H.coe →
+        H.coe.Colorable (s + 8)
 
-def StrongValencyAssertion (V : Type u) : Prop :=
-  ∀ H : Set (Set V), (∀ E ∈ H, #E = ℵ_ 1) → HasCountableStrongValency H →
-    ∃ c : V → ℕ, ProperColoring H c
+theorem exists_graph_c4_free_colorable (q : ℕ) :
+    ∃ (n : ℕ) (G : SimpleGraph (Fin n)), (q : ℝ) < fracChromaticNumber G ∧
+      ∀ H : G.Subgraph, (cycleGraph 4).Free H.coe → H.coe.Colorable 10
 
-theorem strongValencyAssertion_of_transversal {V : Type u} {I : Type v} (hV : #V = ℵ_ 1)
-    (hI : #I = ℵ_ 2) (ht : TransversalHypothesis I V) : StrongValencyAssertion V
+theorem not_moharWuConjecture (g : ℕ) (hg : 5 ≤ g) : ¬MoharWuConjecture g
+
+theorem moharWuConjecture_three : MoharWuConjecture 3
+
+theorem not_isBipartite_of_keepsFracChromatic {W : Type*} [Finite W] (F : SimpleGraph W)
+    (h : KeepsFracChromatic F) : ¬F.IsBipartite
+
+theorem keepsFracChromatic_iff_not_isBipartite (hS : SteinerOddGirth) {W : Type*} [Finite W]
+    (F : SimpleGraph W) : KeepsFracChromatic F ↔ ¬F.IsBipartite
 ```
 
-`hasCountableStrongValency_iff` shows that, when `#V = ℵ_ 1`, the definition agrees with the wording of the written theorem: there are no point $`x`$ and $`\aleph_1`$ distinct edges meeting pairwise exactly in $`\{x\}`$.
+- Theorem 2 of the written proof, here for all $`s,t\ge1`$: for every $`q`$ there is a finite
+  graph with fractional chromatic number greater than $`q`$ whose $`K_{s,t}`$-free subgraphs are
+  all $`(s+8)`$-colourable.
+- Theorem 1: the same with no four-cycle and ten colours.
+- Conjecture 4 of Mohar and Wu is false for every girth $`g\ge5`$. It holds for $`g=3`$.
+- If large fractional chromatic number always forces an $`F`$-free subgraph of large fractional
+  chromatic number, then the finite graph $`F`$ is not bipartite.
+- The converse of the previous item, under the hypothesis `SteinerOddGirth`.
 
-`TransversalHypothesis I V` says that there are functions `f i : V → ℕ` for `i : I` such that any two distinct ones agree on a countable set only.
+## Definitions
 
-| Written claim | Lean theorem |
-|---|---|
-| Transversal hypothesis implies the assertion | `strongValencyAssertion_of_transversal` |
-| The same when edges are only assumed to have two or more points | `exists_coloring_of_transversal` |
-| Statement of the posted formalization goal, on `(ℵ_ 1).out` and `(ℵ_ 2).out` | `countably_colorable_of_transversal` |
-| Pairwise countable agreement means no monochromatic two-row rectangle of uncountable width | `countable_agreement_iff` |
-| Galvin's argument: a Kurepa tree gives transversal rows | `transversal_of_hasKurepaTree` |
-| A Kurepa tree implies the assertion | `strongValencyAssertion_of_hasKurepaTree`, `omega1_of_hasKurepaTree` |
-| Máté's counterexample from a dense ideal | `mate_counterexample`, `not_strongValencyAssertion_of_denseIdeal` |
-| The nonstationary ideal is proper, countably complete and contains the countable sets | `isUniformSigmaIdeal_nonstationary` |
-| Density of the nonstationary ideal refutes the assertion | `not_strongValencyAssertion_of_nonstationary_dense`, `omega1_not_of_nonstationary_dense` |
-| Uncountable edges without an uncountable disjoint subfamily can be countably colored (Ulam matrix) | `exists_coloring_of_noUncountableDisjoint` |
-| Every link of a family satisfying the valency bound can be countably colored | `exists_link_coloring` |
-| The same for a countable union of such families | `exists_coloring_iUnion` |
-| Common colorings of tails for all links, along a club | `exists_club_link_tail_coloring` |
-| At most $`\aleph_1`$ uncountable edges can be 2-colored | `exists_two_coloring_of_mk_le` |
-| The tail-edge example | `tail_example` |
-| The trimming example | `trimming_example` |
-| The link formulation of the valency bound, as an equivalence | `hasCountableStrongValency_iff_noUncountableDisjoint_link` |
-| A countable union of such families has no uncountable disjoint subfamily | `noUncountableDisjoint_iUnion` |
-| A counterexample has more than $`\aleph_1`$ edges | `aleph_one_lt_mk_of_not_properColoring` |
-| In the tail example, every two edges share an uncountable set | `tail_example_inter_not_countable` |
+- `fracChromaticNumber G` is the infimum of the total weight $`\sum_I w(I)`$ over nonnegative
+  weights $`w`$ on independent sets that give every vertex total weight at least one. It is
+  defined in the file. As checks, `fracChromaticNumber_top` shows that the complete graph on
+  $`n`$ vertices has value $`n`$, and `fracChromaticNumber_le_of_colorable` shows that a graph
+  with a proper colouring in $`n`$ colours has value at most $`n`$.
+- Subgraphs are Mathlib's `SimpleGraph.Subgraph`, so they need not be induced. `Free` means that
+  there is no copy, not necessarily induced. Girth is `egirth`, which is infinite for forests.
+- `MoharWuConjecture g` says that for every real $`x\ge1`$ there is a real $`k`$ such that every
+  graph on a set `Fin n` with fractional chromatic number at least $`k`$ has a subgraph of girth
+  at least $`g`$ with fractional chromatic number at least $`x`$.
+- `KeepsFracChromatic F` is the same statement for every real $`x`$, with "contains no copy of
+  $`F`$" in place of the girth condition.
 
-## What the definitions model
+## The hypothesis taken from the literature
 
-* An ordinal of type $`\omega_1`$ is modelled by a well-order whose proper initial segments are countable, on a set of size $`\aleph_1`$. `Omega1` is Mathlib's type of ordinals below `(ℵ_ 1).ord`; `exists_omegaOne_order` puts such an order on any set of size $`\aleph_1`$.
-* "Countable" includes finite and empty.
-* `IsUniformSigmaIdeal J` says that `J` is closed under subsets and countable unions, contains every countable set and does not contain the whole space.
-* `HasDenseFamily J` gives sets `D i`, indexed by the vertex set, none in `J`, such that every `C` outside `J` has some `D i \ C` in `J`. This is a dense subset of size at most $`\aleph_1`$ in the nonzero part of the quotient.
-* `nonstationaryIdeal V` consists of the sets that are not stationary in the sense of Mathlib's `IsStationary`.
-* `CountableLevelTree V` is a tree with levels in `V`, countable levels and exactly one predecessor of each node on every lower level. `HasKurepaTree V` asks for such a tree with at least $`\aleph_2`$ cofinal branches, a branch being an increasing choice of one node on every level.
+`SteinerOddGirth` is **not proved** in Lean. It says that for every odd $`g\ge5`$ and every real
+$`x`$ there is $`k`$ such that every finite graph with fractional chromatic number at least $`k`$
+has a subgraph with fractional chromatic number at least $`x`$ in which every odd cycle has length
+at least $`g`$. This is a qualitative consequence of Theorems 1.5 and 1.6 of R. Steiner,
+[*Locally bipartite subgraphs via multicolor Ramsey numbers*](https://arxiv.org/abs/2608.02522)
+(arXiv version 2, an unrefereed preprint), which give an explicit bound on $`k`$. The statement was compared with those
+two theorems. Steiner's proof uses superexponential lower bounds for multicolour Ramsey numbers
+of odd cycles, which are not formalized here.
 
-The hypotheses of the two directions (the transversal hypothesis, a Kurepa tree, a dense ideal) are assumptions of the theorems. The module proves none of them.
+Among the theorems above, only `keepsFracChromatic_iff_not_isBipartite` takes this hypothesis,
+and only its direction from "$`F`$ is not bipartite" uses it.
+
+## Differences from the written proof
+
+- The random choices are counted over the finite set of all choice functions.
+- The case of the four-cycle is deduced from the $`K_{s,t}`$ version with $`s=t=2`$.
+- The construction is applied with $`p=q+1`$ and $`16p^2`$ parts, and the base $`B`$ of the part
+  sizes is taken to be $`2b`$ with $`b`$ large.
+- Lemma 3 is used as a sparseness property of small vertex sets before each part; `lemma3_written`
+  states it in the written form. The degree bound is only used for neighbours in earlier parts, so
+  $`7m`$ replaces the maximum degree $`C-1+7m`$, where $`C=16p^2`$.
+
+## Further statements
+
+- `not_moharWu_at`: the conjecture fails already for each $`x\gt 10`$.
+- `fracChromaticNumber_arcGraph_le_four`: line digraphs have fractional chromatic number at most four.
 
 ## Not covered
 
-* Solovay's theorem that $`V=L`$ gives a Kurepa tree, and hence the statement that $`V=L`$ implies the assertion. The formal version starts from a Kurepa tree or from the transversal rows.
-* Gödel's relative consistency of $`V=L`$.
-* Woodin's theorem on the consistency of an $`\omega_1`$-dense nonstationary ideal.
-* Both consistency implications and the independence of the assertion from ZFC.
-* Theorem 4.2 of the 1975 paper (countable edges), which the written account cites and does not reprove. `exists_coloring_of_transversal` covers edges with two or more points only under the transversal hypothesis.
+The case $`g=4`$ of the conjecture, which is a theorem of Mohar and Wu, and the version of the
+characterization for the ordinary chromatic number (Nguyen and Walczak) are not formalized. The statement of the review page about Question 9.20 of Li (arXiv 2606.17901) is not formalized either.

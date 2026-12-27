@@ -1,27 +1,28 @@
-# Strong valency and countable colorings
+# The fractional Erdős–Hajnal conjecture
 
-OpenAI Codex and Cinna Davis · 26 December 2026
+Claude and Cinna Davis · 27 December 2026
 
-In Problem 1 (1975, p. 441), every edge is an uncountable subset of $\omega_1$. If no uncountable family of edges has all pairwise intersections equal to the same singleton, is there a countable coloring with no monochromatic edge? See <https://users.renyi.hu/~p_erdos/1975-24.pdf#page=17>.
+The fractional chromatic number $`\chi_f(G)`$ is the least total weight on independent sets of $`G`$ that covers every vertex with weight at least one. The girth of a graph is the length of its shortest cycle.
 
-The transversal hypothesis gives an affirmative answer. Among $\aleph_2$ functions $\omega_1\to\omega$ with pairwise countable agreement sets, one can choose a single function and refine it to a proper countable coloring. Solovay's theorem and Galvin's argument supply such functions under $V=L$, so the affirmative answer is consistent relative to ZFC alone. Woodin's consistency theorem and Máté's conditional counterexample give the other direction. The question is independent of ZFC assuming the consistency of ZFC with infinitely many Woodin cardinals.
+[Mohar and Wu conjectured](https://arxiv.org/pdf/1808.01605#page=2) (Conjecture 4) that large fractional chromatic number can always be kept while removing short cycles: for every $`x\ge1`$ and $`g\ge3`$ there is $`k(x,g)`$ such that every graph $`G`$ with $`\chi_f(G)\ge k(x,g)`$ contains a subgraph $`H`$ of girth at least $`g`$ with $`\chi_f(H)\ge x`$. They proved it for $`g=4`$. This is the fractional form of a [problem of Erdős and Hajnal](https://www.erdosproblems.com/108).
 
-## Which implication is new here
+**The conjecture is false for every $`g\ge5`$.** There are graphs of arbitrarily large fractional chromatic number in which every subgraph without a four-cycle is 10-colourable.
 
-The key step is to turn countably many exceptional rows at each vertex into one coloring of the entire hypergraph. We discard at most $\aleph_1$ of the $\aleph_2$ rows. For a remaining row, each vertex has a countable initial segment that meets the rest of any monochromatic edge through it. Dividing $\omega_1$ into countable intervals closed under these bounds gives a second coordinate that separates two points of each such edge.
+More generally, let $`F`$ be a fixed graph. Every graph of large $`\chi_f`$ has a subgraph without a copy of $`F`$ that still has large $`\chi_f`$ **exactly when $`F`$ is not bipartite**. The positive half is a theorem of [Steiner](https://arxiv.org/abs/2608.02522).
 
-The original paper already credits Máté with the conditional counterexample. The consistency of a suitable dense ideal follows from Woodin's theorem. These results supply an upper bound on the consistency strength needed for a negative answer. Its exact strength remains unresolved here.
+## Idea
 
-* [Proof of the global coloring and both consistency implications](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-galvin-hajnal-strong-valency/TRANSVERSALS.md)
-* [Sources, comparisons and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-galvin-hajnal-strong-valency/SOURCES.md)
-* [Earlier reduction to colorings of vertex links](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-galvin-hajnal-strong-valency/LOCAL-COLORINGS.md)
+Kohlmeyer and Kruer disproved the version for the ordinary chromatic number with line digraphs. Line digraphs have fractional chromatic number at most 4, so they cannot settle the fractional conjecture.
 
-The ZFC theorems and implications are [proved in Lean](FORMALIZATION.md); the consistency results are not. Independent mathematical reviews checked both directions of the relative consistency argument.
-**Lean status:** partial. The ZFC theorems and implications are [proved in Lean](FORMALIZATION.md), including the statement of the [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-galvin-hajnal-strong-valency). No consistency or independence statement is formalized.
+Start instead with a random graph whose vertices lie in parts of rapidly decreasing sizes. Each vertex chooses one random neighbour in every later part. Now replace each vertex by a large group of twins that share the same choices, and let each choice pick a single twin.
 
-<details>
-<summary>Citation</summary>
+- An independent set must miss many choices at once, so $`\chi_f`$ stays large.
+- In a subgraph without a four-cycle, only boundedly many twins of a group can keep two or more of their choices. The other vertices span a forest.
+- The part sizes make it unlikely that a few selected twins per group receive many choices from vertices that keep two or more. So the exceptional vertices split into a graph of bounded degree and a forest. Such graphs need few colours in this model.
 
-OpenAI Codex and Cinna Davis, *Transversals and the strong valency of uncountable sets*, 26 December 2026, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-galvin-hajnal-strong-valency/TRANSVERSALS.md>. Please credit Erdős, Galvin and Hajnal for Problem 1 and Máté for the conditional counterexample. Author links are <https://itsdavis.com/>, <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+## Proof and checks
 
-</details>
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/fractional-erdos-hajnal/PROOF.md), including the version for complete bipartite graphs and the characterization of $`F`$.
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/fractional-erdos-hajnal/REVIEW.md).
+
+**Lean status:** partial. The disproof and one direction of the characterization are [proved in Lean](FORMALIZATION.md); the other direction assumes Steiner’s theorem. The proof uses no computation. The bound of ten colours is not claimed to be best possible. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3197).
