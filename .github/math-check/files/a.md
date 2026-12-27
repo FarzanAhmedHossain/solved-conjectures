@@ -1,56 +1,45 @@
-# Lean formalization of the Gilboa–Hefetz comparison
+# Lean formalization of the rainbow rectangle classification
 
-The [Lean source](../../lean/Conjectures/GilboaHefetzDegree.lean), namespace `GilboaHefetzDegree`, formalizes the theorem of the written proof, the two exact thresholds and the strict comparison. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
-
-## Definitions
-
-Graphs are Mathlib's `SimpleGraph`.
-
-* `IsProperColoring G c`: the map $`c`$ on unordered pairs gives different colors to different edges of $`G`$ at a common vertex.
-* `HasRainbowCopy G H c`: there is an injective graph homomorphism from $`H`$ to $`G`$ whose edge images have different colors. The copy need not be induced.
-* `Forces G H`: every proper coloring of $`G`$ with natural-number colors has a rainbow copy of $`H`$. For finite $`G`$ this implies the same for colors of any type (`Forces.hasRainbowCopy`).
-* `biclique s t` is $`K_{s,t}`$.
-* `AR H`, `ARd H` and `f s t` are the infima of the sets `localForcing H` (orders of forcing complete graphs), `degreeForcing H` (maximum degrees of forcing graphs on vertex sets `Fin m`) and `balancedForcing (biclique s t)` (part sizes of forcing balanced complete bipartite graphs). By `maxDegree_mem_degreeForcing`, a forcing graph on any finite vertex type counts towards `ARd`.
+The target is the theorem of the [written proof](PROOF.md), which answers the question at the start of [Section 3 of Cho, Cummings, Defant and Sonneborn](https://arxiv.org/pdf/1412.3066v3#page=6). The [Lean source](../../lean/Conjectures/ChoRainbowRectangles.lean) proves it in the namespace `ChoRainbowRectangles`.
 
 ## Statements
 
-* `exists_rainbow_of_card`: for every $`t\ge3`$, every proper edge-coloring of the complete graph on a set of $`3t-2`$ vertices, with colors of any type, contains a rainbow $`K_{2,t}`$.
-* `mem_degreeForcing`, `ARd_le`, `AR_le`: for every $`t\ge3`$, $`AR_d(K_{2,t})\le3t-3`$ and $`AR(K_{2,t})\le3t-2`$.
-* `forces_balanced`, `f_le`: for every $`t\ge2`$, $`K_{3t-2,3t-2}`$ forces a rainbow $`K_{2,t}`$.
-* `ternary_no_rainbow`, `not_forces_complete`, `not_forces_balanced`: the sum coloring over $`\mathbb F_3^{r+1}`$. No complete graph of order at most $`3^{r+1}`$, and no $`K_{n,n}`$ with $`n\le3^{r+1}`$, forces a rainbow $`K_{2,3^r+1}`$.
-* `isLeast_localForcing`: for $`t=3^r+1`$ with $`r\ge1`$, the least order of a forcing complete graph is $`3t-2`$.
-* `isLeast_balancedForcing`: for $`t=3^r+1`$ with any $`r\ge0`$, the least forcing part size is $`3t-2`$.
-* `comparison`: for $`t=3^r+1`$ with $`r\ge1`$,
-
-```math
-AR_d(K_{2,t})\le 3t-3\lt 3t-2=AR(K_{2,t})=f(2,t).
-```
-
-* `infinite_strict`: $`AR_d(K_{2,t})\lt f(2,t)`$ for infinitely many $`t`$.
-* `example_K24`: $`K_{10}`$ forces a rainbow $`K_{2,4}`$, $`K_{9,9}`$ does not, and both have maximum degree nine.
+| Lean name | Statement |
+|---|---|
+| `rainbow_forced_iff` | For every $`m\ge1`$, every proper edge-coloring of $`K_{m,2m}`$, with colors in an arbitrary type, contains a rainbow $`K_{2,m}`$ if and only if $`m\le3`$. |
+| `hasRainbow_of_le_three` | For $`m=1,2,3`$, every proper edge-coloring of $`K_{m,2m}`$ contains a rainbow $`K_{2,m}`$. |
+| `exists_avoiding_coloring` | For every $`m\ge4`$ there is a proper edge-coloring of $`K_{m,2m}`$ onto a set of $`2m`$ colors with no rainbow $`K_{2,m}`$. |
+| `two_mul_le_colors` | For $`m\ge1`$, every proper edge-coloring of $`K_{m,2m}`$ has at least $`2m`$ colors available: $`2m`$ elements embed into the color type. The proof uses distinct colors on the edges at one vertex. |
 
 **Lean excerpt**
 
 ```lean
-theorem exists_rainbow_of_card {V C : Type*} [Fintype V] {t : ℕ} (ht : 3 ≤ t)
-    (hV : Fintype.card V = 3 * t - 2) (c : Sym2 V → C)
-    (hc : IsProperColoring (⊤ : SimpleGraph V) c) :
-    HasRainbowCopy ⊤ (biclique 2 t) c
+theorem rainbow_forced_iff.{u} (m : ℕ) (hm : 1 ≤ m) :
+    (∀ (α : Type u) (C : (host m).lineGraph.Coloring α), HasRainbow m C) ↔ m ≤ 3
+
+theorem exists_avoiding_coloring (m : ℕ) (hm : 4 ≤ m) :
+    ∃ C : (host m).lineGraph.Coloring (Fin (2 * m)), Surjective C ∧ ¬ HasRainbow m C
+
+theorem two_mul_le_colors {α : Type*} {m : ℕ} (hm : 1 ≤ m) (C : (host m).lineGraph.Coloring α) :
+    Nonempty (Fin (2 * m) ↪ α)
 ```
 
-## Relation to the written proof
+## What the definitions model
 
-The proof follows the written one: palette reduction, completion to a symmetric Latin square, cycle structure and signs of the relative row permutations, and the two counts of long paths. Two steps are shorter.
+* `host m` is Mathlib's `completeBipartiteGraph (Fin m) (Fin (2 * m))`, and `rect m` is `completeBipartiteGraph (Fin 2) (Fin m)`.
+* A proper edge-coloring is a vertex coloring of Mathlib's line graph of `host m`, so edges that share a vertex get different colors.
+* `HasRainbow m C` says that there is a copy of `rect m` in `host m` (Mathlib's `SimpleGraph.Copy`) on whose edges `C` is injective. A copy may put the two-vertex side on either side of the host.
+* `Latin` and `ArrayRainbow` are the array forms used in the written proof. `latin_toArray` and `exists_coloring_of_latin` relate proper colorings to arrays with distinct entries in each row and column. `hasRainbow_iff_arrayRainbow` proves for $`m\ge1`$ that a rainbow copy amounts to either two rows and $`m`$ columns or all rows and two columns with distinct entries. `not_columns_rainbow_iff` shows that, in an array with distinct entries in each column, two columns fail to qualify exactly when they share a symbol.
 
-* The two-row test is proved by induction on digraphs with in-degree and out-degree at most one (`exists_indep`), without listing path and cycle components.
-* In the upper bound for the number of long paths, each long path with its center on an outside three-cycle is sent injectively to a reverse five-cycle record (inside `Latin.impossible`, using `Latin.reverse`). The configuration with two reversed three-cycles therefore needs no separate argument. The written $`K_{3,3}`$ step is stated separately as `reversed_pair_k33`.
+## The proof in Lean
 
-## Further statements
+* The construction is `arr p t σ`, with the rows, columns and symbols of the written proof. `arr_latin` and `arr_not_rainbow` prove it proper and avoiding for every odd $`p`$ and every $`t`$ with $`1\le t`$ and $`2t\le p`$, provided each permutation $`\sigma_s`$ has a fixed point and for each $`h`$ the values $`\sigma_s(h)`$ are distinct. `exists_avoiding_array` applies it with $`t=1`$ for even $`m\ge4`$, and with $`t=2`$ and the two written transpositions for odd $`m\ge7`$.
+* The five-row array is `five`, copied from the written proof; `five_latin` and `five_not_rainbow` check it with kernel `decide`.
+* Each pair of rows is excluded by `no_rows_rainbow`: a set of symbols of odd size that every column meets in both rows or in neither. This covers the parity argument for two rows of the same kind, the three-column triangle for a mixed pair, and a closed set of five symbols for each pair of rows of `five`. The written cycle structure is stated separately: `five_reserved_cycles` gives the permutation for the two reserved rows, and `five_mixed_five_cycles` gives two cycles of length five for each mixed pair.
+* For $`m=2`$ the proof finds a column that shares no symbol with the first column. For $`m=3`$, `two_triangles` shows that two rows either have three columns with pairwise disjoint symbol pairs or have a pair graph made of two triangles. It argues through non-conflicting columns instead of the matching number of each component. The third-row argument follows the written one.
 
-- `ARd_le_AR_sub_one`: $`AR_d(H)\le AR(H)-1`$ for every $`H`$ that some complete graph forces.
-- `reversed_pair_k33`: the $`K_{3,3}`$ step for any symmetric table with injective rows.
-- `Latin.reverse_five`: the written claim with its explicit five-cycle.
+## Scope
 
-## Not covered
+The whole theorem of the written proof is formalized, including the minimum number of colors. The written remarks on earlier constructions (the ternary vector-space squares and the one-factorization examples) are attributions to other work and are not formalized. The [balanced complete-graph problem](https://www.erdosproblems.com/811) is a separate question. The Python script `check.py` is not part of the Lean proof.
 
-The exact value of $`AR_d(K_{2,t})`$ is not determined, as in the written result. The inequalities of Gilboa and Hefetz between $`AR_d`$, $`f`$ and $`g`$ and the threshold $`g`$ are not formalized. The script `check.py` is not reproduced; its conclusion for $`K_{10}`$ is the case $`t=4`$ of `exists_rainbow_of_card`.
+The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`; the module uses no `sorry` and no native computation.
