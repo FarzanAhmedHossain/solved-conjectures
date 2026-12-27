@@ -1,85 +1,89 @@
-# Lean formalization: optimal sampling of polynomials with all zeros on the unit circle
+# Lean formalization of Baek's laced cups
 
-This page records the Lean 4 formalization of the written result by OpenAI Codex and Cinna Davis. The written proof is [PROOF.md](PROOF.md). The sources are [ErdosPolynomialSampling.lean](../../lean/Conjectures/ErdosPolynomialSampling.lean), which imports the four modules [Basic](../../lean/Conjectures/ErdosPolynomialSampling/Basic.lean), [Design](../../lean/Conjectures/ErdosPolynomialSampling/Design.lean), [Norm](../../lean/Conjectures/ErdosPolynomialSampling/Norm.lean) and [Power](../../lean/Conjectures/ErdosPolynomialSampling/Power.lean). All names below are in the namespace `ErdosPolynomialSampling`. There is no `sorry`, custom axiom or native computation; the main theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
+The written result of [PROOF.md](PROOF.md) is formalized in
+[`BaekLacedCups.lean`](../../lean/Conjectures/BaekLacedCups.lean), namespace `BaekLacedCups`. It
+uses no `sorry`, custom axiom or `native_decide`; the axioms of the theorems below are
+`propext`, `Classical.choice` and `Quot.sound`.
 
 ## Main theorem
-
-`sharp_sampling_bound`: for every $`n\ge1`$, with $`N=n+1`$, some tuple of $`N`$ points of the unit circle has sampled minimum $`N\sin(\pi/(2N))`$, and every such tuple has a sampled minimum at most this, with equality exactly when its entries are distinct and have a common $`N`$th power of modulus one.
 
 **Lean excerpt**
 
 ```lean
-theorem sharp_sampling_bound :
-    ∀ n : ℕ, 1 ≤ n →
-      (∃ w : Fin (n + 1) → ℂ, IsUnitTuple w ∧ IsSamplingMinimum w (sharpValue n)) ∧
-      ∀ w : Fin (n + 1) → ℂ, IsUnitTuple w →
-        ∃ a : ℝ, IsSamplingMinimum w a ∧ a ≤ sharpValue n ∧
-          (a = sharpValue n ↔ IsRegularDesign w)
+theorem interweaving (n k N : ℕ) (hn : 3 ≤ n) (hk : 1 ≤ k)
+    (hN : Nat.choose (n - 1) 2 + k ≤ N) (C : Coloring N)
+    (hcap : ∀ p q : Fin N, ¬ Chain C false 3 p q)
+    (hcup : ∀ p q : Fin N, ¬ Chain C true (n - 1) p q) :
+    ∃ p q : Fin k → Fin N, StrictMono p ∧ StrictMono q ∧
+      (∀ i j : Fin k, p i ≤ q j) ∧
+      ∀ i : Fin k, Laced C n (p i) (q i)
 ```
 
-`IsSamplingMinimum w a` says that $`a`$ is the least value, over tuples of $`n`$ unit zeros, of the greatest of $`\lvert P(w_j)\rvert`$. The definitions in this statement are copies of those in the [mission definitions file](../../integrations/prove2me/Definitions/Def_Prove2MeErdosPolynomialSampling.lean), so this theorem also proves the statement of the [mission goal](../../integrations/prove2me/missions/erdos-polynomial-sampling/goal.lean).
+This is Baek's Conjecture 5 for every $`n\ge3`$, every $`k\ge1`$ and every number $`N`$ of
+ordered vertices at least $`\binom{n-1}{2}+k`$. It concerns arbitrary two-colourings of the
+triples, with no geometric condition.
 
-## Models
+## Definitions
 
-- Distinct samples are $`e^{it_j}`$ with `IsSorted t`: the angles increase strictly within one turn. Indices run from $`0`$ to $`n`$, and `nxt t j` is the next angle.
-- `absW t j` is the product of the distances from sample $`j`$ to the other samples, which is $`\lvert W'(w_j)\rvert`$.
-- `IsAdm n P`: $`P`$ is a product of $`n`$ factors $`z-z_k`$ with $`\lvert z_k\rvert=1`$.
-- `OmitsGap t i P`: $`P`$ has one zero in every open gap except gap $`i`$, and no others.
-- `IsMinimizer t lam P`: $`P`$ is admissible and minimizes the greatest of $`\lambda_j\lvert P(w_j)\rvert`$.
-- `regT n t0` is the regular grid starting at $`t_0`$.
-- `IsAbsNorm Φ`: a seminorm which is definite and does not depend on the signs of the coordinates. `dual Φ` is its dual norm.
+* `Coloring N` is a function `Fin N → Fin N → Fin N → Bool`. Only increasing triples are
+  inspected. `true` is the cup colour and `false` is the cap colour.
+* `Chain C b m p q` says that there is an increasing sequence of $`m+1`$ vertices from
+  $`p`$ to $`q`$ whose consecutive triples all have colour $`b`$. So `Chain C false 3` is a
+  cap on four vertices and `Chain C true (n - 1)` is a cup on $`n`$ vertices.
+* `Laced C n p q` says that there is a cup on $`n-1`$ vertices from $`p`$ to $`q`$, a cup
+  ending at $`p`$ and a cup starting at $`q`$, the last two with vertex counts adding to
+  $`n-1`$.
 
-## Coverage by section of the written proof
+These agree with the definitions of the
+[formalization goal](../../integrations/prove2me/Definitions/Def_Prove2MeBaekLacing.lean), and the
+goal statement follows from `interweaving` by direct application.
 
-**Sections 1 to 3.**
+## Statements of the written proof
 
-- `theorem_two`: for distinct samples and positive weights, the minimum is $`1/\max h`$ and is attained; the minimizers are exactly the polynomials of formula (4) at maximizing $`s`$; each has all weighted moduli equal to the minimum and omits a gap; two minimizers omitting the same gap are equal.
-- `exists_adm_zero`: if two samples coincide, some admissible polynomial vanishes at all of them.
-- `regular_minimizers`: on a regular polygon with constant weights there is exactly one minimizer for each omitted gap, $`N`$ distinct polynomials in all.
-- `sharp_sampling_bound`: the value and the equality case of Theorem 1. `regular_minimizers` gives the number of minimizers and their gaps.
+| Written claim | Lean name |
+| --- | --- |
+| Labels on a cap triple are 2 then 1 | `cap_labels` |
+| Every admissible path is a cup | `chain_of_path` |
+| $`a\le b`$, $`c\le d`$, $`a+d\le u`$, $`b+c\le u`$ | `rankA_le_rankB`, `rankC_le_rankD`, `rankA_add_rankD`, `rankB_add_rankC` |
+| Strict increase of the ranks along edges | `rankA_lt`, `rankD_lt`, `rankB_lt`, `rankC_lt` |
+| Lacing witnesses exist exactly when $`b(p)+d(q)\ge u-1`$ | `witnesses_iff` |
+| One-cup lemma for every ordered graph with two edge labels | `one_path` |
+| No end precedes a start | `start_le_end` |
+| Cell bounds, strict increases, distinct cells, product order | `cell_bounds`, `cell_step`, `cell_inj`, `lt_of_cell_le` |
+| The rules agree at a vertex that is a start and an end | `rules_agree` |
+| At most $`\binom{u+2}{2}`$ vertices | `card_le`, `card_le_choose` |
+| Cells of starts and ends | `cell_start`, `cell_end` |
+| Turn of a path in the reordered graph, and the length bounds in every restriction | `new_path`, `bounded_new`, `turned_of_path`, `length_le_of_end`, `length_le_of_start` |
+| Transfer of paths of length $`u`$ to the old graph | `transfer`, `old_path` |
+| Matching of $`k`$ starts and ends | `matching` |
+| Exchanging pieces of paths to sort the starts, then the ends | `sort_paths`, `sorted_paths` |
+| Sorted indices satisfy $`j_r\le i_r+1`$ | `sorted_le` |
 
-**Section 4.**
+Here $`u=n-2`$. The one-cup case is also stated for colourings as `one_laced_cup`.
+`lt_of_hypotheses` shows that the hypotheses force $`k\lt n`$. `mutually_interweaved_iff` shows
+that for $`k\ge2`$ the indexed order of endpoints is equivalent to pairwise interweaving in the
+sense of Definition 4.4, stated here as `Interweaved`. `three_vertex_example` is the case
+$`n=3`$, $`k=2`$ where the last start equals the first end.
 
-- `formula_six`: `P0 n` of formula (6) is the minimizer on the grid $`t_j=(2j-n)\pi/N`$ omitting the last gap, the one through $`-1`$.
-- `formula_six_rotations` and `minimizers_rotated_grid`: the lists of all minimizers on that grid and on every rotated grid.
-- `stability`: inequality (7) and its equality case (regular samples and constant weights).
+## Route
 
-**Section 5.**
-
-- `theorem_three`: formula (8), with attainment, and the description of the minimizers by pairs attaining the maximum.
-- `concaveOn_log_B`: for $`n\ge1`$, $`\log B_{\Phi,\lambda}`$ is jointly concave in the positive gaps of sum $`2\pi`$ and the numbers $`\log\lambda_j`$. The angles are taken with $`t_0=0`$.
-
-**Section 6.**
-
-- `theorem_four`: for $`n\ge1`$, distinct samples and a cyclically invariant absolute norm, inequality (9) and its equality case.
-- `symmetric_norm_design`: for unit weights, any tuple of unit samples (repetitions included) and a permutation invariant absolute norm, the minimum is at most $`N/M`$, with equality exactly for regular designs. Here $`M`$ is the maximum in (9).
-- `topSum_isAbsNorm` and `topSum_perm`: the sum of the $`k`$ largest magnitudes, $`1\le k\le N`$, is such a norm.
-
-**Section 7.**
-
-- `formula_ten` ($`1\lt p\lt\infty`$) and `formula_ten_sup` ($`p=\infty`$): the sharp value (10) and the regular designs as the only maximizers. `regular_value` gives the attained minimum on a regular polygon for every cyclically invariant absolute norm.
-- `S_max_of_pos`, `S_max_of_neg`, `S_const`: the comparison of $`S_q`$ according to the sign of $`\sigma`$ (`sig n q`), for all $`q\gt0`$.
-- `S_even`: the constant $`N\binom{2r}{r}/4^r`$ for integers $`1\le r\lt N`$. `sharp_l2`: the value $`\sqrt{2N}`$ on the regular polygon.
-- `lp_minimizers`: for $`1\lt p\lt\infty`$ the minimizers on a regular polygon are exactly the polynomials `Pθ` at maximizing angles.
-- `Pθ_periodic` and `Pθ_injective`: maximizing angles give the same polynomial exactly when they agree modulo $`2\pi`$.
-- `lp_minimizers_card`: if $`\sigma\ne0`$ there are exactly $`N`$ such polynomials. `lp_circle` and `lp_continuous`: if $`\sigma=0`$ every angle is maximizing and the coefficients depend continuously on it.
-- `zeros_at_sample`: at the angle $`\theta=t_i`$, sample $`i`$ is a zero of `Pθ` and each of the gaps not adjacent to it contains a zero.
-- `l1_minimizers`: for $`p=1`$ the value is $`N`$ and the minimizers are exactly the $`W(z)/(z-w_j)`$. `l2_minimizers`: for $`p=2`$ they are exactly $`z^n+c`$ with $`\lvert c\rvert=1`$.
-- For $`p=\infty`$ the minimizers are those of `regular_minimizers` and `minimizers_rotated_grid`.
-
-**Small cases.** `P0_two` gives $`z^2-z/2+1`$ for the cube roots of unity, and `two_samples` gives $`z\mp i`$ for the samples $`1,-1`$.
+The proof follows the written one. Kőnig's theorem is taken from
+`RainbowSevenCycle.konig_bipartite_matching` in the shared package. The two sortings are one
+exchange lemma, `sort_paths`, applied to the rightward parts read by columns and to the upward
+parts read from the top row downwards. Instead of exchanging adjacent inversions one at a time
+until none remain, it takes an arrangement that maximizes a weighted sum of the start heights.
 
 ## Further claims of the written pages
 
 | Lean theorem | Statement |
 |---|---|
-| `sharp_l1_all`, `sharp_l2_all` | the unnormalized $`\ell^1`$ and $`\ell^2`$ sharp values over all samples |
-| `minimizers_ncard` | every optimal configuration has exactly $`N`$ minimizers |
-| `repeated_samples` | with coincident samples the minimizers are exactly the polynomials vanishing at all of them |
-| `B_of_sorted` | the gap function does not depend on a rotation |
-| `regular_isMax_iff`, `signed_sum_max` | the maxima on a regular polygon and the signed vector sum |
-| `cube_root_example` | the cube root identity of the landing page |
+| `witnesses_iff_cells`, `restricted_witnesses_le`, `equal_increments` | the witness criterion in cell coordinates and the increment rule |
+| `R1_new`, `R2_new`, `turned_isPath` | the sorted paths are admissible in the new graph |
+| `Chain.shorten`, `laced_of_le` | witnesses may be shortened |
+| `extremal_example`, `interweaving_sharp` | the hypotheses hold on $`\binom{n}{2}`$ vertices, so the theorem applies with $`k=n-1`$ for every $`n\ge3`$ |
 
-## Not formalized
+## Not covered
 
-The historical and literature statements of the written result and its review are not formalized. The approach in Lean differs from the written proof in places, for example in using a real half-angle interpolant instead of the reflected polynomial; the statements proved are those listed above.
+The literature comparison in [REVIEW.md](REVIEW.md) is not formalized; this includes its account
+of earlier boundary cases and the relation to the planar convex polygon problem. The remark that shorter
+paths of the reordered graph need not transfer is not used and is not formalized.

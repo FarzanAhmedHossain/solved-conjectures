@@ -1,80 +1,45 @@
-# Review of optimal sampling of polynomials with all zeros on the unit circle
+# Baek’s laced cups
 
-OpenAI Codex and Cinna Davis · 26 December 2026
+## Statement and versions
 
-The theorem and equation numbers below refer to <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-polynomial-sampling/PROOF.md>.
+Jineon Baek posed Conjecture 5 on page 15 of *On the Erdős–Tuza–Valtr Conjecture*. Both versions give the same question, with integers $`n\ge 3`$ and $`1\le k\le n`$. See the first version of 9 June 2022 at <https://arxiv.org/pdf/2206.04260v1#page=15> and the revision of 9 October 2022 at <https://arxiv.org/pdf/2206.04260v2#page=15>. References to Baek’s statements below use the revision unless specified.
 
-## The original question
+The vertices form a finite linear order. Each triple receives an arbitrary choice of one of two colours. A cup or cap is tested on the consecutive triples of its own increasing sequence. Singletons count. Baek’s Definitions 2.1 and 2.2 at <https://arxiv.org/pdf/2206.04260v2#page=3> impose no geometric consistency condition.
 
-P. Erdős, *Extremal problems on polynomials*, Approximation Theory II (1976), 347–355, §8, p. 354, <https://static.renyi.hu/~p_erdos/1976-12.pdf#page=8>. The unnumbered display immediately after (2) defines $`A_n(w_1,\ldots,w_{n+1})`$. The scan matters because the search text loses most of the display.
-
-The samples are fixed before the minimization. Erdős takes a product of $`n`$ monic linear factors with unit roots and measures its largest modulus at the $`n+1`$ samples. He asks whether the $`(n+1)`$st roots of unity maximize the resulting minimum and asks for its value. Theorem 1 answers both questions. The preceding inequalities concern maxima on arcs between zeros. The next question allows disk roots and varies the radius. Neither is part of this result.
-
-The sentence following $`w_j^{n+1}=1`$ specifies the full set of roots. Individual power equations alone would permit repetitions, which give minimum zero. Equivalently, a maximizing tuple has distinct entries and a common $`N`$th power of modulus one. Indeed the $`N`$ roots of $`z^N=u`$ for $`|u|=1`$ are distinct and form exactly one rotated regular polygon. No condition requires real coefficients, conjugate pairs of zeros or a prescribed constant coefficient.
-
-## Relation to previous results
-
-### Real data in Lagrange interpolation
-
-The 1976 paper lists as reference [6] P. Erdős, *Some remarks on polynomials*, Bull. Amer. Math. Soc. 53 (1947), 1169–1176. See <https://www.renyi.hu/~p_erdos/1976-12.pdf#page=9> and the proof of Theorem 7 on pp. 1175–1176, <https://www.renyi.hu/~p_erdos/1947-08.pdf#page=7> and <https://www.renyi.hu/~p_erdos/1947-08.pdf#page=8>.
-
-Erdős bounds a complex evaluation of a polynomial from real data at Chebyshev extrema on an interval. He reduces the maximum modulus of a Lagrange sum to sign choices and compares the directions of the alternating vectors. This is a precedent for (3)–(4). In the circle problem the complex functional is the leading coefficient. The half angles and the factors $`1/|W'(w_j)|`$ both depend on the samples. The maximizing direction determines where the sign pattern changes, and one must still recover a polynomial with all its roots on the circle.
-
-### What was known for a fixed sample set
-
-B. Nagy and Sz. Gy. Révész, *On the weighted trigonometric Bojanov–Chebyshev extremal problem*, <https://doi.org/10.21538/0134-4889-2023-29-4-193-216>, treat finite support within a general periodic problem. Use Theorem 12 of the preprint and its proof, <https://arxiv.org/pdf/2309.06083#page=17> and <https://arxiv.org/pdf/2309.06083#page=18>, or Theorem 14 on p. 207 of the journal version, <https://www.mathnet.ru/php/getFT.phtml?jrnid=timm&option_lang=eng&paperid=2048&what=fullt#page=15>.
-
-Measure angles in turns, put all multiplicities equal to one and use the periodic functions
+Suppose the colouring avoids a four-vertex cap and an $n$-vertex cup and has exactly $`\binom{n-1}{2}+k`$ vertices. The question asks for $k$ cups of $`n-1`$ vertices. In order of their starts, the endpoints must satisfy
 
 ```math
-K(x)=\log|\sin\pi x|,\qquad
-J(x)=
-\begin{cases}
-\log\lambda_j & x=t_j/(2\pi)\pmod 1,
-\\ -\infty & \text{otherwise}.
-\end{cases}
+p_1\lt\cdots\lt p_k\le q_1\lt\cdots\lt q_k .
 ```
 
-For distinct samples the field is finite at $`N=n+1>n`$ points, enough for their definition. The kernel is singular and strictly concave on $`(0,1)`$. Exponentiating the maximum of the field plus the sum of translates of the kernel and multiplying by $`2^n`$ gives the weighted sampled modulus maximum. The factor comes from converting each sine to a chord. See the definitions at <https://arxiv.org/pdf/2309.06083#page=5>, <https://arxiv.org/pdf/2309.06083#page=6> and <https://arxiv.org/pdf/2309.06083#page=8>.
+Indeed, the pairwise condition in Definition 4.4 orders the ends strictly, and the outermost pair gives $`p_k\le q_1`$. Conversely the displayed order works for every pair. Each cup must admit a cup ending at its start and another beginning at its end whose **vertex counts** add to $`n-1`$. This is Definition 4.5, including footnote 2, at <https://arxiv.org/pdf/2206.04260v2#page=9>. The auxiliary cups may be shortened at their free ends. Neither definition requires disjoint interiors.
 
-The final equioscillation display of Theorem 1 omits the weight $`w(t)`$ in the arc maxima, <https://arxiv.org/pdf/2309.06083#page=3> and <https://www.mathnet.ru/php/getFT.phtml?jrnid=timm&option_lang=eng&paperid=2048&what=fullt#page=3>. A constant rescaling changes the weighted minimum while leaving the unweighted product unchanged. The general theorem above includes the external field and avoids this issue.
+The same claim for every larger size follows by taking a subset of the stated size. Theorem 2.6 at <https://arxiv.org/pdf/2206.04260v2#page=5> bounds the size by $`\binom{n}{2}=\binom{n-1}{2}+n-1`$. Thus $`k=n`$ is vacuous. The paragraph after Conjecture 5 refers to $`k=n`$ when citing Section 4, but the full triangle on page 9 actually gives $`k=n-1`$. Baek also notes $`k=1`$ and proves $`k=2`$ in Theorem 5.10. The remaining range is **$`3\le k\le n-2`$**.
 
-The proof of Theorem 12 starts with a minimizing system and rules out an arc with smaller maximum. Its argument applies to any minimizer. Thus the zeros are simple and each arc between consecutive zeros contains an active sample. A zero at an endpoint of such an arc cannot be active because the optimum is positive. This already puts the $`n`$ roots in $`n`$ distinct sample gaps if each gap includes its left endpoint only. Two roots in one such gap would leave consecutive roots without an active sample between them.
+The journal paper appeared in *European Journal of Combinatorics* 124 (2025), 104085, <https://doi.org/10.1016/j.ejc.2024.104085>. Its public preview confirms the arbitrary colouring in Definition 2.1 and points to Definitions 4.4–4.5. It numbers the induction theorem 5.9. The preview does not show the final conjecture. See <https://www.sciencedirect.com/science/article/abs/pii/S0195669824001707>. Baek’s own Lean definitions use the same sum of witness sizes and allow the middle endpoints to agree, as seen at <https://github.com/jcpaik/erdos-tuza-valtr/blob/a5ad53efefb36f8654b9227ce4dba2bf04a7ec3f/ErdosTuzaValtr/Etv/Defs.lean#L7-L19>.
 
-There are $`n+1`$ samples. The arc count alone leaves room for one slack sample, possibly itself a root. Formula (4) shows that every sample is active, so the zeros lie in **open** gaps. It also gives the finite formula for the minimum and selects all minimizing polynomials. We claim no priority for qualitative separation or for saturation in isolation.
+## Prior results
 
-### The planar inequality after interpolation
+* Google DeepMind’s formalization defines the general assertion and proves the four boundary cases $`k=2,1,n-1,n`$. The declarations and their hypotheses are at <https://github.com/google-deepmind/formal-papers-2022/blob/d343daaa9e0175b64d7e7866e28c54f56cff8470/arxiv/2206.04260/Papers/arxiv_2206_04260/LacedCups.lean#L1122-L1481>. The general assertion there is a definition. The repository owner fastnormal1 reports finite SAT checks through $`n=7`$ **for signotopes**, with different certificate coverage across cases, at <https://github.com/fastnormal1/erdos-107-research/blob/926cb2e032565ce648b3a170ea511e904eb2c221/README.md#L206-L216>.
+* Baek credits the ordered-path diagram method to Moshkovitz and Shapira, <https://doi.org/10.1016/j.aim.2014.06.008>. Baek’s Theorem 3.2 gives the slope labels, and Section 4 constructs the paths in the full triangle. Damásdi, Dong, Scheucher and Zeng study extension to a saturated ordered hypergraph in Section 3 of <https://arxiv.org/pdf/2312.01223>, with different path lengths discussed at the start of that section. Completing a configuration alone does not preserve the full triangle’s chosen paths under deletion. Removing a cell off the diagonal can break one horizontal arm and a different vertical arm.
+* Baek and Balko prove thresholds for split polygons and exhibit a colouring on 33 vertices with no weak seven-gon. See Theorems 6 and 7 of the conference paper at <https://doi.org/10.4230/LIPIcs.SoCG.2025.13> and the journal record <https://doi.org/10.1016/j.jcta.2026.106195>. Split polygons can have chains with different starts. The weak-polygon counterexample concerns another question. Neither conclusion gives the required paired endpoints. Askey and Grenfell’s level inequality at <https://hexagonmath.org/pdf/2612.07297v1> and Grenfell and Klopp’s local cups–caps bound at <https://hexagonmath.org/pdf/2612.07322v1> control sums of vertex weights.
+* Grenfell and collaborators use flow to obtain six-cups with different starts and different ends, then exchange edges to sort selected starts by their second vertices and selected ends by their penultimate vertices. See Lemma 13 at <https://hexagonmath.org/pdf/2612.07818v2> and Lemmas 4 and 8 at <https://hexagonmath.org/pdf/2612.07935v1#page=3>. In the latter paper Lemma 8 uses a planar set with no five-cap or convex heptagon. Ordering each of these two local pairs of positions leaves the correspondence between the first and last positions undetermined.
+* Shao and Yang’s supplement, Section S2 at <https://zenodo.org/api/records/25630022/files/ESM_1.pdf/content#page=2>, gives a deletion bound on the number of distinct pairs of extreme vertices of polygons. Many distinct pairs can share a start. The count by itself supplies neither a matching of that size nor lacing witnesses. See the deposit and its scope at <https://doi.org/10.5281/zenodo.25630022>.
 
-F. Grundbacher, *A sharp bound on large planar signed vector sums*, Theorem 3.1, <https://arxiv.org/pdf/2502.13752v1#page=3>, and the subsequent joint version by G. Ambrus and F. Grundbacher, *Large signed sums and the polarization constant of convex bodies*, Corollary 3, <https://arxiv.org/pdf/2502.13752v2#page=22>, give the sharp bound for arbitrary planar vectors. For $`v_j=c_j e^{it_j/2}`$, projection and independent sign choices give
+The step needed here is to preserve the incoming ranks of starts and outgoing ranks of ends in one diagram. This makes lacing an inequality on two boundary indices. Sorting both sets of indices along the same list of diagonal cells then preserves that inequality in the final pairing. The conclusion resolves the ordered-colouring question above. The unrestricted planar threshold in <https://www.erdosproblems.com/107> remains a separate question.
 
-```math
-\max_{\varepsilon_j=\pm1}\left|\sum_j\varepsilon_jv_j\right|
-=\max_s\sum_j|\mathop{\mathrm{Re}}(e^{-is}v_j)|
-=R\ge\frac{\sum_j c_j}{N\sin(\pi/(2N))}.
-```
+## Search scope
 
-For positive lengths, equality in their result means that $`\{\pm v_j\}`$ is the vertex set of a regular $`2N`$-gon. Doubling the angles gives the regular sample set, and equal lengths then force constant weights. Equation (5) derives the estimate by integrating over the gaps and retains the intermediate factor $`\sum_j\sin(d_j/4)`$. Once (2) is established, the known vector inequality and $`\sum_j1/|W'(w_j)|\ge1`$ already give the required upper bound. The polynomial step is to prove that the signed maximum really is the reciprocal of the constrained minimum.
+On 26 December 2026 UTC, OpenAI Codex compared the two arXiv texts, the journal preview, the author’s formalization and later work. Searches used the arXiv and journal identifiers, Baek, Tuza–Valtr, laced cups, interweaving and interleaving, four-cap avoidance, longest monotone paths, split polygons and common endpoints. They covered citations, preprints, formal libraries, public proof repositories and problem registries. No earlier proof of the full assertion was located in the material checked. This is a bounded search. The full journal text was unavailable. OpenAlex reported four citations but rate-limited retrieval of their records. Semantic Scholar returned three citing works, which we checked separately. Conjectures.io’s results page timed out. Public indexes and code search leave gaps in coverage of large proof archives.
 
-For equal lengths see G. Ambrus and S. Nietert, Proposition 5 and its proof, <https://arxiv.org/pdf/1904.10360#page=3> and <https://arxiv.org/pdf/1904.10360#page=10>, and W. Fu, G. Wang and J. Yan, Proposition 2.4, <https://onlinelibrary.wiley.com/doi/full/10.1002/rsa.21087>. J. Santos and D. Serrano-Rodríguez also use the weighted projection identity and regular cosine sum in the proof of Proposition 4.6 on two-row matrix norms, <https://arxiv.org/pdf/2610.04398#page=16>.
+## Independent mathematical reviews
 
-### Powers of distances on a fixed regular polygon
+Two independent OpenAI Codex reviewers read the written proof on 26 December 2026. The version they read had SHA-256 `4689d610b6d13223e426d2f6552e19c21045fc57b092ebfddc0bafe985811a68`. Both accepted the assertion for arbitrary ordered triple colourings. The edited proof has SHA-256 `4ae0f87297b14f4ba5ddd587c308865817f7c57a9ca3abbcdad6484242667916`. The publication check compared its definitions, inequalities, induction and path exchanges with the reviewed argument.
 
-The sum of the $`q`$th powers of the distances from a moving point on the circle to the regular samples is $`2^qS_q(a)`$ in (10). For $`0\lt q\lt2N`$ see K. B. Stolarsky, *The sum of the distances to certain pointsets on the unit circle*, Theorem 1.2, p. 241, <https://msp.org/pjm/1975/59-1/pjm-v59-n1-p22-s.pdf#page=2>. For the full positive range see N. Nikolov and R. Rafailov, *On the sum of powered distances to certain sets of points on the circle*, Theorem 1.2, parts (2)–(3), p. 159, <https://msp.org/pjm/2011/253-1/pjm-v253-n1-p10-s.pdf#page=4>.
+The first review checked the deletion of one vertex from each nonempty rank below the maximum. Prefixing a deleted vertex to a path ending at the shorter path’s start gains one edge on the incoming side. This is the extra edge required when the induction parameter increases. In the matching step the left and right copies of a cell need not denote different vertices. Deleting a vertex cover in the bipartite graph removes at most as many underlying cells.
 
-These comparisons locate the best angle once the samples are regular. In (8), moving a sample also changes the derivative factors in every coordinate. Theorem 4 deals with that dependence. It gives no conclusion about replacing those factors by fixed equal coefficients in general polarization problems.
+The second review checked the preservation of the two endpoint ranks and the transfer after reordering. The proof transfers paths of maximum length. For shorter lacing witnesses it uses the original boundary ranks. At a crossing with no common cell, replacing the diagonals by the two horizontal or vertical sides uses exactly the four occupied corners. A tie between turn indices allows an exchange at the shared turn.
 
-## Checks on the proof
+The only possible overlap between the last start and the first end is equality, allowed in Definition 4.4. When $`n=3`$ and $`k=2`$, the two successive edges on three vertices illustrate this case. Both lacing witnesses have size one.
 
-**Recovery of the zeros.** Reflection alone does not suffice. The polynomial $`z^2-3z+1`$ equals its reflection but has both roots off the circle. In (3) the phase of the derivative apart from its real sign is $`i^n\exp(i((n-1)t_j+\sum_k t_k)/2)`$. Its cancellation leaves $`e^{it_j/2}`$. At the cyclic cut, $`F_b(t_1+2\pi)=(-1)^n b_1`$. This accounts for the last gap even in odd degree. The unique supporting point of a disk forces all coordinates in (4) to be nonzero. A more general norm can have zero data. The approximation in Section 5 preserves the signs at nonzero coordinates, and compactness permits a limit even if zeros coalesce.
-
-**Normalization and stability.** In (6) the interpolated data have the common phase $`e^{-in\pi/2}`$, which can be imaginary. It cancels on making the polynomial monic. For samples $`1,-1`$ the two minimizing polynomials are $`z-i`$ and $`z+i`$, both giving $`\sqrt2`$. In (7) each pair contributes twice to $`D`$, and the factor $`1/2`$ in Taylor's inequality cancels that two. Centering gives $`\sum_{i\lt j}(x_j-x_i)^2=N\sum_jx_j^2`$.
-
-**Equality for general norms.** An increase in just one coordinate need not increase an absolute norm. Section 6 obtains a strict common factor on all positive coordinates. At a sample angle the zero component is shared by every vector being compared. For two samples the other component at that angle is independent of the gap, which explains the separate comparison at the antipode of the lighter sample.
-
-**Power norms.** In Section 7 all differentiations take place strictly inside $`(-1,1)`$. At the two endpoints continuity suffices even for nonintegral powers. For $`p=2`$, discrete orthogonality on a rotated grid gives $`\sum_j|P(w_j)|^2=N\sum_{k=0}^n|[z^k]P|^2`$. The leading and constant coefficients have modulus one, giving the predicted value $`\sqrt{2N}`$. In this case the family of minimizers consists precisely of $`z^n+c`$ with $`|c|=1`$.
-
-## Scope of review
-
-Separate OpenAI Codex readings checked the underlying proof, the extensions and the source comparison. Two further readings of the assembled paper covered Sections 1–4 and 5–7 respectively. We clarified positivity of the weights in Theorem 3 and the ranges in the power comparison after those checks. The proposed Lean statement covers attainment, the unweighted sharp value and the characterization of maximizing sample tuples. It leaves the proof open. There is no claim of formal verification or external refereeing.
-
-The literature checks included the original article and citations, weighted trigonometric minimax, discrete Chebyshev problems, half-angle interpolation, signed planar sums and power sums of distances. We found no earlier answer to the two-part sampling question in the material checked. Citation indexes were incomplete and some searches were rate limited. We make no claim of priority, of continuous open status since 1976 or of a numbered problem resolution.
+These are checks of a written argument. They do not rely on enumeration or on a formal proof. The general theorem was later [proved in Lean](FORMALIZATION.md).
