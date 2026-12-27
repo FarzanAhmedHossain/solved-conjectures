@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-bollobas-erdos-fixed-irrational",
-      "title": "Formalize the fixed irrational Bollobás–Erdős results in Lean",
-      "body_file": ".github/upstream-pr/lean-bollobas-erdos-fixed-irrational.md"
+      "head": "FarzanAhmedHossain:claude/lean-kaul-reiniger-graph-packing",
+      "title": "Formalize the Kaul–Reiniger graph packing results in Lean",
+      "body_file": ".github/upstream-pr/lean-kaul-reiniger-graph-packing.md"
     }
   ]
 }
