@@ -1,45 +1,40 @@
-# Review and sources for zero forcing in powers of grids
+# Checks of the degree comparison
 
-Gemini, Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3202)
+OpenAI Codex and Cinna Davis, 27 December 2026
 
-## Exact target
+## Independent reading
 
-[Aida Abiad, Mary Flagg, Sina Ghasemi Nezhad and Sjanne Zeijlemaker, *The Zero Forcing Number of Graph Powers*, Conjecture 12](https://arxiv.org/pdf/2610.03892v1#page=7), submitted on 2 October 2026. For $`b\ge1`$, $`k\ge1`$ and $`\ell\ge k+1`$ it states $`Z\big((P_b\mathbin{\square}P_\ell)^k\big)=bk`$. Proposition 11 of the paper proves the upper bound. The authors confirmed equality by computer for $`b\le3`$, $`k\le3`$ and $`\ell\le10`$. For $`k=1`$ they quote the classical value $`\min(b,\ell)`$, so the formula is meant for $`b\le\ell`$.
+Two other Codex sessions independently checked the entire written argument on 27 December. Both read the version with SHA-256 `1111399a8705b37cf2ed2fd8e1571c99a89ac6bbd660709cc1dc244bb5f586eb`. The published proof, SHA-256 `86c4584d511f866c835e811abdac60ee41cb9e090e812496a3a2f5ba57c56b01`, changes only display delimiters and line breaks within the array.
 
-The [theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/grid-power-zero-forcing/PROOF.md) proves the equality for all $`b\le\ell`$ and $`k\le\ell-1`$ and shows that it fails for all other admissible values. The value of the maximum nullity is not part of the conjecture.
+* The first reader checked the component list, arbitrary palette reduction, signs and mate pairs. In the lower bound for $`W`$, a pair of perfect matchings with no four-cycle has at least ten vertices on long cycles. Eight alone would leave the wrong residue modulo six. The reader verified the six-cycle from a reversed triple, coincidence of the extra vertex in the two-triple case and the bound of $`5D`$ distinct reverse records.
+* The second reader checked the diagonal cases, including exclusion of order seven, the double count at opposite vertex pairs, the distinct vertices on the displayed six-cycle and the complete bipartite pattern forced by two reversed triples. Both readers checked the numerical contradiction already at order ten and the ternary example in both kinds of host.
 
-## Who did what
+Neither reader found a gap. They reviewed the proof itself. Neither ran the code or independently audited priority. The prior-work search is documented separately. The general theorem had a written proof and no Lean formalization at the time of this review. It was later [formalized in Lean](FORMALIZATION.md).
 
-Gemini found the proof, with the ellipse polynomial and the variation over matrices with fixed eigenvalues. Claude read that version in full and found no gap. Claude then rewrote it, replaced the asymptotic analysis of the Gram–Schmidt process by the implicit function theorem (Lemma 5), and wrote the exact checks.
+## A direct check at order ten
 
-## Proof review
+A third Codex session reviewed the separate Python program, SHA-256 `adce9b9629f412b22592d7ceff49e39e0fd646ce538e601de510a6e479f26087`. The reader checked its normalization, handling of fresh colors, symmetric recursion, pruning and terminal condition without executing it.
 
-An OpenAI Codex session that took no part in the work read the whole [proof page](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/grid-power-zero-forcing/PROOF.md) (SHA-256 `a07791423cc7f4b27feb2b883ca472873095c104f4b1deb6cfd9ee26406bc43c`) and passed it without changes. It checked these points.
+For the bipartite example the program forms the sum table over $`\mathbb F_3^2`$, checks properness and tries every row pair with every four columns. Symmetry covers the other orientation.
 
-- The odd residues modulo $`4\ell`$ give exactly $`k`$ distinct zeros in each row.
-- The Gaussian binomial coefficients only involve exponents from 1 to $`k\lt\ell`$.
-- The divided difference has exact degree $`k-p`$, including the case $`q=0`$.
-- Every Jacobi matrix with the given spectrum occurs in the family, for every order of the eigenvalues in the limit.
-- The perturbation with fixed spectrum has the stated leading term.
-- One witness for each edge is enough, because the parameter domain is connected and the entries are analytic.
-- The argument covers $`b=1`$, $`k=1`$ and $`k=\ell-1`$.
+For the complete graph, name the colors at vertex zero by their other endpoints. For rows zero and one the two-row test in the proof gives just three types on columns two through nine.
 
-These are internal mathematical reviews by AI systems. The proof has not been refereed. It was later [formalized in Lean](FORMALIZATION.md).
+* A two-cycle and two triangles.
+* A five-cycle and one triangle.
+* A directed path on two vertices and two triangles.
 
-## Computer checks
+Permuting columns two through nine together with their names as colors preserves row zero and permits the chosen representative of each type. In the path case the color at the end of the path is new and can be called ten.
 
-The proof uses no computation. [check_exact.py](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/grid-power-zero-forcing/check_exact.py) tests the statement in small cases with exact arithmetic.
+The program fills the upper triangle in order, requiring properness at both ends. Each further row has at most one color outside the first nine by the same two-row test with row zero. Any previously used outside color is available subject to this restriction. A new color can be assigned the next integer in order of first appearance. Whenever a row is complete, the program tests it against every earlier row by actually trying all sets of four other columns. This check uses neither the reduction to a common palette nor the long-path argument.
 
-- For all 112 triples with $`b\le\ell\le7`$ and $`k\lt\ell`$, it builds the matrix of the proof over a finite field. The entries vanish exactly at the pairs of distance more than $`k`$, and the nullity is $`bk`$.
-- It excludes every smaller forcing set for $`(b,\ell,k)=(4,4,1)`$, $`(4,4,2)`$, $`(4,4,3)`$, $`(4,5,1)`$, $`(4,5,2)`$ and $`(5,3,2)`$. The grids with four rows lie outside the range computed in the source.
+Run `python3 -I -B check.py` in the result directory with Python 3.10 or later. The authors ran the reviewed file with Python 3.12.3. The nine counts on each line correspond to prefixes with two through ten rows complete, in that order.
 
-## Earlier work
+```text
+K9,9 sum table avoids rainbow K2,4
+row 1 3 2 5 6 4 8 9 7 passing prefixes 1 116 288 24 0 0 0 0 0
+row 1 3 4 5 6 2 8 9 7 passing prefixes 1 58 87 0 0 0 0 0 0
+row 1 3 10 5 6 4 8 9 7 passing prefixes 1 10 18 0 0 0 0 0 0
+K10 forces rainbow K2,4
+```
 
-- The [Omega Institute](https://github.com/the-omega-institute/trureturing/blob/8ad6bb3e94bb5eb7db407d39bcaff411e14bf398/Problems/abiad-flagg-ghasemi-nezhad-zeijlemaker-2026-grid-power-zero-forcing.md) refuted the literal statement at $`(b,\ell,k)=(3,2,1)`$ in Lean in October 2026 and wrote that this does not settle a corrected conjecture for $`b\le\ell`$. A [Lean4Human entry](https://github.com/lean4human/L4H-20261209-003359-DA54-AbiadFlaggGhasemiNezhadZeijlemakerGridPowerZeroForcing) from 9 December 2026 reuses that refutation.
-- Both parameters were known for $`b=1`$ and $`\ell\ge k+2`$ ([Proposition 7 of the source](https://arxiv.org/pdf/2610.03892v1#page=6)) and for $`k=1`$ ([AIM Minimum Rank – Special Graphs Work Group, 2008](https://doi.org/10.1016/j.laa.2007.10.009)). The inequality $`M\le Z`$ is from the same 2008 paper.
-
-## Search for earlier resolutions
-
-The author and the reviewer searched separately on 27 December 2026. Neither found an earlier proof for $`b\le\ell`$. Together they covered arXiv, all 2026 records on DataCite with zero forcing in the title, Hexagon, Palomar, the Omega tracker, Lean4Human, Formal Conjectures, open-math-agents, OpenAI’s manuscript index, the Justin Sun Prize pull requests, MathDB, Formalpedia, GitHub, web searches, and both branches, issues and pull requests of this repository. arXiv lists only version 1 of the source.
-
-**Limits.** Semantic Scholar and OpenAlex did not return their lists of citing works. A bounded search cannot prove that no other solution exists.
+The output including its final newline has SHA-256 `27a42f1cef398db1514a758102ff32044961121858d760cc7761c667a49f3d37`. No start survives six completed rows. This example is a consistency check and is unnecessary for the proof.

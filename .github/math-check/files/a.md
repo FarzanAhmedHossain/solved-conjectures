@@ -1,51 +1,56 @@
-# Lean formalization of zero forcing in powers of grids
+# Lean formalization of the Gilboa–Hefetz comparison
 
-The [Lean source](../../lean/Conjectures/GridPowerZeroForcing.lean) formalizes the theorem, Lemmas 1 to 5, both upper bounds and the three remarks of the [written proof](PROOF.md). All names below are in the namespace `GridPowerZeroForcing`.
+The [Lean source](../../lean/Conjectures/GilboaHefetzDegree.lean), namespace `GilboaHefetzDegree`, formalizes the theorem of the written proof, the two exact thresholds and the strict comparison. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Definitions
 
-- `grid b ℓ` is Mathlib's box product of the path graphs on `Fin b` and `Fin ℓ`.
-- `graphPower G k` joins distinct vertices whose extended graph distance in $`G`$ is at most $`k`$. The lemma `grid_power_adj` shows that in the grid this means $`\lvert i-i'\rvert+\lvert j-j'\rvert\le k`$.
-- `Forced G S` is the set of vertices that eventually turn black from $`S`$: the vertices of $`S`$, and each vertex $`v`$ adjacent to a black vertex all of whose other neighbours are black. `zeroForcingNumber G` is the least size of a finite set that forces every vertex.
-- `patternMatrices G` is $`\mathcal S(G)`$: real symmetric matrices whose off-diagonal entries are nonzero exactly on edges. `nullity` is the dimension of the kernel, `maxNullity` is $`M(G)`$ and `minRank` is $`\mathrm{mr}(G)`$.
+Graphs are Mathlib's `SimpleGraph`.
 
-## Main theorems
+* `IsProperColoring G c`: the map $`c`$ on unordered pairs gives different colors to different edges of $`G`$ at a common vertex.
+* `HasRainbowCopy G H c`: there is an injective graph homomorphism from $`H`$ to $`G`$ whose edge images have different colors. The copy need not be induced.
+* `Forces G H`: every proper coloring of $`G`$ with natural-number colors has a rainbow copy of $`H`$. For finite $`G`$ this implies the same for colors of any type (`Forces.hasRainbowCopy`).
+* `biclique s t` is $`K_{s,t}`$.
+* `AR H`, `ARd H` and `f s t` are the infima of the sets `localForcing H` (orders of forcing complete graphs), `degreeForcing H` (maximum degrees of forcing graphs on vertex sets `Fin m`) and `balancedForcing (biclique s t)` (part sizes of forcing balanced complete bipartite graphs). By `maxDegree_mem_degreeForcing`, a forcing graph on any finite vertex type counts towards `ARd`.
 
-For natural numbers $`b,\ell,k\ge1`$ with $`k+1\le\max(b,\ell)`$, the theorems `zeroForcingNumber_grid_power` and `maxNullity_grid_power` give
+## Statements
+
+* `exists_rainbow_of_card`: for every $`t\ge3`$, every proper edge-coloring of the complete graph on a set of $`3t-2`$ vertices, with colors of any type, contains a rainbow $`K_{2,t}`$.
+* `mem_degreeForcing`, `ARd_le`, `AR_le`: for every $`t\ge3`$, $`AR_d(K_{2,t})\le3t-3`$ and $`AR(K_{2,t})\le3t-2`$.
+* `forces_balanced`, `f_le`: for every $`t\ge2`$, $`K_{3t-2,3t-2}`$ forces a rainbow $`K_{2,t}`$.
+* `ternary_no_rainbow`, `not_forces_complete`, `not_forces_balanced`: the sum coloring over $`\mathbb F_3^{r+1}`$. No complete graph of order at most $`3^{r+1}`$, and no $`K_{n,n}`$ with $`n\le3^{r+1}`$, forces a rainbow $`K_{2,3^r+1}`$.
+* `isLeast_localForcing`: for $`t=3^r+1`$ with $`r\ge1`$, the least order of a forcing complete graph is $`3t-2`$.
+* `isLeast_balancedForcing`: for $`t=3^r+1`$ with any $`r\ge0`$, the least forcing part size is $`3t-2`$.
+* `comparison`: for $`t=3^r+1`$ with $`r\ge1`$,
 
 ```math
-Z\big((P_b\mathbin{\square}P_\ell)^k\big)=M\big((P_b\mathbin{\square}P_\ell)^k\big)=k\min(b,\ell).
+AR_d(K_{2,t})\le 3t-3\lt 3t-2=AR(K_{2,t})=f(2,t).
 ```
+
+* `infinite_strict`: $`AR_d(K_{2,t})\lt f(2,t)`$ for infinitely many $`t`$.
+* `example_K24`: $`K_{10}`$ forces a rainbow $`K_{2,4}`$, $`K_{9,9}`$ does not, and both have maximum degree nine.
 
 **Lean excerpt**
 
 ```lean
-theorem zeroForcingNumber_grid_power (b ℓ k : ℕ) (_hb : 1 ≤ b) (_hℓ : 1 ≤ ℓ) (hk : 1 ≤ k)
-    (h : k + 1 ≤ max b ℓ) :
-    zeroForcingNumber (graphPower (grid b ℓ) k) = k * min b ℓ
+theorem exists_rainbow_of_card {V C : Type*} [Fintype V] {t : ℕ} (ht : 3 ≤ t)
+    (hV : Fintype.card V = 3 * t - 2) (c : Sym2 V → C)
+    (hc : IsProperColoring (⊤ : SimpleGraph V) c) :
+    HasRainbowCopy ⊤ (biclique 2 t) c
 ```
 
-- `printed_conjecture_iff`: for $`b,k\ge1`$ and $`\ell\ge k+1`$, the printed formula $`Z=bk`$ of Conjecture 12 holds exactly when $`b\le\ell`$.
-- `minRank_grid_power`: for $`b\le\ell`$ and $`1\le k\lt\ell`$, the minimum rank is $`b(\ell-k)`$.
-- `range_best_possible`: for $`k\ge1`$, $`\max(b,\ell)\le k`$ and $`b\ell\ge2`$, one has $`Z\lt k\min(b,\ell)`$.
-- `one_variable_obstruction`: let $`b,k\ge1`$, let $`A,B`$ be real symmetric matrices of sizes $`b,\ell`$, each with distinct eigenvalues, and let $`h\ne0`$ have degree at most $`k`$. If $`h(A\otimes I+I\otimes B)`$ has nullity at least $`bk`$, then $`k+b\le\ell+1`$.
+## Relation to the written proof
+
+The proof follows the written one: palette reduction, completion to a symmetric Latin square, cycle structure and signs of the relative row permutations, and the two counts of long paths. Two steps are shorter.
+
+* The two-row test is proved by induction on digraphs with in-degree and out-degree at most one (`exists_indep`), without listing path and cycle components.
+* In the upper bound for the number of long paths, each long path with its center on an outside three-cycle is sent injectively to a reverse five-cycle record (inside `Latin.impossible`, using `Latin.reverse`). The configuration with two reversed three-cycles therefore needs no separate argument. The written $`K_{3,3}`$ step is stated separately as `reversed_pair_k33`.
 
 ## Further statements
 
-- `fpoly_totalDegree`: the total degree of the polynomial is exactly $`k`$ when $`k\lt\ell`$.
-- `dd_eq_coeff_interpolate`: `dd` agrees with the definition of the divided difference for every function.
-- `minRank_add_maxNullity`: $`\mathrm{mr}(G)+M(G)=\lvert V\rvert`$.
-- `zeroForcingNumber_grid_three_two_one`, `printed_conjecture_false`: the value $`2`$ at $`(b,\ell,k)=(3,2,1)`$, so the conjecture as printed is false.
+- `ARd_le_AR_sub_one`: $`AR_d(H)\le AR(H)-1`$ for every $`H`$ that some complete graph forces.
+- `reversed_pair_k33`: the $`K_{3,3}`$ step for any symmetric table with injective rows.
+- `Latin.reverse_five`: the written claim with its explicit five-cycle.
 
-## Steps of the proof
+## Not covered
 
-- Upper bounds: `firstColumns_isZeroForcing`, `zeroForcingNumber_grid_le`, and, for every finite graph, `maxNullity_le_zeroForcingNumber`.
-- The polynomial `fpoly k ℓ` and the identity for $`f(x,\cos\beta)`$: `fval_cos`, `fval_swap`, `fpoly_degree`.
-- Lemma 1: `lemma1` and `lemma1_count`. Lemma 2: `lemma2`. Lemma 3: `lemma3`, with divided differences `dd` defined by the explicit sum over the nodes.
-- Lemma 4: `lemma4`. The map `Tmat μ` is real-analytic on the positive orthant and its image there is exactly the set of Jacobi matrices with characteristic polynomial $`\prod_r(x-\mu_r)`$, for distinct $`\mu_r`$.
-- Lemma 5: `lemma5` and, for the vanishing of low powers, `pow_tridiagonal`.
-- The lower bound, a matrix in $`\mathcal S`$ of nullity $`bk`$ for $`b\le\ell`$ and $`k\lt\ell`$: `exists_matrix`.
-
-Two steps differ in detail from the written proof. Lemma 2 uses a functional equation for $`\prod_{m\lt k}(x-\omega^m)`$ in place of the $`q`$-binomial theorem. Lemma 5 applies the implicit function theorem to the values of the characteristic polynomial at the $`\mu_r`$, and obtains the leading terms from a recursion for matrix powers and divided differences.
-
-The finite-field and exhaustive checks of `check_exact.py` are not formalized. The proofs do not depend on them.
+The exact value of $`AR_d(K_{2,t})`$ is not determined, as in the written result. The inequalities of Gilboa and Hefetz between $`AR_d`$, $`f`$ and $`g`$ and the threshold $`g`$ are not formalized. The script `check.py` is not reproduced; its conclusion for $`K_{10}`$ is the case $`t=4`$ of `exists_rainbow_of_card`.
