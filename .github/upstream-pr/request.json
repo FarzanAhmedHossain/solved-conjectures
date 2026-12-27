@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-moser-bilevel-subgraphs",
-      "title": "Formalize the Erdős–Moser bilevel subgraph theorems in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-moser-bilevel-subgraphs.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-faudree-subdivided-stars",
+      "title": "Formalize the subdivided star size Ramsey equality in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-faudree-subdivided-stars.md"
     }
   ]
 }
