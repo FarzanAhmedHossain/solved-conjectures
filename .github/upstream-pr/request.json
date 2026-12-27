@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-hajnal-singular-cardinal-threshold",
-      "title": "Formalize the singular ordinal threshold theorems in Lean",
-      "body_file": ".github/upstream-pr/lean-hajnal-singular-cardinal-threshold.md"
+      "head": "FarzanAhmedHossain:claude/lean-bollobas-erdos-fixed-irrational",
+      "title": "Formalize the fixed irrational Bollobás–Erdős results in Lean",
+      "body_file": ".github/upstream-pr/lean-bollobas-erdos-fixed-irrational.md"
     }
   ]
 }
