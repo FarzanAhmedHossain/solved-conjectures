@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-best-marbach-stones-wanless",
-      "title": "Formalize the small covers congruence for Latin squares in Lean",
-      "body_file": ".github/upstream-pr/lean-best-marbach-stones-wanless.md"
+      "head": "FarzanAhmedHossain:claude/lean-hsz-shifted-sums",
+      "title": "Formalize the shifted-sum counterexamples in Lean",
+      "body_file": ".github/upstream-pr/lean-hsz-shifted-sums.md"
     }
   ]
 }
