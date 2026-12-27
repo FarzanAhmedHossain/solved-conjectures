@@ -1,69 +1,63 @@
-# Lean formalization of the signed Cesàro construction
+# Lean formalization
 
-The written result is [PROOF.md](PROOF.md). The root module is [ErdosHananiSignedCesaro.lean](../../lean/Conjectures/ErdosHananiSignedCesaro.lean). All names below are in the namespace `ErdosHananiSignedCesaro`.
+Source: [`lean/Conjectures/NguyenSplitting.lean`](../../lean/Conjectures/NguyenSplitting.lean), namespace `NguyenSplitting`.
 
-## What the definitions model
+Theorems 1, 3 and 4 and Corollary 2 of [PROOF.md](PROOF.md) are formalized. Nguyen's Lemma 3.5, which the proof cites, is proved in the same file following his [Appendix B](https://arxiv.org/pdf/2610.24887v2#page=33), so no published result is assumed.
 
-[Framework.lean](../../lean/Conjectures/ErdosHananiSignedCesaro/Framework.lean) defines the objects of §1.
+## Definitions
 
-* `cesaroMean a ε N` is the average of the first $`N`$ partial sums of $`\sum_{j\ge1}\varepsilon_ja_j`$. The value at index zero is not used.
-* `cesaroAttainable a` is $`SC(a)`$: all finite limits of those averages over sign sequences with values in $`\{-1,1\}`$.
-* `evenIntegers` is $`2\mathbb Z`$ inside the reals.
-* `IsLSeries δ a n` says that $`\delta\gt0`$, that `n` is a strictly increasing sequence of positive indices, that $`a_j\ge0`$, that $`a_{n_i}\ge\delta`$ and that $`a_j=0`$ away from the range of `n`.
+Graphs are Mathlib simple graphs and copies of a pattern are induced embeddings.
 
-## Main statements
+- `PureBetween G A B`: all pairs between $`A`$ and $`B`$ are edges, or all are nonedges.
+- `HasPureBlockade G Z k w`: $`k`$ disjoint nonempty subsets of $`Z`$, each of size at least $`w`$, pairwise pure.
+- `HasSemidenseBlockade G Z k x w`: the same with each pair anticomplete, or with every vertex of either block missing fewer than $`x`$ times the size of the other.
+- `PathSplittable G S r x`: every partition of $`S`$ into $`X,Y`$ with $`x\lvert S\rvert\le\lvert X\rvert`$ and $`Y`$ nonempty admits an induced $`r`$-vertex path starting in $`Y`$ and continuing in $`X`$.
+- `RootedSplittable H z G S x`: the same for an induced copy of $`H`$ with the root $`z`$ in $`Y`$.
+- `ThinRoot H z`: the root has at most one neighbour and at most one nonneighbour among the other vertices.
 
-The theorem of §1 is `main_theorem`.
+Throughout, the parameters satisfy $`0\lt x\le y\le 1/256`$ where both occur.
 
-**Lean excerpt**
+## Theorems
 
-```lean
-theorem main_theorem (γ : ℝ) (h0 : 0 ≤ γ) (h1 : γ < 1) :
-    ∃ a : ℕ → ℕ, ∃ n : ℕ → ℕ,
-      IsLSeries 1 (fun j => (a j : ℝ)) n ∧ Tendsto n atTop atTop ∧
-      cesaroAttainable (fun j => (a j : ℝ)) = evenIntegers ∧
-      (fun i => (a (n i) : ℝ)) =o[atTop] (fun i => (n i : ℝ) ^ (1 - γ)) ∧
-      (γ = 0 → n = Nat.succ) ∧
-      (0 < γ → (fun i => (n (i + 1) : ℝ) - n i) =o[atTop] (fun i => (n i : ℝ) ^ γ))
-```
+**Theorem 1** (`theorem_one`). For each $`\alpha\gt 0`$ there are $`m\gt 0`$ and $`C`$ such that there are arbitrarily large graphs $`K`$ on $`n`$ vertices with these properties.
 
-| Lean name | Statement |
-| --- | --- |
-| `full_support` | There are positive integers $`a_j=o(j)`$, $`j\ge1`$, with $`SC(a)=2\mathbb Z`$. |
-| `rescale` | If $`a`$ has lower bound one and $`SC(a)=2\mathbb Z`$, then for $`0\lt\delta\le c`$ the sequence $`ca`$ has lower bound $`\delta`$ and $`SC(ca)=2c\mathbb Z`$, which is neither empty nor the whole line. |
-| `problem_four_a_false` | Part (a) of Problem 4 of Erdős and Hanani has a negative answer for every $`0\lt\gamma\lt1`$. |
-| `problem_four_b_false` | Part (b) has a negative answer for every $`0\le\gamma\lt1`$. |
-| `signingConjecture_false` | The signing conjecture recorded by Erdős in 1961, stated as `SigningConjecture`, is false. |
-| `signingConjecture_iff` | That conjecture is equivalent to `FullSupportPartB`, part (b) at $`\gamma=0`$ for full support. |
-| `identity_one` | Identity (1). |
+- No disjoint sets of size at least $`\alpha n`$ form a pure pair.
+- Every set $`S`$ of at least two vertices has a partition into $`X`$ and nonempty $`Y`$ with $`\lvert S\rvert\le 2\lvert X\rvert`$ such that the nonneighbours in $`X`$ of each vertex of $`Y`$ are stable.
+- No such $`S`$ is $`(r,x)`$-splittable for any $`r\ge 4`$ and $`x\le 1/2`$.
+- Each vertex misses at most $`C`$ vertices outside its residue class modulo $`m`$ (the terminal parts).
 
-## The separate constructions
+**Corollary 2** (`four_vertex_counterexamples`). For every admissible $`x,y`$ there are graphs of arbitrarily large order $`n\gt x^{-4}`$ with no pure blockade of width $`n/k^8`$ and length at least $`k`$, for any integer $`k\in[y^{-1/2},x^{-1}]`$, and no $`(4,x)`$-splittable set of at least $`y^2n`$ vertices.
 
-* §2. `short_example` gives gaps at most $`2n_i^{1/2}`$ and terms at most $`n_i^{3/8}`$ with $`SC(a)=2\mathbb Z`$. `short_example_isLittleO` states the consequence with little-o of $`n_i^{9/16}`$ and $`n_i^{7/16}`$.
-* §§3 and 4. `block_lemma` gives, for each $`D\ge10`$, arbitrarily large even $`M`$ and nonzero integers $`c_0,\ldots,c_{M+1}`$ with total zero, $`\lvert c_j\rvert\le32M/D`$, error sum at most $`1/D`$ and $`\lvert x_k\rvert\le56/D`$ for $`k\le M`$. The limit (5), in the form of `numbers_small`, is proved in [BlockNumbers.lean](../../lean/Conjectures/ErdosHananiSignedCesaro/BlockNumbers.lean); the induction of §4 is in [Block.lean](../../lean/Conjectures/ErdosHananiSignedCesaro/Block.lean).
-* §5. `full_range` is the infinite sequence, in [FullRange.lean](../../lean/Conjectures/ErdosHananiSignedCesaro/FullRange.lean).
-* §6. `power_saving` takes $`0\lt\alpha`$ and $`\max\{1-2\alpha,2(1-\alpha)/3\}\lt\beta\lt1-\alpha`$ and gives gaps $`O(n_i^\alpha\log n_i)`$, terms $`O(n_i^\beta)`$ and $`SC(a)=2\mathbb Z`$. `power_saving_interior` gives, for every $`0\lt\gamma\lt1`$, both bounds with powers strictly below $`\gamma`$ and $`1-\gamma`$. It uses [Cells.lean](../../lean/Conjectures/ErdosHananiSignedCesaro/Cells.lean) and [PowerSaving.lean](../../lean/Conjectures/ErdosHananiSignedCesaro/PowerSaving.lean) and does not use the block lemma.
+**Lemma 3.5 of Nguyen** (`nguyen_lemma`). Every graph on $`n\gt x^{-4}`$ vertices has a pure blockade of length $`k\in[y^{-1/2},x^{-1}]`$ and width $`n/k^8`$, or a $`(3,x)`$-splittable set of at least $`y^2n`$ vertices.
 
-## Differences from the written argument
+**Theorem 3.**
 
-The statements above are those of the written result. Some internal estimates are proved differently.
+- `rooted_alternative`: if the root is thin, the alternative of Lemma 3.5 holds with splittability for $`(H,z,x)`$.
+- `rooted_counterexamples`: if the root is not thin, then for each $`\alpha\gt 0`$ there are arbitrarily large graphs with no pure pair of width $`\alpha n`$ and no set of at least two vertices splittable for $`(H,z,x)`$ at any $`x\le 1/2`$.
+- `rooted_classification`: for fixed admissible $`x,y`$, the alternative holds for all graphs on more than $`x^{-4}`$ vertices exactly when `ThinRoot H z`.
 
-* In §4 the bound on the set-aside sites uses a larger constant than (10); $`M`$ is chosen accordingly.
-* In §6 the indicator of $`\lVert qx\rVert\le s`$ is replaced by the triangle function of half-width $`s`$, the divisor sums are bounded using $`\tau(n)^K=O_K(n)`$ for a large fixed $`K`$, and the moving-interval argument is an instance of the general theorem `Blocks.limit_even`.
+**Theorem 4** (`semidense_alternative`). Let $`d_2=8`$ and $`d_r=20(d_{r-1}+3)`$ (`blockExp`). For $`r\ge 2`$, every graph on $`n\gt x^{-d_r}`$ vertices has a $`(1-x)`$-semidense blockade of width $`n/k^{d_r}`$ for some integer $`k\in[y^{-1/2},x^{-1}]`$, or an $`(r,x)`$-splittable set of at least $`y^2n`$ vertices.
 
 ## Further claims of the written pages
 
 | Lean theorem | Statement |
 |---|---|
-| `identity_one_middle`, `identity_one_tendsto` | the middle equality of identity (1) and the limit of its left side |
-| `explicit_1961` | the explicit counterexample to the 1961 conjecture |
-| `main_theorem_delta` | the theorem with any positive lower bound, keeping both growth bounds |
-| `product_littleO` | the review's remark on the product bound |
+| `obstruction_parts`, `theorem_one_terminal` | the terminal parts are stable in the counterexample graph |
+| `pathSplittable_iff_rooted` | path splittability is rooted splittability at an endpoint |
+| `thinRoot_iff` | a characterization of the thin rooted graphs |
+| `four_vertex_any_fraction` | the four-vertex failure for any fixed positive width fraction |
 
-## Not covered
+The count of exactly five rooted types and the linear size of each terminal part are not stated as theorems.
 
-The positive answer to part (a) at $`\gamma=1`$ is Corollary 1(a) of Erdős and Hanani and is not formalized here. The unrestricted examples from earlier work mentioned in the landing page are not formalized either. The other calculations on the review page and the internal estimates of the proof are not all stated as separate theorems. No published theorem is taken as a hypothesis.
+## Differences from the written proof
+
+- The sparse graph without large anticomplete pairs comes from random maps instead of random permutations. Vertices of large in-degree and vertices on triangles are deleted, and the same graph serves Theorem 1 and the triangle case of Theorem 3. The order is then any large integer the construction yields, so the bisection is by residue classes modulo powers of two.
+- In Lemma 3.5 the modular decomposition tree is replaced by a strong induction on vertex sets, with disconnected sets split in two.
+
+## Related goal
+
+The statement in [`integrations/prove2me/missions/nguyen-splitting/goal.lean`](../../integrations/prove2me/missions/nguyen-splitting/goal.lean) follows from `four_vertex_counterexamples` by unfolding its definitions and turning the four-vertex tuple into a path embedding. This derivation was compiled separately and is not part of the source file.
 
 ## Checks
 
-The modules compile with `lake env lean -j1 -DwarningAsError=true -M4500`. The main statements depend only on `propext`, `Classical.choice` and `Quot.sound`.
+The module compiles with warnings as errors under a 4500 MB memory limit. The main theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.

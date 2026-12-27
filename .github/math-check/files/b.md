@@ -1,39 +1,31 @@
-# Signed Cesàro sums under the gap and size bounds of Erdős and Hanani
+# Nguyen's splitting question for induced paths
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-There is a sequence of **positive integers** $`a_n=o(n)`$ for which changing signs gives exactly the even integers as finite Cesàro sums. One choice of signs gives zero. No choice gives one.
+**The answer is no for paths on four vertices.** Tung H. Nguyen proved a splitting lemma for paths on three vertices and asked whether the same alternative holds for four. See *Erdős–Hajnal for excluding paths*, Lemma 3.5 and the paragraph before Lemma 3.6, <https://arxiv.org/pdf/2610.24887v2#page=15> and <https://arxiv.org/pdf/2610.24887v2#page=16>.
 
-Here a Cesàro sum is the limit of the averages of the first $`N`$ partial sums. We choose a single infinite sequence of signs and keep the terms in their original order. Write $`SC(a)`$ for the set of all such limits.
+A graph $`F`$ is $`(r,x)`$-splittable if every partition of its vertices into $`X,Y`$ with $`|X|\ge x|F|`$ and $`Y\ne\varnothing`$ admits an induced path on $`r`$ vertices starting in $`Y`$ and continuing entirely in $`X`$. A pure pair consists of two disjoint nonempty vertex sets with all or none of the possible edges between them.
 
-## The question of Erdős and Hanani
+For each $`0\lt\alpha\lt 1/2`$, there are arbitrarily large graphs on $`n`$ vertices with no pure pair whose sides both have size at least $`\alpha n`$. In these graphs **every** induced subgraph of order at least two fails to be $`(4,x)`$-splittable for every $`0\lt x\le 1/2`$. The same graphs work for every longer path. Even asking for just one pure pair of any fixed positive linear width cannot rescue the proposed extension.
 
-Allow zeros. Suppose the positive terms occur at $`n_1\lt n_2\lt\cdots`$ and are bounded below by a fixed $`\delta\gt0`$. Put $`g_i=n_{i+1}-n_i`$. In Problem 4 of *On C₁-summability of series* (1962), p. 11, Paul Erdős and Haim Hanani ask whether $`SC(a)`$ must be empty or the whole real line under either of the following conditions. <https://users.renyi.hu/~p_erdos/1962-11.pdf#page=11>
+## What survives
 
-| Part | Exponents | Gaps | Terms |
-| --- | --- | --- | --- |
-| (a) | $`0\lt\gamma\le1`$ | $`o(n_i^\gamma)`$ | $`O(n_i^{1-\gamma})`$ |
-| (b) | $`0\le\gamma\lt1`$ | $`O(n_i^\gamma)`$ | $`o(n_i^{1-\gamma})`$ |
+For a fixed rooted graph, require the root to land in $`Y`$ and all other vertices in $`X`$. Exactly five rooted types satisfy Nguyen's original alternative with its numerical bounds. They are the singleton, the edge, the path on three vertices rooted at an endpoint, and the rooted complements of the last two.
 
-For **each fixed** $`0\lt\gamma\lt1`$ we construct one sequence satisfying both little-o bounds with $`SC(a)=2\mathbb Z`$. The sequence can depend on $`\gamma`$. At $`\gamma=0`$ the positive integer example above answers (b) negatively even with $`g_i=1`$. At $`\gamma=1`$ Erdős and Hanani already proved that (a) gives the whole line, by Corollary 1(a). <https://users.renyi.hu/~p_erdos/1962-11.pdf#page=6>
+Every path rooted at an endpoint works if complete pairs may have a small number of missing edges at each vertex. Anticomplete pairs stay exact. The length interval for the blocks and the size guarantee for the splittable subgraph stay the same. The width and host order have different exponents, given in Theorem 4.
 
-The example without zeros also disproves the general signing conjecture of Erdős and Hanani recorded in Erdős’s *Some unsolved problems* (1961), IV.10, p. 250. Take the terms with the signs that give zero. The resulting series is already Cesàro summable and every term has absolute value at least one. Changing its signs still gives just $`2\mathbb Z`$. <https://users.renyi.hu/~p_erdos/1961-22.pdf#page=30>
+The proofs concern arbitrary host graphs. The general Erdős–Hajnal conjecture at <https://www.erdosproblems.com/61> remains open.
 
-## How the construction works
+## Proof and checks
 
-If the averages tend to $`t`$, so does the average of the partial sums numbered $`N+1`$ through $`2N`$. On selected intervals we make this last average close to an even integer for **every** signing. The main difficulty is to keep all the intermediate averages small for **one** signing while putting a nonzero term at every index.
+OpenAI Codex constructed the counterexamples, proved the classification and the path alternative, and wrote the proofs. Independent Codex reviews checked the mathematical arguments. The theorems are [proved in Lean](FORMALIZATION.md).
 
-The construction in Erdős and Hanani’s Theorem 4 already yields $`SC(a)=2\mathbb Z`$ without the strict growth bounds. See <https://users.renyi.hu/~p_erdos/1962-11.pdf#page=11>. Another unrestricted example follows from Jaime Nistal’s sparse-pair formula, Lemma 3 of *Analytic-complete attainable sets for signed Cesàro-summable series*. The gap and term bounds are essential here. <https://conjectures.nist.al/papers/erdos-hanani-1962-problem5/paper.pdf#page=2>
-
-* For a short example at $`\gamma=9/16`$, see §§1–2 of the proof. Sections 3–5 cover the full range, including the case without zeros. Section 6 gives a separate proof with power savings for interior exponents. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-hanani-signed-cesaro/PROOF.md>
-* Source comparison, earlier work and mathematical checks appear at <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-hanani-signed-cesaro/REVIEW.md>.
-
-OpenAI Codex developed the constructions, wrote the proof and checked the arguments in separate review passes.
-**Lean status:** complete. The results of the paper are [proved in Lean](FORMALIZATION.md). The [formalization plan](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-hanani-problem-four) groups the statements with proof placeholders.
+The full paper is at <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/nguyen-splitting/PROOF.md>. The source comparisons and review record are at <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/nguyen-splitting/REVIEW.md>.
+**Lean status:** complete. The theorems are [proved in Lean](FORMALIZATION.md). The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/nguyen-splitting) is a statement with a proof placeholder.
 
 <details>
 <summary>Citation</summary>
 
-If you use this proof, please cite OpenAI Codex and Cinna Davis, *Signed Cesàro sums under the gap and size bounds of Erdős and Hanani*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-hanani-signed-cesaro>. Please credit Erdős and Hanani for the questions and the positive endpoint, and Nistal for the earlier sparse-pair formula. For author context, Cinna Davis is at <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+If you use these results, please cite OpenAI Codex and Cinna Davis, *Nguyen's splitting question for induced paths* (2026), <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/nguyen-splitting>, and <https://itsdavis.com/>. Please cite Nguyen's paper for the original lemma and question.
 
 </details>
