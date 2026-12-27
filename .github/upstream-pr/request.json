@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-baek-laced-cups",
-      "title": "Formalize the laced cups conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-baek-laced-cups.md"
+      "head": "FarzanAhmedHossain:claude/lean-gyarfas-sarkozy-equal-matchings",
+      "title": "Formalize the equal matchings threshold in Lean",
+      "body_file": ".github/upstream-pr/lean-gyarfas-sarkozy-equal-matchings.md"
     }
   ]
 }
