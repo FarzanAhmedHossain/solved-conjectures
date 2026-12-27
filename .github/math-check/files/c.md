@@ -1,47 +1,45 @@
-# Review and sources for Huang–Kitaev–Pyatkin’s de Bruijn graph question
+# Review and sources for Lehner’s problem on small graph classes
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3246)
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3249)
 
 ## Exact target
 
-Sumin Huang, Sergey Kitaev and Artem Pyatkin, *An embedding technique in the study of word-representability of graphs*, Discrete Applied Mathematics 346 (2024), 170–182, [DOI 10.1016/j.dam.2023.12.017](https://doi.org/10.1016/j.dam.2023.12.017), [arXiv:2312.10377v1](https://arxiv.org/abs/2312.10377v1), Section 5. After listing the criterion for $`n=2`$ and the sufficient conditions for $`n=3`$, $`n=4`$ and $`n\ge5`$, the authors write: "We leave it as an open problem whether or not the 'if' in the last three statements can be replaced by 'if and only if'." The preprint and the journal version agree on this.
+[Problem 35.3](https://dimag.ibs.re.kr/home/cook/wp-content/uploads/sites/14/2026/09/Open_Problems_Matrix_IBS_2023-tinyupdate2026.pdf#page=26), posed by Florian Lehner in the problem list of the 2023 MATRIX–IBS workshop *Structural Graph Theory Downunder III*. The list was last updated in September 2026. A class of graphs is *small* there if the number of non-isomorphic balls of radius $`r`$ in its members is bounded above by some exponential function of $`r`$. The problem asks for a small class of graphs of maximum degree at most 3 that has no universal graph of finite maximum degree. Universal means that every member is a subgraph of one countable graph.
 
-The criterion for $`n=2`$ and the condition for $`n=3`$ are used for $`m\ge1`$. For $`m=0`$ the classification comes from Theorem 1 and Petyuk’s theorems.
-
-## What was already known
-
-- **Petyuk’s conjecture was refuted earlier by others.** The first public refutation we know is the [counterexample](https://github.com/kolinhuang0427/open-math-results/blob/main/targets/petyuk-2210.14762-conj1/COUNTEREXAMPLE.md) $`S(4,3)`$ in open-math-results, committed on 27 November 2026. A [Lean disproof](https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/arxiv-2210.14762.lean) from the same graph followed in open-math-agents on 29 November 2026. We found the orientation without knowing of these records, but we claim no priority for the conjecture.
-- The [audit](https://github.com/kolinhuang0427/open-math-results/blob/main/targets/petyuk-2210.14762-conj1/AUDIT.md) of the first record credits Knisley, Nigussie and Pór, [JCMCC 73 (2010)](https://dc.etsu.edu/etsu-works/16830), with 3-colourings of $`S(n,3)`$ for all $`n\ge4`$. It lists $`S(n,k)`$ with $`k\ge4`$ as open. We have not seen the 2010 paper itself.
-- [Roy and Hariharasubramanian](https://arxiv.org/abs/2605.02268v2) proved in 2026 that shift graphs are word-representable. For $`n\ge4`$ these are induced subgraphs of $`S(n,k)`$. Their paper does not treat $`S_m(n,k)`$ for repeated or decreasing letters.
-- The equivalence with semi-transitive orientations is due to Halldórsson, Kitaev and Pyatkin. The lemma that any vertex can be made a source is due to Kitaev and Sun.
+[Theorem 1](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/small-class-universal/PROOF.md) shows that there is no such class. Theorem 2 shows that no larger growth function would do instead of an exponential one.
 
 ## Proof review
 
-Two OpenAI Codex sessions that took no part in the work each read the whole [first research version](https://github.com/1337isnot1337/solved-conjectures/blob/650e747282279106ee5d2686cca608835d638ff3/research/simplified-de-bruijn/PROOF.md) (Git blob `243742e7553b6bc535ed090cdf36ec183a54aa44`) and found no gap. They checked these points.
+An OpenAI Codex session that took no part in the work read the [research version](https://github.com/1337isnot1337/solved-conjectures/blob/b20b6a9608e2ffed2c9c6f21794c6dd80dc06610/research/small-class-universal/PROOF.md) (Git blob `d3751357eee342818bdd831a9cbb7dac2021b099`) and compared it with the problem list. It confirmed that the question measures growth in the radius and found no gap. It checked these points.
 
-- An edge that is a shift in both directions gets one consistent direction.
-- A backward arc is never followed by a forward arc, also when an arc fits both descriptions.
-- The list of runs in $`P`$ and $`N`$ is complete.
-- Every endpoint case holds, including word length exactly four, and the cases exhaust all paths with at least three arcs.
-- The periodic sequences are long enough for the arguments that use them.
-- The reduction to $`S_1(3,5)`$ and the necessity of its constraints.
-- The quoted statements in both source papers.
+- The weights leave enough strings for every ball at every level, and both uses of König’s lemma are valid.
+- Each neighbour in the host uses its own slot, so the degree bound holds. No extra edges appear between distant levels, so the copies are induced.
+- In Lemma 3 a cycle through both new edges is still long, and each step of the completion loses at most a factor $`n^2`$.
+- In Lemma 4 the bounds count embeddings correctly although the graphs have symmetries, and the union bound over all hosts tends to zero.
+- The sets in the Baire argument are closed, and the whole collection lies in one ball of the host.
+- The three cases for balls outside the first copies are complete, and the final inequality holds from $`r=24`$ on.
 
-Neither review reran the finite computation or audited priority. Afterwards the opening section was rewritten, because the first version presented the result as a refutation of Petyuk’s conjecture. The orientation, both lemmas and the case analysis did not change. Both sessions then confirmed that the new opening section is accurate and answers the question in full.
+The same session then read the remarks on several hosts and on Petrunin’s weaker maps in a [later version](https://github.com/1337isnot1337/solved-conjectures/blob/ac4b435a7b65975503d237783363cc4c9cac9d24/research/small-class-universal/PROOF.md) (Git blob `3a10c592c2f745aa9617a11179a9516c4a58123c`), compared them with Petrunin’s Theorem 15, and found no gap. Two sentences were changed afterwards at its suggestion. The second convention after the corollary now names the bound $`\exp(O(2^r))`$ directly, and Lemma 4 says that $`D`$ is an integer.
+
+The authors also ran a [small numerical check](https://github.com/1337isnot1337/solved-conjectures/blob/b20b6a9608e2ffed2c9c6f21794c6dd80dc06610/research/small-class-universal/check.py) of the switching step in Lemma 3 and of the ball count for two radii. The proof does not depend on it.
 
 These are internal mathematical reviews by AI systems. The proof has not been refereed. It was [formalized in Lean](FORMALIZATION.md) after these reviews.
 
-## Computation
+## Earlier work
 
-- The orientation was checked by brute force on 16 graphs, the largest with 2,187 vertices. As a control, the same check was run on $`S(4,3)`$ and $`S(4,4)`$ with all 256 ways to choose $`P`$. It accepts exactly ten, including the one used here, and a separate C++ program accepts the same number.
-- The system for $`S_1(3,5)`$ has 310 variables and 6,288 clauses. Glucose 4 produced a refutation, and the separate checker [rup.cpp](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/simplified-de-bruijn/rup.cpp) accepted all 63,970 steps it needed. [DRAT-trim](https://github.com/marijnheule/drat-trim), a standard checker written by others, also verifies it. The refutation is about 6 MB and is not stored here. Its SHA-256 is `9acc6a973e20ce8bf998edc719fc1a0308f8f12a3f2264ad340e4003de495c2f`. Any solver that writes DRUP proofs can regenerate one.
-- The repository maintainers found a fault in the first version of the checker. It read a blank or non-numeric line in the formula as the empty clause and could then accept a satisfiable formula. The current version reads and validates both files in full before it checks anything. The formula used here had no such line. The corrected checker accepts the same refutation with the same number of steps.
-- [test_rup.py](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/simplified-de-bruijn/test_rup.py) is the control for the checker. It runs 46 small inputs, most of them malformed, and 1,000 random formulas that are compared with truth tables. Given the real refutation, it also confirms that truncated, false and malformed versions are refused.
-- A second encoding uses words instead of the graph and does not assume a source. It has 500 variables and 1,820 clauses. Glucose 4 refuted it too, and both the corrected checker (674,504 steps) and DRAT-trim verified that refutation. It is 84 MB, with SHA-256 `25dd3d0c8dd78b32c41b96dc1262f74d3edfe6af4a545cc32e13d4ace6265a08`.
-- CaDiCaL 1.5.3 also reports both systems unsatisfiable.
+- [Lehner](https://arxiv.org/abs/2205.12824) ([journal version](https://doi.org/10.1016/j.jctb.2023.02.001)) proved that the class of all graphs of maximum degree 3 has no universal graph of finite maximum degree. Problem 35.3 asks whether his counting reason is the only one.
+- [Petrunin, Theorem 15](https://arxiv.org/pdf/2402.16195v2#page=8) extended Lehner’s theorem to weaker maps and to sequences of hosts. It has no bound on the number of balls.
+- [Hatami and Hatami](https://arxiv.org/abs/2111.13198) and [Bonnet, Duron, Sylvester, Zamaraev and Zhukovskii](https://arxiv.org/abs/2307.11225) use union bounds over all finite hosts of a given order. Their classes and hosts are finite and are counted by the number of vertices.
+- [Shalunov](https://github.com/shalunov/math/blob/dcef74e6c6023c21e3714eb97601885e48733bd0/invariants-and-universality/Source/planar-bounded-hosts.tex) proved that planar graphs of bounded degree have a host of bounded degree. That answers a different question of the same kind and does not involve the number of balls.
 
 ## Search for earlier resolutions
 
-No earlier answer to the question of Huang, Kitaev and Pyatkin was found on 27 December 2026. The search covered arXiv, DataCite, Crossref, Hexagon, Palomar, OpenAI’s manuscript index, the Omega tracker, Formal Conjectures, open-math-agents, open-math-results, the formal-papers repositories, GitHub code, issues and pull requests by arXiv number and object, general web search, and both branches, issues and pull requests of this repository.
+The author searched first. A separate Claude session, which took no part in the work, then searched independently. Neither found an earlier resolution. The searches covered these places on 27 December 2026.
 
-**Limits.** Semantic Scholar and OpenAlex refused our citation queries because of rate limits. Our first search used titles and abstracts and missed the two refutations of Petyuk’s conjecture. A GitHub code search for the arXiv number found them. A bounded search cannot prove that no other solution exists.
+- arXiv listings on universal graphs and bounded degree, DataCite, and several web searches with other wordings such as rooted balls, neighbourhood types and small classes.
+- GitHub code and issues for the title of the problem list, for the arXiv number of Lehner’s paper and for the statement.
+- A local index of Zenodo records on open problems since August 2026, and the declarations and literature list of the AFTD library.
+- The four papers that cite Lehner’s paper on Semantic Scholar: [2609.28016](https://arxiv.org/abs/2609.28016), [2608.27752](https://arxiv.org/abs/2608.27752), [2402.16195](https://arxiv.org/abs/2402.16195) and [2203.03477](https://arxiv.org/abs/2203.03477). None answers the question.
+- The Formal Conjectures papers repository of Google DeepMind, which formalizes statements from Lehner’s paper but not Problem 35.3, and the branches, issues and pull requests of this repository.
+
+**Limits.** OpenAlex and OpenCitations could not be queried, and MathSciNet was not available. A bounded search cannot prove that no other solution exists.

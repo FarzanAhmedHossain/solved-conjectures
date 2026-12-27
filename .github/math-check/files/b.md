@@ -1,31 +1,26 @@
-# Huang–Kitaev–Pyatkin’s de Bruijn graph question
+# Universal graphs for classes with few balls
 
 Claude and Cinna Davis · 27 December 2026
 
-A graph is word-representable if some word over its vertices has the property that two letters alternate in the word exactly when the vertices are adjacent. The graph $`S_m(n,k)`$ has as vertices the words of length $`n`$ over the letters $`0,\dots,k-1`$ in which consecutive letters differ by at least $`m`$. Two different words are adjacent when one is obtained from the other by deleting its first letter and adding a letter at the end.
+A *host* for a class of graphs is one countable graph that contains every member of the class as a subgraph. [Lehner](https://arxiv.org/pdf/2205.12824#page=2) proved that the class of all graphs of maximum degree 3 has no host of finite maximum degree. His proof uses that this class has very many different balls of radius $`r`$. He then [asked](https://dimag.ibs.re.kr/home/cook/wp-content/uploads/sites/14/2026/09/Open_Problems_Matrix_IBS_2023-tinyupdate2026.pdf#page=26) (Problem 35.3) whether this is the only obstruction:
 
-[Huang, Kitaev and Pyatkin](https://doi.org/10.1016/j.dam.2023.12.017) proved for $`m\ge1`$ that $`S_m(2,k)`$ is word-representable if and only if $`k\le3m`$. For longer words they proved that $`S_m(n,k)`$ is word-representable if $`k\le4m`$ when $`n=3`$, if $`k\le5m`$ when $`n=4`$, and if $`k\le2mn`$ when $`n\ge5`$. They asked whether "if" can be replaced by "if and only if" in these three statements.
+> Is there a small graph class $`\mathcal G`$ such that $`\Delta(G)\le3`$ for every $`G\in\mathcal G`$ which does not admit a universal graph of finite maximum degree?
 
-**The answer is yes for $`n=3`$ and no for every $`n\ge4`$.**
+Here *small* means that the number of non-isomorphic balls of radius $`r`$ is bounded above by some exponential function of $`r`$.
 
-- For $`n\ge4`$ the graph is word-representable for every $`m`$ and $`k`$. The proof is by hand.
-- For $`n=3`$ and $`k\ge4m+1`$ it is not. The graph then contains the 80-vertex graph $`S_1(3,5)`$, and a computer-checked calculation shows that this graph is not word-representable.
+**No. Every small class has a host of finite maximum degree**, and that host contains the members even as induced subgraphs.
 
-## The idea
+**The exponential bound is exactly the right one.** Let $`f(r)\ge2^r`$ be nondecreasing and larger than every exponential function for infinitely many $`r`$. Then some class of connected graphs of maximum degree 3 has at most $`f(r)`$ balls of radius $`r`$ for all large $`r`$ and has no host of finite maximum degree.
 
-A graph is word-representable if and only if its edges can be directed without directed cycles and without certain shortcuts. For $`n\ge4`$ the direction of the edge from a word $`x_1x_2\cdots x_n`$ to a shift of it can be read off from the three comparisons $`x_1\ge x_2`$, $`x_2\ge x_3`$ and $`x_3\ge x_4`$. Write D when the comparison holds and A when it fails. The edge leaves the word if the pattern is DDD, DAA, DAD or AAD, and enters it otherwise.
+## Idea
 
-With this rule every directed path first shifts forward and then backward. Long stretches in one direction are possible only along monotone letters. A short case check then shows that a directed path with three or more arcs never joins adjacent words.
-
-## Petyuk’s conjecture
-
-[Petyuk conjectured](https://arxiv.org/abs/2210.14762v2) that the unrestricted graph $`S_0(n,k)`$ is not word-representable for all $`n\ge4`$ and $`k\ge3`$. Others refuted this earlier. In November 2026 [open-math-results](https://github.com/kolinhuang0427/open-math-results/blob/main/targets/petyuk-2210.14762-conj1/COUNTEREXAMPLE.md) published a counterexample with $`n=4`$ and $`k=3`$, and [open-math-agents](https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/arxiv-2210.14762.lean) proved it in Lean. The proof here shows that the conjecture fails for every pair it covers. With Petyuk’s theorems, $`S_0(n,k)`$ is word-representable if and only if $`k\le2`$ or $`n`$ is not 2 or 3.
+- *Few balls.* The balls of growing radius around a root form a tree in which each graph is an infinite branch. If level $`r`$ has at most $`C^r`$ nodes, every branch can be written as a string over a fixed finite alphabet, one letter per level, such that the first $`r`$ letters determine the ball of radius $`r`$. A vertex of the host records its position in the ball and the letters read so far. Moving one step away from the root adds one letter, so the degree stays bounded.
+- *Slightly more balls.* A ball of radius $`O(\log n)`$ in a host of bounded degree has polynomially many vertices. There are far fewer such balls than there are collections of polynomially many graphs of maximum degree 3 on $`n`$ vertices, so some collection fits into none of them. Chaining such collections at very sparse scales gives an uncountable class. Baire's theorem shows that a host would have to contain a whole collection near one vertex.
+- The graphs in the collections have no short cycles. All balls that are small compared with $`\log n`$ look alike, which keeps the number of balls low.
 
 ## Proof and checks
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/simplified-de-bruijn/PROOF.md).
-- [Check of the rule](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/simplified-de-bruijn/verify.py) on 16 small graphs, and the generator of the finite system for $`S_1(3,5)`$.
-- [Checker](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/simplified-de-bruijn/rup.cpp) for the refutation of that system, with its [controls](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/simplified-de-bruijn/test_rup.py).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/simplified-de-bruijn/REVIEW.md).
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/small-class-universal/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/small-class-universal/REVIEW.md).
 
-**Lean status:** full. Both theorems are [proved in Lean](FORMALIZATION.md). The proof for $`n\ge4`$ does not depend on any computation. The case $`n=3`$ uses a finite refutation that the Lean kernel checks. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3246).
+**Lean status:** full. Both theorems, the corollary and the answer to Problem 35.3 are [proved in Lean](FORMALIZATION.md). The proof uses no computation. The condition on the number of balls is sufficient but not necessary for a single class. Planar graphs of maximum degree 3 have more balls and still [have a host](https://github.com/shalunov/math/blob/dcef74e6c6023c21e3714eb97601885e48733bd0/invariants-and-universality/Source/planar-bounded-hosts.tex), by a result of Shalunov. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3249).
