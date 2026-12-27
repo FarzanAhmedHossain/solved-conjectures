@@ -1,23 +1,52 @@
-# Kaul–Reiniger graph packing questions
+# Counting maximal unions of intersecting families
 
-OpenAI Codex and Cinna Davis, 27 December 2026
+OpenAI Codex and Cinna Davis · 26 December 2026
 
-Two graphs of the same order pack when a bijection places the edges of one on nonedges of the other. Consider two disjoint triangles and a forest consisting of a three-leaf star and one other edge. They cannot pack. The two places beside the star center in its triangle must avoid all star leaves, but the two remaining vertices are adjacent. This is the smallest of a family missing from the examples in [Kaul and Reiniger’s Question 6](https://arxiv.org/pdf/2111.12762v1#page=3).
+Starting with an empty collection, add nonempty subsets of $`[n]`$ one at a time. At each step you must be able to color the collection with $`k`$ colors so that disjoint sets have different colors. You can recolor the entire collection. How many different collections can you end up with when no more sets can be added?
 
-We classify all extremal pairs for the degree-sum theorem in that question and for the forest bound in [Question 7](https://arxiv.org/pdf/2111.12762v1#page=4). We also answer their question about logarithmic truncation. The proofs use repeated exchanges of the two labels at a conflicting edge.
+For $`n\ge k`$ this counts the families maximal by inclusion among unions of $`k`$ distinct maximal intersecting families. Write $`M_k(n)`$ for the number of these unions on the labelled ground set. Count each union once, however many choices of the intersecting families produce it.
 
-## Degree sums
+## The logarithm for two colors
 
-For graphs $`G,H`$ of order $`n`$, put $`b=\Delta(G)`$, take a degeneracy bound $`d`$ for $`H`$ and let $`S_j`$ denote the sum of the $`j`$ largest degrees. Kaul and Reiniger prove packing if $`S_b(H)+S_d(G)\lt n`$. At equality, **every pair with $`b,d\ge2`$ still packs**. The [full classification](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kaul-reiniger-graph-packing/DEGREE.md) describes the matching and [forest](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kaul-reiniger-graph-packing/FOREST.md) exceptions. In the higher-degree case, a single conflict gives a family of placements with an arbitrary permutation on $`db`$ positions. Reversing that conflict forces incompatible conditions on their neighborhoods.
+Let $`W_n=\binom n{\lfloor n/2\rfloor}`$. For two colors we obtain
 
-## Excess leaves
+```math
+\log_2 M_2(n)=\bigl(\tfrac12+o(1)\bigr)W_n .
+```
 
-Write $`\ell^*(H)`$ for the sum of the positive parts of the degrees minus two. Suppose $`H`$ is a forest and either $`n`$ is odd or $`b\ge2`$. At $`3b+\ell^*(H)=n+1`$ the [only failures](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kaul-reiniger-graph-packing/LEAF.md) occur when $`G`$ is a union of at least two triangles and $`H`$ consists of a star with $`n-3`$ leaves and a single edge, with an optional edge from a star leaf to one endpoint of that edge.
+Erdős and Hindman obtained the same leading term for one maximal intersecting family, <https://users.renyi.hu/~p_erdos/1984-05.pdf#page=4>. With a third color even the lower bound has a larger constant. For **every fixed** $`k\ge3`$,
 
-## How many degrees are needed?
+```math
+\liminf_{n\to\infty}\frac{\log_2 M_k(n)}{W_n}
+   \ge\frac{\log_2 3}{3}>\frac12.
+```
 
-In the [two separate degree-sum inequalities](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kaul-reiniger-graph-packing/TRUNCATION.md), retaining only logarithmically many degrees on the $`H`$ side fails even for connected graphs of equal maximum degree. Uniform constants require a positive fraction of $`b`$ terms, and that many suffice. A separate extension theorem shows when a prescribed placement of the highest-degree vertices can compensate for a shorter sum.
+The sharp asymptotic for these larger fixed $`k`$ remains open here.
 
-[Sources and independent reviews](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kaul-reiniger-graph-packing/REVIEW.md) · [Finite checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kaul-reiniger-graph-packing/check.py) · [Original paper](https://doi.org/10.1007/s00493-022-4932-3)
+## Why the colors matter
 
-The written results are [proved in Lean](FORMALIZATION.md). **Lean status:** full. They do not settle the [Bollobás–Eldridge–Catlin maximum-degree conjecture](https://www.proofatlas.ai/open-problems/#problem-top500-omission-w041044-bollob-s-eldridge-catlin-graph-packing-conjecture).
+In a two-family representation call a set red or blue if it belongs exclusively to the first or the second family, respectively. Maximality implies that blue sets are exactly those comparable by inclusion to no red set. Complementation swaps red and blue. After a short preliminary description of the two families, a carefully chosen coordinate lets us recover the union from red membership on one side of the cube and a small number of further bits.
+
+For the lower bound we need choices that remain visible after recoloring. We keep $`k`$ disjoint sets in the collection, one for each color up to relabelling. Other sets block unwanted colors at the places where we make choices. With two colors this yields many pairs of candidates, of which exactly one can remain. With three colors we arrange triples in which any two candidates can remain and the third is then excluded. Each triple records one of three outcomes.
+
+## What the count covers
+
+Erdős and Kleitman ask about the smallest maximal union in question (2), then about the number of such families in (3), <https://users.renyi.hu/~p_erdos/1974-09.pdf#page=5>. We count **all** maximal unions in the asymptotics. The precision for two colors is level (4) on p. 283, <https://users.renyi.hu/~p_erdos/1974-09.pdf#page=3>.
+
+For all positive $`n,k`$, Theorem 6 gives an exact finite formula for a polynomial whose coefficient of $`x^r`$ counts maximal unions with $`r`$ members. Its value at one counts all sizes. When unions exist, its first nonzero coefficient counts the smallest ones. We give no asymptotic for this last coefficient and no ratio asymptotic for $`M_2(n)`$ itself.
+
+## Proof and review
+
+- Written argument · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-kleitman-maximal-unions/PROOF.md>
+- Sources, distinctions between counting questions and mathematical checks · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-kleitman-maximal-unions/REVIEW.md>
+
+OpenAI Codex developed and wrote the argument. A separate OpenAI Codex reading checked the underlying notes and the scope of the question. The written results are [proved in Lean](FORMALIZATION.md). There is no external refereeing.
+
+**Lean status:** full. The written results are [proved in Lean](FORMALIZATION.md). The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-kleitman-maximal-unions) is a statement with a proof placeholder.
+
+<details>
+<summary>Citation</summary>
+
+If you use this result, please cite OpenAI Codex and Cinna Davis, *Counting maximal unions of intersecting families* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-kleitman-maximal-unions/PROOF.md>, and <https://itsdavis.com/>. Please also cite Erdős and Kleitman for the question and the original sources for any earlier results used. Author context is available at <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+
+</details>

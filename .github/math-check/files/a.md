@@ -1,72 +1,69 @@
-# Lean formalization of the Kaul–Reiniger packing results
+# Lean formalization of the count of maximal unions
 
-The written results on this topic are formalized in Lean 4 with Mathlib. The entry module is [`KaulReinigerGraphPacking.lean`](../../lean/Conjectures/KaulReinigerGraphPacking.lean); its submodules are in the folder [`KaulReinigerGraphPacking`](../../lean/Conjectures/KaulReinigerGraphPacking/Basic.lean). All names below are in the namespace `KaulReinigerGraphPacking`. The theorems listed here depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The formalization follows [the written proof](PROOF.md). The namespace is `ErdosKleitmanMaximalUnions`. The main file is [ErdosKleitmanMaximalUnions.lean](../../lean/Conjectures/ErdosKleitmanMaximalUnions.lean); it imports [Basic](../../lean/Conjectures/ErdosKleitmanMaximalUnions/Basic.lean), [Upper](../../lean/Conjectures/ErdosKleitmanMaximalUnions/Upper.lean) and [Lower](../../lean/Conjectures/ErdosKleitmanMaximalUnions/Lower.lean).
 
 ## Definitions
 
-Graphs are Mathlib simple graphs on finite vertex types $`\alpha`$ (the vertices of $`H`$) and $`\beta`$ (the vertices of $`G`$), with the hypothesis that the two types have the same number of elements.
+- `IsMaxInt F`: the family $`F`$ of subsets is intersecting (equal members included) and maximal by inclusion.
+- `IsKUnion k U`: $`U`$ is the union of exactly $`k`$ different maximal intersecting families.
+- `IsMaxKUnion k U`: $`U`$ is such a union and no such union strictly contains it.
+- `M k n`: the number of families $`U`$ on `Fin n` with `IsMaxKUnion k U`. This is $`M_k(n)`$; note the argument order.
+- `W n`: `n.choose (n / 2)`.
 
-- `Packs G H`: there is a bijection $`\alpha\simeq\beta`$ taking every edge of $`H`$ to a non-edge of $`G`$.
-- `topSum J k`: the largest sum of the degrees of at most $`k`$ vertices of $`J`$. This is $`S_k(J)`$.
-- `IsDegenerate H d`: every nonempty vertex set has a vertex with at most $`d`$ neighbours inside it. `degeneracy H` is the least such $`d`$.
-- `leafExcess H`: the sum over all vertices of $`d_H(z)-2`$, truncated at zero. This is $`\ell^*(H)`$.
-- `IsCliqueUnion G b`: every degree is $`b`$ and adjacency is transitive on distinct vertices, so $`G`$ is a disjoint union of cliques of order $`b+1`$.
-- `TriangleForest H`: a star with $`n-3`$ leaves together with a disjoint edge, possibly with one further edge from a star leaf to an end of that edge.
-- `MatchingException`, `StarException`, `MatchingSideException`, `ForestSideException`: the exceptional families of the two classification theorems, defined in [`Forest.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Forest.lean) and [`Degree.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Degree.lean).
-
-## Degree sums (DEGREE and FOREST notes)
-
-Source: [`Basic.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Basic.lean), [`Forest.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Forest.lean), [`ForestClass.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/ForestClass.lean) and [`Degree.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Degree.lean). Here $`b=\Delta(G)`$.
-
-- `packs_of_topSum_lt`: the degree-sum theorem of Kaul and Reiniger. A $`d`$-degenerate $`H`$ packs with $`G`$ if $`S_b(H)+S_d(G)\lt n`$. It is proved here, not assumed.
-- `degree_sum_classification`: if $`H`$ is $`d`$-degenerate and $`S_b(H)+S_d(G)\le n`$, then the graphs do not pack if and only if `MatchingSideException G H d` or `ForestSideException G H d`.
-- `degree_sum_equality`: in those families $`S_b(H)+S_d(G)=n`$.
-- `packs_of_topSum_le`: if $`b,d\ge2`$ and $`S_b(H)+S_d(G)\le n`$, the graphs pack.
-- `forest_classification`: for a forest $`H`$ on $`n\gt0`$ vertices with $`S_b(H)+b\le n`$, the graphs do not pack if and only if `MatchingException G H` or `StarException G H`.
-- `exception_topSum`: in these two families $`S_b(H)+b=n`$.
-
-## Excess leaves (LEAF note)
-
-Source: [`LeafPack.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/LeafPack.lean) and [`LeafMain.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/LeafMain.lean).
+## Theorem 1
 
 **Lean excerpt**
 
 ```lean
-theorem leaf_bound_classification (G : SimpleGraph β) (H : SimpleGraph α)
-    (hcard : Fintype.card α = Fintype.card β) (hH : H.IsAcyclic)
-    (hodd : Odd (Fintype.card α) ∨ 2 ≤ G.maxDegree)
-    (h : 3 * G.maxDegree + leafExcess H = Fintype.card α + 1) :
-    ¬ Packs G H ↔
-      IsCliqueUnion G 2 ∧ 6 ≤ Fintype.card α ∧ TriangleForest H
+theorem theorem_one_two :
+    Tendsto (fun n : ℕ => Real.logb 2 (M 2 n) / W n) atTop (𝓝 (1 / 2))
+
+theorem theorem_one_three {k : ℕ} (hk : 3 ≤ k) :
+    Real.logb 2 3 / 3 ≤ liminf (fun n : ℕ => Real.logb 2 (M k n) / W n) atTop
+
+theorem half_lt_logb_three : (1 / 2 : ℝ) < Real.logb 2 3 / 3
 ```
 
-- `three_dvd_card`: a graph satisfying `IsCliqueUnion G 2` has order divisible by three, so the exceptions have $`G=kK_3`$ with $`k\ge2`$.
-- `TriangleForest.leafExcess_add_five`: both exceptional forests on $`n\ge6`$ vertices have $`\ell^*(H)=n-5`$.
-- `packs_of_leaf_bound`: if $`b\ge2`$ and $`3b+\ell^*(H)\le n`$, a forest $`H`$ packs with $`G`$.
-- `exists_leaf_bound_sharp`: for every $`k\ge2`$ there is an exceptional pair on $`3k`$ vertices.
+`lower_three` states part (ii) without a lower limit: for $`k\ge3`$ and every $`\varepsilon\gt 0`$, eventually $`((\log_2 3)/3-\varepsilon)W_n\le\log_2 M_k(n)`$.
 
-The Lean proof does not use Theorem 4 of Kaul and Reiniger or Dirac's theorem. It treats every $`b\ge2`$ under $`3b+\ell^*(H)\le n+1`$ directly, and checks that restoring deleted edges keeps the forest exceptional.
+## The steps of the proof
 
-## Truncated degree sums (TRUNCATION note)
+- Section 1: `isMaxInt_iff_isDual` (on a nonempty ground set), `isMaxKUnion_iff_maximal_colorable` (for $`1\le k\le n`$), `unionCount_pos`, and `exists_insert_isKUnion` (one-set additions suffice).
+- Lemma 2: `generated_by_private` and `blue_iff`, for a ground set with at least two points.
+- Lemma 3: `container`. It is stated for every increasing family: for each $`\varepsilon\gt 0`$ and all large $`n`$ there is a set of at most $`2^{\varepsilon W_n}`$ pairs of known ones and zeros, one of which fits the family and leaves at most $`(1+\varepsilon)W_n`$ undecided points, each with fewer than $`\lceil n^{3/4}\rceil`$ undecided strict supersets. The extra properties of self-dual families are in `dual_codes`; `lemma_three` states Lemma 3 together with them.
+- Section 3: `upper_two`, the upper bound of Theorem 1(i).
+- Lemma 4: `lemma_four_pairs_triples`, in $`\varepsilon`$ form, for groups with two and three choices (`linkGadget` and `tripleGadget` build the pairs and triples of the written lemma); `lemma_four` is the more general statement for groups with any number of choices.
+- Section 5: `card_bottoms` (there are $`W_d`$ chains) and `uu_tie` (Lemma 5). Colors and coordinates are numbered from zero, and $`a(P)`$ is shifted by $`D_0`$ to stay positive.
+- Section 6: `lower_three_dim`, `lower_three`. The heights are a rescaled version of table (8): the table is doubled and multiplied by a large factor before the number of ones in the remaining pairs is added. The order relations and ties used are proved for these heights.
 
-Sources: [`Truncation.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Truncation.lean), [`Criterion.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Criterion.lean) and [`Connected.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Connected.lean). Write $`d`$ for the degeneracy of $`H`$.
+## Section 7
 
-- `exists_testSufficient_iff`: for $`1\le r(b)\le b`$, some positive constants make the test with $`r(b)`$ terms sufficient if and only if $`r(b)/b`$ is bounded below on $`b\ge2`$. `TestSufficient` quantifies over pairs of graphs on a common vertex type in `Type`.
-- `connected_counterexample` (for every $`k\ge3`$), `connected_ratios_tendsto_zero` and `not_testSufficient_log`: the connected examples and the failure of the logarithmic test for every base greater than one.
-- `extends_of_short_sums`: the extension theorem, with $`S_{\lceil\log b\rceil}(H)\le n/128`$ and $`S_d(G)\le n/128`$.
-- `packs_of_short_sums`, `packs_of_short_sums_sq`, `second_condition_of_degree_product`: the corollary and its two special conditions.
-- `cliques_not_packs`, `degeneracyOn_bigSet_cliques`, `tendsto_o_cliques`: the disjoint-clique family and the statement that adding $`u(d\tau)=o(n)`$ to the hypotheses does not exclude it.
-- `cliques_all_small`: on the same non-packing pairs, both short degree sums divided by $`n`$ tend to zero, as does $`u(d\tau)/n`$.
+For $`n\ge1`$ (`[NeZero n]`), `Zdown` and `Zup` are $`Z`$ and $`Z^*`$ on the increasing families `Dset n`, `Farr k` is $`F`$, and `sizePoly b` is the polynomial (9) formed from `b`. The hypothesis on `b` is that `Zdown b = Farr k` on `Dset n`; `Zdown_bcount` gives such a `b` and `Zdown_injective` shows that it is determined on `Dset n`.
 
-## Instances and sharpness
+**Lean excerpt**
 
-Source: [`Instances.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Instances.lean).
+```lean
+theorem theorem_six [NeZero n] {b : Finset (Finset (Fin n)) → ℤ}
+    (hb : ∀ U ∈ Dset n, Zdown b U = Farr k U) (r : ℕ) :
+    (sizePoly b).coeff r = ((maxUnions n k).filter fun U => U.card = r).card
+```
 
-- `exists_starException`: for all $`b\ge1`$ and $`k\ge2`$ there is a star exception with $`G=kK_{b+1}`$.
-- `exists_matchingException_clique`, `exists_matchingException_bipartite`: both alternatives of the matching exception occur.
-- `join_matchingSide`: a $`d`$-clique joined to $`n-2d+1`$ independent vertices, with $`d-1`$ isolated vertices, attains equality against a perfect matching.
-- `exists_matchingSide_bipartite`: the complete bipartite alternative occurs for every odd $`d`$.
+- `theorem_six_eval` gives $`P_{n,k}(1)=M_k(n)`$, and `theorem_six_minimum` the smallest size and the number of minimizers when the polynomial is nonzero.
+- The largest coefficient: `coeff_le_Cmax` and `exists_coeff_eq_Cmax` identify `Cmax n k`; `Cmax_le` and `M_le_two_pow_mul_Cmax` give $`2^{-n}M_k(n)\le C_{n,k}\le M_k(n)`$; `abs_logb_Cmax_sub` bounds the difference of logarithms by $`n`$; `tendsto_logb_Cmax_two` gives the limit $`1/2`$ for two colors, and `liminf_logb_Cmax` the lower bound $`(\log_2 3)/3`$ for $`k\ge3`$.
+- `bcount_eq_sum_minimals` is the inclusion-exclusion formula for the number of selections with union $`U`$.
+- More colors than points: `sizePoly_eq_zero` (fewer than $`k`$ classes) and `sizePoly_eq_X_pow` (for $`n\le k`$ with at least $`k`$ classes the polynomial is $`x^{2^n-1}`$).
+- Evaluation: for a list of cube points with strict supersets first (`CubeOrder`, which exists by `exists_cubeOrder`), `sweep_eq_Zdown`, `unsweep_eq_inverse` and `tsweep_eq_Zup` show that the three sweeps compute $`Z`$, $`Z^{-1}`$ and $`Z^*`$. `erase_mem_Dset` shows that the families visited are increasing, `Farr_le` bounds $`F`$ by $`\lvert\mathcal D\rvert^n`$ for $`k\le n`$, and `abs_steps_le` shows that a step at most doubles the largest absolute value.
+- `tendsto_logb_Dset` is $`\log_2\lvert\mathcal D\rvert=(1+o(1))W_n`$, and `M_le_Dset` is $`M_k(n)\le\lvert\mathcal D\rvert`$.
+- `sizePoly_three` checks the values for $`n=3`$ in [the review](REVIEW.md): $`4x^4`$, $`3x^6`$, $`x^7`$ for $`k=3,4`$, and $`0`$ for $`k\ge5`$.
+
+## Further statements
+
+- `lemma_four_liminf`: inequality (3) of Lemma 4 as a lower limit.
+- `isBoundedUnder_le_logb_M`, `isBoundedUnder_ge_logb_M`: the ratios in Theorem 1 are bounded, so the lower limits are genuine.
+- `theorem_six_bcount`: Theorem 6 with the explicit array `bcount k`, so its hypothesis is satisfiable.
+- `M_one_three`, `M_two_three`, `M_three_three`, `M_five_three`: the values of $`M_k(3)`$ for $`k=1,2,3,5`$.
 
 ## Not covered
 
-The finite checks in `check.py`, the review notes and the statements about the literature are not formalized. The results do not settle the Bollobás–Eldridge–Catlin conjecture.
+- The running time of the evaluation in bit operations, and the enumeration of increasing families by sorted bit strings with binary search. No model of computation is formalized.
+- From the review: the pentagon example, the description of (9) through antichains, the remark on counting orbits, the direct check of the known asymptotic for one family, and the comparisons with published results.
