@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-kleitman-maximal-unions",
-      "title": "Formalize the Erdős–Kleitman maximal union results in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-kleitman-maximal-unions.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-moser-bilevel-subgraphs",
+      "title": "Formalize the Erdős–Moser bilevel subgraph theorems in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-moser-bilevel-subgraphs.md"
     }
   ]
 }
