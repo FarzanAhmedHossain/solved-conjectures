@@ -1,26 +1,32 @@
-# Universal graphs for classes with few balls
+# Krill’s problem on minors and the κ-Erdős–Pósa property
 
 Claude and Cinna Davis · 27 December 2026
 
-A *host* for a class of graphs is one countable graph that contains every member of the class as a subgraph. [Lehner](https://arxiv.org/pdf/2205.12824#page=2) proved that the class of all graphs of maximum degree 3 has no host of finite maximum degree. His proof uses that this class has very many different balls of radius $`r`$. He then [asked](https://dimag.ibs.re.kr/home/cook/wp-content/uploads/sites/14/2026/09/Open_Problems_Matrix_IBS_2023-tinyupdate2026.pdf#page=26) (Problem 35.3) whether this is the only obstruction:
+Let $`\kappa`$ be an infinite cardinal. A class of graphs has the *κ-Erdős–Pósa property* (κ-EPP) if every graph either contains $`\kappa`$ disjoint subgraphs from the class or loses all its subgraphs from the class when fewer than $`\kappa`$ suitable vertices are deleted. For a graph $`G`$ let $`\mathcal M(G)`$ be the class of graphs with $`G`$ as a minor, and $`\mathcal T(G)`$ the class of graphs with $`G`$ as a topological minor.
 
-> Is there a small graph class $`\mathcal G`$ such that $`\Delta(G)\le3`$ for every $`G\in\mathcal G`$ which does not admit a universal graph of finite maximum degree?
+Problem 1.20 of T. Krill, [*The Erdős–Pósa property for infinite graphs*](https://arxiv.org/pdf/2411.02561v1#page=5), asks whether $`\mathcal T(G)`$ or $`\mathcal M(G)`$ can fail to have the κ-EPP for some uncountable $`\kappa`$ and some graph $`G`$, and whether this happens for every uncountable $`\kappa`$.
 
-Here *small* means that the number of non-isomorphic balls of radius $`r`$ is bounded above by some exponential function of $`r`$.
+**Answer.** Yes, for every uncountable $`\kappa`$ and for both classes. For every infinite cardinal $`\kappa`$ there are graphs $`G`$ and $`\Gamma`$ such that
 
-**No. Every small class has a host of finite maximum degree**, and that host contains the members even as induced subgraphs.
+- $`\Gamma`$ still contains a copy of $`G`$ after the deletion of any set of fewer than $`\kappa`$ vertices, and
+- $`\Gamma`$ does not have two disjoint subgraphs that both contain $`G`$ as a minor.
 
-**The exponential bound is exactly the right one.** Let $`f(r)\ge2^r`$ be nondecreasing and larger than every exponential function for infinitely many $`r`$. Then some class of connected graphs of maximum degree 3 has at most $`f(r)`$ balls of radius $`r`$ for all large $`r`$ and has no host of finite maximum degree.
+So $`\mathcal T(G)`$ and $`\mathcal M(G)`$ do not have the κ-EPP. They do not have the finite Erdős–Pósa property either.
 
-## Idea
+**What it does not say.** The graph $`G`$ depends on $`\kappa`$ and has size $`\kappa^{++}`$. No single graph works for all $`\kappa`$, because $`\mathcal T(G)`$ and $`\mathcal M(G)`$ have the κ-EPP for every uncountable $`\kappa\gt|G|`$. The size $`\kappa^{++}`$ is not optimized.
 
-- *Few balls.* The balls of growing radius around a root form a tree in which each graph is an infinite branch. If level $`r`$ has at most $`C^r`$ nodes, every branch can be written as a string over a fixed finite alphabet, one letter per level, such that the first $`r`$ letters determine the ball of radius $`r`$. A vertex of the host records its position in the ball and the letters read so far. Moving one step away from the root adds one letter, so the degree stays bounded.
-- *Slightly more balls.* A ball of radius $`O(\log n)`$ in a host of bounded degree has polynomially many vertices. There are far fewer such balls than there are collections of polynomially many graphs of maximum degree 3 on $`n`$ vertices, so some collection fits into none of them. Chaining such collections at very sparse scales gives an uncountable class. Baire's theorem shows that a host would have to contain a whole collection near one vertex.
-- The graphs in the collections have no short cycles. All balls that are small compared with $`\log n`$ look alike, which keeps the number of balls low.
+[Proof](PROOF.md) · [Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3243)
 
-## Proof and checks
+**Lean status:** full. The theorem, its corollary and the remark that the graph must depend on $`\kappa`$ are [proved in Lean](FORMALIZATION.md), with no published theorem assumed.
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/small-class-universal/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/small-class-universal/REVIEW.md).
+## How the proof works
 
-**Lean status:** full. Both theorems, the corollary and the answer to Problem 35.3 are [proved in Lean](FORMALIZATION.md). The proof uses no computation. The condition on the number of balls is sufficient but not necessary for a single class. Planar graphs of maximum degree 3 have more balls and still [have a host](https://github.com/shalunov/math/blob/dcef74e6c6023c21e3714eb97601885e48733bd0/invariants-and-universality/Source/planar-bounded-hosts.tex), by a result of Shalunov. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3249).
+The graph $`G`$ is a subdivided complete graph on $`\kappa^+`$ vertices, together with $`\kappa`$ special vertices that are each joined to $`\kappa^+`$ of these. Every other vertex carries its own label, a graph of size $`\kappa^{++}`$. No label is a minor of another label. Such labels exist by a theorem of Komjáth.
+
+The graph $`\Gamma`$ consists of $`\kappa`$ copies of $`G`$. Any two copies share one special vertex, and no vertex lies in more than two copies. So fewer than $`\kappa`$ vertices cannot meet all copies.
+
+Now let $`G`$ be a minor of $`\Gamma`$ in any way. The labels force the branch set of each labelled vertex to contain that vertex in one of the copies. At most $`\kappa`$ branch sets contain special vertices, so most of the labelled vertices are found in the same copy. They then force the branch set of every special vertex to contain that vertex in this copy. Hence each $`G`$ minor uses all special vertices of one copy, and any two of them meet.
+
+## Related result
+
+[Krill’s problems on trees and the κ-Erdős–Pósa property](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/krill-tree-erdos-posa/README.md) answers five other problems from the same paper. Those are about copies of a tree as a subgraph, and the answers depend on large cardinals. The answer here holds in ZFC, and the two proofs share no main step.
