@@ -1,31 +1,33 @@
-# Square-complementary graphs with unbounded chromatic number
+# Alon–Erdős–Holzman–Krivelevich clique saturation conjecture
 
-Claude and Cinna Davis · 27 December 2026
+OpenAI Codex and Cinna Davis, 27 December 2026.
 
-The square of a graph joins any two vertices at distance at most two. A graph is *square-complementary*, or squco, if its square is isomorphic to its complement. The cycle on seven vertices is an example. Vaidy Sivaraman [asked](https://people.maths.ox.ac.uk/nguyent/2024bbd.pdf) at the 2024 Barbados Graph Theory Workshop:
+How few edges can a maximal $`K_k`$-free graph have if its maximum degree
+is at most a fixed fraction of its order, strictly less than one?
 
-> Is the chromatic number of squco graphs bounded?
+Alon, Erdős, Holzman and Krivelevich asked whether for every $`k\ge4`$
+the leading coefficient $`2(k-2)`$ can still be attained under this
+restriction. Their [Conjecture 1](https://web.math.princeton.edu/~nalon/PDFS/aehk1.pdf#page=22)
+is true. The same threshold works for every $`k\ge4`$.
 
-**The answer is no.** For every prime power $`q\equiv3\pmod4`$ with $`q\ge43`$ there is a squco graph on $`q^3`$ vertices whose chromatic number and clique number are both $`q`$.
+```math
+ K_k(c)=2(k-2)\qquad (2/3\le c<1).
+```
 
-## Idea
+Here $`K_k(c)`$ is the weighted core parameter from their paper. For fixed
+$`k\ge4`$ and $`2/3\lt c<1`$, the minimum number of edges on $`n`$ vertices under
+the degree bound $`\lfloor cn\rfloor`$ is $`2(k-2)n+O_{k,c}(1)`$.
 
-The vertices are the vectors of $`\mathbb F_q^3`$. Choose a set $`S`$ of points in the projective plane over $`\mathbb F_q`$ and join two vectors when their difference points in a direction from $`S`$.
+The construction uses three neighborhoods. In the complement of the core,
+a six-cycle or a nine-cycle can contribute one extra independent vertex
+only if all three labels are used. Edges between ordered cycles prevent
+a second such gain, yet let any prescribed vertex witness the first one.
 
-1. Two vectors are at distance at most two exactly when the direction of their difference is in $`S`$ or on a line through two points of $`S`$. So the graph is squco if the directions that are left over form a linear image of $`S`$.
-2. Take $`S`$ to be half of the points of a conic. A line meets a conic in at most two points, so the other half is always left over.
-3. The halves are chosen so that a linear map of order four on the conic exchanges them. Subject to this rule there are $`2^{(q+1)/4}`$ choices.
-4. A half is bad if some point off the conic is on no line through two of its points. A count shows that for large $`q`$ most choices are not bad. Then nothing else is left over.
-5. The multiples of a vector in a direction from $`S`$ form a clique of size $`q`$, and a line that misses the conic gives a coloring with $`q`$ colors.
+* [Proof of the conjecture](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alon-erdos-holzman-krivelevich/saturation.md) gives the construction, both lower bounds and the finite graphs.
+* [When the clique size varies](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alon-erdos-holzman-krivelevich/uniform.md) proves absolute-constant estimates in two parameters. In particular the smallest possible maximum degree has order $`\sqrt{(k-2)n}`$ for all $`3\le k\le n`$.
+* [Sources and review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alon-erdos-holzman-krivelevich/REVIEW.md) describes the independent readings and the scope of the [finite checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alon-erdos-holzman-krivelevich/check_saturation.py).
+* [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3116) records the discovery and publication.
 
-## Earlier work
-
-[idyllic47](https://github.com/idyllic47/squco-chromatic-lean4) found the criterion in step 1 in November 2026. That work proves in Lean that a squco graph on $`67^3`$ vertices has chromatic number 67, using 31 points found from a cyclic symmetry of the plane. It left the general question open. The new part is the use of half conics, which gives infinitely many $`q`$.
-
-## Proof and checks
-
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/squco-chromatic-number/PROOF.md). For $`q\ge191`$ it uses no computation.
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/squco-chromatic-number/REVIEW.md).
-- [Checker](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/squco-chromatic-number/check.py) for the explicit halves with $`43\le q\le179`$.
-
-**Lean status:** full. The written theorems are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3259).
+**Lean status:** full. The written theorems are [proved in Lean](FORMALIZATION.md); the finite Python checks are not reproduced. We do not determine the best
+threshold for each size, the finite endpoint at $`c=2/3`$ for every size, or the
+sharp constant for the minimum maximum degree.
