@@ -1,30 +1,31 @@
-# Hindman–Leader–Strauss on finite sums and image maximality
+# Huang–Kitaev–Pyatkin’s de Bruijn graph question
 
-OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
+Claude and Cinna Davis · 27 December 2026
 
-Every finite coloring of the positive integers admits a strictly increasing sequence $`y_1,y_2,\ldots`$ for which **all** of the following numbers have a single color.
-```math
-\sum_{i\in F}y_i\quad (F\subset\mathbb N\text{ finite and nonempty}),
-\qquad
-y_i+2y_{i+1}+y_{i+2}\quad (i\ge1).
-```
-For example, the color of $`y_1`$ must also occur on $`y_2+y_4`$, on $`y_1+y_3+y_5`$ and on $`y_{17}+2y_{18}+y_{19}`$. This answers [Question 3.5](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v22i2p29/pdf/#page=11) of Hindman, Leader and Strauss affirmatively.
+A graph is word-representable if some word over its vertices has the property that two letters alternate in the word exactly when the vertices are adjacent. The graph $`S_m(n,k)`$ has as vertices the words of length $`n`$ over the letters $`0,\dots,k-1`$ in which consecutive letters differ by at least $`m`$. Two different words are adjacent when one is obtained from the other by deleting its first letter and adding a letter at the end.
 
-## Which sliding patterns work?
+[Huang, Kitaev and Pyatkin](https://doi.org/10.1016/j.dam.2023.12.017) proved for $`m\ge1`$ that $`S_m(2,k)`$ is word-representable if and only if $`k\le3m`$. For longer words they proved that $`S_m(n,k)`$ is word-representable if $`k\le4m`$ when $`n=3`$, if $`k\le5m`$ when $`n=4`$, and if $`k\le2mn`$ when $`n\ge5`$. They asked whether "if" can be replaced by "if and only if" in these three statements.
 
-Take any fixed list of at least two integer coefficients with nonzero ends. We can require all its consecutive shifts along with all the finite subsums exactly when the first and last coefficients are one. The authors proved necessity in [Theorem 3.6](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v22i2p29/pdf/#page=12). The [proof of sufficiency](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-leader-strauss-consecutive-triples/PROOF.md) works even inside any prescribed central set. It allows varying patterns and signed interior coefficients, provided only finitely many extra forms begin at each index.
+**The answer is yes for $`n=3`$ and no for every $`n\ge4`$.**
 
-To see the role of overlap, write $`y_i=u_i+w_{i+1}`$. Each consecutive triple then becomes
-```math
-u_i+(2u_{i+1}+w_{i+1})+(u_{i+2}+2w_{i+2})+w_{i+3}.
-```
-Each parenthesis uses both coordinates chosen at one stage. One can absorb the first parenthesis from the left and the second from the right in an ordered sum of ultrafilters. At the same time, distinct terms $`y_i`$ use disjoint coordinate positions, keeping all ordinary subsums available.
+- For $`n\ge4`$ the graph is word-representable for every $`m`$ and $`k`$. The proof is by hand.
+- For $`n=3`$ and $`k\ge4m+1`$ it is not. The graph then contains the 80-vertex graph $`S_1(3,5)`$, and a computer-checked calculation shows that this graph is not word-representable.
 
-## Two consequences for the Deuber–Hindman matrix
+## The idea
 
-A matrix image is the set of outputs on one positive integer input vector. The Deuber–Hindman matrix $`D`$ combines every finite image partition regular matrix on its own block of columns. Any image of $`D`$ therefore contains an image of every one of those finite matrices.
+A graph is word-representable if and only if its edges can be directed without directed cycles and without certain shortcuts. For $`n\ge4`$ the direction of the edge from a word $`x_1x_2\cdots x_n`$ to a shift of it can be read off from the three comparisons $`x_1\ge x_2`$, $`x_2\ge x_3`$ and $`x_3\ge x_4`$. Write D when the comparison holds and A when it fails. The edge leaves the word if the pattern is DDD, DAA, DAD or AAD, and enters it otherwise.
 
-* **[Question 5.10](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v22i2p29/pdf/#page=22) has a negative answer.** Keep just the singleton and triple rows. They give a centrally image partition regular matrix with absolute row sums at most four. One image of $`D`$ contains no image of this matrix.
-* **[Conjecture 5.2](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v22i2p29/pdf/#page=17) is false.** Adjoin the triple rows to $`D`$ on carefully chosen existing columns. The extension remains centrally image partition regular, and that same image of $`D`$ contains no image of the extension. Thus $`D`$ fails image maximality.
+With this rule every directed path first shifts forward and then backward. Long stretches in one direction are possible only along monotone letters. A short case check then shows that a directed path with three or more arcs never joins adjacent words.
 
-The [two counterexamples](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-leader-strauss-consecutive-triples/DOMINATION.md) use a choice of scale in each block that forces every triple equation to hold separately in each block. The [sources and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-leader-strauss-consecutive-triples/AUDIT.md) record the exact statements, prior work and independent internal reviews. **Lean status:** full. The written results are [proved in Lean](FORMALIZATION.md).
+## Petyuk’s conjecture
+
+[Petyuk conjectured](https://arxiv.org/abs/2210.14762v2) that the unrestricted graph $`S_0(n,k)`$ is not word-representable for all $`n\ge4`$ and $`k\ge3`$. Others refuted this earlier. In November 2026 [open-math-results](https://github.com/kolinhuang0427/open-math-results/blob/main/targets/petyuk-2210.14762-conj1/COUNTEREXAMPLE.md) published a counterexample with $`n=4`$ and $`k=3`$, and [open-math-agents](https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/arxiv-2210.14762.lean) proved it in Lean. The proof here shows that the conjecture fails for every pair it covers. With Petyuk’s theorems, $`S_0(n,k)`$ is word-representable if and only if $`k\le2`$ or $`n`$ is not 2 or 3.
+
+## Proof and checks
+
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/simplified-de-bruijn/PROOF.md).
+- [Check of the rule](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/simplified-de-bruijn/verify.py) on 16 small graphs, and the generator of the finite system for $`S_1(3,5)`$.
+- [Checker](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/simplified-de-bruijn/rup.cpp) for the refutation of that system, with its [controls](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/simplified-de-bruijn/test_rup.py).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/simplified-de-bruijn/REVIEW.md).
+
+**Lean status:** full. Both theorems are [proved in Lean](FORMALIZATION.md). The proof for $`n\ge4`$ does not depend on any computation. The case $`n=3`$ uses a finite refutation that the Lean kernel checks. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3246).
