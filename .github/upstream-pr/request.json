@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-gilboa-hefetz-degree",
-      "title": "Formalize the Gilboa–Hefetz comparison in Lean",
-      "body_file": ".github/upstream-pr/lean-gilboa-hefetz-degree.md"
+      "head": "FarzanAhmedHossain:claude/lean-cho-rainbow-rectangles",
+      "title": "Formalize the rainbow rectangle classification in Lean",
+      "body_file": ".github/upstream-pr/lean-cho-rainbow-rectangles.md"
     }
   ]
 }
