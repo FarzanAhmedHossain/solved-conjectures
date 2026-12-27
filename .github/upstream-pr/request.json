@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-achour-saturation",
-      "title": "Formalize the disproof of Achour’s saturation conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-achour-saturation.md"
+      "head": "FarzanAhmedHossain:claude/lean-best-marbach-stones-wanless",
+      "title": "Formalize the small covers congruence for Latin squares in Lean",
+      "body_file": ".github/upstream-pr/lean-best-marbach-stones-wanless.md"
     }
   ]
 }
