@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-hanani-signed-cesaro",
-      "title": "Formalize the signed Cesàro sum results in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-hanani-signed-cesaro.md"
+      "head": "FarzanAhmedHossain:claude/lean-nguyen-splitting",
+      "title": "Formalize the induced path splitting results in Lean",
+      "body_file": ".github/upstream-pr/lean-nguyen-splitting.md"
     }
   ]
 }
