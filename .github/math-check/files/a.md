@@ -1,45 +1,50 @@
-# Lean formalization of the rainbow rectangle classification
+# Lean formalization of the disproof of Achour's saturation conjecture
 
-The target is the theorem of the [written proof](PROOF.md), which answers the question at the start of [Section 3 of Cho, Cummings, Defant and Sonneborn](https://arxiv.org/pdf/1412.3066v3#page=6). The [Lean source](../../lean/Conjectures/ChoRainbowRectangles.lean) proves it in the namespace `ChoRainbowRectangles`.
+The target is Conjecture 1 in Achour's note ([DOI 10.5281/zenodo.21801900](https://doi.org/10.5281/zenodo.21801900)): every connected graph $`G`$ with at least two vertices and maximum degree $`\Delta`$ satisfies $`s(G)\le\lceil\Delta\, i(G)/2\rceil`$. Lean proves that this is false, and formalizes Theorems 1 to 3, the lobe lemma and the bounds on $`c_\Delta`$ from the [written proof](PROOF.md).
 
-## Statements
+[Lean source](../../lean/Conjectures/AchourSaturation.lean). All names below are in the namespace `AchourSaturation`.
 
-| Lean name | Statement |
-|---|---|
-| `rainbow_forced_iff` | For every $`m\ge1`$, every proper edge-coloring of $`K_{m,2m}`$, with colors in an arbitrary type, contains a rainbow $`K_{2,m}`$ if and only if $`m\le3`$. |
-| `hasRainbow_of_le_three` | For $`m=1,2,3`$, every proper edge-coloring of $`K_{m,2m}`$ contains a rainbow $`K_{2,m}`$. |
-| `exists_avoiding_coloring` | For every $`m\ge4`$ there is a proper edge-coloring of $`K_{m,2m}`$ onto a set of $`2m`$ colors with no rainbow $`K_{2,m}`$. |
-| `two_mul_le_colors` | For $`m\ge1`$, every proper edge-coloring of $`K_{m,2m}`$ has at least $`2m`$ colors available: $`2m`$ elements embed into the color type. The proof uses distinct colors on the edges at one vertex. |
+## Definitions
+
+Graphs are Mathlib's `SimpleGraph` on a finite vertex type, and `maxDegree` is Mathlib's.
+
+- `IsMaximalMatching M`: the subgraph `M` is maximal, in the subgraph order, among the subgraphs satisfying Mathlib's `IsMatching`.
+- `satNum G` is $`s(G)`$, the least number of edges of a maximal matching.
+- `indDomNum G` is $`i(G)`$, the least size of an independent dominating set. `isIndepDominating_iff_maximal` shows that these sets are the maximal independent sets.
+- `AchourBound G` is the inequality $`s(G)\le\lceil\Delta(G)\,i(G)/2\rceil`$, with the ceiling taken in the rationals.
+- `lobeGraph d` is the graph $`G_d`$ of the written proof, and `chain N d` is the row of $`N`$ linked copies.
+- `cDelta Δ` is the infimum of the real constants $`c`$ for which some $`C`$ gives $`s(G)\le c\,i(G)+C`$ for all connected graphs of maximum degree $`\Delta`$ (graphs on vertex types in `Type`).
+
+## Theorems
+
+- `achour_conjecture_false`: it is not true that every connected graph with at least two vertices satisfies the bound.
+- `theorem_one`: for every $`\Delta\ge3`$ there is a connected graph of maximum degree $`\Delta`$ on $`(\Delta+1)(2\Delta+1)`$ vertices with $`i=2\Delta+1`$, $`s=\Delta(\Delta+1)=\lceil\Delta i/2\rceil+\lfloor\Delta/2\rfloor`$, which violates the bound. `example_twenty_eight` is the case $`\Delta=3`$: 28 vertices, $`i=7`$, $`s=12`$, bound 11.
+- `theorem_two`: for every $`\Delta\ge3`$ and $`N\ge1`$ there is a connected graph of maximum degree $`\Delta`$ with $`i=N(2\Delta+1)`$ and $`s\ge\lceil\Delta i/2\rceil+(N+1)/2`$.
+- `theorem_three`: the bound holds for every connected graph of maximum degree 1 or 2.
+- `achour_dichotomy`: for $`\Delta\ge1`$, the bound holds for all connected graphs of maximum degree $`\Delta`$ exactly when $`\Delta\le2`$.
+- `isMaximalMatching_iff`: a matching is maximal exactly when every edge of the graph has a matched end.
+- `lobe_lemma`: for $`d\ge3`$ and a maximal matching of $`G_d`$, a lobe has exactly one unmatched vertex if the edge $`vw`$ to it is not in the matching, and at most two if it is.
+- `satNum_lobeGraph`, `indDomNum_chain`, `le_satNum_chain`: $`s(G_d)=d(d+1)`$, $`i=N(2d+1)`$ for the chain, and $`s\ge Nd(d+1)-(N-1)`$ for the chain, all for $`d\ge3`$ (the last for $`N\ge1`$).
+- `exists_path_or_cycle_enum`: a connected graph of maximum degree at most two is a path or a cycle.
+- `pathGraph_values`: for $`n\ge2`$, $`i(P_n)=\lceil n/3\rceil`$ and $`s(P_n)=\lceil(n-1)/3\rceil`$. `cycleGraph_values`: for $`n\ge3`$, $`i(C_n)=s(C_n)=\lceil n/3\rceil`$.
+- `two_mul_satNum_le`: $`2s(G)\le(\Delta(G)+1)\,i(G)`$ for every finite graph.
+- `cDelta_bounds`: for $`\Delta\ge3`$, $`\Delta/2\lt(\Delta^2+\Delta-1)/(2\Delta+1)\le c_\Delta\le(\Delta+1)/2`$.
+- `two_disjoint_edges`: some graph on four vertices with $`\Delta=1`$ and $`s=i=2`$ (two disjoint edges, in the proof) violates the bound, so connectedness cannot be dropped.
+- `degrees_lobeGraph`, `closedNbhd_partition`, `le_ncard_of_dominating`: the degrees in $`G_d`$, the partition by closed neighbourhoods and the lower bound for every dominating set.
+- `chain_excess`: the excess of at least $`N(\Delta/2-1)+1/2`$ from the written proof of Theorem 2.
+- `values_of_maxDegree_one`: $`s=i=1`$ for connected graphs of maximum degree one.
+- `satNum_eq_indDomNum_lineGraph`: $`s(G)=i(L(G))`$.
 
 **Lean excerpt**
 
 ```lean
-theorem rainbow_forced_iff.{u} (m : ℕ) (hm : 1 ≤ m) :
-    (∀ (α : Type u) (C : (host m).lineGraph.Coloring α), HasRainbow m C) ↔ m ≤ 3
-
-theorem exists_avoiding_coloring (m : ℕ) (hm : 4 ≤ m) :
-    ∃ C : (host m).lineGraph.Coloring (Fin (2 * m)), Surjective C ∧ ¬ HasRainbow m C
-
-theorem two_mul_le_colors {α : Type*} {m : ℕ} (hm : 1 ≤ m) (C : (host m).lineGraph.Coloring α) :
-    Nonempty (Fin (2 * m) ↪ α)
+theorem achour_conjecture_false :
+    ¬ ∀ (V : Type) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj],
+      G.Connected → 2 ≤ Fintype.card V → AchourBound G
 ```
 
-## What the definitions model
+## Differences from the written proof
 
-* `host m` is Mathlib's `completeBipartiteGraph (Fin m) (Fin (2 * m))`, and `rect m` is `completeBipartiteGraph (Fin 2) (Fin m)`.
-* A proper edge-coloring is a vertex coloring of Mathlib's line graph of `host m`, so edges that share a vertex get different colors.
-* `HasRainbow m C` says that there is a copy of `rect m` in `host m` (Mathlib's `SimpleGraph.Copy`) on whose edges `C` is injective. A copy may put the two-vertex side on either side of the host.
-* `Latin` and `ArrayRainbow` are the array forms used in the written proof. `latin_toArray` and `exists_coloring_of_latin` relate proper colorings to arrays with distinct entries in each row and column. `hasRainbow_iff_arrayRainbow` proves for $`m\ge1`$ that a rainbow copy amounts to either two rows and $`m`$ columns or all rows and two columns with distinct entries. `not_columns_rainbow_iff` shows that, in an array with distinct entries in each column, two columns fail to qualify exactly when they share a symbol.
+The mathematical content is the same, with two changes of route. The path and cycle values are proved from explicit matchings and dominating sets and from edge counting, without passing through line graphs. In the proof of the chain bound, the at most $`2(N-1)`$ link endpoints are counted directly, without naming the number of links in the matching.
 
-## The proof in Lean
-
-* The construction is `arr p t σ`, with the rows, columns and symbols of the written proof. `arr_latin` and `arr_not_rainbow` prove it proper and avoiding for every odd $`p`$ and every $`t`$ with $`1\le t`$ and $`2t\le p`$, provided each permutation $`\sigma_s`$ has a fixed point and for each $`h`$ the values $`\sigma_s(h)`$ are distinct. `exists_avoiding_array` applies it with $`t=1`$ for even $`m\ge4`$, and with $`t=2`$ and the two written transpositions for odd $`m\ge7`$.
-* The five-row array is `five`, copied from the written proof; `five_latin` and `five_not_rainbow` check it with kernel `decide`.
-* Each pair of rows is excluded by `no_rows_rainbow`: a set of symbols of odd size that every column meets in both rows or in neither. This covers the parity argument for two rows of the same kind, the three-column triangle for a mixed pair, and a closed set of five symbols for each pair of rows of `five`. The written cycle structure is stated separately: `five_reserved_cycles` gives the permutation for the two reserved rows, and `five_mixed_five_cycles` gives two cycles of length five for each mixed pair.
-* For $`m=2`$ the proof finds a column that shares no symbol with the first column. For $`m=3`$, `two_triangles` shows that two rows either have three columns with pairwise disjoint symbol pairs or have a pair graph made of two triangles. It argues through non-conflicting columns instead of the matching number of each component. The third-row argument follows the written one.
-
-## Scope
-
-The whole theorem of the written proof is formalized, including the minimum number of colors. The written remarks on earlier constructions (the ternary vector-space squares and the one-factorization examples) are attributions to other work and are not formalized. The [balanced complete-graph problem](https://www.erdosproblems.com/811) is a separate question. The Python script `check.py` is not part of the Lean proof.
-
-The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`; the module uses no `sorry` and no native computation.
+The program `verify.py` is not ported: the general theorems cover the values for $`G_3`$, $`G_4`$ and $`G_5`$, while its other exact values and random checks are not reproduced, and nothing above depends on them. The 176-vertex first example mentioned on the review page is not formalized. Regular graphs, the smallest possible counterexample and the exact value of $`c_\Delta`$ are not settled by the written proof or by Lean.
