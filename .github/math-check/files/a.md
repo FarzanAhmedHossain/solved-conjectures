@@ -1,71 +1,53 @@
-# Lean formalization: a half-rank bound for testing the max-flow min-cut property
+# Lean formalization of the classification of vertex-transitive Seymour orientations
 
-[Lean source](../../lean/Conjectures/AbdiSchwarczMfmcTest.lean) · [Written proof](PROOF.md)
+[Lean source](../../lean/Conjectures/TransitiveSpheres.lean), namespace `TransitiveSpheres`. It formalizes the written [proof](PROOF.md) and proves the sphere inequality that the written proof cites from Hamidoune.
 
-The theorem of the written proof, the test it gives, the lemma on integer sums and the two-cycle sharpness example are proved in Lean, in the namespace `AbdiSchwarczMfmcTest`. No published result is assumed: linear programming duality is proved in the file from a separation theorem in Mathlib.
+## Model
 
-## What the definitions model
+A digraph is a relation `A : V → V → Prop`; `A x y` is an arc from $`x`$ to $`y`$, and `flip A` is the reverse digraph. In the statements below $`V`$ is finite.
 
-The ground set is a finite type `V` with $`n`$ elements, and `H : Finset (Finset V)` is the family of members. The theorems hold for every such family, so in particular for every clutter; neither the antichain condition nor nonemptiness of the members is a hypothesis. A family with an empty member has no cover, hence no failure.
+- `IsOrientation A`: no loops and no opposite arcs.
+- `IsVertexTransitive A`: for all $`x,y`$ some automorphism (`A ≃r A`) takes $`x`$ to $`y`$.
+- `out A x`: the out-neighbors of $`x`$. `secondSphere A x`: the vertices $`z \ne x`$ that are not out-neighbors of $`x`$ but are reached by a path of two arcs.
+- `lexProd Q H`: the lexicographic product. `cyclePower n k`: on `ZMod n`, the forward steps $`1,\ldots,k`$. `IsRegularTournament A`: a vertex-transitive regular tournament.
+- `IsIterated A`: the smallest class, up to isomorphism, that contains the finite edgeless digraphs, `cyclePower n k` with $`1\le k`$ and $`2k\lt n`$, and the vertex-transitive regular tournaments, and is closed under `lexProd`.
 
-* `IsCover H B`: the set `B` meets every member. `IsCoverNumber H w t`: $`t`$ is the minimum weight of a cover for the weights $`w : V \to \mathbb{N}`$.
-* `IsPacking H w P`: `P` is a multiset of members whose incidence vectors sum to at most $`w`$. `IsPackingNumber H w p`: the largest size of a packing is $`p`$.
-* `IsMFMC H`: whenever the cover value is $`t`$, some packing has $`t`$ members.
-* `coverPoly H`: the real vectors $`x \ge 0`$ with $`x(E) \ge 1`$ for every member $`E`$. `IsIdeal H`: every extreme point of `coverPoly H` is an integer vector.
-* `IsFailure H w t`: the cover value is $`t`$ and no packing has $`t`$ members. `IsLeastFailure H w t`: moreover $`t`$ is least among all failures and, for that $`t`$, the total weight is least.
-* `supp w`: the elements of positive weight. `exactMembers H w`: the members inside `supp w` which meet every minimum cover of the restriction to `supp w` exactly once. `exactRank H w`: the real rank of their incidence vectors.
-
-## The theorem
+## Classification
 
 **Lean excerpt**
 
 ```lean
-theorem half_rank {H : Finset (Finset V)} (hI : IsIdeal H) {w : V → ℕ} {t : ℕ}
-    (hw : IsLeastFailure H w t) :
-    IsPackingNumber H w (t - 1) ∧
-      (∀ v, ∃ B, IsCover H B ∧ wt w B = t ∧ v ∈ B) ∧
-      (∀ E ∈ exactMembers H w, 3 ≤ E.card) ∧
-      2 * t ≤ exactRank H w ∧ exactRank H w + 2 ≤ (supp w).card ∧
-      ∑ v, w v ≤ t * ((supp w).card + 1 - 2 * t) ∧
-      8 * (t * ((supp w).card + 1 - 2 * t)) ≤ ((supp w).card + 1) ^ 2
+theorem classification {V : Type u} [Fintype V] (A : V → V → Prop) :
+    (IsOrientation A ∧ IsVertexTransitive A ∧
+      ∀ x, (secondSphere A x).card ≤ (out A x).card) ↔ IsIterated A
 ```
 
-With $`k`$ the number of positive coordinates and $`r`$ the exact rank, this says $`p(w) = t - 1`$, every element lies in a minimum cover, every exact member has at least three elements, $`2t \le r \le k - 2`$ and
+So a finite digraph is a vertex-transitive Seymour orientation exactly when it is an iterated product. The converse with equality of the two spheres is `secondSphere_eq_of_iterated`:
 
-```math
-\sum_i w_i \le t(k + 1 - 2t) \le \frac{(k+1)^2}{8}.
+**Lean excerpt**
+
+```lean
+theorem secondSphere_eq_of_iterated {V : Type u} [Fintype V] {A : V → V → Prop}
+    (h : IsIterated A) : IsOrientation A ∧ IsVertexTransitive A ∧
+      ∀ x, (secondSphere A x).card = (out A x).card
 ```
 
-`exists_least_failure` shows that every family without the max-flow min-cut property has a least failure.
+`cayley_classification` is the Cayley case (Conjecture 7.3 of Guo, Kang and Zwaneveld): for a finite group $`G`$ and a set $`S`$ with $`s^{-1}\notin S`$ for every $`s\in S`$, if the Cayley digraph with arcs $`x\to y`$ for $`x^{-1}y\in S`$ satisfies the Seymour inequality, then it is an iterated product.
 
-## The test
+## Ingredients
 
-`exists_small_failure`: if `H` is ideal and fails the max-flow min-cut property, some failure has $`t \le \lfloor (n-2)/2 \rfloor`$ and $`8 \sum_i w_i \le (n+1)^2`$.
+- `moser_bound`: in a finite vertex-transitive orientation of outdegree $`d`$, if a set $`B`$ contains $`v`$ and no in-neighbor of $`v`$, then at least $`d`$ vertices outside $`B`$ are out-neighbors of members of $`B`$. This is the finite, oriented case of [Hamidoune's Theorem 5(i)](https://arxiv.org/pdf/0902.1680#page=7); it is proved in the module, not assumed. Digraphs with opposite arcs, infinite digraphs and cofinite sets are not covered.
+- `two_ball_bound` and `card_out_le_card_secondSphere`: the closed ball of radius two has at least $`2d+1`$ vertices, so every second sphere is at least as large as the out-neighborhood.
+- `fragment_divisibility`: the size of a smallest fragment of either direction, when the minimum boundary is below the degree, divides the order, the minimum boundary and every fragment size. The statement takes that fragment to be a forward one and does not need strong connectivity.
 
-`isMFMC_iff_small_tests`: an ideal family has the max-flow min-cut property if and only if a packing of size $`t`$ exists for all weights with cover value $`t \le \lfloor (n-2)/2 \rfloor`$ and $`8 \sum_i w_i \le (n+1)^2`$. The subtraction is in the natural numbers.
+## Intermediate statements
 
-## Idealness under restriction
+`block_degree` and `blocks_iso` give the degree bound and isomorphism of the induced blocks. `product_decomp` states the splitting into a quotient and a block, `cycle_power_case` identifies the single cycle case as a cycle power, and `tournament_case` treats $`n=2d+1`$.
 
-`isIdeal_restrict`: if `H` is ideal, so is the family of members contained in a set `S`. The restriction is taken on the same ground set `V`; the coordinates outside `S` vanish at every extreme point, so this is the same as idealness on `S`. The proof of `half_rank` works with the original family and does not need this statement.
+## Girth application
 
-## The lemma on integer sums
+`girth_equality`: let a finite vertex-transitive orientation of outdegree $`d`$ have no closed directed walk of positive length below $`g\ge4`$, and exactly $`(g-1)d+1`$ vertices. Then every closed ball of radius $`j\le g-2`$ has $`jd+1`$ vertices, both spheres have equal size at every vertex, and the digraph is an iterated product. If moreover $`d\gt0`$ and every isomorphism with a lexicographic product has a one-vertex factor (`IsPrime`), then it is a power of a directed cycle. The Caccetta–Häggkvist conjecture itself is not addressed.
 
-Here `A` is a finite set of integer vectors, `InCone A u` says that $`u`$ lies in its nonnegative real cone, `IsSum A u` that it is a sum of generators with repetition, `IsHole A u` that the first holds and the second fails, `rank A` is the real rank, and `IsDegree A h` says that the linear functional $`h`$ is one on each generator and integral on integer vectors.
+## Example
 
-* `two_mul_degree_le_rank`: a hole of least degree has degree at most half of `rank A`.
-* `exists_least_hole`: if there is a hole, there is one of least degree, and that bound holds.
-* `isSum_of_two_nsmul`: the halving step, for any integer $`t`$ such that `rank A` is less than $`2t`$ and every integer cone vector of degree below $`t`$ is a sum.
-
-## Sharpness of the lemma
-
-`cycles_sharp`: take two disjoint cycles of odd length $`s \ge 3`$, and for each edge the vector with a leading one followed by its vertex incidences. These are zero-one vectors of rank $`2s`$, the leading coordinate is a degree, half the sum of all of them is a hole of degree $`s`$, and every hole has degree at least $`s`$. As in the written proof, this concerns the lemma alone.
-
-## A concrete example and further statements
-
-The triangles of the complete graph on four vertices give an ideal clutter `Q6` that fails the property (`Q6_clutter`, `Q6_ideal`, `Q6_failure`, `Q6_not_MFMC`). All one weights with $`t=2`$ are a least failure (`Q6_least`), so the main theorem is not vacuous, and `Q6_tight` shows that the rank inequalities are equalities there.
-
-`isMFMC_iff_eq` gives the equivalence with equality of packing and cover numbers when members are nonempty. `extreme_restrict_vanishes`, `drop_one` and `rank_add_card_le` state steps of the written proof.
-
-## Not covered
-
-The bounds of Abdi and Schwarcz's Theorem 14, quoted for comparison, are not formalized. The open conjectures mentioned in the written proof are not addressed.
+`example_five_three`: a directed triangle substituted at every vertex of a directed five-cycle has both spheres of size four at every vertex.

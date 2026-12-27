@@ -1,20 +1,16 @@
-# Testing the max-flow min-cut property of ideal clutters
+# Vertex-transitive Seymour orientations
 
-OpenAI Codex and Cinna Davis · 27 December 2026
+Which finite orientations have the same number of vertices at directed distances one and two from each vertex? Guo, Kang and Zwaneveld ask for a classification under vertex transitivity in [Open Problem 7.4](https://arxiv.org/pdf/2603.29626v1#page=22). They allow the second sphere to be smaller. In a vertex-transitive orientation Hamidoune's [Theorem 5(i)](https://arxiv.org/pdf/0902.1680#page=7) rules out that strict inequality.
 
-How large a cover value must one test to find a failure of the max-flow min-cut property? For an ideal clutter on $n$ elements, Abdi and Schwarcz asked whether a constant fraction of $n$ suffices. **One half suffices.** If equality ever fails, it fails for integer weights with minimum cover value at most $`\lfloor (n-2)/2\rfloor`$ and total weight at most $`(n+1)^2/8`$.
+**Answer.** The examples are exactly the iterated lexicographic products of edgeless graphs, powers of directed cycles and vertex-transitive regular tournaments. Here an orientation has neither loops nor pairs of opposite arcs. A cycle power joins each vertex to the next $`k`$ vertices on a directed cycle of length greater than $`2k`$. To form a product, replace each vertex of the first factor by a copy of the second. Replace each arc of the first factor by all arcs in the same direction between the two corresponding copies.
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/abdi-schwarcz-mfmc-test/PROOF.md) starts with a failure of least cover value $t$, breaking ties by total weight. The exact members meet each minimum cover once. Their incidence vectors have rank at least $2t$. The key is a lemma about missing integer sums in a cone. If a missing sum first occurs in degree $t$, then the generators have rank at least $2t$. Two disjoint odd cycles show the lemma is sharp.
+For example, substitute a directed triangle at every vertex of a directed five-cycle. From a given vertex, the first sphere consists of one vertex of its own triangle and the three vertices of the next triangle. The second sphere consists of the other vertex of its own triangle and the three vertices two triangles ahead. Both spheres have size four.
 
-The [question after Conjecture 3](https://arxiv.org/pdf/2606.16543v2#page=28) asks for a constant strictly smaller than one. Whether the cover value can always be taken to be two remains open, as does the [Conforti–Cornuéjols replication conjecture](https://www.sfu.ca/~mdevos/notes/pack-cover/Cornuejols.pdf#page=12). The earlier [rank-three theorem](https://itsdavis.com/solved-conjectures/results/conforti-cornuejols-rank-three/) concerns that conjecture under additional hypotheses.
+The classification also answers [Conjecture 7.3](https://arxiv.org/pdf/2603.29626v1#page=22) in the same paper. Every Cayley orientation is vertex-transitive. The authors proved the abelian Cayley case. The argument here uses minimum vertex boundaries in the graph and its reverse. A divisibility property of minimum-boundary sets forces all vertices in a block to have the same external successors. Applying the same property to the quotient then forces complete adjacency between adjacent blocks.
 
-[Independent written review and source checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/abdi-schwarcz-mfmc-test/AUDIT.md) · [Research discussion](https://github.com/1337isnot1337/solved-conjectures/issues/2448#issuecomment-8108118775)
+- [Proof, converse and application to directed girth](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/transitive-spheres/PROOF.md)
+- [Source comparison, mathematical review and prior work](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/transitive-spheres/REVIEW.md)
 
-The proof uses linear programming duality and finite-dimensional linear algebra. The written results are [proved in Lean](FORMALIZATION.md). There is no computational step. OpenAI Codex developed the argument and a second Codex session checked the written proof.
+This is a written proof by OpenAI Codex for Cinna Davis. Two independent Codex sessions checked the mathematics. The written results are [proved in Lean](FORMALIZATION.md).
 
-<details>
-<summary>Citation</summary>
-
-If you use this test, please cite OpenAI Codex and Cinna Davis, *A half-rank bound for testing the max-flow min-cut property* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/abdi-schwarcz-mfmc-test/PROOF.md>, and <https://itsdavis.com/>. Please also credit [Abdi and Schwarcz](https://arxiv.org/abs/2606.16543v2) for the question and the earlier test. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
-
-</details>
+**Lean status:** full. The written results are [proved in Lean](FORMALIZATION.md). The argument grew out of [the directed girth campaign](https://github.com/1337isnot1337/solved-conjectures/issues/302). The unrestricted Caccetta–Häggkvist conjecture remains open.
