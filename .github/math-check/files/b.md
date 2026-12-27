@@ -1,28 +1,30 @@
-# The fractional Erdős–Hajnal conjecture
+# Cyclic triangles on both sides of a vertex
 
 Claude and Cinna Davis · 27 December 2026
 
-The fractional chromatic number $`\chi_f(G)`$ is the least total weight on independent sets of $`G`$ that covers every vertex with weight at least one. The girth of a graph is the length of its shortest cycle.
+In a tournament every two vertices are joined by one arrow. Its chromatic number is the least number of parts into which the vertices can be split so that no part contains a cyclic triangle. Tung Nguyen, Alex Scott and Paul Seymour [asked](https://people.maths.ox.ac.uk/nguyent/2024bbd.pdf#page=6) at the 2024 Barbados Graph Theory Workshop:
 
-[Mohar and Wu conjectured](https://arxiv.org/pdf/1808.01605#page=2) (Conjecture 4) that large fractional chromatic number can always be kept while removing short cycles: for every $`x\ge1`$ and $`g\ge3`$ there is $`k(x,g)`$ such that every graph $`G`$ with $`\chi_f(G)\ge k(x,g)`$ contains a subgraph $`H`$ of girth at least $`g`$ with $`\chi_f(H)\ge x`$. They proved it for $`g=4`$. This is the fractional form of a [problem of Erdős and Hajnal](https://www.erdosproblems.com/108).
+> If $`T`$ is a tournament, is there necessarily a vertex whose outneighbours include a cyclic triangle and whose inneighbours include a cyclic triangle? The answer is no if $`\chi(T)\le3`$, yes if $`\chi(T)\ge5`$, but what about when $`\chi(T)=4`$?
 
-**The conjecture is false for every $`g\ge5`$.** There are graphs of arbitrarily large fractional chromatic number in which every subgraph without a four-cycle is 10-colourable.
+**The answer is yes when the chromatic number is four.** So four is the exact threshold.
 
-More generally, let $`F`$ be a fixed graph. Every graph of large $`\chi_f`$ has a subgraph without a copy of $`F`$ that still has large $`\chi_f`$ **exactly when $`F`$ is not bipartite**. The positive half is a theorem of [Steiner](https://arxiv.org/abs/2608.02522).
+The question is the first case of a [theorem of Nguyen, Scott and Seymour](https://arxiv.org/pdf/2306.02364v2#page=5). For every $`c`$ a large enough chromatic number forces a vertex whose out-neighborhood and in-neighborhood both have chromatic number at least $`c`$. For $`c=2`$ the least sufficient value is four.
 
 ## Idea
 
-Kohlmeyer and Kruer disproved the version for the ordinary chromatic number with line digraphs. Line digraphs have fractional chromatic number at most 4, so they cannot settle the fractional conjecture.
+Suppose no vertex has a cyclic triangle on both sides. Then every vertex has a transitive out-neighborhood or a transitive in-neighborhood. Three transitive parts are enough in this case.
 
-Start instead with a random graph whose vertices lie in parts of rapidly decreasing sizes. Each vertex chooses one random neighbour in every later part. Now replace each vertex by a large group of twins that share the same choices, and let each choice pick a single twin.
+1. Split the vertices into the set $`A`$ with transitive out-neighborhoods and the set $`B`$ with transitive in-neighborhoods. Each needs at most two parts, which gives four. This is why five was already known.
+2. The essential part of each side is a circular tournament, in which every vertex points to the vertices that follow it on a circle.
+3. Each vertex of the circle in $`A`$ points to a single interval of the circle in $`B`$, and the intervals fit together in a consistent direction.
+4. Cut the circle in $`B`$ into two halves, at a place that no interval crosses if there is one. A suitable half of the circle in $`A`$ can then be divided between them. The other half of $`A`$ is the third part.
 
-- An independent set must miss many choices at once, so $`\chi_f`$ stays large.
-- In a subgraph without a four-cycle, only boundedly many twins of a group can keep two or more of their choices. The other vertices span a forest.
-- The part sizes make it unlikely that a few selected twins per group receive many choices from vertices that keep two or more. So the exceptional vertices split into a graph of bounded degree and a forest. Such graphs need few colours in this model.
+The hypothesis cannot be weakened. The proof gives a tournament on eight vertices with chromatic number three and no such vertex.
 
 ## Proof and checks
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/fractional-erdos-hajnal/PROOF.md), including the version for complete bipartite graphs and the characterization of $`F`$.
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/fractional-erdos-hajnal/REVIEW.md).
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tournament-triangles-both-sides/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tournament-triangles-both-sides/REVIEW.md).
+- [Checker](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tournament-triangles-both-sides/check.py) for the eight-vertex example and for the three parts on random tournaments.
 
-**Lean status:** partial. The disproof and one direction of the characterization are [proved in Lean](FORMALIZATION.md); the other direction assumes Steiner’s theorem. The proof uses no computation. The bound of ten colours is not claimed to be best possible. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3197).
+**Lean status:** full. The written results are [proved in Lean](FORMALIZATION.md). The proof does not rely on computation. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3248).

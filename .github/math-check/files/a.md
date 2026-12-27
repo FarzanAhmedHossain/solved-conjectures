@@ -1,87 +1,61 @@
-# Lean formalization: the fractional Erdős–Hajnal conjecture
+# Lean formalization: cyclic triangles on both sides of a vertex
 
-Source: [`FractionalErdosHajnal.lean`](../../lean/Conjectures/FractionalErdosHajnal.lean)
-(namespace `FractionalErdosHajnal`). The written argument is in [PROOF.md](PROOF.md).
+Source: [`TournamentTrianglesBothSides.lean`](../../lean/Conjectures/TournamentTrianglesBothSides.lean), namespace `TournamentTrianglesBothSides`. It formalizes [the written proof](PROOF.md): the theorem, Lemmas 1 to 3, property (R), (P1), (P2), the three classes (inside the proof of `three_classes`) and the eight-vertex example. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
 
-## What is proved
+## Main statements
 
 **Lean excerpt**
 
 ```lean
-theorem exists_graph_kst_free_colorable (s t q : ℕ) (hs : 1 ≤ s) (ht : 1 ≤ t) :
-    ∃ (n : ℕ) (G : SimpleGraph (Fin n)), (q : ℝ) < fracChromaticNumber G ∧
-      ∀ H : G.Subgraph, (completeBipartiteGraph (Fin s) (Fin t)).Free H.coe →
-        H.coe.Colorable (s + 8)
+theorem three_colorable [Finite V] (ht : IsTournament r)
+    (h : ∀ v, TransitiveSet r {u | r v u} ∨ TransitiveSet r {u | r u v}) : Colorable r 3
 
-theorem exists_graph_c4_free_colorable (q : ℕ) :
-    ∃ (n : ℕ) (G : SimpleGraph (Fin n)), (q : ℝ) < fracChromaticNumber G ∧
-      ∀ H : G.Subgraph, (cycleGraph 4).Free H.coe → H.coe.Colorable 10
+theorem exists_vertex_both_sides [Finite V] (ht : IsTournament r) (h : 4 ≤ chi r) :
+    ∃ v, HasCyclicTriangle r {u | r v u} ∧ HasCyclicTriangle r {u | r u v}
 
-theorem not_moharWuConjecture (g : ℕ) (hg : 5 ≤ g) : ¬MoharWuConjecture g
-
-theorem moharWuConjecture_three : MoharWuConjecture 3
-
-theorem not_isBipartite_of_keepsFracChromatic {W : Type*} [Finite W] (F : SimpleGraph W)
-    (h : KeepsFracChromatic F) : ¬F.IsBipartite
-
-theorem keepsFracChromatic_iff_not_isBipartite (hS : SteinerOddGirth) {W : Type*} [Finite W]
-    (F : SimpleGraph W) : KeepsFracChromatic F ↔ ¬F.IsBipartite
+theorem isLeast_four :
+    IsLeast {d : ℕ | ∀ (W : Type) [Finite W] (s : W → W → Prop), IsTournament s → d ≤ chi s →
+      ∃ v, HasCyclicTriangle s {u | s v u} ∧ HasCyclicTriangle s {u | s u v}} 4
 ```
 
-- Theorem 2 of the written proof, here for all $`s,t\ge1`$: for every $`q`$ there is a finite
-  graph with fractional chromatic number greater than $`q`$ whose $`K_{s,t}`$-free subgraphs are
-  all $`(s+8)`$-colourable.
-- Theorem 1: the same with no four-cycle and ten colours.
-- Conjecture 4 of Mohar and Wu is false for every girth $`g\ge5`$. It holds for $`g=3`$.
-- If large fractional chromatic number always forces an $`F`$-free subgraph of large fractional
-  chromatic number, then the finite graph $`F`$ is not bipartite.
-- The converse of the previous item, under the hypothesis `SteinerOddGirth`.
+- `three_colorable`: if every vertex of a finite tournament has a transitive out-neighborhood or a transitive in-neighborhood, the vertices split into three transitive sets.
+- `exists_vertex_both_sides`: if $`\chi(T)\ge4`$, some vertex has a cyclic triangle among its out-neighbors and one among its in-neighbors. `exists_vertex_of_not_colorable` is the same statement with the hypothesis that there is no partition into three transitive sets.
+- `isLeast_four`: four is the least $`d`$ such that $`\chi(T)\ge d`$ forces such a vertex in every finite tournament. The tournaments range over vertex types in `Type`.
 
 ## Definitions
 
-- `fracChromaticNumber G` is the infimum of the total weight $`\sum_I w(I)`$ over nonnegative
-  weights $`w`$ on independent sets that give every vertex total weight at least one. It is
-  defined in the file. As checks, `fracChromaticNumber_top` shows that the complete graph on
-  $`n`$ vertices has value $`n`$, and `fracChromaticNumber_le_of_colorable` shows that a graph
-  with a proper colouring in $`n`$ colours has value at most $`n`$.
-- Subgraphs are Mathlib's `SimpleGraph.Subgraph`, so they need not be induced. `Free` means that
-  there is no copy, not necessarily induced. Girth is `egirth`, which is infinite for forests.
-- `MoharWuConjecture g` says that for every real $`x\ge1`$ there is a real $`k`$ such that every
-  graph on a set `Fin n` with fractional chromatic number at least $`k`$ has a subgraph of girth
-  at least $`g`$ with fractional chromatic number at least $`x`$.
-- `KeepsFracChromatic F` is the same statement for every real $`x`$, with "contains no copy of
-  $`F`$" in place of the girth condition.
+- `IsTournament r`: the relation `r u v` (the arc from `u` to `v`) is asymmetric, so it has no loops, and holds in at least one direction between any two distinct vertices.
+- `TransitiveSet r S`: `S` contains no cyclic triangle. `HasCyclicTriangle r S` is its negation (`not_hasCyclicTriangle_iff`).
+- `Colorable r k`: there is a map from the vertices to `Fin k` with every fiber transitive. `chi r` is the infimum of such `k`; `colorable_chi` shows that it is attained for a finite tournament.
+- `Strong r S`: any vertex of `S` reaches any other by a directed path inside `S`.
+- `Cyc pos a b c`: `b` is met strictly between `a` and `c` going forward in the cyclic order given by the positions `pos : V → ℕ`. `seg pos S u w` is the segment $`[u,w]`$.
+- `IsRound r S pos`: `pos` is injective on `S`; every vertex of `S` has an out-neighbor and an in-neighbor in `S`; and for every arc from `u` to `w` in `S`, each `z` in `S` strictly between them has arcs from `u` to `z` and from `z` to `w`. This says that the out-neighbors of a vertex immediately follow it and its in-neighbors immediately precede it.
+- `Succ r S d c`: `c` comes immediately after `d`, stated as: `c` is the first vertex of the out-neighborhood of `d` in `S`.
 
-## The hypothesis taken from the literature
+## Correspondence with the written proof
 
-`SteinerOddGirth` is **not proved** in Lean. It says that for every odd $`g\ge5`$ and every real
-$`x`$ there is $`k`$ such that every finite graph with fractional chromatic number at least $`k`$
-has a subgraph with fractional chromatic number at least $`x`$ in which every odd cycle has length
-at least $`g`$. This is a qualitative consequence of Theorems 1.5 and 1.6 of R. Steiner,
-[*Locally bipartite subgraphs via multicolor Ramsey numbers*](https://arxiv.org/abs/2608.02522)
-(arXiv version 2, an unrefereed preprint), which give an explicit bound on $`k`$. The statement was compared with those
-two theorems. Steiner's proof uses superexponential lower bounds for multicolour Ramsey numbers
-of odd cycles, which are not formalized here.
+| Written | Lean |
+| --- | --- |
+| Lemma 1 | `lemma1` |
+| The bound $`\chi(D)\le2`$ and the two transitive sets after Lemma 1 | `colorable_two_of_out_transitive`, `lemma1_two_classes` |
+| Lemma 2 | `lemma2` (the order can be started at any chosen vertex) |
+| Property (R) | `round_R` |
+| (P1), (P2) | `P1`, `P2` |
+| Lemma 3, part 1 | `lemma3_out_convex`, `lemma3_out_segment` |
+| Lemma 3, part 2 | `lemma3_subset` |
+| Lemma 3, part 3 | `lemma3_in_convex`, `lemma3_in_segment` |
+| Section 2 | `three_colorable` |
+| Section 3 | `three_classes` |
+| Section 4 | `exampleArc`, `example_isTournament`, `example_one_side`, `example_not_two_colorable`, `example_chi`, `example_no_vertex`, `isLeast_four` |
 
-Among the theorems above, only `keepsFracChromatic_iff_not_isBipartite` takes this hypothesis,
-and only its direction from "$`F`$ is not bipartite" uses it.
-
-## Differences from the written proof
-
-- The random choices are counted over the finite set of all choice functions.
-- The case of the four-cycle is deduced from the $`K_{s,t}`$ version with $`s=t=2`$.
-- The construction is applied with $`p=q+1`$ and $`16p^2`$ parts, and the base $`B`$ of the part
-  sizes is taken to be $`2b`$ with $`b`$ large.
-- Lemma 3 is used as a sparseness property of small vertex sets before each part; `lemma3_written`
-  states it in the written form. The degree bound is only used for neighbours in earlier parts, so
-  $`7m`$ replaces the maximum degree $`C-1+7m`$, where $`C=16p^2`$.
+The lemmas assume the facts about the two sides that their proofs use, not the whole setting of Section 2. The formal proof of Section 3 follows the written one, with two changes of bookkeeping: consecutive vertices are described by `Succ`, and the walk along $`G'`$ is an induction on positions.
 
 ## Further statements
 
-- `not_moharWu_at`: the conjecture fails already for each $`x\gt 10`$.
-- `fracChromaticNumber_arcGraph_le_four`: line digraphs have fractional chromatic number at most four.
+- `lemma3_out_segment_mem`, `lemma3_in_segment_mem`: the segments of Lemma 3 with their endpoints in the set.
+- `transitiveSet_iff_exists_order`: a set is transitive exactly when it has an order in which all arcs go forward.
+- `exists_vertex_two_le_chi`: some vertex has both neighbourhoods of chromatic number at least two.
 
 ## Not covered
 
-The case $`g=4`$ of the conjecture, which is a theorem of Mohar and Wu, and the version of the
-characterization for the ordinary chromatic number (Nguyen and Walczak) are not formalized. The statement of the review page about Question 9.20 of Li (arXiv 2606.17901) is not formalized either.
+The script `check.py` and the computer runs described in [the review](REVIEW.md) are not formalized; the proof does not depend on them. The example is checked in Lean by kernel `decide`. Results of other papers quoted on the landing page, such as the general theorem of Nguyen, Scott and Seymour, are not formalized.
