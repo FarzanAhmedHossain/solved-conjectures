@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-gyarfas-sarkozy-equal-matchings",
-      "title": "Formalize the equal matchings threshold in Lean",
-      "body_file": ".github/upstream-pr/lean-gyarfas-sarkozy-equal-matchings.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-nathanson-squarefree-partitions",
+      "title": "Formalize the squarefree partition theorems in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-nathanson-squarefree-partitions.md"
     }
   ]
 }
