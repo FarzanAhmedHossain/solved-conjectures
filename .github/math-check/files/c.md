@@ -1,51 +1,31 @@
-# Review of the higher sumset bounds
+# Checks on the comparison of pair and triple sums
 
-27 December 2026 UTC. The proof uses the classical [Plünnecke inequality](https://arxiv.org/pdf/1101.5001v4#page=5) in a finite addition graph. All estimates and constructions are written arguments. The [source comparison](SCREEN.md) identifies the published exponent gap and records the separate literature search.
+27 December 2026 UTC. The [finite comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/petrov-pair-triple-sums/PROOF.md), [sharp limit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/petrov-pair-triple-sums/ASYMPTOTIC.md) and [higher-order estimates](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/petrov-pair-triple-sums/UNIFORM.md) are written proofs. None needs a computational hypothesis. The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/petrov-pair-triple-sums/SCREEN.md) records the prior-resolution search.
 
-## Proofs checked
+## Independent readings
 
-* [Theorem 1 and the general upper estimate](https://github.com/1337isnot1337/solved-conjectures/blob/057e0c2857e38963c4a296a5c1c7a24e29ac9d40/research/ruzsa-higher-sumsets/PROOF.md), SHA-256 `28c784306313d6ac2c05a4e4bb2af50d1a98b57925f9a215d59201dceb9a5530`.
-* [Theorem 2 at exact input sizes](https://github.com/1337isnot1337/solved-conjectures/blob/057e0c2857e38963c4a296a5c1c7a24e29ac9d40/research/ruzsa-higher-sumsets/EXACT.md), SHA-256 `fd9585bba6fa695f61d1e4e8d71c70230cc56d7ca4cdc2e6ae4f6b523ae5e0fa`.
+* A separate Codex session checked the exact difference formula, the lower bound on repeated differences, all three coset cases, the quotient argument for six interior points, both configurations for five and the residue and lift calculations for four. It also checked the proof of the limiting minimum, including the loss from repeated summands, the separation into three sets of triple sums, the error term and the examples at every size.
+* An independent Claude session matched [Petrov’s question](https://mathoverflow.net/questions/454590/is-number-of-different-sums-monotone/454618#comment1176994_454618) and [ho boon suan’s example](https://mathoverflow.net/questions/454590/is-number-of-different-sums-monotone/454618#comment1177362_454618) to the theorem and read the finite argument. It checked in particular the exceptional residue counts, the possible periods, all the matching equations and the two different equality counts.
+* Both readers caught a missing floor in the [first version of Section 2](https://github.com/1337isnot1337/solved-conjectures/blob/80968f69bf48f32e91713d6c2d6607509670f578/research/petrov-pair-triple-sums/PROOF.md). For odd $`m\ge5`$ the real expression before rounding is $`2m-3+4/(m+1)`$, which exceeds $`2m-3`$. The subgroup size is an integer. Both readers checked the revised bound with the outer floor and both parity expansions, with no remaining objection.
+* A second Claude session checked both quantitative proofs. For the limiting minimum it verified the short interval bound, the treatment of the discarded pairs, the endpoint translations and the sharpness family. For higher orders it checked the sign choice, the count of possible displacements in the increasing walk, the strict separation at a gap in the magnitudes, the size needed to apply the induction, the remaining layers, the exponent and the final translation. It also verified the three-interval recurrence in the examples.
+* A third Claude session checked the full higher-order proof and examples, including the induction at the two endpoints, the exponent estimate and the translation back to the original set. It requested a direct reference for the matching lower limit at order two. The only change to the reviewed proof is a link to the [companion argument](https://github.com/1337isnot1337/solved-conjectures/blob/b4bfcde5ba9cc5c0a081140b26b266f761d27f5c/research/petrov-pair-triple-sums/ASYMPTOTIC.md).
 
-For GitHub rendering we moved the TeX row break in (1) to the start of the next line. The [publication copy of Theorem 2](EXACT.md) has SHA-256 `48b28f088ef5e277453fde762438a3bfb632da04dec3d8ab0bee7468177aa8c0`. Comparison with the reviewed proof gives identical text after whitespace is removed. The landing page has the same display adjustment.
+These were independent internal readings. The proofs had no Lean formalization at the time of these readings; one was [added later](FORMALIZATION.md). They have no journal review. The higher-order estimates do not determine the best limiting constant for $`k\ge3`$.
 
-Two other Codex sessions independently checked both proofs, taking Plünnecke’s inequality as given. Neither reported a gap.
+## Versions checked
 
-* One reader checked the minimum ratios, the integer order that guarantees a new point in every translate, and both reasons the projections have size at most $`d_a`$. In particular the first changed position of a projected tuple remains the first changed position in its parent even for nonconsecutive indices. The reader checked the entropy calculation for orders with $`r\nmid h`$, both bounds at the crossing of the triangular number and $`H`$, and the small-excess constructions, including $`k=3`$ and $`m=D=r=1`$.
-* The other checked the ordered projections and the passage between the two forms of the bound for $`D\ge m`$. The reader verified that enough points remain for both intervals and that the bounded-$`D`$ construction includes an empty sum of gaps. The partial-sum bijection for the positive ceilings gives (2). The adjustment in (3) includes the largest possible product $`L^r`$ without coincident starts. The number of pairs consumed is bounded in terms of the orders while the number available grows uniformly in $`D/m\ge1`$.
+SHA-256 digests of the texts as reviewed follow.
 
-For the second proof the first reader also checked the exact ceilings and the first crossing, the complete use of the opposing budget when multiplicities differ, the absence of triple overlaps, the quadratic reduction in the last two lengths, and the base-$`L`$ corrections including $`r=2`$. The reader checked the reserved block and the argument for the finite exceptional range.
+* [Finite comparison](https://github.com/1337isnot1337/solved-conjectures/blob/b4bfcde5ba9cc5c0a081140b26b266f761d27f5c/research/petrov-pair-triple-sums/PROOF.md) — `2e50d26da6cf51080b944b7393871d414f80c2f2fc6a0866aa4f7ad681fc9ad8`
+* [Sharp limit](https://github.com/1337isnot1337/solved-conjectures/blob/b4bfcde5ba9cc5c0a081140b26b266f761d27f5c/research/petrov-pair-triple-sums/ASYMPTOTIC.md) — `d5b7f62a35d397efdc5ec8ac6869dea973d71f3a3beb9591a1b8ee4121ddfaa1`
+* [Higher orders](https://github.com/1337isnot1337/solved-conjectures/blob/b4bfcde5ba9cc5c0a081140b26b266f761d27f5c/research/petrov-pair-triple-sums/UNIFORM.md) — `ece2bee02ef73eb916d9971b3d807dc047705844c09ab57644e0b7d127c17bbd`
 
-For the construction with bounded $`m`$, the second reader checked that cancellation in a block with differing multiplicities would require the opposing representation to use all $`r`$ ordinary axes there, leaving no room even for a common copy that was cancelled. This gives exactly (8). The reader checked the degree of $`Q`$, the base-$`L`$ adjustments including zero digits, $`r=1,2`$, the behavior at $`m=1`$ and the dependence of the constants in the remaining finite range.
+The higher-order file with that reference has SHA-256 `b03d3324c6b0483709212a3601d95a6097fa308807c258eb54d4dee3b48d20b1`.
 
-A third Codex session checked the landing-page statement and the two calculations below against the proofs. The landing page now repeats the full interval for $`\alpha`$ at the reader’s suggestion. This reading concerned the examples and statement only.
+In the published finite comparison, the two row separators in the display defining the three corrections in Section 1 start the following lines so that GitHub renders the display correctly. The published SHA-256 is `d3584c9a4e5487521b05dd21bac0fb16ea4996badfdffa0b0128c12331df6d1d`. Moving both separators back to the preceding commas restores the reviewed file byte for byte.
 
-These were internal mathematical checks. A Lean proof was [added later](FORMALIZATION.md).
+## Small checks by hand
 
-## Two checks by hand
+For $`i=j=1`$ the six points are $`0,1,2,4,5,6`$. The pair sums fill $`[1,11]`$ and the triple sums fill $`[3,15]`$ except for $`4,14`$. For $`i=1,j=2`$ the points are $`0,1,3,5,7,8`$. The pairs fill $`[1,15]`$ except for $`2,14`$ and the triples fill $`[4,20]`$ except for $`5,7,17,19`$. These give the two possible common counts $`11`$ and $`13`$.
 
-These examples use the constructions in the proofs. They are not inputs to either argument. Intervals have integer endpoints and contain both endpoints.
-
-### A residual gap in the interval
-
-For $`m\ge300`$ take $`D=300`$ in [Theorem 1](PROOF.md). The parameters are $`k=10`$, $`d=90`$, $`s=18`$, $`t=11`$, $`g=12`$. Take
-```math
- B=[0,9]\cup\{10,20,\ldots,90\},\qquad
- A=[0,89]\cup[102,m]\cup\{m+200j:1\le j\le11\}.
-```
-The two intervals contain $`m-11`$ points altogether. The first sumset of this core is $`[0,m+90]`$. The other $`11`$ starts give $`11\cdot19`$ points, for a total of $`m+300`$. Also
-```math
- 2B=[0,99]\cup\{100,110,\ldots,180\}.
-```
-The core now gives $`[0,m+180]`$ and the separated starts give $`11\cdot109`$ more points. The second increase is $`(181+1199)-300=1080`$. In particular letting $`m`$ grow makes the first ratio arbitrarily close to one with both increases fixed.
-
-### Two exact adjustments with three starts
-
-Use [Theorem 2, §§4–5](EXACT.md#4-prescribing-the-smaller-iterated-sumset) at $`r=2,h=3`$. There are nine axes, with lengths $`L`$ on seven axes and $`L+u,L-u`$ on the last two. There is one extra point. Before overlaps, (2) and (7) give
-```math
- P(L,u)=(1+18L+36L^2-u^2)+(1+9L)+1
-       =36L^2+27L+3-u^2.
-```
-For $`T=1\,445\,252`$, $`P(199,0)\lt T`$ and $`P(200,0)=1\,445\,403`$. The excess $`151`$ first falls by $`144`$ on taking $`u=12`$. Use coordinates $`(200,194)`$ in the block for the extra point. Exactly seven values of the second coordinate, from $`194`$ through $`200`$, give the remaining overlap. This realizes $`|2B|=T`$.
-
-Take two starts at the same level at displacement $`(199,200)`$ in the reserved pair of axes and one start at another level. Their translates of $`2B`$ have total size $`3T-2=4\,335\,754`$ by (3). The first three axes alone give $`|3B|\ge201^3=8\,120\,601`$.
+The sharpness example at $`b=3`$ has six points too, but its counts are $`13`$ and $`14`$. Its ratio approaches $`5/4`$ only as $`b`$ grows. In the higher-order example the third stage joins $`[-5N,-N]`$, $`[-N,4N]`$ and $`[4N,8N]`$ before correcting for repeated middle summands. This gives length $`13N`$ at order three and $`14N`$ at order four, consistent with the limiting ratio $`14/13`$ for this family.

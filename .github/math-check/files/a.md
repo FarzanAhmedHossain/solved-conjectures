@@ -1,64 +1,77 @@
-# Lean formalization of the higher sumset bounds
+# Lean formalization: distinct pair sums and triple sums
 
-This page covers Theorem 1 and the general upper bound of the [exponent proof](PROOF.md), and Theorem 2 of the [exact-size note](EXACT.md). The [Lean source](../../lean/Conjectures/RuzsaHigherSumsets.lean) is one module with namespace `RuzsaHigherSumsets`. It uses no published result as a hypothesis.
+This covers the theorems of the written proof (`PROOF.md`), of the sharp asymptotic ratio (`ASYMPTOTIC.md`) and of the estimate for higher orders (`UNIFORM.md`). Everything is in the namespace `PetrovPairTripleSums`.
 
-## Objects
+## Definitions
 
-`excessValues G r h m D` is the set of natural numbers $`n`$ for which there are finite nonempty $`A,B\subseteq G`$ with $`|A|=m`$, $`|A+rB|=m+D`$ and $`|A+hB|=m+D+n`$. Here $`jB`$ is Mathlib's pointwise `j • B`, the $`j`$-fold sumset. A pair $`(m,D)`$ is attainable when this set is nonempty. A torsion-free abelian group is an `AddCommGroup` with `IsAddTorsionFree`. `order r h m D` is the real number
+`S k A` is the finite set of sums of the `k`-element subsets of a finite set of integers `A`, and `W k A` is its size. `minRatio k n` is the infimum of $`W_{k+1}(A)/W_k(A)`$ over all sets of $`n`$ integers; `exists_minRatio` proves that some set attains it.
 
-```math
-\begin{cases} D^{2-r/h}, & D\le m,\\ m^{2-r/h}(D/m)^{h/r}, & D\gt m. \end{cases}
+## Pair sums and triple sums
+
+[Lean source](../../lean/Conjectures/PetrovPairTripleSums/Main.lean)
+
+**Lean excerpt**
+
+```lean
+theorem two_le_three (A : Finset ℤ) (hA : 6 ≤ A.card) : W 2 A ≤ W 3 A
+
+theorem eq_iff (A : Finset ℤ) (hA : 6 ≤ A.card) :
+    W 2 A = W 3 A ↔ ∃ c i j : ℤ, 0 < i ∧ 0 < j ∧ A = (family i j).image (c + ·)
+
+theorem two_lt_three (A : Finset ℤ) (hA : 7 ≤ A.card) : W 2 A < W 3 A
+
+theorem family_counts {i j : ℤ} (hi : 0 < i) (hj : 0 < j) :
+    W 2 (family i j) = (if i = j then 11 else 13) ∧
+      W 3 (family i j) = (if i = j then 11 else 13)
 ```
 
-## Statements
+Here `family i j` is $`\{0,i,i+j,3i+j,3i+2j,4i+2j\}`$.
 
-**Theorem 1** is `theorem1`. In every nontrivial torsion-free abelian group and for all $`1\le D\le m`$, the set `excessValues G 1 2 m D` has a greatest element $`M`$, and
+## The asymptotic ratio
 
-```math
-\frac{D^{3/2}}{24}\le M\le D\sqrt{\frac{1+2D+D^2/m}{2}} .
+[Lean source](../../lean/Conjectures/PetrovPairTripleSums/Asymptotic.lean)
+
+`pair_triple_bound` is the inequality $`4W_3\ge(5-6/t)W_2-2\binom{2t}{2}-3`$ for $`t\ge1`$ and $`2t+2\le |A|`$. `tendsto_min_ratio` says that `minRatio 2 n` tends to $`5/4`$. `min_ratio_error` states the error term without fractional powers: for $`n\ge8`$, if $`e`$ is $`5/4`$ minus `minRatio 2 n`, then $`e\ge0`$ and $`e^3n\le512`$. `sharp_counts` computes the two counts, $`4b+1`$ and $`5b-1`$, for the set $`\{-b\}\cup[0,b]\cup\{2b\}`$ with $`b\ge3`$.
+
+**Lean excerpt**
+
+```lean
+theorem tendsto_min_ratio : Tendsto (fun n => minRatio 2 n) atTop (𝓝 (5 / 4))
 ```
 
-`theorem1_sharp` gives the same statement with the lower bound $`D^{3/2}/(12\sqrt3)`$ of §3 of the written proof, for all $`1\le D\le m`$.
+## Higher orders
 
-`excessValues_eq_int` states that every nontrivial torsion-free abelian group gives the same set of values as $`\mathbb Z`$, for all $`r\le h`$.
+[Lean source for the bound](../../lean/Conjectures/PetrovPairTripleSums/Uniform.lean)
 
-**The general upper bound** (bound (2)) is `excess_le_order`. For $`1\le r\lt h`$ and $`p=h/r`$ there is $`C\gt 0`$, depending only on $`r,h`$, such that for all finite nonempty $`A,B`$ in any torsion-free abelian group with $`|A+rB|=|A|+D`$,
+`card_S_le` is the bound $`|S_k|\le 2^{12k^2}|S_{k+1}\setminus S_k|`$ for $`k\ge1`$ and $`|A|\ge2k+2`$.
 
-```math
-|A+hB|-|A+rB|\le C\,D\,\bigl(D(1+D/|A|)^{p-1}\bigr)^{1-r/h} .
+**Lean excerpt**
+
+```lean
+theorem uniform_growth (k : ℕ) (hk : 1 ≤ k) (A : Finset ℤ) (hA : 2 * k + 2 ≤ A.card) :
+    (1 + 1 / (2 : ℝ) ^ (12 * k ^ 2) - k / A.card) * W k A ≤ W (k + 1) A
+
+theorem strict_growth (k : ℕ) (hk : 1 ≤ k) (A : Finset ℤ) (hA : k * 2 ^ (12 * k ^ 2) < A.card) :
+    W k A < W (k + 1) A
 ```
 
-The explicit form before simplification is `excess_le`, and the sharper bound for $`r=1,h=2`$ is `excess_two_le`.
+[Lean source for the examples](../../lean/Conjectures/PetrovPairTripleSums/Examples.lean)
 
-**Theorem 2** is `theorem2`. For $`1\le r\lt h`$ there are $`c,C\gt 0`$, depending only on $`r,h`$, such that for every nontrivial torsion-free abelian group and every attainable pair with $`m\ge 1`$ and $`D\gt 0`$, the set of values has a greatest element $`M`$ with $`c\cdot\mathrm{order}\le M\le C\cdot\mathrm{order}`$.
-
-The other claims about which sizes occur, again for $`1\le r\lt h`$ and nontrivial torsion-free groups:
-
-| Claim | Theorem |
-| --- | --- |
-| For $`D=0`$ and $`m\ge 1`$ the only value is zero | `excess_eq_zero` |
-| No pair with $`0\lt D\lt r`$ is attainable | `not_attainable` |
-| Every pair with $`r\le D\le m`$ is attainable | `attainable_of_le` |
-| Only finitely many pairs with $`m\ge 1`$ and $`D\ge r`$ are not attainable | `finite_not_attainable` |
-
-**Prescribed iterated sumsets** (statement (6)) is `exists_card_nsmul_eq`: for $`1\le r\lt h`$ there are $`T_0,C`$ such that every $`T\ge T_0`$ has a set $`B\subset\mathbb Z`$ with $`|rB|=T`$ and $`T^h\le C\,|hB|^r`$.
-
-## How the proof differs from the written one
-
-The written upper bound cites Plünnecke's inequality from order $`r`$ to order $`h`$. Mathlib has the case that starts at order one, so the module proves the general case as `pluennecke`: for $`1\le r\le h`$ and nonempty $`A`$, some nonempty $`X\subseteq A`$ satisfies
+`bb i` is $`(3^i-1)/2`$, and `blocks N j` is the set $`A_{j+1}`$ of the written construction. `block_order_counts` is formula (4) with explicit error constants: for $`i=j+1`$, $`c\in\{0,1\}`$ and $`N\ge i+1`$,
 
 ```math
-|X+hB|^r\,|A|^h\le |A+rB|^h\,|X|^r .
+(b_i+c)N+1-4^{i-1}\cdot 2(i+1)^2\le \lvert (i+c)\wedge A_i\rvert\le (b_i+c)N+1 .
 ```
 
-It follows G. Petridis, [Plünnecke's inequality](https://arxiv.org/abs/1101.2532), which takes a separating set of minimum weight in the addition graph and needs neither Menger's theorem nor product graphs.
+**Lean excerpt**
 
-The projection bound $`e^r\le d^h`$ (`card_pow_le_of_projections`) is proved from the arithmetic and geometric mean inequality applied to ratios of prefix counts, instead of through entropy.
+```lean
+theorem limsup_min_ratio_le (k : ℕ) (hk : 1 ≤ k) :
+    limsup (fun n => minRatio k n) atTop ≤ 1 + 2 / ((3 : ℝ) ^ k - 1)
+```
 
-For $`D\le m`$ one construction (a block with one gap and isolated starting points) covers both the thin bases and the bounded values of $`D`$. Isolated starting points are placed in separate layers of $`G\times\mathbb Z`$, and finite configurations are then moved to $`\mathbb Z`$.
+## Scope
 
-The sets $`qB_0`$ are counted by a recursion on the axis lengths (`card_axes`, `cnt`). The general elementary symmetric formula (2) of the exact-size note is not stated separately. Section 4 of that note also describes a block on which formula (3) holds for every product; the module keeps only the overlaps it needs for Theorem 2, so that claim is not stated.
+Some smaller remarks of the pages are proved in the root module: the bound $`W_2\ge2n-3`$ (`two_mul_sub_three_le_W_two`), equality at $`n=5`$ by complementation (`W_two_eq_W_three_of_card_five`) and the two hand examples (`family_one_one_sums`, `family_one_two_sums`). Tao's monotonicity theorem for a fixed order follows from `strict_growth` (`eventually_W_lt`). The earlier counterexamples at later steps and Tao's example with ratio $`4/3`$, which the pages quote from others, are not formalized.
 
-## Not covered
-
-The historical and source-comparison remarks of the written pages and the two numerical examples in the review record are not formalized. No leading constant is claimed to be optimal, and nothing is said about uniformity in $`r,h`$.
+The root module is [PetrovPairTripleSums.lean](../../lean/Conjectures/PetrovPairTripleSums.lean).

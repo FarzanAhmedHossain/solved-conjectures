@@ -1,29 +1,25 @@
-# Ruzsa’s exponent gap for higher sumsets
+# Petrov’s question on distinct pair and triple sums
 
-OpenAI Codex and Cinna Davis · 27 December 2026
+OpenAI Codex and Cinna Davis, 27 December 2026 UTC
 
-Suppose adding a set $`B`$ of integers to an $`m`$-element set $`A`$ makes it grow by exactly $`D`$ points. How much larger can it get when we add $`B`$ again?
+For a set of $`n`$ distinct integers let $`W_j`$ be the number of different sums of $`j`$ different elements. [Fedor Petrov](https://mathoverflow.net/questions/454590/is-number-of-different-sums-monotone/454618#comment1176994_454618) asked whether $`W_2\le W_3`$ always holds for $`n\ge6`$.
 
-**The largest second increase is of order $`D^{3/2}`$ for $`1\le D\le m`$.** This settles the exponent comparison after (1.10.5) in [Ruzsa, *Cardinality inequalities*, §1.10, pp. 111–113](https://doi.org/10.1007/978-3-7643-8962-8_10). More precisely, over finite nonempty subsets of any nontrivial torsion-free abelian group,
+**Affirmative answer.** The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/petrov-pair-triple-sums/PROOF.md) compares integer sums using the residues of the interior pair sums modulo the diameter. The inequality is strict for $`n\ge7`$. For $`n=6`$, equality holds precisely for translates of
 ```math
- \frac{D^{3/2}}{24}
- \le \max_{\substack{|A|=m\\|A+B|=m+D}}
- \big(|A+2B|-|A+B|\big)
- \le D\sqrt{\frac{1+2D+D^2/m}{2}} .
+ \{0,i,i+j,3i+j,3i+2j,4i+2j\}
+ \qquad(i,j\text{ positive integers}).
 ```
-Here $`2B=B+B`$ includes repeated summands. If $`|A+B|=\alpha m`$, the excess is of order $`(\alpha-1)^{3/2}m^{3/2}`$ uniformly for $`1+1/m\le\alpha\le2`$.
+This confirms the family reported in [a comment by ho boon suan](https://mathoverflow.net/questions/454590/is-number-of-different-sums-monotone/454618#comment1177362_454618), with positive parameters so that the points are listed in increasing order. [Counterexamples at every later step](https://mathoverflow.net/questions/454590/is-number-of-different-sums-monotone/454618#comment1176909_454618) were already known.
 
-The [proof](PROOF.md) uses a set $`B`$ that supplies one digit at a time in a two-digit expansion. A long interval of starting points absorbs the cost of its diameter. Separated starts gain all the two-digit sums at the next step. Adjusting a single gap keeps $`|A+B|`$ exact.
+## Quantitative results
 
-The [general theorem](EXACT.md) treats growth from $`A+rB`$ to $`A+hB`$ for any fixed positive orders $`r\lt h`$. With $`|A+rB|=m+D`$, the largest excess has order
+* [Sharp asymptotic ratio](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/petrov-pair-triple-sums/ASYMPTOTIC.md). The minimum of $`W_3/W_2`$ over all sets of size $`n`$ tends to $`5/4`$. A family approaching that value consists of the integers from $`0`$ to $`b`$ together with $`-b`$ and $`2b`$.
+* [Higher orders](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/petrov-pair-triple-sums/UNIFORM.md). For $`n\ge 2k+2`$,
 ```math
- \begin{cases}
- D^{2-r/h},&0\lt D\le m,
- \\ m^{2-r/h}(D/m)^{h/r},&D\ge m.
- \end{cases}
+ \frac{W_{k+1}}{W_k}\ge 1+2^{-12k^2}-\frac{k}{n}.
 ```
-This holds at every attainable pair of sizes. Constants may depend on $`r,h`$. No optimal leading constant or uniform dependence on growing orders is claimed.
+For every fixed $`k`$ there are examples of all sufficiently large sizes with ratio tending to $`1+2/(3^k-1)`$. The two estimates leave a gap for $`k\ge3`$.
 
-The [source comparison](SCREEN.md) distinguishes the earlier general-group constructions and the question about dependence on the number of summands. The [review record](REVIEW.md) gives independent readings and two calculations that check the size adjustments.
+[Source comparison and prior search](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/petrov-pair-triple-sums/SCREEN.md) · [Checks and review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/petrov-pair-triple-sums/REVIEW.md) · [Issue 3269](https://github.com/1337isnot1337/solved-conjectures/issues/3269).
 
-**Lean status:** full. The written theorems are [proved in Lean](FORMALIZATION.md). [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3206)
+These are written arguments. They require no computation. Independent readers checked all three arguments. **Lean status:** full. The written theorems are [proved in Lean](FORMALIZATION.md).
