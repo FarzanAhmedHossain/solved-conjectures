@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-ruzsa-higher-sumsets",
-      "title": "Formalize the sharp exponent for higher sumsets in Lean",
-      "body_file": ".github/upstream-pr/lean-ruzsa-higher-sumsets.md"
+      "head": "FarzanAhmedHossain:claude/lean-petrov-pair-triple-sums",
+      "title": "Formalize Petrov’s distinct pair and triple sums question in Lean",
+      "body_file": ".github/upstream-pr/lean-petrov-pair-triple-sums.md"
     }
   ]
 }
