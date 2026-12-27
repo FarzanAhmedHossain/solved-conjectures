@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-galvin-hajnal-strong-valency",
-      "title": "Formalize the strong-valency implications in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-galvin-hajnal-strong-valency.md"
+      "head": "FarzanAhmedHossain:claude/lean-fractional-erdos-hajnal",
+      "title": "Formalize the fractional Erdős–Hajnal disproof in Lean",
+      "body_file": ".github/upstream-pr/lean-fractional-erdos-hajnal.md"
     }
   ]
 }
