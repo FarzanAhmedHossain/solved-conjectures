@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-pach-raz-solymosi-rigidity",
-      "title": "Formalize the flexible frameworks in Lean",
-      "body_file": ".github/upstream-pr/lean-pach-raz-solymosi-rigidity.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-polynomial-sampling",
+      "title": "Formalize the polynomial sampling results in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-polynomial-sampling.md"
     }
   ]
 }
