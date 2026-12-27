@@ -1,63 +1,72 @@
-# Lean formalization
+# Lean formalization of the Kaul–Reiniger packing results
 
-Source: [BollobasErdosFixedIrrational.lean](../../lean/Conjectures/BollobasErdosFixedIrrational.lean), namespace `BollobasErdosFixedIrrational`. It covers the written results of sections 1 to 7 of the [proof](PROOF.md). The only axioms used are `propext`, `Classical.choice` and `Quot.sound`. No published theorem is assumed: the differencing estimate, the equidistribution of the pair of phases and the overlap formula are proved in the file.
+The written results on this topic are formalized in Lean 4 with Mathlib. The entry module is [`KaulReinigerGraphPacking.lean`](../../lean/Conjectures/KaulReinigerGraphPacking.lean); its submodules are in the folder [`KaulReinigerGraphPacking`](../../lean/Conjectures/KaulReinigerGraphPacking/Basic.lean). All names below are in the namespace `KaulReinigerGraphPacking`. The theorems listed here depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Definitions
 
-- `BelowThreshold α d i j` is $`\{\alpha(i-j)^2\}\lt d`$ for natural numbers $`i,j`$.
-- `simultaneous α d p i j` is the set of $`t\in\{1,\ldots,p\}`$ passing the test with both $`i`$ and $`j`$ (the count of Remark 2), `codegree` removes $`i,j`$ from it, and `shortPaths` adds the edge indicator.
-- `graph α d p` is the `SimpleGraph` on $`\{1,\ldots,p\}`$. `ncard_neighborSet`, `ncard_commonNeighbors` and `ncard_paths` identify `degree`, `codegree` and `shortPaths` with the degree, the number of common neighbors and the number of paths of length at most two of distinct vertices. `ncard_simultaneous_eq` shows that the count of Remark 2 is $`C_p(i,j)+2a_{ij}`$.
-- `halfPeriodBias d` is $`A(d)`$, `F d y` is $`F_d(y)`$, `g d y` is $`g_d(y)`$, and `e x` is $`E(x)`$.
+Graphs are Mathlib simple graphs on finite vertex types $`\alpha`$ (the vertices of $`H`$) and $`\beta`$ (the vertices of $`G`$), with the hypothesis that the two types have the same number of elements.
 
-## The main statements
+- `Packs G H`: there is a bijection $`\alpha\simeq\beta`$ taking every edge of $`H`$ to a non-edge of $`G`$.
+- `topSum J k`: the largest sum of the degrees of at most $`k`$ vertices of $`J`$. This is $`S_k(J)`$.
+- `IsDegenerate H d`: every nonempty vertex set has a vertex with at most $`d`$ neighbours inside it. `degeneracy H` is the least such $`d`$.
+- `leafExcess H`: the sum over all vertices of $`d_H(z)-2`$, truncated at zero. This is $`\ell^*(H)`$.
+- `IsCliqueUnion G b`: every degree is $`b`$ and adjacency is transitive on distinct vertices, so $`G`$ is a disjoint union of cliques of order $`b+1`$.
+- `TriangleForest H`: a star with $`n-3`$ leaves together with a disjoint edge, possibly with one further edge from a star leaf to an end of that edge.
+- `MatchingException`, `StarException`, `MatchingSideException`, `ForestSideException`: the exceptional families of the two classification theorems, defined in [`Forest.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Forest.lean) and [`Degree.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Degree.lean).
+
+## Degree sums (DEGREE and FOREST notes)
+
+Source: [`Basic.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Basic.lean), [`Forest.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Forest.lean), [`ForestClass.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/ForestClass.lean) and [`Degree.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Degree.lean). Here $`b=\Delta(G)`$.
+
+- `packs_of_topSum_lt`: the degree-sum theorem of Kaul and Reiniger. A $`d`$-degenerate $`H`$ packs with $`G`$ if $`S_b(H)+S_d(G)\lt n`$. It is proved here, not assumed.
+- `degree_sum_classification`: if $`H`$ is $`d`$-degenerate and $`S_b(H)+S_d(G)\le n`$, then the graphs do not pack if and only if `MatchingSideException G H d` or `ForestSideException G H d`.
+- `degree_sum_equality`: in those families $`S_b(H)+S_d(G)=n`$.
+- `packs_of_topSum_le`: if $`b,d\ge2`$ and $`S_b(H)+S_d(G)\le n`$, the graphs pack.
+- `forest_classification`: for a forest $`H`$ on $`n\gt0`$ vertices with $`S_b(H)+b\le n`$, the graphs do not pack if and only if `MatchingException G H` or `StarException G H`.
+- `exception_topSum`: in these two families $`S_b(H)+b=n`$.
+
+## Excess leaves (LEAF note)
+
+Source: [`LeafPack.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/LeafPack.lean) and [`LeafMain.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/LeafMain.lean).
 
 **Lean excerpt**
 
 ```lean
-theorem codegree_deviations_and_short_paths :
-    (∀ α d c : ℝ, Irrational α → 0 < d → d < 1 → 1 < c →
-      0 < halfPeriodBias d ∧
-      ∀ η : ℝ, 0 < η →
-        (HasArbitrarilyLargePairs c fun _ p i j =>
-          AllThreeRatesSatisfy α d p i j fun x => x < d ^ 2 - 2 * halfPeriodBias d / 5 + η) ∧
-        (HasArbitrarilyLargePairs c fun _ p i j =>
-          AllThreeRatesSatisfy α d p i j fun x => d ^ 2 + 2 * halfPeriodBias d / 5 - η < x)) ∧
-    ∀ c : ℝ, 1 < c → c < (3 + Real.sqrt 5) / 2 →
-      ∃ ε₀ : ℝ, 0 < ε₀ ∧ 1 / Real.sqrt c + ε₀ < 1 ∧
-      ∀ α : ℝ, Irrational α →
-        HasArbitrarilyLargePairs c fun k p i j =>
-          ∀ d : ℝ, d ≤ 1 / Real.sqrt c + ε₀ → shortPaths α d p i j < k
+theorem leaf_bound_classification (G : SimpleGraph β) (H : SimpleGraph α)
+    (hcard : Fintype.card α = Fintype.card β) (hH : H.IsAcyclic)
+    (hodd : Odd (Fintype.card α) ∨ 2 ≤ G.maxDegree)
+    (h : 3 * G.maxDegree + leafExcess H = Fintype.card α + 1) :
+    ¬ Packs G H ↔
+      IsCliqueUnion G 2 ∧ 6 ≤ Fintype.card α ∧ TriangleForest H
 ```
 
-`HasArbitrarilyLargePairs c P` says that for every $`K`$ there are $`k\gt K`$, $`p=\lfloor ck\rfloor\gt k`$ and $`1\le i\lt j\le p`$ with `P k p i j`. With the definitions of the [mission statement](../../integrations/prove2me/missions/bollobas-erdos-fixed-irrational/goal.lean), which are the same as those here, this theorem proves that statement.
+- `three_dvd_card`: a graph satisfying `IsCliqueUnion G 2` has order divisible by three, so the exceptions have $`G=kK_3`$ with $`k\ge2`$.
+- `TriangleForest.leafExcess_add_five`: both exceptional forests on $`n\ge6`$ vertices have $`\ell^*(H)=n-5`$.
+- `packs_of_leaf_bound`: if $`b\ge2`$ and $`3b+\ell^*(H)\le n`$, a forest $`H`$ packs with $`G`$.
+- `exists_leaf_bound_sharp`: for every $`k\ge2`$ there is an exceptional pair on $`3k`$ vertices.
 
-- `theorem_one` is Theorem 1 in the $`\liminf`$ and $`\limsup`$ form of (1), for each of the three counts.
-- `table_same_differences` is the table of section 3: one sequence of differences serves both orders for every $`d`$ and $`c`$, with the sign fixed by the parity of $`aq`$. `two_orders` states the two resulting limits.
-- `weyl_Icc`, `sum_e_int`, `exceptional_partners`, `corollary_moving`, `corollary_graph`, `half_threshold` and `fract_sq_inj` cover further remarks of the written pages.
-- `corollary` is the Corollary for every $`c\gt 1`$ with the explicit slack $`\epsilon_0(c)=\min(d_0,1-d_0)^2/100`$. Its conclusion holds for all $`d\le d_0+\epsilon_0(c)`$, including nonpositive $`d`$.
-- `dense_threshold`: for fixed $`(1+1/c)/2\lt d\lt 1`$ every pair has more than $`k`$ common neighbors once $`k`$ is large.
+The Lean proof does not use Theorem 4 of Kaul and Reiniger or Dirac's theorem. It treats every $`b\ge2`$ under $`3b+\ell^*(H)\le n+1`$ directly, and checks that restoring deleted edges keeps the forest exceptional.
 
-## The other sections
+## Truncated degree sums (TRUNCATION note)
 
-In the following, $`\alpha_p`$ tends to an irrational number, as in Proposition 2. Uniformity in the threshold is over $`0\le d\le 1`$.
+Sources: [`Truncation.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Truncation.lean), [`Criterion.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Criterion.lean) and [`Connected.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Connected.lean). Write $`d`$ for the degeneracy of $`H`$.
 
-| Written claim | Lean theorem |
-| --- | --- |
-| Overlap formula (3) and vanishing integral | `overlap_eq` (for $`0\lt d\lt 1`$), `integral_g` |
-| Estimate (5), uniform in the linear coefficient, with the sum over $`0\le t\lt p`$ | `weyl` |
-| Proposition 2: formula (4) | `simultaneous_estimate`, `codegree_estimate` |
-| Proposition 2: degrees and edge count | `degree_estimate`, `edge_count` |
-| Fourier series of $`F_d`$ and formula (8) | `overlap_hasSum`, `formula_eight` |
-| The bound on the geometric mean $`D_p`$ (stated for the sum) | `norm_sum_e_le` |
-| Each fixed difference gives $`d^2`$ | `fixed_difference` |
-| Proposition 3: only $`o(p)`$ exceptional differences | `exceptional_differences` |
-| Proposition 3: jumbledness (9) with $`\lambda_p=o(p)`$ | `jumbled`, `jumbled_uniform` |
-| Proposition 4: varying irrational parameters | `varying_parameters` |
-| The path property at $`d=c^{-1/2}+\epsilon\lt 1`$ for those parameters | `varying_parameters_paths` |
-| Section 7: the two printed bounds fail | `not_upper_bound`, `not_two_sided_bound` |
+- `exists_testSufficient_iff`: for $`1\le r(b)\le b`$, some positive constants make the test with $`r(b)`$ terms sufficient if and only if $`r(b)/b`$ is bounded below on $`b\ge2`$. `TestSufficient` quantifies over pairs of graphs on a common vertex type in `Type`.
+- `connected_counterexample` (for every $`k\ge3`$), `connected_ratios_tendsto_zero` and `not_testSufficient_log`: the connected examples and the failure of the logarithmic test for every base greater than one.
+- `extends_of_short_sums`: the extension theorem, with $`S_{\lceil\log b\rceil}(H)\le n/128`$ and $`S_d(G)\le n/128`$.
+- `packs_of_short_sums`, `packs_of_short_sums_sq`, `second_condition_of_degree_product`: the corollary and its two special conditions.
+- `cliques_not_packs`, `degeneracyOn_bigSet_cliques`, `tendsto_o_cliques`: the disjoint-clique family and the statement that adding $`u(d\tau)=o(n)`$ to the hypotheses does not exclude it.
+- `cliques_all_small`: on the same non-packing pairs, both short degree sums divided by $`n`$ tend to zero, as does $`u(d\tau)/n`$.
 
-The proof of jumbledness bounds the quadratic form by the Cauchy–Schwarz inequality and the row sums of the square of the centered adjacency matrix, without using operator norms.
+## Instances and sharpness
+
+Source: [`Instances.lean`](../../lean/Conjectures/KaulReinigerGraphPacking/Instances.lean).
+
+- `exists_starException`: for all $`b\ge1`$ and $`k\ge2`$ there is a star exception with $`G=kK_{b+1}`$.
+- `exists_matchingException_clique`, `exists_matchingException_bipartite`: both alternatives of the matching exception occur.
+- `join_matchingSide`: a $`d`$-clique joined to $`n-2d+1`$ independent vertices, with $`d-1`$ isolated vertices, attains equality against a perfect matching.
+- `exists_matchingSide_bipartite`: the complete bipartite alternative occurs for every odd $`d`$.
 
 ## Not covered
 
-The historical attributions, and the deductions from earlier approximation theorems described in the [review](REVIEW.md), are not formalized. Section 7 is formalized only as the failure of the two inequalities; nothing is said about the cited articles themselves.
+The finite checks in `check.py`, the review notes and the statements about the literature are not formalized. The results do not settle the Bollobás–Eldridge–Catlin conjecture.
