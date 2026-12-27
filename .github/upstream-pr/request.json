@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-kaul-reiniger-graph-packing",
-      "title": "Formalize the Kaul–Reiniger graph packing results in Lean",
-      "body_file": ".github/upstream-pr/lean-kaul-reiniger-graph-packing.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-kleitman-maximal-unions",
+      "title": "Formalize the Erdős–Kleitman maximal union results in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-kleitman-maximal-unions.md"
     }
   ]
 }
