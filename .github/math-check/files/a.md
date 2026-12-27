@@ -1,58 +1,60 @@
-# Lean formalization of the small-cover congruence
+# Lean formalization
 
-This formalizes both theorems of [the written proof](COVER-PARITY.md), including Conjecture 1 of Best, Marbach, Stones and Wanless. The proof uses no unproved published result.
+Source: [HszShiftedSums.lean](../../lean/Conjectures/HszShiftedSums.lean), namespace `HszShiftedSums`.
 
-[Lean source](../../lean/Conjectures/BestMarbachStonesWanless.lean). All names below are in the namespace `BestMarbachStonesWanless`.
+This covers the theorems of the [written proof](PROOF.md). Only the allowed axioms are used: `propext`, `Classical.choice` and `Quot.sound`.
 
-## Definitions
+## Model
 
-* `Meets f S`: every value of the labelling `f` occurs on some object in the finite set `S`.
-* `IsCover lab S`: `S` meets every label of every class, where `lab e i` is the label of the object `e` in class `i`. `IsMinimalCover lab S` adds that no proper subset is a cover.
-* `covers lab k` and `minimalCovers lab k`: the covers, respectively minimal covers, with exactly `k` objects.
-* `LineParity lab π`: leave any one class free and fix a label in every other class; the number of objects with those labels is congruent to `π` modulo two.
-* `IsLatinSquare L`: for `L : α → α → α`, every row and every column is injective. The square's order is `Fintype.card α`, with `α` finite.
-* `entry L`: the objects are the cells, and the three labels of a cell are its row, column and symbol.
+A monomial in $`n`$ variables is its exponent vector `Fin n → ℕ`, and divisibility is the pointwise order. An order ideal (`IsOrderIdeal`) is a finite nonempty set closed under divisors. It is pure (`IsPureOrderIdeal`) when all its maximal monomials have the same degree. `IsOSequence h` and `IsPureOSequence h` say that `h : ℕ → ℕ` counts such a set by degree, in any finite number of variables. `HasSocleDegree h e` says that $`h_e`$ is nonzero and all later entries vanish.
 
-## Theorem 1
+`Conjecture31 e` is Conjecture 3.1 of Hà, Stokes and Zanello in socle degree $`e`$, with first differences compared through $`\lceil e/2\rceil`$ and coefficients through $`e-1`$. `Principal31 e` restricts the second input to the divisors `Iic w` of one monomial $`w`$ of degree $`e-1`$.
 
-`latinSquare_covers_congruence` states that for every Latin square of positive even order $`n`$,
+## Counterexamples in every degree from five on
 
-```math
-t \equiv 2q \pmod 4, \qquad 2q \equiv 2q_{\min} \pmod 4,
+**Lean excerpt**
+
+```lean
+theorem conjecture31_false (e : ℕ) (he : 5 ≤ e) : ¬ Conjecture31 e
+theorem principal31_false (e : ℕ) (he : 5 ≤ e) : ¬ Principal31 e
+theorem counterexample (k : ℕ) :
+    IsPureOSequence (famP k) ∧ HasSocleDegree (famP k) (k + 5) ∧
+    IsPureOSequence (famQ k) ∧ HasSocleDegree (famQ k) (k + 5 - 1) ∧
+    Dominated (k + 5) (famP k) (famQ k) ∧ ¬ IsPureOSequence (shiftedSum (famP k) (famQ k))
 ```
 
-where $`t`$ and $`q`$ count the covers with $`n`$ and $`n+1`$ cells and $`q_{\min}`$ counts the minimal covers with $`n+1`$ cells.
+Here $`e=k+5`$. The sequence `famP k` counts the divisors of the squarefree monomial `uP (k + 5)` of degree $`e`$, and `famQ k` counts the divisors of `uQ k`, which is $`x^2y^2`$ times $`k`$ further variables. `example_five` checks the degree-five sum $`(1,6,12,13,7,2)`$. The theorem `shiftedSum_family_not_pure` excludes every pure realization in any number of variables, so it includes the finite search over pairs of quintics in the Python checker.
 
-`card_covers_eq_card_transversals` shows that $`t`$ is the number of transversals in the usual sense: permutations `σ`, choosing a column in each row, for which the chosen symbols are distinct.
+## Degree four
 
-Related statements:
+**Lean excerpt**
 
-* `latinSquare_card_covers_eq`: $`q = q_{\min} + n(n-1)t`$, for every nonempty finite `α` and without the Latin condition.
-* `latinSquare_transversals_of_odd`: for a Latin square of positive even order, if $`q`$ is odd then $`t \equiv 2 \pmod 4`$.
-* `latinSquare_even_of_no_transversal`: for a Latin square of positive even order without a transversal, $`q`$ and $`q_{\min}`$ are even.
-* `isLatinSquare_add`: the addition table of `ZMod n` is a Latin square.
+```lean
+theorem degree_four_cubic (h : ℕ → ℕ) (hh : IsPureOSequence h) (hs : HasSocleDegree h 4)
+    {m : ℕ} (w : Mono m) (hw : deg w = 3) (h1 : count (Iic w) 1 ≤ h 1) :
+    IsPureOSequence (shiftedSum h (count (Iic w)))
+theorem principal_four : Principal31 4
+theorem least_principal_failure (thm39 : ∀ e, 1 ≤ e → e ≤ 3 → Conjecture31 e) :
+    IsLeast {e | 1 ≤ e ∧ ¬ Principal31 e} 5
+```
 
-## Theorem 2
+Only domination of the linear coefficients is used. The statement that five is the first failing degree for a principal second input is conditional: `thm39` is Theorem 3.9 of Hà, Stokes and Zanello, a published result that is not proved in Lean here.
 
-`card_covers_modEq` takes at least three classes, all of the same positive even size $`n`$, a finite type of objects, and `LineParity lab π` for some `π`. Different objects may have the same labels. It concludes $`t \equiv 2q \pmod 4`$.
+## Differentiability and the earlier example
 
-`card_covers_congruence` adds that `lab` is injective and also concludes $`2q \equiv 2q_{\min} \pmod 4`$.
+**Lean excerpt**
 
-`latinHypercube_covers_congruence` gives both congruences for the graph of a Latin hypercube (`IsLatinHypercube`: changing any one input changes the output) of positive even order with at least two inputs.
+```lean
+theorem family_unimodal (k : ℕ) : ∃ m, (∀ i < m, famH k i ≤ famH k (i + 1)) ∧
+    ∀ i, m ≤ i → famH k (i + 1) ≤ famH k i
+theorem family_differentiable (k m : ℕ) (hm : ∀ i < m, famH k i ≤ famH k (i + 1)) :
+    ∃ d : ℕ → ℕ, IsOSequence d ∧ ∀ i, (d i : ℤ) = if i ≤ m then firstDiff (famH k) i else 0
+theorem no_dominated_inputs_136 (h h' : ℕ → ℕ) (hh : IsOSequence h) (h'0 : h' 0 = 1)
+    (dom : h' 1 ≤ h 1) : ¬ (shiftedSum h h' 1 = 3 ∧ shiftedSum h h' 2 = 6)
+```
 
-## Further statements
+The last theorem is the remark in the [audit](AUDIT.md) that inputs dominated as in Conjecture 3.1 cannot produce a shifted sum beginning $`(1,3,6)`$.
 
-- `isMinimalCover_iff_erase`: minimality by removing single entries, as in the source paper, is the same as `IsMinimalCover`.
-- `two_mul_card_covers_modEq_minimal`: $`2q\equiv2q_{\min}\pmod 4`$ for every nonzero order.
-- `latinSquare_transversals_of_odd_minimal`: for even order, odd $`q_{\min}`$ forces $`t\equiv2\pmod 4`$.
-- `isLatinHypercube_sum`: Latin hypercubes exist in every order and dimension.
+## Not covered
 
-## How the proof is organized
-
-* `sieve` is inclusion–exclusion over the missing labels of one class; `card_meets_exact` and `card_meets_succ` count the choices meeting the remaining class.
-* `pointwise` is the congruence modulo four for $`P - 2Q`$.
-* `signed_adm_of_even` and `signed_adm_of_odd` handle the two line parities with the complementation involutions.
-* `oddCount_swap` compares two choices of classes using the rank of a binary matrix and its transpose.
-* `three_classes` is the three-class theorem. `card_covers_modEq` reduces any number of classes to it.
-
-The finite enumerations reported in [the review](COVER-REVIEW.md), such as the counts for the order-eight example, are not reproduced in Lean.
+The audit's remark that the sums are not matroid h-vectors relies on a published theorem about matroids of small type and is not formalized. The earlier disproof of assumption (b) by another author is cited, not reproduced. The degree-four question for general second inputs is open, as is Stanley's matroid conjecture.

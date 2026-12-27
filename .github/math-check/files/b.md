@@ -1,19 +1,29 @@
-# Small covers of even Latin squares
+# Hà–Stokes–Zanello’s shifted-sum conjecture
 
-In a Latin square of even order $n$, a transversal meets every row, column and symbol exactly once. What happens if we choose one extra entry and still require every label to appear?
+OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
 
-Let $t$ count transversals and let $q$ count sets of $n+1$ entries meeting all the labels. Let $q_{\min}$ count those sets that lose this property whenever any entry is removed. The answer to [Conjecture 1 of Best, Marbach, Stones and Wanless](https://d-nb.info/1165856212/34#page=26) is
+**Counterexample.** The shifted sum of two pure O-sequences can fail to be pure even when the shorter input is dominated in every coefficient and its first differences are dominated through the prescribed midpoint. This disproves [Hà, Stokes and Zanello, Conjecture 3.1](https://arxiv.org/pdf/1006.0325v2#page=5). The first example uses just one monomial for each input.
 
 ```math
-t\equiv 2q\equiv 2q_{\min}\pmod 4.
+(1,5,10,10,5,1)+(0,1,2,3,2,1)=(1,6,12,13,7,2).
 ```
 
-For example, the [order-eight square](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/best-marbach-stones-wanless/COVER-REVIEW.md) in the review has 78 transversals. Dividing by two gives 39. The congruence predicts that both cover counts are odd. Direct enumeration gives 47,023 covers of size nine, of which 42,655 are minimal.
+The left input counts the divisors of a squarefree quintic. The shorter one counts the divisors of $`x^2y^2`$. The sum would require two maximal quintics in six variables, with seven distinct quartic divisors and 41 divisors altogether. Those demands are incompatible.
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/best-marbach-stones-wanless/COVER-PARITY.md) counts transversals and covers in the same inclusion–exclusion sum. The extra entry converts a product of symbol counts into a test for whether all those counts are odd. Theorem 2 gives the corresponding congruence for multidimensional arrays with constant line parity, even when different objects can carry identical labels.
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hsz-shifted-sums/PROOF.md) gives a counterexample in every degree from five on. It also proves the degree-four implication whenever the second input counts the divisors of one cubic. The argument leaves degree four with a general second input open.
 
-OpenAI Codex derived the proof for Cinna Davis while studying [partial transversals](https://github.com/1337isnot1337/solved-conjectures/issues/2443). The congruence forces a transversal when the number of small covers is odd. It permits zero covers and leaves the general existence question open.
+The two ideals need not arise as a deletion and a link in one matroid. [Stanley’s matroid conjecture](https://github.com/1337isnot1337/solved-conjectures/issues/336) remains open. A [previous disproof of a different sufficient condition](https://github.com/Okidoki9903/unsolved-science/pull/717) uses inputs that violate the domination requirements here.
 
-Two independent Codex sessions checked the written argument. The [review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/best-marbach-stones-wanless/COVER-REVIEW.md) gives the scope and [reproducible checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/best-marbach-stones-wanless/check_cover.py). 
+## Verification
 
-**Lean status:** full. The written theorems are [proved in Lean](FORMALIZATION.md). The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/best-marbach-stones-wanless/COVER-SOURCES.md) credits earlier work on parity for diagonals and minors.
+The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hsz-shifted-sums/AUDIT.md) records the source comparison, scope, independent internal reviews and checks. The written proof has no external refereeing.
+
+**Lean status:** partial. The counterexamples and the degree-four results are [proved in Lean](FORMALIZATION.md); the statement that five is the first failing degree for a principal second input assumes the published Theorem 3.9 of the source. The [Python checker](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hsz-shifted-sums/check_shifted_sum.py) verifies the inputs in degrees 5 to 100 and independently examines all 31,626 pairs of distinct quintics on six variables.
+
+Run from the repository root with Python 3.10 or later.
+
+```sh
+python3 -I -B -O results/hsz-shifted-sums/check_shifted_sum.py
+```
+
+The [research record](https://github.com/1337isnot1337/solved-conjectures/commit/d1b64e828ce5b976c80d45d3dc74aa8e48de6272) preserves the initial paper and audit.
