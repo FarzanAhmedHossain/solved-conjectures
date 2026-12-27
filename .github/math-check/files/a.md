@@ -50,7 +50,7 @@ theorem krill_problem_1_20 (κ : Cardinal.{u}) (hκ : ℵ₀ ≤ κ) :
 - [Definitions](../../lean/Conjectures/KrillMinorClass/Basic.lean)
 - [Stationary sets](../../lean/Conjectures/KrillMinorClass/Stationary.lean)
 - [Label graphs](../../lean/Conjectures/KrillMinorClass/Labels.lean)
-- [The graphs $`G`$ and $`\Gamma`$](../../lean/Conjectures/KrillMinorClass/Core.lean)
-- [Graphs with fewer than $`\kappa`$ vertices](../../lean/Conjectures/KrillMinorClass/Small.lean)
+- [The two graphs of the construction](../../lean/Conjectures/KrillMinorClass/Core.lean)
+- [Graphs smaller than the cardinal](../../lean/Conjectures/KrillMinorClass/Small.lean)
 
 The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
