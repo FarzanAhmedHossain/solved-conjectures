@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-faudree-subdivided-stars",
-      "title": "Formalize the subdivided star size Ramsey equality in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-faudree-subdivided-stars.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-galvin-hajnal-strong-valency",
+      "title": "Formalize the strong-valency implications in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-galvin-hajnal-strong-valency.md"
     }
   ]
 }
