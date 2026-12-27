@@ -1,19 +1,31 @@
-# Komornik’s upper gap conjecture
+# Square-complementary graphs with unbounded chromatic number
 
-**Partial theorem.** Form all finite sums of powers of a real number $`q>1`$, starting with the zeroth power and using integer digits from 0 through $`m\ge1`$. List the distinct sums in increasing order. Throughout $`1\lt q\le\sqrt{m+1}`$, the consecutive gaps tend to zero if and only if $`q`$ is not a Pisot number.
+Claude and Cinna Davis · 27 December 2026
 
-The new case is a non-Pisot base whose square is Pisot. For example, the gaps tend to zero for binary digits at the square root of the golden ratio. The [proof](square-pisot.md) separates even and odd powers. More generally, for a Pisot number $`1\lt\beta\le m+1`$ and the corresponding digit set of sums $`X`$, the gaps in $`X+\lambda X`$ tend to zero for positive $`\lambda`$ outside $`\mathbb Q(\beta)`$. Inside the field the distinct points are uniformly separated.
+The square of a graph joins any two vertices at distance at most two. A graph is *square-complementary*, or squco, if its square is isomorphic to its complement. The cycle on seven vertices is an example. Vaidy Sivaraman [asked](https://people.maths.ox.ac.uk/nguyent/2024bbd.pdf) at the 2024 Barbados Graph Theory Workshop:
 
-**Gaps at rational and transcendental bases.** Let $`\rho=1.521379\ldots`$ solve $`\rho^3=\rho+2`$. For $`\sqrt2\lt q\lt\rho`$, [three-digit blocks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/three-digit-blocks.md) give vanishing binary gaps unless $`q`$ is an algebraic integer of absolute norm one or two. In particular the gaps tend to zero at $`q=3/2`$. If the upper gap is positive in this interval, [every conjugate](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/three-digit-conjugates.md) has modulus strictly between $`1/\gamma`$ and $`\gamma`$, where $`\gamma\gt1`$ solves $`\gamma^3=\gamma^2+2`$.
+> Is the chromatic number of squco graphs bounded?
 
-**Almost every binary base up to 1.543689…** Let $`\kappa`$ be the positive root of $`q^3(q-1)=2`$. The [sparse remainder argument](sparse-remainders.md) proves that the gaps also vanish for Lebesgue-almost every $`q`$ in $`[\sqrt2,\kappa]`$. For each base with vanishing gaps, every point strictly between 0 and $`1/(q-1)`$ has a binary expansion containing every finite binary word.
+**The answer is no.** For every prime power $`q\equiv3\pmod4`$ with $`q\ge43`$ there is a squco graph on $`q^3`$ vertices whose chromatic number and clique number are both $`q`$.
 
-**Every interior point without exact overlaps.** If $`1\lt q\lt(1+\sqrt5)/2`$ and distinct binary words of the same length give distinct finite sums, then **every** $`x\in(0,1/(q-1))`$ has a binary expansion containing all finite words. This includes all rational and transcendental bases in the interval. The [proof](universal-expansions.md) bounds how much a porous set grows when translated by finitely many shifts. It gives approximation after a bounded choice of rescalings. The gap conjecture requires approximation at the original scale.
+## Idea
 
-**How often the remainders cover the interval.** Suppose that, along arbitrarily large lengths $`k`$, the sums of different binary words are separated by $`e^{-Ck}`$ for a fixed $`C\gt0`$. Below the golden ratio, the remainders of a point after exactly $`n`$ digits approximate the entire remainder interval to any fixed tolerance for a [fraction tending to one](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/residual-limits.md) of the depths in a long block. This holds uniformly in the location of the block and in the starting point on compact interior intervals. The theorem applies outside a set of bases of Hausdorff dimension zero. It allows isolated missed depths.
+The vertices are the vectors of $`\mathbb F_q^3`$. Choose a set $`S`$ of points in the projective plane over $`\mathbb F_q`$ and join two vectors when their difference points in a direction from $`S`$.
 
-**All binary Garsia bases.** Let $q$ be a real algebraic integer between one and two of absolute norm two with all conjugates outside the closed unit disk. For $q$ below the golden ratio, every sufficiently large consecutive gap starting at $z$ has order $`z^{-\log_q(2/q)}`$. Above it, the upper limit is positive. The [proof](expanding-bases.md) also gives a Hölder continuous Bernoulli convolution density and uniform counts in shrinking intervals for every such base. It treats larger alphabets when their size equals the absolute norm. See the [source comparison and exact examples](expanding-checks.md).
+1. Two vectors are at distance at most two exactly when the direction of their difference is in $`S`$ or on a line through two points of $`S`$. So the graph is squco if the directions that are left over form a linear image of $`S`$.
+2. Take $`S`$ to be half of the points of a conic. A line meets a conic in at most two points, so the other half is always left over.
+3. The halves are chosen so that a linear map of order four on the conic exchanges them. Subject to this rule there are $`2^{(q+1)/4}`$ choices.
+4. A half is bad if some point off the conic is on no line through two of its points. A count shows that for large $`q`$ most choices are not bad. Then nothing else is left over.
+5. The multiples of a vector in a direction from $`S`$ form a clique of size $`q`$, and a line that misses the conic gives a coloring with $`q`$ colors.
 
-**What remains open.** [Akiyama and Komornik, Section 7, Question (2)](https://arxiv.org/pdf/1103.4508v1#page=14) asks for vanishing binary gaps for every non-Pisot base below the golden ratio. The general pointwise assertion remains open between the square root of two and the golden ratio.
+## Earlier work
 
-**Lean status:** partial. The [square-Pisot theorem](FORMALIZATION.md) on $`X_m(\beta)+\lambda X_m(\beta)`$ is formalized; and so is the [equivalence on upper gaps](FORMALIZATION.md) up to the square root of $`m+1`$, including Feng’s Theorem 1.4. The other proofs have no Lean verification. The [three-digit proofs](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/three-digit-review.md) and the [density theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/residual-review.md) also received independent mathematical review within the project. The finite checks cover [three sample nets](check-squares.py), [five signed words](check-sparse.py) and [the translation and branching examples](check-universal.py). See the [source and proof audit](AUDIT.md) and [research discussion](https://github.com/1337isnot1337/solved-conjectures/issues/1759).
+[idyllic47](https://github.com/idyllic47/squco-chromatic-lean4) found the criterion in step 1 in November 2026. That work proves in Lean that a squco graph on $`67^3`$ vertices has chromatic number 67, using 31 points found from a cyclic symmetry of the plane. It left the general question open. The new part is the use of half conics, which gives infinitely many $`q`$.
+
+## Proof and checks
+
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/squco-chromatic-number/PROOF.md). For $`q\ge191`$ it uses no computation.
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/squco-chromatic-number/REVIEW.md).
+- [Checker](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/squco-chromatic-number/check.py) for the explicit halves with $`43\le q\le179`$.
+
+**Lean status:** full. The written theorems are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3259).

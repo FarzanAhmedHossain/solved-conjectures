@@ -1,99 +1,88 @@
-# Lean formalization of the upper gap theorem up to the square root of the alphabet size
+# Lean formalization
 
-Sources: [KomornikSquarePisot.lean](../../lean/Conjectures/KomornikSquarePisot.lean) and [KomornikFeng.lean](../../lean/Conjectures/KomornikFeng.lean). They formalize the [written proof for square roots of Pisot numbers](square-pisot.md) and the published results it cites to obtain the equivalence on $`1\lt q\le\sqrt{m+1}`$.
+The written theorems of this result are proved in Lean 4. The sources are
+[SqucoChromaticNumber.lean](../../lean/Conjectures/SqucoChromaticNumber.lean) and
+[SqucoChromaticNumber/Tables.lean](../../lean/Conjectures/SqucoChromaticNumber/Tables.lean),
+with namespace `SqucoChromaticNumber`. The only axioms used are `propext`, `Classical.choice`
+and `Quot.sound`. The finite checks are run by the kernel (`decide +kernel`).
 
-**Coverage.** For every integer $`m\ge1`$ and real $`1\lt q\le\sqrt{m+1}`$, the gaps of $`X_m(q)`$ tend to zero if and only if $`q`$ is not a Pisot number. This has no unproved hypotheses: Feng's Theorem 1.4, which the first module assumes as `FengInput`, is proved in the second. The theorem on $`X_m(\beta)+\lambda X_m(\beta)`$ is also formalized completely. Komornik's conjecture stays open: for binary digits it is not decided in general between $`\sqrt2`$ and the golden ratio, and the formalized equivalence stops at $`\sqrt{m+1}`$. The other files in this folder ([sparse remainders](sparse-remainders.md), [universal expansions](universal-expansions.md), [expanding bases](expanding-bases.md), [three-digit blocks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/three-digit-blocks.md), [conjugate bounds](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/three-digit-conjugates.md) and [density of good depths](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/komornik-upper-gaps/residual-limits.md)) are not covered.
-
-## Definitions
-
-- `IsPisot β`: $`\beta`$ is a real algebraic integer, $`\beta\gt1`$, and every other complex root of its minimal polynomial over $`\mathbb Q`$ has modulus less than one. Rational integers greater than one qualify.
-- `digitSums m q`: the set $`X_m(q)`$ of finite sums of powers of $`q`$ with natural digits at most $`m`$.
-- `sumSpectrum m β lam`: the set $`X_m(\beta)+\lambda X_m(\beta)`$.
-- `GapsTendToZero S`: for every positive $`\varepsilon`$, every large enough real number is within $`\varepsilon`$ of a point of $`S`$.
-- `UniformlySeparated S`: distinct points of $`S`$ are at distance at least a fixed positive constant.
-- `KomornikFeng.diffSums m q`: the set $`Y_m(q)`$ of differences of two digit words of the same length.
-- `KomornikFeng.Separated m q`: zero is an isolated point of $`Y_m(q)`$.
-
-## The equivalence
-
-The theorems in this section are in the namespace `KomornikFeng`; `FengInput`, `IsPisot`, `digitSums` and `GapsTendToZero` are in `KomornikSquarePisot`.
+## Main statements
 
 **Lean excerpt**
 
 ```lean
-theorem fengInput (m : ℕ) : FengInput m
+def square (G : SimpleGraph V) : SimpleGraph V where
+  Adj u v := u ≠ v ∧ (G.Adj u v ∨ ∃ w, G.Adj u w ∧ G.Adj w v)
 
-theorem gaps_tendsto_zero_iff {m : ℕ} (hm : 1 ≤ m) {q : ℝ} (hq : 1 < q)
-    (hqm : q ≤ Real.sqrt (m + 1)) : GapsTendToZero (digitSums m q) ↔ ¬ IsPisot q
+def IsSquco (G : SimpleGraph V) : Prop := Nonempty (square G ≃g Gᶜ)
 
-theorem consecutive_gaps_tendsto_zero_iff {m : ℕ} (hm : 1 ≤ m) {q : ℝ} (hq : 1 < q)
-    (hqm : q ≤ Real.sqrt (m + 1)) {x : ℕ → ℝ} (hx : StrictMono x)
-    (hrange : range x = digitSums m q) :
-    Tendsto (fun n => x (n + 1) - x n) atTop (𝓝 0) ↔ ¬ IsPisot q
+def HasSqucoGraph (n q : ℕ) : Prop :=
+  ∃ G : SimpleGraph (Fin n), IsSquco G ∧ G.chromaticNumber = q ∧ G.cliqueNum = q
 
-theorem exists_enumeration_of_not_pisot {m : ℕ} (hm : 1 ≤ m) {q : ℝ} (hq : 1 < q)
-    (hqm : q ≤ Real.sqrt (m + 1)) (hnot : ¬ IsPisot q) :
-    ∃ x : ℕ → ℝ, StrictMono x ∧ range x = digitSums m q ∧
-      Tendsto (fun n => x (n + 1) - x n) atTop (𝓝 0)
+theorem theorem_one (q : ℕ) (hpp : IsPrimePow q) (hq : q % 4 = 3) (h : 191 ≤ q) :
+    HasSqucoGraph (q ^ 3) q
+
+theorem theorem_two (q : ℕ) (hpp : IsPrimePow q) (hq : q % 4 = 3) (h : 43 ≤ q) :
+    HasSqucoGraph (q ^ 3) q
+
+theorem squco_unbounded (B : ℕ) : ∃ (n : ℕ) (G : SimpleGraph (Fin n)),
+    IsSquco G ∧ (B : ℕ∞) < G.chromaticNumber ∧ B < G.cliqueNum
+
+theorem chromaticNumber_squco_not_bounded :
+    ¬ ∃ B : ℕ, ∀ (n : ℕ) (G : SimpleGraph (Fin n)), IsSquco G → G.chromaticNumber ≤ B
 ```
 
-`FengInput m` says: if $`1\lt q\lt\sqrt{m+1}`$ and $`q^2`$ is not Pisot, then the gaps of $`X_m(q)`$ tend to zero. `exists_enumeration_digitSums` gives the increasing enumeration for every $`q\gt1`$ and $`m\ge1`$. The last two theorems state the result for the increasing enumeration of the distinct points, that is, for $`L_m(q)=\limsup(x_{n+1}-x_n)`$.
+- `theorem_one` and `theorem_two` are Theorems 1 and 2. The proof of `theorem_one` uses no
+  table.
+- `squco_unbounded` says that chromatic number and clique number are both unbounded on squco
+  graphs, and `chromaticNumber_squco_not_bounded` is the negative answer to Problem 30.
+- `square_adj_iff_edist` shows that `square` joins exactly the distinct vertices at distance at
+  most two, in the sense of Mathlib's extended distance.
 
-## The published results proved along the way
+## The lemmas and the objects they use
 
-**Lean excerpt**
+A set of points of $`\mathrm{PG}(2,q)`$ in Lemma 1 is modelled by the cone of nonzero vectors
+over it (`IsCone`). The graph $`G_S`$ is `cayley D`, and `offSecant K D` is the cone of
+$`S^\circ`$. The line $`\mathrm{PG}(1,q)`$ is Mathlib's projectivization of $`\mathbb F_q^2`$,
+and `coneOf S` is the cone of the conic points $`c(S)`$. A half is a set with `Half`, meaning
+that it is invariant under $`g^2`$ and that $`g`$ maps it onto its complement. `Good S` says
+that $`S`$ is bad for no $`\iota_Q`$ with $`Q`$ off the conic.
 
-```lean
-theorem finite_of_separated (hq : 1 < q) (hqm : q ≤ m + 1) (hsep : Separated m q) :
-    {z ∈ diffSums m q | |z| ≤ m / (q - 1)}.Finite
+| Written statement | Lean |
+| --- | --- |
+| Lemma 1 | `lemma_one` |
+| The map $`c`$ is injective, and the conic has $`q+1`$ points | `conicPoint_injective`, `card_conic` |
+| A point is on the conic if and only if $`xz=y^2`$ | `mem_conic_iff` |
+| A line meets the conic in at most two points | `mk_eq_of_vero_mem_pair` |
+| The line $`x+z=0`$ misses the conic | `vero_off_line` |
+| The orbits of $`g`$ have size four, and there are $`(q+1)/4`$ of them | `exists_line_coords` |
+| There are $`2^{(q+1)/4}`$ halves, each with $`(q+1)/2`$ points | `card_halves`, `card_half` |
+| Lemma 2 | `lemma_two` |
+| Lemma 3 | `lemma_three` |
+| Lemma 4 | `lemma_four` |
+| Inequality (1) and the existence of a good half for $`q\ge191`$ | `inequality_one` (the square of (1)), `count_inequality`, `exists_good_half` |
+| The sixteen halves of Section 4 | `tableOK_43` to `tableOK_179` |
 
-theorem isPisot_of_finite {m : ℕ} {q : ℝ} (hq : 1 < q) (hqm : q ≤ m + 1)
-    (hfin : {z ∈ diffSums m q | |z| ≤ m / (q - 1)}.Finite) : IsPisot q
+In `lemma_four` the exponent is $`\lfloor k/2\rfloor+1`$ with $`k=(q+1)/4`$, which is at least
+as strong as the written bound.
 
-theorem gaps_tendsto_zero_of_accumulation {m : ℕ} {q : ℝ} (hq : 1 < q) (hqm : q ^ 2 ≤ m + 1)
-    (hsep : ¬ Separated m (q ^ 2)) : GapsTendToZero (digitSums m q)
-```
+## The table
 
-- `finite_of_separated` is the implication of [Feng](https://arxiv.org/pdf/1109.1407), Theorems 1.6 and 1.11, restricted to the window $`\lvert z\rvert\le m/(q-1)`$.
-- `isPisot_of_finite` is the hard direction of [Akiyama and Komornik](https://arxiv.org/pdf/1103.4508), Theorem 1.1, after Erdős and Komornik, with the hypothesis on the same window.
-- `gaps_tendsto_zero_of_accumulation` is Lemma 2.5 of Akiyama and Komornik in the case of squares.
+`halfNumber` holds the sixteen hexadecimal numbers of the written table, and `halfList` rebuilds
+each half from its number by the written rule. For each prime the kernel checks that the set is
+a half and that every point $`Q`$ off the conic has a listed point $`a`$ with $`\iota_Q(a)`$
+different from $`a`$ and again in the set. The theorem `good_half_of_check` proves that these
+checks give a good half. This test goes through the involutions of Lemma 2 and is not the
+line-marking algorithm of `check.py`.
 
-Differences from the papers:
+## Not covered
 
-- Feng's argument is written with integer digit words instead of an iterated function system.
-- On the unit circle, a conjugate of $`q`$ is not a root of unity, so only one of the two cases of the direction lemma of Akiyama and Komornik occurs. The argument that the partial sums cannot lie on finitely many circles uses convergence of the real parts and one subsequence of the imaginary parts, without tangent directions.
+The computational remarks outside the theorems are not formalized: the vector counts for
+$`q=43`$ printed by `check.py`, the cross-checks listed in the review, and the enumeration for
+$`q\le31`$.
 
-## The sumset theorem
+## Related work
 
-These names are in the namespace `KomornikSquarePisot`.
-
-**Lean excerpt**
-
-```lean
-theorem gaps_tendsto_zero {m : ℕ} {β lam : ℝ} (hβ : IsPisot β) (hm : β ≤ m + 1)
-    (hlam : 0 < lam) (hK : lam ∉ IntermediateField.adjoin ℚ {β}) :
-    GapsTendToZero (sumSpectrum m β lam)
-
-theorem consecutive_gaps_tendsto_zero {m : ℕ} {β lam : ℝ} (hβ : IsPisot β) (hm : β ≤ m + 1)
-    (hlam : 0 < lam) (hK : lam ∉ IntermediateField.adjoin ℚ {β}) :
-    ∃ e : ℕ → ℝ, StrictMono e ∧ range e = sumSpectrum m β lam ∧
-      Tendsto (fun n => e (n + 1) - e n) atTop (𝓝 0)
-
-theorem uniformlySeparated_of_mem {m : ℕ} {β lam : ℝ} (hβ : IsPisot β)
-    (hK : lam ∈ IntermediateField.adjoin ℚ {β}) :
-    UniformlySeparated (sumSpectrum m β lam)
-```
-
-The separation statement needs neither $`\beta\le m+1`$ nor $`\lambda\gt0`$. `dichotomy` collects the two cases. `gaps_tendsto_zero_of_sq_pisot` and `not_gaps_tendsto_zero_of_pisot` give the corollaries for $`X_m(q)`$ used above.
-
-Differences from the written proof:
-
-- The proof of the theorem on the sumset uses no number-field embeddings; only the square-root step of the corollary uses the embeddings of $`\mathbb{Q}(q)`$ into $`\mathbb{C}`$. An element of $`\mathbb Z[\beta]`$ is its integer coefficient vector on the powers of $`\beta`$, and the other conjugates are the other complex roots of the minimal polynomial. The distinguished basis vector of the written proof is the coefficient vector of the Lagrange basis polynomial at $`\beta`$.
-- The character form of Kronecker's theorem is proved by comparing Fourier coefficients of Haar measures on the closures of the lines.
-- The limit states use the product topology and ultrafilters in place of locally uniform convergence along sequences.
-- The finite-fibre statement is proved only for the zero phase, which is all the argument needs.
-- In the last step the large points far from the sumset are handled by closures of tails, and one approximating pair is enough.
-
-## Checks
-
-Both modules compile under the pinned toolchain with warnings as errors, apart from the notices about the `module` keyword in `lake build`. The theorems named above depend only on `propext`, `Classical.choice` and `Quot.sound`. There is no independent human review of the written proof or of the Lean statements. Formalizing the results did not turn up an error in the written argument.
+[idyllic47](https://github.com/idyllic47/squco-chromatic-lean4) has a Lean proof of a form of
+the criterion of Lemma 1 for primes (`squco_of_secants`) and of one graph with chromatic number
+67. The present development is independent of it.
