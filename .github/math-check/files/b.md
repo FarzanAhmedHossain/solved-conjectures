@@ -1,33 +1,34 @@
-# Homogeneous approximation on spheres with an irrational exponent
+# Circuits have unique representations in circuit systems of matroids
 
-Claude and Cinna Davis · 27 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026
 
-Let $`H_n`$ be the space of homogeneous polynomials of degree $`n`$ in $`d\ge2`$ real variables. András Kroó and others study which continuous functions on the boundary of a body can be approximated uniformly by sums $`h_n+h_{n+1}`$ with $`h_n\in H_n`$ and $`h_{n+1}\in H_{n+1}`$, as $`n\to\infty`$. Two degrees are needed, because one of them gives even functions and the other gives odd functions.
+**Answer.** [Conjectures 7.4 and 7.5](https://arxiv.org/pdf/2609.13361#page=22) of Dochtermann, Huang, Mawhinney, Oh and Xu are true. In a circuit system every circuit is the unique union of exactly one subfamily. If the unique union of the whole system is a circuit, then no element lies in three of its circuits.
 
-For $`0\lt\alpha<1`$ the set $`|x_1|^\alpha+\dots+|x_d|^\alpha=1`$ is the boundary of a star-shaped body that is not convex, with sharp ridges on the coordinate hyperplanes. All limits of such sums vanish on these ridges. Kroó proved that a continuous function is a limit exactly when it vanishes on a certain closed set $`Z`$. For $`d=2`$ (Kroó and Totik) and for rational $`\alpha`$ (Kroó) the set $`Z`$ consists of the points with a zero coordinate. His [survey of 2023](https://drna.padovauniversitypress.it/system/files/papers/KrooSurvey2023.pdf) asks for a proof when $`\alpha`$ is irrational and $`d>2`$ (Problem 5).
+## Background
 
-**The same description holds for every real $`\alpha`$ between 0 and 1 and every dimension.**
+The *unique union* of some sets consists of the elements that lie in exactly one of them. A matroid of corank $`g`$ has a *circuit system* if it has $`g`$ circuits such that every nonempty subfamily has a dependent unique union. The model is a graph. The edge sets at all vertices but one form such a system for the cographic matroid. [Corry, Dochtermann, McClain, Perkinson and Yi](https://arxiv.org/abs/2509.11460) introduced these systems and proved Stanley’s conjecture on pure O-sequences for the matroids that have one.
 
-## Idea
+## Results
 
-In more than two variables, suitable polynomials were only known for rational $`\alpha`$. Here they are written down for all $`\alpha`$ at once. Take the monomials $`\prod_ix_i^{2n\theta_i}`$ for all points $`\theta`$ of the simplex with coordinates in $`\frac1n\mathbb Z`$, and divide each by its largest value on the surface. The exponents are even integers, and $`\alpha`$ enters only through the coefficients. On the surface each monomial becomes $`\exp(-\frac{2n}\alpha D)`$, where $`D`$ is the relative entropy between $`\theta`$ and the point $`(|x_1|^\alpha,\dots,|x_d|^\alpha)`$. This is a narrow Gaussian peak, and weighted sums of the peaks converge to any prescribed function that vanishes near the ridges.
+Let $`C_1,\ldots,C_g`$ be a circuit system of a matroid $`M`$, and let $`C_S`$ be the unique union of the $`C_i`$ with $`i\in S`$.
 
-The proof also contains a short argument that every limit vanishes on the ridges.
+| Statement | Status |
+| --- | --- |
+| Conjecture 7.4: every circuit $`D`$ equals $`C_S`$ for exactly one $`S`$ | **proved** |
+| Conjecture 7.5: if $`C_{[g]}`$ is a circuit, the elements in at least three $`C_i`$ form an independent set | **proved**, and there are no such elements |
+| If $`C_{[g]}`$ is a circuit, then $`M`$ is cographic up to coloops, and the $`C_i`$ are the edge sets at the vertices of a graph | **proved** |
+| Question 7.6: is $`S\mapsto C_S`$ injective for connected $`M`$? | **no**, by Example 6.8 of the paper itself |
 
-## Other problems from the same survey
+## Idea of the proof
 
-- [Bodies that are not symmetric](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonsymmetric-bodies/README.md)
-- [The logarithmic lower bound at corners](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-lower-bound-corners/README.md)
-- [The rate on smooth convex bodies](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-rate-smooth-bodies/README.md)
-- [Polytopes that are not convex](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonconvex-polytopes/README.md)
+In the graph model $`C_{[g]}`$ is the edge set at the last vertex, call it 0. Remove the vertex 0. The rest is connected, and it has blocks arranged like a tree. One can remove a second vertex that is a neighbour of 0 and not a cut vertex, and then use induction.
 
-Problem 1 of the same survey, density on every symmetric convex body, was solved by M. J. Colbrook in [October 2026](https://arxiv.org/abs/2610.38877). That result is not part of this work.
+The proof does the same without a graph. Removing the vertex 0 becomes the contraction of the circuit $`D=C_{[g]}`$, and the blocks become the connected components of $`M/D`$. A theorem of Corry et al. orders these components. The first component contains a suitable $`C_v`$. The last component, for the ordering that belongs to $`v`$, shows that every element of $`C_v`$ lies in at most one other circuit.
 
-## Proof and checks
+The complete argument is in the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/circuit-systems-unique-union/PROOF.md).
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-l-alpha-spheres/PROOF.md)
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-l-alpha-spheres/REVIEW.md)
+## Verification
 
-The proof does not depend on any computation. It was read by an independent AI session and has not been refereed.
+**Lean status:** full. All theorems are [proved in Lean](FORMALIZATION.md).
 
-**Lean status:** full. The theorem is [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3511).
+A [program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/circuit-systems-unique-union/check.py) checks the statements for all matroids of corank at most four and for random ones of corank five and six. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/circuit-systems-unique-union/AUDIT.md) records the sources, the search for earlier answers and the checks.
