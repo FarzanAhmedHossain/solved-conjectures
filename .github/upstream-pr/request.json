@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-klee-tricot-flats",
-      "title": "Formalize flats in convex tilings in Lean",
-      "body_file": ".github/upstream-pr/lean-klee-tricot-flats.md"
+      "head": "FarzanAhmedHossain:claude/lean-infinite-midpoint-sets",
+      "title": "Formalize Swanepoel's conjecture on infinite midpoint sets in Lean",
+      "body_file": ".github/upstream-pr/lean-infinite-midpoint-sets.md"
     }
   ]
 }
