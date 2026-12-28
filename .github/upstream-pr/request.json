@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-unexpected-parameters-acyclic",
-      "title": "Formalize unexpected systems of parameters of acyclic complexes in Lean",
-      "body_file": ".github/upstream-pr/lean-unexpected-parameters-acyclic.md"
+      "head": "FarzanAhmedHossain:claude/lean-fractional-chi-boundedness",
+      "title": "Formalize Nguyen's questions on fractional chromatic number in Lean",
+      "body_file": ".github/upstream-pr/lean-fractional-chi-boundedness.md"
     }
   ]
 }
