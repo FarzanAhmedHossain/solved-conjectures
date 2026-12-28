@@ -1,61 +1,70 @@
-# Lean formalization of the answer to Becker's question
+# Lean formalization of the answer to Rubel’s question
 
-The theorem of the [written proof](PROOF.md) is completely formalized, including the quasiconformal extensions of the functions $`f_n`$. No published theorem is assumed. The main statements are in the [main Lean file](../../lean/Conjectures/BeckerSchwarzianConvergence.lean), in the namespace `BeckerSchwarzianConvergence`.
+The [written theorem](PROOF.md) is proved in Lean 4 with Mathlib without extra hypotheses. The main statement is `RubelBoundedEntire.rubel_counterexample`. The negative answer to the question itself is `RubelBoundedEntire.rubel_question_false`.
+
+## Statements
+
+`rubel_counterexample` says that the explicit set $`E`$ below is closed and that
+
+1. some transcendental entire function is bounded on $`E`$;
+2. some transcendental entire function is bounded away from 0 on $`\mathbb C\setminus E`$;
+3. every entire function that is bounded on $`E`$ and bounded away from 0 on $`\mathbb C\setminus E`$ is constant.
 
 **Lean excerpt**
 
 ```lean
-theorem becker_counterexample :
-    IsSigma limitMap ∧ (∀ n, IsSigma (approximant n)) ∧
-    (∀ n : ℕ, 1 ≤ n → schwarzianDist (approximant n) limitMap ≤
-      ENNReal.ofReal (8 * Real.pi ^ 2 / (n : ℝ) ^ 2)) ∧
-    ENNReal.ofReal (2 / Real.pi) ≤
-      liminf (fun n => preSchwarzianDist (approximant n) limitMap) atTop ∧
-    ∀ n, ∃ F : ℂ → ℂ, Set.EqOn F (approximant n) exterior ∧
-      IsQuasiconformal dist F ∧ IsQuasiconformal chordal (OnePoint.map F)
+theorem rubel_counterexample :
+    IsClosed E ∧
+    (∃ f, TranscendentalEntire f ∧ BoundedOn f E) ∧
+    (∃ g, TranscendentalEntire g ∧ BoundedAwayFromZeroOn g Eᶜ) ∧
+    ∀ h, Differentiable ℂ h → BoundedOn h E → BoundedAwayFromZeroOn h Eᶜ → ∃ c, ∀ z, h z = c
 ```
 
-## What is proved
+`rubel_question_false` denies the general statement of the question: it is not true that for every closed set with a function as in 1 and a function as in 2 there is one transcendental entire function with both properties.
 
-- `becker_counterexample` is the theorem for the explicit functions $`f=2/U`$ and $`f_n=2\alpha_n/(e^{\alpha_nU}-1)`$. They belong to $`\Sigma`$, the first supremum is at most $`8\pi^2/n^2`$ for $`n\ge1`$, and the lower limit of the second supremum is at least $`2/\pi`$. Every $`f_n`$ is the restriction to $`|z|\gt1`$ of a quasiconformal map of the plane. With $`\infty\mapsto\infty`$ this map is also quasiconformal on the sphere.
-- `becker_question_negative` says that the implication in the question fails, even if every $`f_n`$ is required to have a quasiconformal extension to the sphere that fixes $`\infty`$.
-- `limitMap_laurent_zero` and `approximant_laurent_zero` say that the constant Laurent coefficient is $`0`$ for $`f`$ and $`-\alpha_n`$ for $`f_n`$.
-- `schwarzian_approximant_sub` is the identity $`S_{f_n}-S_f=-\tfrac12\alpha_n^2U'^2`$, and `schwarzianDist_le` is the slightly stronger bound $`8\pi^2/(n^2+4\pi^2)`$.
-- `tendsto_weighted_preSchwarzian_testPoint` is the limit $`2/\pi`$ of the weighted difference at the points $`x_n=\coth(n/2)`$.
-- `limitMap_image` is the first remark. The image of $`|z|\gt1`$ under $`f`$ is the set of all $`w`$ outside the two closed discs $`|w\pm2i/\pi|\le2/\pi`$.
-- `limitMap_no_quasiconformal_extension_plane` and `limitMap_no_quasiconformal_extension_sphere` say that $`f`$ has no quasiconformal extension. The proof is direct. The function $`f`$ tends to 0 at both 1 and $`-1`$, so a continuous extension is not injective.
+**Lean excerpt**
+
+```lean
+theorem rubel_question_false :
+    ¬ ∀ A : Set ℂ, IsClosed A →
+      (∃ f, TranscendentalEntire f ∧ BoundedOn f A) →
+      (∃ g, TranscendentalEntire g ∧ BoundedAwayFromZeroOn g Aᶜ) →
+      ∃ h, TranscendentalEntire h ∧ BoundedOn h A ∧ BoundedAwayFromZeroOn h Aᶜ
+```
 
 ## Definitions
 
-- `IsSigma f` means that $`f`$ is holomorphic and injective in $`|z|\gt1`$ and that there are coefficients $`b_k`$ with $`f(z)-z=\sum_{k\ge0}b_kz^{-k}`$ for all $`|z|\gt1`$.
-- `preSchwarzian` is $`f''/f'`$ and `schwarzian` is $`(f''/f')'-\tfrac12(f''/f')^2`$, with the complex derivative of Mathlib.
-- `schwarzianDist` and `preSchwarzianDist` are the two weighted suprema over $`|z|\gt1`$. Their values lie in $`[0,\infty]`$.
-- `IsQuasiconformal d F` is the metric definition of quasiconformality. The map $`F`$ is a homeomorphism, and its linear dilatation is bounded by one finite constant at all points. The linear dilatation at $`x`$ is
+`E` is the set of the written proof:
 
 ```math
-\limsup_{r\to0+}\frac{\sup_{d(a,x)=r}d(F(a),F(x))}{\inf_{d(b,x)=r}d(F(b),F(x))}.
+E=\{0\}\cup\{z:|\arg(-z)|\le\pi/4\}\cup\bigcup_{n\ge1}\{z:|z-4^n|\le\exp(-(4^n)^n)\}.
 ```
 
-- The plane has the Euclidean distance. The sphere is the one-point compactification `OnePoint ℂ` with the chordal distance `chordal`.
+By `E_eq` this is the set of all $`z=x+iy`$ with $`|y|\le-x`$ or $`|z-4^n|\le\exp(-4^{n^2})`$ for some $`n\ge1`$. The discs are disjoint from each other and from the sector (`disjoint_discs`, `disjoint_sector_disc`).
 
-The metric definition is a standard one. Its equivalence with the analytic and geometric definitions is a known theorem that Mathlib does not contain, and it is neither used nor proved here.
+- `TranscendentalEntire f` means that `f` is complex differentiable on the whole plane and that no complex polynomial has the same values as `f`.
+- `BoundedOn f A` means that there is a real $`C`$ with $`|f(z)|\le C`$ for all $`z\in A`$.
+- `BoundedAwayFromZeroOn f A` means that there is a real $`c\gt0`$ with $`|f(z)|\ge c`$ for all $`z\in A`$.
 
 ## Differences from the written proof
 
-The extension is the one of the written proof, given by a formula. On the logarithms $`\zeta=x+iy`$ of $`(z+1)/(z-1)`$ it uses the piecewise affine map $`x+iy\mapsto x+iy+n\,h(y)`$ with $`h(y)=0`$ for $`|y|\le\pi/2`$, $`h(y)=(y-\pi/2)/\pi`$ for $`\pi/2\le y\le3\pi/2`$ and $`h(y+2\pi)=h(y)+1`$. The dilatation is bounded directly at every point. This includes the unit circle, the points $`\pm1`$ and $`\infty`$. So the removability of the unit circle and the theory of quasicircles are not needed.
+The set and the theorem are the same. Some steps of the proof are different.
 
-The index $`n=0`$ is allowed where the statement holds for it.
+- *The two separate functions.* The written proof uses two infinite products. The Lean proof uses $`\exp(-z^2)`$, which has absolute value at most 1 on $`E`$, and the entire function $`\cosh\sqrt z`$, which has absolute value at least $`\frac15`$ off $`E`$. The theorem only asserts that such functions exist. The bounds for the two products are not formalized.
+- *Step 1* (`exists_no_zeros`). In place of Jensen’s formula, the proof divides the normalised function by one linear factor and applies the maximum principle. If $`n\ge2`$ and there is a zero in the disc around $`4^n`$, this gives a point on the circle $`|z-4^n|=4^n/2`$ at which the function has absolute value at least $`\exp((4^n)^n)`$. Harnack’s inequality on explicit chains of discs then gives a contradiction for large $`n`$.
+- *Step 2* (`Tame.constant`). In place of the Poisson representation in a half-plane, Harnack’s inequality on discs carries the bound at the points $`4^n`$ to all large points of the closed right half-plane. Near the boundary rays of the sector it bounds the logarithm of the absolute value by a constant times $`|z|`$ divided by the distance to the ray. A maximum principle on a triangle with a side on the ray (`norm_le_of_base_of_height`) turns this into a uniform bound. Liouville’s theorem finishes the proof.
 
-## What is not covered
+Harnack’s inequality on discs (`harnack`) is proved from Mathlib’s Poisson integral formula.
 
-- The second remark (Ahlfors' theorem and its consequence for the known positive result) and the third remark (the theorem of Astala and Gehring) are not formalized. The known positive result is not formalized either.
+## Not covered
 
-## Files
+The remarks at the end of the written proof are not formalized. In particular, the second remark, on a single function for the sector alone, is not covered.
 
-- [Main theorems and the limit function](../../lean/Conjectures/BeckerSchwarzianConvergence.lean)
-- [Functions, derivatives and the class of univalent functions](../../lean/Conjectures/BeckerSchwarzianConvergence/Basic.lean)
-- [The two weighted distances](../../lean/Conjectures/BeckerSchwarzianConvergence/Distances.lean)
-- [Quasiconformal maps of the plane and the sphere](../../lean/Conjectures/BeckerSchwarzianConvergence/Quasiconformal.lean)
-- [The extensions](../../lean/Conjectures/BeckerSchwarzianConvergence/Extension.lean)
+## Sources
 
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+- [Main theorem and Step 2](../../lean/Conjectures/RubelBoundedEntire.lean)
+- [The set and the two separate functions](../../lean/Conjectures/RubelBoundedEntire/Set.lean)
+- [Step 1](../../lean/Conjectures/RubelBoundedEntire/NoZeros.lean)
+- [Harnack’s inequality and the triangle lemma](../../lean/Conjectures/RubelBoundedEntire/Analysis.lean)
+
+The two theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
