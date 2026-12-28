@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-non-peak-points-finite-paths",
-      "title": "Formalize paths of finite length at non-peak points in Lean",
-      "body_file": ".github/upstream-pr/lean-non-peak-points-finite-paths.md"
+      "head": "FarzanAhmedHossain:claude/lean-duren-tauberian-coefficients",
+      "title": "Formalize Duren's Tauberian estimate for univalent functions in Lean",
+      "body_file": ".github/upstream-pr/lean-duren-tauberian-coefficients.md"
     }
   ]
 }
