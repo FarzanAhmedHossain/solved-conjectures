@@ -1,70 +1,60 @@
-# Lean formalization of prescribed difference sets
+# Lean formalization of the results on packings of even paths
 
-The theorems of [PROOF.md](PROOF.md) and [PATTERNS.md](PATTERNS.md) are proved in Lean 4 with Mathlib. No published theorem is assumed. Partition regularity of J-sets and of combinatorially rich sets, which the text cites, is proved here from the Hales–Jewett theorem in Mathlib.
+The Lean development proves both theorems of [the written proof](PROOF.md), including the case $`k=1`$, and the negative answer to the question about trees. No published result is assumed. The case $`k=5`$ is open and is not treated.
+
+The final statements are in the [main module](../../lean/Conjectures/EvenPathPackings.lean), in the namespace `EvenPathPackings`.
 
 ## Definitions
 
-All names are in the namespace `JSetsPrescribedDifferences`. A set of positive integers is a `Set ℕ` without zero.
+The definitions are in [Basic.lean](../../lean/Conjectures/EvenPathPackings/Basic.lean).
 
-* `diff A` is the set $`\partial A`$ of positive differences.
-* `IsJSet A` and `IsCR A` are the definitions in Section 1 of the proof. Terms of sequences are numbered from zero. In `CRBound A k R` the index set lies in $`\{0,\ldots,R-1\}`$, and `IsCR A` asks for some `R` for every `k`.
-* `IPStar D`, `IPrStar r D` and `Thick D` are the properties $`\mathrm{IP}^*`$, $`\mathrm{IP}_r^*`$ and thickness.
-* `IsCSet A` says that $`A`$ belongs to an additive idempotent ultrafilter all of whose members are J-sets. `IsEssentialCR A` is the same with CR sets. The ultrafilters live on the natural numbers with zero. `isCSet_iff_pnat` and `isEssentialCR_iff_pnat` prove that ultrafilters on the positive integers give the same classes.
-* `ContainsTranslate E c x` says that $`c+\mathrm{FS}(x)\subseteq E`$ for the integer $`c`$, and `posCompl D` is the set of positive integers outside $`D`$.
-* `Light w ε A` says that $`\sum_{a\in A}w(a)`$ converges and is less than $`\varepsilon`$.
-* `PatternClass D 𝒦` collects the closure properties of a collection $`\mathcal K`$ of finite sets of integers together with properties 1 and 2 of Section 1 of the pattern criterion. `ExtJ 𝒦` and `ExtCR 𝒦` are the two versions of property 3, for lists of at least one sequence.
-
-## Theorems on prescribed differences
-
-* `exists_isJSet_diff_eq_iff` is part 1 of the main theorem. A thick set is the difference set of a J-set if and only if it is $`\mathrm{IP}^*`$.
-* `exists_isCR_diff_eq_iff` is part 2. The condition for CR sets is $`\mathrm{IP}_r^*`$ for some $`r`$.
-* `exists_isCSet_diff_eq` is part 3.
-* `exists_isJSet_diff_eq` and `exists_isCR_diff_eq` add $`A\subseteq D`$ and the weight bound in parts 1 and 2. Part 3 includes both. The weight is any nonnegative function tending to zero.
-* `IsJSet.ipStar_diff` and `CRBound.iprStar_diff` are the necessary conditions. They need no thickness, and the second uses the bound for two sequences only.
-* `HasTranslates.isJSet` and `HasTranslates.isCR` are the lemma of Section 2.
-* `exists_isCSet_not_cr` is the example of Section 4. For every $`\varepsilon>0`$ there is a C-set with reciprocal sum less than $`\varepsilon`$ whose differences are exactly the positive integers outside the bands of multiples. For every $`r`$ the differences miss all nonempty subsums of some $`r`$ positive integers, and different index sets have different sums. No index bound works for two sequences.
-* `exists_isJSet_not_isCR` states the answer to Question 3.5 in the semigroup of positive integers under addition.
-* `exists_mul_isJSet_not_isCR` gives a set of positive integers under multiplication that passes the J-set test for every finite list of sequences and has no index bound for two sequences. It is proved directly by exponents of two, not from the published theorem cited in the source notes.
+- `DegenerateLE G d` says that every nonempty subgraph of `G` has a vertex of degree at most `d` in that subgraph. Subgraphs are Mathlib's `SimpleGraph.Subgraph`. `degeneracy G` is the least such `d`. `degenerateLE_iff_induced` shows that it is enough to test induced subgraphs, as in the source paper.
+- `IsMaximalPacking G n C` says that `C` is a finite set of Mathlib walks in `G`, each of them a path with `n` edges, that different members have no common edge, and that `G` with all edges of `C` deleted contains no path with `n` edges. A path with at least one edge and its reverse have the same edges, so `C` contains at most one of them.
+- `endCount C x` is the number of paths of `C` that have `x` as an end.
+- `EvenPathConjecture k` is the statement of Füredi, Riet and Tyomkyn for one value of $`k`$. The constant is a real number, and the graphs are all simple graphs on finite types in `Type`, which covers every finite graph up to isomorphism. The conjecture concerns $`k\ge1`$.
 
 **Lean excerpt**
 
 ```lean
-theorem exists_isJSet_diff_eq_iff (hD : Thick D) (h0 : 0 ∉ D) :
-    (∃ A, 0 ∉ A ∧ IsJSet A ∧ diff A = D) ↔ IPStar D
-
-theorem exists_isCR_diff_eq_iff (hD : Thick D) (h0 : 0 ∉ D) :
-    (∃ A, 0 ∉ A ∧ IsCR A ∧ diff A = D) ↔ ∃ r, IPrStar r D
-
-theorem exists_isJSet_not_isCR : ∃ A, 0 ∉ A ∧ IsJSet A ∧ ¬ IsCR A
+def EvenPathConjecture (k : ℕ) : Prop :=
+  ∃ c : ℝ, ∀ (V : Type) [Finite V] (G : SimpleGraph V),
+    ∃ C : Finset (Σ u v : V, G.Walk u v), IsMaximalPacking G (2 * k) C ∧
+      ∀ x, (endCount C x : ℝ) ≤ c * degeneracy G
 ```
 
-## Theorems on idempotent classes
+## Theorems
 
-* `exists_isCSet_diff_subset_iff` and `exists_isEssentialCR_diff_subset_iff` are the two cases of the pattern criterion.
-* `PatternClass.exists_isCSet` and `PatternClass.exists_isEssentialCR` give the additional properties of the constructed set. It lies in $`D`$, satisfies the weight bound, and has difference set exactly $`D`$ when $`D`$ is thick.
-* `PatternClass.bounded_gaps` is the statement of Section 2 on the possible positions of a pattern.
-* `shifted_sumFree` and `exists_sums_shifted` are the two properties of the set $`E`$ in Section 4. It is sum-free, and for each $`d\ge1`$ it contains $`d+\mathrm{FS}(z)`$ for some infinite sequence $`z`$.
-* `exists_thick_iprStar_two` gives a thick $`\mathrm{IP}_2^*`$ set that is the difference set of a CR set, while no C-set has all its differences in it.
-* `exists_isCR_no_translate` gives a CR set that contains no integer translate of any C-set.
+- `exists_counterexample` is Theorem 1. For all $`k\ge6`$ and $`m\ge2`$ there is a bipartite graph of degeneracy exactly $`2`$ with $`k(m+1)`$ vertices such that every maximal collection of edge-disjoint paths of length $`2k`$ has a vertex that is an end of at least $`(m-1)/4`$ paths.
+- `evenPathConjecture_false` says that the conjecture is false for every $`k\ge6`$, and `evenPathConjecture_bipartite_false` says the same for the statement restricted to bipartite graphs.
+- `evenPathConjecture_true` is Theorem 2: the conjecture is true for $`1\le k\le4`$. The version `exists_maximalPacking` has the explicit constant `pathConst k`.
+- `pathGraph_treePackingStatement_false` says that for $`k\ge6`$ the path of length $`2k`$ is a tree with even distances between its leaves for which the corresponding packing statement fails. `tree_question_negative` concludes that the packing statement does not hold for all such trees with at least one edge. The one-vertex tree is excluded because the packing statement fails for it for a trivial reason (`treePackingStatement_unit_false`). Here a copy of a tree is a subgraph isomorphic to it, and a leaf of a copy is a vertex of degree one in the copy.
 
-## Differences from the written proof
+**Lean excerpt**
 
-* The finite unions theorem is used as an ultrafilter on finite index sets that is idempotent for disjoint unions. The uniform bound for CR sets then follows from a limit of the bad examples along an ultrafilter. This replaces the tree of colorings.
-* Part 3 is deduced from the pattern criterion, applied to all finite patterns with differences in $`D`$. The separate construction in Section 3 of the proof is not formalized, but `exists_sum_notMem_widen` proves its claim that no set $`E_h`$ contains the finite sums of an infinite sequence.
-* The pairs in the construction of the pattern criterion use any finite nonempty set $`P`$ of natural numbers, without the normalization to minimum zero.
+```lean
+theorem evenPathConjecture_false {k : ℕ} (hk : 6 ≤ k) : ¬ EvenPathConjecture k
+
+theorem evenPathConjecture_true {k : ℕ} (hk1 : 1 ≤ k) (hk4 : k ≤ 4) : EvenPathConjecture k
+
+theorem tree_question_negative :
+    ¬ ∀ (W : Type) [Finite W] [Nontrivial W] (T : SimpleGraph W), T.IsTree →
+      EvenLeafDistances T → TreePackingStatement T
+```
+
+## How the proof is organized
+
+- [Levels.lean](../../lean/Conjectures/EvenPathPackings/Levels.lean) and [Counter.lean](../../lean/Conjectures/EvenPathPackings/Counter.lean) contain the counterexample. The written proof allows any $`A,B\ge2`$ with $`k=A+B+2`$. Lean uses $`A=2`$, which covers every $`k\ge6`$. A vertex is a pair of a level and a link number. The levels along a path of length $`2k`$ change by one at each step and can turn only at hubs. `LevelSeq.cases` shows that there are only four such level sequences. This replaces the count of edges in each block, and it gives the claim that exactly one end is the first or the last hub (`chain_ends`).
+- [Tree.lean](../../lean/Conjectures/EvenPathPackings/Tree.lean) transfers the counterexample to copies of a path as subgraphs.
+- [Stages.lean](../../lean/Conjectures/EvenPathPackings/Stages.lean) contains the orientation, the greedy choice of paths in the two stages, and the rules (P0), (P1) and (P2).
+- [Extract.lean](../../lean/Conjectures/EvenPathPackings/Extract.lean) contains the selection argument of Lemma 3. It chooses a common vertex together with its position, so the random labels of the written proof are not needed. The constant $`N_k`$ differs from the written one for this reason.
+- [Pattern.lean](../../lean/Conjectures/EvenPathPackings/Pattern.lean) contains the case analysis of Proposition 4. A finite check in the Lean kernel goes through all patterns $`(J,S)`$ for $`k=2,3,4`$ and finds a path that breaks one of the three rules. The paths are those of the written proof.
+- [Links.lean](../../lean/Conjectures/EvenPathPackings/Links.lean) combines these parts into Proposition 4, and [Positive.lean](../../lean/Conjectures/EvenPathPackings/Positive.lean) proves Theorem 2.
+
+The written proof cites Füredi and Lehel for $`k=1`$. In Lean this case follows from the same two stages: rule (P2) for a path of length $`0`$ says that no vertex is heavy after the first stage.
 
 ## Not covered
 
-Everything is stated for the positive integers under addition, not for general semigroups.
+- The case $`k=5`$, and the remark in the written proof about patterns for $`k=5`$.
+- The remark of the source paper that odd lengths fail.
 
-## Source
-
-* [Main theorems](../../lean/Conjectures/JSetsPrescribedDifferences.lean)
-* [Definitions](../../lean/Conjectures/JSetsPrescribedDifferences/Defs.lean)
-* [Idempotent ultrafilters and finite sums](../../lean/Conjectures/JSetsPrescribedDifferences/Ultra.lean)
-* [Partition regularity and the lemma on patterns](../../lean/Conjectures/JSetsPrescribedDifferences/Large.lean)
-* [Sparse sets with prescribed differences](../../lean/Conjectures/JSetsPrescribedDifferences/Build.lean)
-* [The pattern criterion](../../lean/Conjectures/JSetsPrescribedDifferences/Patterns.lean)
-* [The two sets of forbidden differences](../../lean/Conjectures/JSetsPrescribedDifferences/Examples.lean)
-
-From the `lean` directory, `lake build Conjectures.JSetsPrescribedDifferences` checks all of these files. The theorems listed above depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The proofs use no `sorry`, no additional axioms and no native computation. The axioms used are `propext`, `Classical.choice` and `Quot.sound`.
