@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-kroo-nonsymmetric-bodies",
-      "title": "Formalize homogeneous approximation without symmetry in Lean",
-      "body_file": ".github/upstream-pr/lean-kroo-nonsymmetric-bodies.md"
+      "head": "FarzanAhmedHossain:claude/lean-thin-partitions-on-omega",
+      "title": "Formalize thin partitions for permutation groups in Lean",
+      "body_file": ".github/upstream-pr/lean-thin-partitions-on-omega.md"
     }
   ]
 }
