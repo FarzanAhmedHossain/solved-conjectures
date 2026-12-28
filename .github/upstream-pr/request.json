@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-grid-weak-lefschetz",
-      "title": "Formalize the weak Lefschetz property for grids in Lean",
-      "body_file": ".github/upstream-pr/lean-grid-weak-lefschetz.md"
+      "head": "FarzanAhmedHossain:claude/lean-kroo-nonsymmetric-bodies",
+      "title": "Formalize homogeneous approximation without symmetry in Lean",
+      "body_file": ".github/upstream-pr/lean-kroo-nonsymmetric-bodies.md"
     }
   ]
 }
