@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-infinite-midpoint-sets",
-      "title": "Formalize Swanepoel's conjecture on infinite midpoint sets in Lean",
-      "body_file": ".github/upstream-pr/lean-infinite-midpoint-sets.md"
+      "head": "FarzanAhmedHossain:claude/lean-splitting-rich-sets",
+      "title": "Formalize the splitting of rich sets in Lean",
+      "body_file": ".github/upstream-pr/lean-splitting-rich-sets.md"
     }
   ]
 }
