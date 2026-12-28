@@ -1,57 +1,54 @@
-# Lean formalization of the answers to Questions 3.16 and 4.9
+# Lean formalization: mixing operators among the perturbations of the identity by weighted shifts
 
-The Lean 4 development covers both theorems of the [written proof](PROOF.md) and the closing remark of its Scope section. No published theorem is assumed. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
+The Lean proof covers the complete [written theorem](PROOF.md): the mixing operators are dense in the family of all $`I+B_w`$ with $`w\in c_0(\mathbb Z)`$, on $`\ell^p(\mathbb Z)`$ for $`1\le p\lt\infty`$ and on $`c_0(\mathbb Z)`$. This answers Question 5.9 of [Li and Liao](https://arxiv.org/pdf/2609.10957v2#page=30), who ask it for $`1\lt p\lt\infty`$. No unproved mathematical result is assumed. The scalars are the real or the complex numbers.
 
-Sources: [main module](../../lean/Conjectures/WeaklyDisjointOperators.lean), [definitions and standard facts](../../lean/Conjectures/WeaklyDisjointOperators/Basic.lean), [Ansari's theorem](../../lean/Conjectures/WeaklyDisjointOperators/Ansari.lean) and [weighted shifts](../../lean/Conjectures/WeaklyDisjointOperators/Shifts.lean). All names below are in the namespace `WeaklyDisjointOperators`.
+## Main theorems
+
+All names are in the namespace `MixingShiftPerturbations`.
+
+**Lean excerpt**
+
+```lean
+theorem dense_isMixing_lp (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) :
+    Dense {T : lpFamily 𝕜 p | IsMixing (T : lp (fun _ : ℤ ↦ 𝕜) p →L[𝕜] lp (fun _ : ℤ ↦ 𝕜) p)}
+
+theorem dense_isMixing_c0 :
+    Dense {T : c0Family 𝕜 | IsMixing (T : C₀(ℤ, 𝕜) →L[𝕜] C₀(ℤ, 𝕜))}
+
+theorem exists_weight_isMixing_lp_c0 (v : C₀(ℤ, 𝕜)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ w : C₀(ℤ, 𝕜), ‖w - v‖ < ε ∧ IsMixing (1 + c0Shift w) ∧
+      ∀ (p : ℝ≥0∞) [Fact (1 ≤ p)], p ≠ ∞ → IsMixing (1 + lpShift p w)
+```
+
+* `dense_isMixing_lp` and `dense_isMixing_c0` state density in the family itself, with the topology of the operator norm.
+* `exists_weight_isMixing_lp_c0` is the theorem for the weights. It holds for every positive $`\varepsilon`$. One weight sequence serves $`c_0(\mathbb Z)`$ and all $`\ell^p(\mathbb Z)`$ at the same time, which is slightly more than the written statement.
+* `norm_lpShift_sub` and `norm_c0Shift_sub` prove that the norm of $`B_w-B_v`$ is $`\|w-v\|_\infty`$.
+* `one_stage_linear` is the Lemma of the written proof, and `one_stage` is the same statement for a bounded operator. The time $`N`$ is chosen before the weight at $`-k`$, the space, the operator and the two target vectors. The targets are given by their coordinates, each of modulus at most $`k`$. On the sequence spaces this includes all vectors of norm at most $`k`$.
+* `isMixing_of_small_left_weights` proves the positive part of the second remark. If the weights are non-zero and bounded by some $`A\ge1`$, and from some $`m`$ on the weight at $`-k`$ is at most `leftThreshold A k w`, then $`I+B_w`$ is mixing. The threshold is positive (`leftThreshold_pos`) and depends only on $`A`$ and the weights to the right of $`-k`$ (`leftThreshold_congr`).
+* `dense_isTopologicallyErgodic_lp` and `dense_isMildlyMixing_lp` prove the density of the two larger classes in the first remark, on $`\ell^p(\mathbb Z)`$ for $`1\le p\lt\infty`$. `dense_isTopologicallyErgodic_c0` and `dense_isMildlyMixing_c0` are the same on $`c_0(\mathbb Z)`$. The implications themselves are `IsMixing.isTopologicallyErgodic`, on every normed space, and `IsMixing.isMildlyMixing`, on every separable Banach space.
 
 ## Definitions
 
-* `SeparableFrechetSpace 𝕜 X` says that $`X`$ is an infinite-dimensional separable Fréchet space over $`\mathbb R`$ or $`\mathbb C`$: a Hausdorff, first countable, complete, locally convex topological vector space. Operators are Mathlib's continuous linear maps `X →L[𝕜] X`.
-* `Hypercyclic T` says that some orbit is dense. `WeaklyDisjoint T S` says that the direct sum `T.prodMap S` is hypercyclic. `MildlyMixing T` says that $`T`$ is weakly disjoint from every hypercyclic operator on a space of this kind over the same field. The spaces range over an arbitrary universe, and the theorems hold for each choice.
-* `returnSet T U V` is the set of all $`n\ge 0`$ for which $`T^nU`$ meets $`V`$. `FTransitive 𝓕 T` says that all return sets of non-empty open sets are in the collection `𝓕`.
-* `IsFamily`, `dual`, `ShiftInvariant`, `IsIPSet`, `differences` and `DeltaIP` follow the definitions of the source. An IP-set contains all sums over non-empty finite sets of distinct indices of a sequence in $`\mathbb N_0`$ with infinitely many non-zero terms.
-* `shiftCzero 𝕜 D` and `shiftLp 𝕜 p hp D` are the backward shifts with the weights $`w_n=2^{d(n)-d(n-1)}`$, where $`d(n)`$ is the distance from $`n`$ to $`D`$. `digitSet` is the set of all finite sums of terms $`\varepsilon_i4^i`$ with $`i\ge 1`$ and $`\varepsilon_i\in\{-1,0,1\}`$.
-* `IsMaximalShiftInvariantFilter 𝓕` says that `𝓕` is a proper shift-invariant filter on $`\mathbb N_0`$ and that no proper shift-invariant filter has strictly more members.
+* The weights and the space $`c_0(\mathbb Z)`$ are Mathlib's `C₀(ℤ, 𝕜)` with the supremum norm. The spaces $`\ell^p(\mathbb Z)`$ are Mathlib's `lp (fun _ : ℤ ↦ 𝕜) p`.
+* `lpShift p w` and `c0Shift w` are the bounded operators with $`(B_wx)_j=w_{j+1}x_{j+1}`$. The theorems `lpShift_basis` and `c0Shift_basis` give $`B_we_k=w_ke_{k-1}`$.
+* `lpFamily 𝕜 p` and `c0Family 𝕜` are the sets of all operators $`I+B_w`$.
+* `IsMixing T` says that for all non-empty open sets $`U`$ and $`V`$ only finitely many $`n\ge0`$ satisfy $`T^nU\cap V=\emptyset`$. This is the definition in Section 2 of the source. Mathlib has no definition of a mixing operator. By `not_isMixing_one` the identity is not mixing on a non-trivial space.
+* `IsTopologicallyErgodic T` says that all these return time sets have bounded gaps. `IsMildlyMixing T` says that $`T\oplus S`$ has a dense orbit for every operator $`S`$ with a dense orbit on a Banach space. These also follow the source.
 
-## Question 3.16
+## The proof
 
-`question_3_16_czero` and `question_3_16_lp` state that the shift attached to `digitSet` is mildly mixing and not $`\Delta^*_{ip}`$-transitive, on $`c_0(\mathbb N_0)`$ and on $`\ell^p(\mathbb N_0)`$ for every $`1\le p\lt\infty`$. They also state that these spaces are infinite-dimensional separable Fréchet spaces. `question_3_16_negative` is the negation of the question, for real and for complex scalars.
-
-**Lean excerpt**
-
-```lean
-theorem question_3_16_negative.{v} (𝕜 : Type) [RCLike 𝕜] :
-    ¬ ∀ (X : Type) [AddCommGroup X] [Module 𝕜 X] [UniformSpace X] [SeparableFrechetSpace 𝕜 X]
-      (T : X →L[𝕜] X), MildlyMixing.{v} T → FTransitive (dual DeltaIP) T
-```
-
-`progressions_pow` is the closing remark: if every return set of $`T`$ contains an infinite arithmetic progression, then the same is true for every power $`T^p`$ with $`p\ge 1`$. By `mildlyMixing_pow_of_progressions` all these powers are mildly mixing. `mildlyMixing_shiftCzero_pow` and `mildlyMixing_shiftLp_pow` apply this to the shifts above, so these operators do not decide Question 3.22.
-
-## Question 4.9
-
-`fTransitive_iff_weaklyDisjoint` proves the equivalence for every maximal shift-invariant filter. `exists_isMaximalShiftInvariantFilter` proves with Zorn's lemma that such a filter exists. Together they give the affirmative answer, with one family for real and complex scalars.
-
-**Lean excerpt**
-
-```lean
-theorem question_4_9_affirmative.{u, v} : ∃ 𝓕 : Set (Set ℕ), IsFamily 𝓕 ∧
-    ∀ (𝕜 : Type) [RCLike 𝕜] (X : Type u) [AddCommGroup X] [Module 𝕜 X] [UniformSpace X]
-      [SeparableFrechetSpace 𝕜 X] (T : X →L[𝕜] X), FTransitive 𝓕 T ↔
-        ∀ (Y : Type v) [AddCommGroup Y] [Module 𝕜 Y] [UniformSpace Y] [SeparableFrechetSpace 𝕜 Y]
-          (S : Y →L[𝕜] Y), FTransitive 𝓕 S → WeaklyDisjoint T S
-```
-
-## Standard facts proved here
-
-* `hypercyclic_iff` and `weaklyDisjoint_iff`: Birkhoff's transitivity theorem and the description of weak disjointness by return sets.
-* `ansari`: if the orbit of $`x`$ under $`T`$ is dense, then so is its orbit under $`T^m`$ for every $`m\ge 1`$.
-* `weaklyMixing_of_blowup_collapse`: the direction of the Blow up/Collapse criterion that the proof needs.
-* `exists_returnSet_subset_inter`: the return sets of a weakly mixing operator form a filter base. The shift-invariance is part of the proof of `fTransitive_of_dual`.
-
-## Differences from the written proof
-
-The residue class that avoids the neighbourhood of `digitSet` is given explicitly as $`2\cdot 4^i`$ modulo $`4^{i+1}`$ (`exists_progression_far`), where the written proof counts classes. Step 1 of Theorem 2 uses the shift on $`c_0(\mathbb N_0)`$.
+The argument is that of the written proof, with two technical changes. The polynomial interpolation is stated for coefficients in the binomial basis (`exists_joining_coeffs`), so it contains no weights at all. The part that leaves the finite section is estimated directly from the powers of the shift (`norm_pow_chain_sub_le`) and not through a projection. The final step works on every normed space with vectors $`e_j`$ of norm at most one and dense span on which the shift acts as above (`exists_weight_isMixing`).
 
 ## Not covered
 
-The comparison with compact dynamical systems is background and is not formalized. Questions 3.22 and 4.8 of the source remain open here, as in the written proof.
+The two remarks quote results of other authors that are not formalized here: that the topologically ergodic and the mildly mixing operators are meager in the family, and Shkarin's theorem on weights with $`|w_n|=|w_{-n}|`$. The proof of the theorem does not use them.
+
+## Files
+
+* [Main theorems and sequence spaces](../../lean/Conjectures/MixingShiftPerturbations.lean)
+* [Coefficient estimate](../../lean/Conjectures/MixingShiftPerturbations/Coefficients.lean)
+* [One stage](../../lean/Conjectures/MixingShiftPerturbations/Stage.lean)
+* [Criterion for the left weights](../../lean/Conjectures/MixingShiftPerturbations/Criterion.lean)
+* [Definitions and consequences of mixing](../../lean/Conjectures/MixingShiftPerturbations/Dynamics.lean)
+
+The main theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
