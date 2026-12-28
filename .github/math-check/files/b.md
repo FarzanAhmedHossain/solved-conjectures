@@ -1,31 +1,35 @@
-# Every differentiable function agrees with a C² function on a perfect set
+# Inverses of cliques in Cayley graphs of primitive groups
 
 Claude and Cinna Davis · 27 December 2026
 
-How much smoother can a function look on a suitable uncountable set? Around 1940 Stanisław Ulam asked in the Scottish Book whether every continuous function on the line agrees with some real analytic function on an uncountable set. Zygmunt Zahorski showed in 1948 that the answer is no, even for infinitely differentiable functions, and asked what is true for finite smoothness. For given classes $`F`$ and $`G`$ the general question is whether every function in $`F`$ agrees with some function in $`G`$ on an uncountable set.
+Let $`G`$ be a primitive permutation group with a regular subgroup $`H`$. Identify the points with $`H`$, so that $`H`$ acts on itself by right multiplication. Then every $`G`$-invariant graph $`\Gamma`$ is a Cayley graph of $`H`$. Suppose that $`\Gamma`$ is not complete or null, and that it has a clique $`A`$ and an independent set $`B`$ with $`|A|\cdot|B|=|H|`$. In [Problem 20 on his problem page](https://cameroncounts.github.io/web/problems/oldprob_sta.html) Peter Cameron asks:
 
-Alexander Olevskiĭ [proved](https://doi.org/10.1090/S0002-9947-1994-1179399-9) in 1994 that every $`C^1`$ function agrees with a $`C^2`$ function on a perfect set, and that this fails for some continuous functions. By a theorem in the [survey](https://arxiv.org/abs/1806.10994) of Krzysztof Ciesielski and Juan Seoane-Sepúlveda, only one case remained open for the classes of $`n`$ times differentiable and $`n`$ times continuously differentiable functions. This is the case of a function $`g`$ that is differentiable everywhere, with a derivative that need not be continuous, and a twice differentiable $`f`$ (Problem 6.5).
+> Is it true that $`A^{-1}`$ is also a clique?
 
-**The answer is yes, even with a $`C^2`$ function $`f`$.** Every differentiable function on an open interval agrees with a $`C^2`$ function on a non-empty perfect set.
+**No.** The smallest of our examples has 16 points. It is the graph on the cells of a $`4\times4`$ grid in which two cells are adjacent when they share a row or a column.
 
-With the survey’s results this completes the table. $`C^2`$ is the best class for differentiable functions, as it is for $`C^1`$ functions.
+> **Theorem.** There are counterexamples with
+>
+> 1. $`G=S_n\wr S_2`$ acting on an $`n\times n`$ grid, for every even $`n\ge4`$,
+> 2. an affine group $`G`$ on the $`2\times2`$ matrices over $`\mathbb F_q`$, for every $`q=2^k\ge4`$. Two matrices are adjacent when their difference has rank 1. This group is basic, so it preserves no Cartesian structure on the points.
+
+## Why the question was asked
+
+Cameron notes that the statement holds if $`G`$ also contains the left multiplications by $`H`$, for example if $`H`$ is abelian. He adds that its truth in general would resolve a problem in synchronization theory. [Bray, Cai, Cameron, Spiga and Zhang](https://arxiv.org/pdf/1811.12671#page=12) state that problem: is a permutation group with a regular subgroup synchronizing if and only if it is separating? **We do not answer it.** The groups above also contain an abelian regular subgroup, and for such groups the two properties are known to be equivalent. The examples show that this route to a general proof fails.
 
 ## Idea
 
-1. If $`g`$ is convex or concave on some interval, the second derivative exists almost everywhere, and classical theorems give the result.
-2. Otherwise look at the least concave function above $`g`$ on a short interval. Its graph contains straight pieces. At both ends of such a piece $`g`$ has the same tangent line.
-3. Near each of the two ends there are further pairs of points with a common tangent, and their slopes are as close to the old slope as we like. Only here is the differentiability of $`g`$ used.
-4. Repeating the step gives a Cantor set on which $`g`$ and the tangent slopes satisfy the condition in Whitney’s extension theorem, with second derivative 0. The extension is the function $`f`$.
+- Start with an abelian group $`V`$, an automorphism $`\tau`$ with $`\tau^2=1`$, and a homomorphism $`\chi:V\to\mathbb Z/2`$ that $`\tau`$ preserves.
+- The maps $`x\mapsto x+u`$ for $`\chi(u)=0`$ and $`x\mapsto\tau(x)+u`$ for $`\chi(u)=1`$ form a regular group $`H`$. In $`H`$ the inverse of $`u`$ is $`-u`$ or $`-\tau(u)`$, depending on $`\chi(u)`$.
+- In the grid $`\tau`$ exchanges the two coordinates. Then half of a column stays in a column under inversion, and the other half moves to a row. The result is not a clique.
+- For matrices $`\tau`$ is the transposition, and the same happens to the matrices whose second row is zero.
 
-## Other problem from the same survey
-
-- [No compact perfect set has a differentiable map onto its square](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/compact-perfect-set-square/README.md)
+In the grid example one can also choose $`B`$ so that the products $`ab`$ with $`a\in A`$ and $`b\in B`$ do not cover $`H`$.
 
 ## Proof and checks
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ulam-zahorski-d1-d2/PROOF.md)
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ulam-zahorski-d1-d2/REVIEW.md)
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/inverse-cliques/PROOF.md). It uses no computation.
+- [Review, sources and search for earlier work](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/inverse-cliques/REVIEW.md).
+- [Exact checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/inverse-cliques/check_exact.py) of the grids with $`n=4,6,8`$ and of the matrices over $`\mathbb F_4`$.
 
-The proof does not depend on any computation. It was read by two independent AI sessions and has not been refereed.
-
-**Lean status:** full. The theorem and the answer to Problem 6.5 are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3545).
+**Lean status:** full. Both families of counterexamples are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3553).

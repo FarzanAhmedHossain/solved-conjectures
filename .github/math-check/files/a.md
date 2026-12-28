@@ -1,50 +1,55 @@
-# Lean formalization
+# Lean formalization of the counterexamples to Cameron's Problem 20
 
-The [Lean module](../../lean/Conjectures/UlamZahorskiD1C2.lean) proves the theorem of the [written proof](PROOF.md) in full, together with the answer to Problem 6.5 of Ciesielski and Seoane-Sepúlveda. No published theorem is assumed. Whitney's extension theorem is proved for the case that is needed. All names below are in the namespace `UlamZahorskiD1C2`.
+The [Lean source](../../lean/Conjectures/InverseCliques.lean) proves both parts of the theorem in the [written proof](PROOF.md), and the additional statement there about products. It uses no `sorry`, no custom axioms and no unproved hypotheses. The only axioms are `propext`, `Classical.choice` and `Quot.sound`. All names below are in the namespace `InverseCliques`.
 
-## Definitions
+## The question
 
-- Functions are functions from $`\mathbb R`$ to $`\mathbb R`$. Perfect sets are Mathlib's `Perfect`: closed sets without isolated points.
-- `classD n` is the class $`D^n`$ of $`n`$ times differentiable functions on the line, and `classC n` is the class $`C^n`$ (Mathlib's `ContDiff ℝ n`). `mem_classD_one` and `mem_classD_two` spell out the cases $`n=1`$ and $`n=2`$, and `classC_subset_classD` shows $`C^n\subset D^n`$.
-- `UZ F G` says that every $`g\in F`$ agrees with some $`f\in G`$ on an uncountable set.
-- `WhitneyCondition K g₀ g₁ g₂` is condition (1) of the written proof on a set $`K`$, uniformly for the pairs of points of $`K`$.
-- `Contact g U y` says that $`y`$ is a contact point of $`g`$ in $`U`$, as in Section 3.
-- `NowhereConvexConcave g U` says that $`g`$ is neither convex nor concave on any nonempty bounded open interval in $`U`$.
-
-## Theorems
-
-| Lean name | Statement |
-| --- | --- |
-| `exists_contDiff_eqOn_perfect` | The main theorem. If $`g`$ is differentiable at every point of the nonempty open set $`I`$, there are $`f\in C^2(\mathbb R)`$ and a nonempty perfect set $`Q\subset I`$ with $`f=g`$ on $`Q`$. |
-| `uz_D1_C2` | $`\mathrm{UZ}(D^1,C^2)`$ holds. |
-| `uz_D1_D2` | $`\mathrm{UZ}(D^1,D^2)`$ holds. This is Problem 6.5. |
-| `exists_twice_differentiable_uncountable` | Problem 6.5 without the notation for classes: every differentiable $`g`$ agrees with some twice differentiable $`f`$ on an uncountable set. |
-| `whitney_extension` | Section 1. If $`(g_0,g_1,g_2)`$ satisfies Whitney's condition on the compact set $`K\subset\mathbb R`$, there is $`f\in C^2(\mathbb R)`$ with $`f=g_0`$, $`f'=g_1`$ and $`f''=g_2`$ on $`K`$. |
-| `exists_whitney_of_convexOn` | Section 2. If $`g`$ is differentiable and convex on a bounded open interval, then $`(g,g',g'')`$ satisfies Whitney's condition on a compact subset of positive measure. |
-| `exists_contact`, `exists_contact_pair` | Section 3. Contact points exist, and near each of them there are two contact points with a common tangent line and a slope close to the old one. |
-| `exists_whitney_of_nowhere` | Section 4. If $`g`$ is neither convex nor concave on any interval in $`U`$, there are an uncountable compact set $`K\subset U`$ and a function $`c`$ such that $`(g,c,0)`$ satisfies Whitney's condition on $`K`$. |
-| `exists_contDiff_eqOn_perfect_second_deriv` | First remark of Section 5. If $`g(x)-\frac L2x^2`$ is neither convex nor concave on any interval in $`I`$, then $`f`$ and $`Q`$ can be chosen with $`f''=L`$ on $`Q`$. |
-
-The main theorem reads as follows.
+`CameronProblem20` states the affirmative answer. It quantifies over every finite set of points, every permutation group $`G`$ that is primitive in Mathlib's sense (`MulAction.IsPreprimitive`), every regular subgroup $`H`$ of $`G`$, every $`G`$-invariant simple graph $`\Gamma`$ that is not complete or null, every base point $`o`$, and all subsets $`A`$ and $`B`$ of $`H`$ such that $`A`$ is a clique, $`B`$ is an independent set and $`|A|\cdot|B|=|H|`$. The conclusion is that $`A^{-1}`$ is a clique. An element $`h`$ of $`H`$ is identified with the point to which it takes $`o`$, and `points o A` is the set of points of $`A`$.
 
 **Lean excerpt**
 
 ```lean
-theorem exists_contDiff_eqOn_perfect {I : Set ℝ} (hI : IsOpen I) (hne : I.Nonempty) {g : ℝ → ℝ}
-    (hg : ∀ x ∈ I, DifferentiableAt ℝ g x) :
-    ∃ f : ℝ → ℝ, ContDiff ℝ 2 f ∧ ∃ Q ⊆ I, Perfect Q ∧ Q.Nonempty ∧ EqOn f g Q
+theorem cameron_problem_20_false : ¬ CameronProblem20
 ```
 
-The function $`g`$ is defined on the whole line in Lean, but its values outside $`I`$ play no role.
+The structure `IsCounterexample G H Γ o A B` collects all these hypotheses and the statement that $`A^{-1}`$ is not a clique.
+
+## The two families
+
+**Lean excerpt**
+
+```lean
+theorem grid_counterexample (n : ℕ) (hn : Even n) (h4 : 4 ≤ n) :
+    ∃ (H : Subgroup (Perm (ZMod n × ZMod n))) (A B : Set H),
+      IsCounterexample (gridGroup (ZMod n)) H (gridGraph (ZMod n)) 0 A B ∧
+      points 0 A = {p | p.1 = 0} ∧ points 0 B = {p | p.1 = p.2}
+
+theorem matrix_counterexample {F : Type u} [Field F] {k : ℕ} (hk : 2 ≤ k)
+    (hF : Nat.card F = 2 ^ k) :
+    IsBasic (matrixGroup F) ∧ ∃ (H : Subgroup (Perm (M2 F))) (A B : Set H),
+      IsCounterexample (matrixGroup F) H (matrixGraph F) 0 A B ∧
+      points 0 A = {X | X 1 = 0}
+```
+
+- `gridGroup α` is the group $`S_n\wr S_2`$ in its product action: a permutation of each coordinate, possibly after the exchange of the two coordinates. In `gridGraph α` two distinct cells are adjacent when they agree in one coordinate.
+- `matrixGroup F` consists of the maps $`X\mapsto PXQ+C`$ and $`X\mapsto PX^{\mathsf T}Q+C`$ with $`P`$ and $`Q`$ invertible. In `matrixGraph F` two matrices are adjacent when their difference has rank 1 (`Matrix.rank`). The theorem holds for every field with $`2^k\ge4`$ elements.
+- `IsBasic G` means that $`G`$ is primitive and preserves no Cartesian structure. A Cartesian structure is a bijection from the points to the functions from $`m\ge2`$ coordinates to a set $`K`$ with at least two elements. The group preserves it when each of its elements permutes the coordinates and applies a permutation of $`K`$ in each coordinate. The grid group does preserve such a structure (`gridGroup_preservesCartesianStructure`).
+
+## Further statements
+
+- `Twist.group_regular` and `Twist.perm_inv_apply_zero` are Lemma 1, and `Twist.inv_not_clique` is Lemma 2. The map $`\chi`$ need not be surjective in them.
+- `grid_four_inverse` lists the four cells of $`A^{-1}`$ for $`n=4`$.
+- `grid_products_counterexample` uses the second independent set $`B'`$ in the grid, for every even $`n\ge4`$. All conditions of a counterexample hold for $`A`$ and $`B'`$. Moreover, two different pairs in $`A\times B'`$ have the same product, and some element of $`H`$ is not such a product. Lean composes permutations from right to left, so the written product $`ab`$ is `b * a` in the source. The set $`A^{-1}`$ does not depend on this convention.
+- `translations_regular_comm`, `translations_le_gridGroup` and `translations_le_matrixGroup` show that both groups contain the abelian regular group of translations.
+- `adj_iff_cayley` shows that adjacency of the points of $`h`$ and $`k`$ depends only on $`h^{-1}k`$ in Lean's order of composition.
+- `inv_isClique_of_other_multiplications` is the positive statement recorded with Problem 20: if $`G`$ also contains the multiplications by $`H`$ on the other side, the inverse of a clique is a clique. So $`H`$ is not abelian in any counterexample (`IsCounterexample.not_comm`).
 
 ## Differences from the written proof
 
-- **Open sets.** The main theorem is proved for every nonempty open set $`I`$. The written theorem is the case of an open interval.
-- **Whitney's theorem.** The [Whitney file](../../lean/Conjectures/UlamZahorskiD1C2/Whitney.lean) builds the second derivative first. It is $`g_2`$ on $`K`$ and a cubic polynomial on each gap of $`K`$, chosen so that the values of $`g_0`$ and $`g_1`$ at the ends of the gap fit. Integrating twice gives $`f`$. Continuity of $`g_0,g_1,g_2`$ on $`K`$ is not assumed, since it follows from the condition.
-- **Convex case.** The [file for the convex case](../../lean/Conjectures/UlamZahorskiD1C2/Convex.lean) proves a combined form of the Egorov argument. Lusin's theorem is not needed. The condition for $`g'`$ and the continuity of $`g''`$ on the compact set follow from the uniform second-order expansion of $`g`$.
-- **Contact points.** The [file for the main case](../../lean/Conjectures/UlamZahorskiD1C2/Cantor.lean) does not use the least concave majorant. For slopes $`m`$ slightly below the old slope it looks at the maximum points of $`g(x)-mx`$ on a short interval. If the maximum point were unique for every such $`m`$, then $`g`$ would be concave on some interval. So for some $`m`$ there are two maximum points, and these are the required contact points.
-- **Cantor set.** Each step keeps a bound for all later changes of the slope. This replaces the minimum over initial segments in (2). The constants in the final estimate differ.
+- The written proof cites a book for the primitivity of $`S_n\wr S_2`$. The source proves it directly from the definition of a block (`gridGroup_primitive`).
+- The written proof cites a criterion for affine primitive groups to be basic, in terms of direct sum decompositions. The source does not use or prove this criterion. It applies the same counting argument directly to a Cartesian structure: the points at distance one from $`0`$ are at most $`2(q^2-1)`$ in number, and they would contain all matrices of rank 1 or all invertible matrices (`matrixGroup_not_cartesian`).
+- The independent set of $`q^2`$ matrices is given explicitly, with entries $`x`$, $`ty`$ in the first row and $`y`$, $`x+y`$ in the second row. Here $`t`$ is an element of $`\mathbb F_q`$ that is not of the form $`z^2+z`$.
 
-## Scope
+## Not covered
 
-The other two remarks of Section 5 are comments and are not formalized. Olevskiĭ's counterexample for continuous functions, the failure for $`C^3`$ and the other cases of the generalized Ulam–Zahorski problem are quoted results in the written text. They are not formalized and not used.
+The remarks on synchronizing and separating groups are not formalized. The written proof cites them from the literature, and they are not part of the theorem. The question of Bray, Cai, Cameron, Spiga and Zhang is not answered here or in the written proof.
