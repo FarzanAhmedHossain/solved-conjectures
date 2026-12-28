@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-inverse-cliques",
-      "title": "Formalize the counterexamples on inverses of cliques in Lean",
-      "body_file": ".github/upstream-pr/lean-inverse-cliques.md"
+      "head": "FarzanAhmedHossain:claude/lean-status-partial-page",
+      "title": "Give partial Lean proofs their own status page",
+      "body_file": ".github/upstream-pr/lean-status-partial-page.md"
     }
   ]
 }
