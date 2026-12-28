@@ -1,56 +1,46 @@
-# Lean formalization
+# Lean formalization of the polynomial J-set results
 
-The Lean development proves the theorem and the corollary of [PROOF.md](PROOF.md) for every infinite cardinal $`\kappa`$. No published theorem is assumed. The case of Komjáth's theorem that the construction uses is proved in Lean, following the shorter argument of [Pitz](https://arxiv.org/pdf/2005.05816).
+The Lean development proves every theorem of the [two-color proof](PROOF.md) and of the [splitting proof](SPLITTING.md), with no hypothesis taken from the literature. It also proves the positive statement quoted there, that every finite coloring of the whole semigroup has a $`J_p`$ cell. The main module is [PolynomialJSets.lean](../../lean/Conjectures/PolynomialJSets.lean), and all names below are in the namespace `PolynomialJSets`.
 
-## Main statements
+## Definitions
 
-All names are in the namespace `KrillMinorClass`.
+* `IsJpNat A` is the $`J_p`$ condition of Goswami, Luperi Baglini and Patra for a set `A` of naturals. The tests use finite nonempty families of sequences of positive integers and of polynomials with nonnegative integer coefficients and zero constant term. The shift is positive and the index set is finite and nonempty. The zero polynomial is allowed, as in the written proof. For polynomials from the positive integers to themselves, which excludes it, use `countable_splitting` with that class; this is `nonzero_splitting`.
+* `IsJSetNat A` is the ordinary J-set condition, with the single polynomial $`X`$.
+* `IsAmbient S` is Zhang's setting for a subset `S` of a commutative ring `D`. The set is closed under addition, does not contain zero, and every element of `D` is a difference of two elements of `S`. Cancellation is automatic inside a ring.
+* `IsJp S A` is Zhang's condition. The sequences and the shift lie in `S`, and all polynomials over `D` with zero constant term are allowed. `IsJpWith S Cf A` is the same condition with the polynomials taken from a class `Cf`. The theorem `isJpNat_iff` identifies `IsJpNat` with the class of nonnegative coefficients over the positive integers.
 
-- `exists_graphs` is the theorem. For every infinite $`\kappa`$ there are graphs $`G`$ and $`\Gamma`$ such that $`\Gamma-X`$ contains a copy of $`G`$ for every set $`X`$ of fewer than $`\kappa`$ vertices, and no two disjoint subgraphs of $`\Gamma`$ both have $`G`$ as a minor. The graph $`G`$ has exactly $`\kappa^{++}`$ vertices.
-- `exists_graph_no_epp` is the corollary. For every infinite $`\kappa`$ there is a graph $`G`$ with $`\kappa^{++}`$ vertices such that no class $`\mathcal G`$ with $`G\in\mathcal G\subseteq\mathcal M(G)`$ has the $`\kappa`$-EPP or the EPP.
-- `krill_problem_1_20` states this for the classes $`\mathcal T(G)`$ and $`\mathcal M(G)`$, with the same graph $`G`$ for both.
-- `hasKappaEPP_of_card_lt` is the statement in the second remark of Section 5. If $`\kappa`$ is uncountable and $`G`$ has fewer than $`\kappa`$ vertices, then $`\mathcal T(G)`$ and $`\mathcal M(G)`$ have the $`\kappa`$-EPP. So $`G`$ has to depend on $`\kappa`$.
+## The two-coloring
+
+`exists_jp_split` gives a set $`A`$ of positive integers and a subset of it, the red points. The set $`A`$ is a $`J_p`$-set in both conventions. The red points and the remaining points are both J-sets, and neither is a $`J_p`$-set in either convention. The sequence $`2^{(j+1)!}`$, $`j\ge1`$, and the polynomials $`X,2X,X+X^2`$ witness the failure for both colors. In Lean the sequence is `M i = 2 ^ (i + 2)!` with `i` starting at zero.
+
+`not_strongly_partition_regular` is the literal negative answer to Question 17.
+
+## Splitting
+
+* `countable_splitting`: let `S` be countably infinite in Zhang's setting. Every $`J_p`$-set is a disjoint union of a sequence of $`J_p`$-sets, and it contains a family of exactly $`2^{\aleph_0}`$ infinite $`J_p`$-sets with pairwise finite intersections. The polynomials may be restricted to any class containing $`X`$.
+* `nat_splitting`: the same two statements for `IsJpNat`. `posInts_splitting` is the version over the positive integers with all integer coefficients.
+* `uncountable_counterexample`: there are an integral domain, a semigroup `S` in Zhang's setting with $`\aleph_2`$ elements, and a $`J_p`$-set $`A\subseteq S`$ with $`\aleph_2`$ elements, such that no uncountable family of $`J_p`$-subsets of $`A`$ is pairwise disjoint, and none has pairwise intersections of cardinality less than $`\aleph_2`$. Every $`J_p`$-subset of $`A`$ has $`\aleph_2`$ elements.
+* `exists_jp_meets_slices`: over any infinite set of variables there is a $`J_p`$-set such that each of its $`J_p`$-subsets meets every one of a family of pairwise disjoint countable sets, one for each variable.
+* `exists_disjoint_subsets`: a set of size $`\aleph_2`$ contains $`\aleph_2`$ disjoint subsets of size $`\aleph_2`$. So the transfer asked for in the second part of Zhang's Question 5.10 fails for this cardinal.
+* `exists_jp_cell` and `exists_nat_jp_cell`: every finite coloring of a semigroup in Zhang's setting, or of the positive integers, has a color class that is a $`J_p`$-set.
 
 **Lean excerpt**
 
 ```lean
-theorem krill_problem_1_20 (κ : Cardinal.{u}) (hκ : ℵ₀ ≤ κ) :
-    ∃ (V : Type u) (G : SimpleGraph V), #V = succ (succ κ) ∧
-      ¬ HasKappaEPP (topologicalMinorClass G) κ ∧ ¬ HasKappaEPP (minorClass G) κ ∧
-      ¬ HasEPP (topologicalMinorClass G) ∧ ¬ HasEPP (minorClass G)
+theorem uncountable_counterexample : ∃ (D : Type) (_ : CommRing D) (_ : IsDomain D) (S A : Set D),
+    IsAmbient S ∧ #S = ℵ_ 2 ∧ A ⊆ S ∧ #A = ℵ_ 2 ∧ IsJp S A ∧
+    (∀ C ⊆ A, IsJp S C → #C = ℵ_ 2) ∧
+    (¬ ∃ U : Set (Set D), ℵ₀ < #U ∧ (∀ C ∈ U, C ⊆ A ∧ IsJp S C) ∧
+      ∀ C ∈ U, ∀ C' ∈ U, C ≠ C' → Disjoint C C') ∧
+    ¬ ∃ U : Set (Set D), ℵ₀ < #U ∧ (∀ C ∈ U, C ⊆ A ∧ IsJp S C) ∧
+      ∀ C ∈ U, ∀ C' ∈ U, C ≠ C' → #(C ∩ C' : Set D) < ℵ_ 2
 ```
 
-## Definitions
+## Where the Lean proof differs from the written one
 
-- `IsMinor` uses branch sets: nonempty, connected, pairwise disjoint vertex sets, which may be infinite, with an edge between the sets of any two adjacent vertices.
-- `IsTopologicalMinor` uses distinct branch vertices and one path for each edge. A path contains no branch vertices except its ends, and paths for different edges meet only in branch vertices.
-- `GraphClass` is a class of graphs that is closed under isomorphism. The graphs have their vertices in one universe, which is also the universe of $`\kappa`$.
-- `HasKappaEPP` and `HasEPP` are the two Erdős–Pósa properties as defined in Section 1 of the written proof. Disjoint subgraphs are given as an indexed family (for the graph without vertices the same empty subgraph may be used for all indices), and $`\Gamma-X`$ is the subgraph induced by the complement of $`X`$.
+* The syndetic case in the countable theorem cites Zhang's Theorem 4.3 in the written proof. Lean proves the needed polynomial van der Waerden theorem along finite sums, `poly_vdw`, by color focusing. The finite unions theorem comes from Mathlib's version of Hindman's theorem.
+* Two polynomials have the same type in Lean when their nonconstant parts agree up to some permutation of the variables. The written proof renames the variables in their order.
+* The lemma of Section 3 of the splitting proof is `rename_bound`. The written proof counts critical values over an algebraic closure. Lean replaces all variables but one by complex numbers and bounds the critical values with Cauchy's root bound.
+* After the number of variables is bounded, the written proof fixes the renamings with a second use of the finite unions theorem. In `no_match`, Lean multiplies the finitely many possible identities instead.
 
-## Dependence on the cardinal
-
-`hasKappaEPP_of_card_lt` gives both classes the property for every uncountable $`\kappa\gt|G|`$. So for every graph $`G`$ there is an uncountable cardinal from which on both classes have it (`exists_uncountable_hasKappaEPP`), and no single graph works for all $`\kappa`$.
-
-## Proof steps
-
-- `treeGraph_not_minor` is Pitz's theorem. For disjoint sets $`S`$ and $`R`$ of points of cofinality $`\omega`$ in an uncountable regular cardinal, where $`S`$ is stationary, the tree of finite sequences with tops for $`S`$ is not a minor of the one with tops for $`R`$.
-- `exists_disjoint_stationary` gives $`\theta^+`$ pairwise disjoint stationary sets of such points in $`\theta^+`$ by Ulam's argument. Fodor's lemma is taken from Mathlib.
-- `IsMinor.of_plus` is Lemma 1. `exists_labels` is the part of Fact 2 that is used: for every infinite $`\theta`$ there are $`\theta^+`$ suitable graphs of size $`\theta^+`$.
-- `copy_avoiding` is part (1) of the theorem.
-- `exists_block`, `exists_root` and `exists_index` are statement (a), Claim 1 and statement (∗) of Section 4. `not_disjoint` is part (2).
-
-## Not covered
-
-- Komjáth's theorem in full, with $`2^\mu`$ graphs for every uncountable $`\mu`$. The construction needs only $`\kappa^+`$ graphs of size $`\kappa^{++}`$.
-- The remarks that cite Krill's results on trees or mention the ray for $`\kappa=\aleph_0`$.
-
-## Sources
-
-- [Main statements](../../lean/Conjectures/KrillMinorClass.lean)
-- [Definitions](../../lean/Conjectures/KrillMinorClass/Basic.lean)
-- [Stationary sets](../../lean/Conjectures/KrillMinorClass/Stationary.lean)
-- [Label graphs](../../lean/Conjectures/KrillMinorClass/Labels.lean)
-- [The two graphs of the construction](../../lean/Conjectures/KrillMinorClass/Core.lean)
-- [Graphs smaller than the cardinal](../../lean/Conjectures/KrillMinorClass/Small.lean)
-
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The formalization covers these mathematical statements. It does not address the literature claims or the attribution of the questions.
