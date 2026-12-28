@@ -1,74 +1,55 @@
-# Lean formalization of the homomorphism threshold of the gem
+# Lean formalization of the counterexample to Beringer's Conjecture B
 
-The Lean development proves every result of the [written proof](PROOF.md): Lemma 1, the upper bound, Proposition 2 and the Theorem. No published theorem is assumed. The triangle removal lemma and the Andrásfai–Erdős–Sós theorem come from Mathlib.
+The Lean module proves every theorem and lemma of the [written proof](PROOF.md). Zeng's theorem is proved as well, so no published result is assumed. The proofs contain no `sorry` and use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-The main module is [GemHomThreshold.lean](../../lean/Conjectures/GemHomThreshold.lean). All names below are in the namespace `GemHomThreshold`.
+[Lean source](../../lean/Conjectures/BeringerConjectureB.lean), namespace `BeringerConjectureB`.
+
+## Main statements
+
+**Lean excerpt**
+
+```lean
+def ConjectureB : Prop :=
+  ∀ (V : Type u) (G : Digraph V),
+    (∀ (W : Type u) (H : Digraph W), IsSubdivision G H → StronglyKernelPerfect H) → Safe G
+
+theorem not_conjectureB : ¬ ConjectureB.{u}
+
+theorem exists_counterexample :
+    ∃ (V : Type) (_ : Countable V) (G : Digraph V),
+      (∀ v, ¬ Relation.TransGen G.Adj v v) ∧ ¬ Safe G ∧
+      ∀ (W : Type u) (H : Digraph W), IsSubdivision G H → StronglyKernelPerfect H
+```
+
+`not_conjectureB` says that Conjecture B is false, in every universe. `exists_counterexample` says that some digraph on a countable vertex set, without directed cycles, is dangerous although all its subdivisions are strongly kernel-perfect. The proof uses Zeng's digraph `zeng`.
 
 ## Definitions
 
-- `gem` is the path $`P_4`$ and one more vertex joined to all four, a graph on `Unit ⊕ Fin 4`. "Gem-free" is Mathlib's `SimpleGraph.Free`: there is no copy as a subgraph, induced or not.
-- `homSet H` is the set of real numbers $`\alpha\ge0`$ for which there is one finite $`H`$-free graph $`F`$ such that every finite $`H`$-free graph $`G`$ with $`\delta(G)\ge\alpha|G|`$ has a homomorphism to $`F`$. `homThreshold H` is its infimum.
-- `graphVCDim G` is Mathlib's VC-dimension of the family of all neighbourhoods $`N(v)`$. `graphVCDim_le_iff` states that it is at most $`d`$ exactly if every shattered set has at most $`d`$ elements.
-- `vcHomSet H` is the same as `homSet H`, except that for each number $`d`$ there is a graph $`F`$ and only graphs $`G`$ of VC-dimension at most $`d`$ count. The number $`\alpha`$ has to work for every $`d`$. `vcHomThreshold H` is the infimum.
-
-## Main theorems
-
-The Theorem says that both thresholds of the gem are $`\frac25`$:
-
-**Lean excerpt**
-
-```lean
-theorem homThreshold_gem : homThreshold gem = 2 / 5 ∧ vcHomThreshold gem = 2 / 5
-```
-
-`homThreshold_gem_ne` states that $`\delta_{\hom}(P_4^+)\ne\frac13`$. `mem_homSet` shows that every $`\alpha\gt\frac25`$ lies in `homSet gem`, and `le_of_mem_vcHomSet` shows that no $`\alpha\lt\frac25`$ lies in `vcHomSet gem`.
-
-The upper bound, which is also Remark 2 of the written proof:
-
-**Lean excerpt**
-
-```lean
-theorem large_gem_free_colorable {ε : ℝ} (hε : 0 < ε) : ∃ n₀ : ℕ, ∀ (V : Type) [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj], gem.Free G → n₀ ≤ Fintype.card V →
-      (2 / 5 + ε) * Fintype.card V ≤ G.minDegree → G.Colorable 4
-```
-
-Proposition 2, for all positive integers $`k`$ and $`N`$:
-
-**Lean excerpt**
-
-```lean
-theorem proposition_two {k N : ℕ} (hk : 0 < k) (hN : 0 < N) :
-    ∃ (V : Type) (_ : Fintype V) (G : SimpleGraph V) (_ : DecidableRel G.Adj), gem.Free G ∧
-      Fintype.card V = 5 * k * N + 180 * k ∧ 2 * k * N ≤ G.minDegree ∧ graphVCDim G ≤ 10 ∧
-      ∀ (X : Type) [Fintype X] (F : SimpleGraph X), gem.Free F → Fintype.card X < 3 * k →
-        IsEmpty (G →g F)
-```
+* `Digraph V` is Mathlib's type of digraphs: an arbitrary relation on `V`. Loops are allowed.
+* `Network G` gives each vertex a Boolean function of the values at its out-neighbours. `Safe G` says that every network on `G` has a fixed point. Dangerous means `¬ Safe G`.
+* `Subdigraph G` is a set of vertices of `G` with a set of arcs of `G` between them. `Subdigraph.IsKernel` is the definition of a kernel on the proof page, and `StronglyKernelPerfect G` says that every subdigraph of `G` has a kernel.
+* `subdivide G n` replaces each arc `e` by a directed path with `n e` new internal vertices, so of length `n e + 1`. `IsSubdivision G H` says that `H` is isomorphic to `subdivide G n` for some `n`.
+* `zeng` has the vertices $`v_{s,k}`$, given as pairs of a finite list and a natural number, and an arc from $`v_{s,k}`$ to $`v_{si,j}`$ for all $`j`$ and all $`i\ge\lfloor k/2\rfloor`$.
 
 ## Where each step is
 
-| Written proof | Lean | File |
-| --- | --- | --- |
-| Gem-free graphs have no $`P_4`$ in a neighbourhood | `gem_free_iff_neighborSet` | [Basic.lean](../../lean/Conjectures/GemHomThreshold/Basic.lean) |
-| Lemma 1 | `lemma_one_components`, `lemma_one_edges`, `lemma_one_odd_walk` | [Basic.lean](../../lean/Conjectures/GemHomThreshold/Basic.lean) |
-| The graph of Proposition 2, its order and minimum degree | `host`, `arc_eq_iff`, `HV.card_eq`, `host_minDegree` | [Host.lean](../../lean/Conjectures/GemHomThreshold/Host.lean) |
-| It is gem-free | `host_free` | [Host.lean](../../lean/Conjectures/GemHomThreshold/Host.lean) |
-| The Claim, and no small gem-free image | `claim`, `host_no_small_image` | [Host.lean](../../lean/Conjectures/GemHomThreshold/Host.lean) |
-| VC-dimension at most 10 | `shat_a`, `shat_b`, `shat_yz`, `shat_v`, `host_vcDim` | [VC.lean](../../lean/Conjectures/GemHomThreshold/VC.lean) |
-| Step 1 | `card_triangles`, `partition_of_triangleFree` | [Upper.lean](../../lean/Conjectures/GemHomThreshold/Upper.lean), [Colour.lean](../../lean/Conjectures/GemHomThreshold/Colour.lean) |
-| Steps 2 to 4 | `same_le_other`, `step_three_count`, `same_card_le_one` | [Upper.lean](../../lean/Conjectures/GemHomThreshold/Upper.lean), [Colour.lean](../../lean/Conjectures/GemHomThreshold/Colour.lean) |
-| 4-colourability | `colorable_four`, `colorable_of_small` | [Upper.lean](../../lean/Conjectures/GemHomThreshold/Upper.lean), [Colour.lean](../../lean/Conjectures/GemHomThreshold/Colour.lean) |
-| Remark 1, for all $`k\ge2`$ and $`N\ge1`$: not 4-colourable | `host_not_colorable` | [GemHomThreshold.lean](../../lean/Conjectures/GemHomThreshold.lean) |
+| Written proof | Lean theorem |
+| --- | --- |
+| Features of the digraph | `zeng_adj_iff`, `zeng_acyclic` |
+| Lemma 1 | `Subdigraph.exists_isKernel`, `stronglyKernelPerfect_of_isSubdivision` |
+| Lemma 2 | `exists_isFixedPoint_of_isSignedConjunctive` |
+| Every subdivision is strongly kernel-perfect | `stronglyKernelPerfect_of_isSubdivision_zeng` |
+| Zeng's theorem | `not_safe_zeng` |
+| Lemma 2 for gates that learn a finite amount from each child fibre | `exists_isFixedPoint_of_finiteInformation` |
+| Converse of Conjecture B | `Safe.stronglyKernelPerfect_of_isSubdivision` |
+| Safety passes to subdigraphs and subdivisions (Beringer, Propositions 2.7.3 and 2.8.9) | `Safe.toDigraph`, `IsSubdivision.safe_iff`, `not_safe_of_isSubdivision` |
 
-## Small differences from the written proof
+Three points differ from the text.
 
-- Step 1 uses the weaker bound of $`n^2`$ instead of $`n^2/3`$ triangles, and slightly different constants.
-- The two parts of a cut are given by a function to `Bool`, so the cases $`v\in A`$ and $`v\in B`$ are one case.
-- A set of $`s`$ vertices of $`V`$ gets at most $`2s+1`$ traces from $`B`$ instead of $`2s`$. For five vertices this is at most 11, but there are 15 subsets with three or four elements, and only vertices of $`B`$ can have such a trace.
-- The graph $`F`$ for the upper bound is the disjoint union of all gem-free graphs on the vertex sets `Fin m` with $`m\lt\max(n_0,5)`$. This includes $`K_4`$.
+* Lemma 1 is proved for every digraph $`G`$, not only for Zeng's. The converse of Conjecture B then follows directly, without the two propositions of Beringer that the text cites.
+* In Lemma 1 the values along a path are computed backwards from its end. The value at the first vertex is a function of the value at the target, and the four functions from one bit to one bit replace the cases for the parity of $`\ell`$ and $`m`$.
+* In Lemma 2 one formula defines all stages, $`R_s^\alpha=\bigcap_{\beta\lt\alpha}\Phi_s(\prod_iR_{si}^\beta)`$. The ultrafilter argument then shows by induction that no stage is empty, with no separate case for successor ordinals.
 
 ## Not covered
 
-Two statements around the proof rest on other papers and are not formalized: the chromatic threshold of the gem is $`\frac13`$, and the wheel $`K_{1,2,2}`$ has homomorphism threshold $`\frac25`$ (Remark 3). The Theorem does not use them. The program `check_host.py` is not part of the formalization either.
-
-All proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The proof page also mentions Zeng's theorem on digraphs with at most countably many ends, which the counterexample does not use. It is not formalized here. Zeng's Question (1) stays open.

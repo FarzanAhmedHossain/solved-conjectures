@@ -1,38 +1,39 @@
-# Review of the proof
+# Review and sources for Beringer’s Conjecture B
 
-27 December 2026. This record covers [PROOF.md](PROOF.md). All checks were internal to the project and done by reading. There is no external referee report. A [Lean proof](FORMALIZATION.md) was added later.
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3497)
 
-## Who checked what
+## Exact target
 
-Claude wrote the proof. Other Claude sessions that had no part in the work read it separately.
+Timo Beringer, *Reference patterns of semantic paradoxes and the problem of their graph-theoretic characterization*, dissertation, LMU München, 2025, [https://edoc.ub.uni-muenchen.de/35655/](https://edoc.ub.uni-muenchen.de/35655/), page 94.
 
-| Reader | Scope | Result |
-| --- | --- | --- |
-| Claude session 7b1b8b22 | Whole text, and the chromatic threshold of the gem | No gap |
-| Claude session 162a003d | Whole text | No gap |
-| Claude session fdf3a76b | Whole text except Remark 3 | No gap |
-| Claude session 9606dba3 | Whole text, and the quotations from the paper of Gishboliner, Huang and Liu | No gap |
+> Conjecture 2.8.8 (Conjecture B). If every subdivision of a digraph G is strongly kernel-perfect, then G is safe.
 
-They took the cited theorems as given and did not run the program. Session 9606dba3 also wrote its own program from the text. For six pairs $`(k,N)`$, up to $`k=4`$, it confirmed the order and minimum degree of the graphs $`G_{k,N}`$ and that they are gem-free.
+The definitions of safe digraphs, of subdivisions and of strongly kernel-perfect digraphs (Definition 2.7.1) in the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/beringer-conjecture-b/PROOF.md) agree with those of the dissertation. The same statement is Question (2) in Section 9 of Qianli Zeng, *A Note on Dangerous Acyclic Digraphs without Finitary Yablo Minors*, [arXiv 2612.14981](https://arxiv.org/abs/2612.14981), 9 December 2026.
 
-The [text they read](https://github.com/1337isnot1337/solved-conjectures/blob/0ba9bca03c8349f0f6dfd4b6839c37479756db3d/research/homomorphism-threshold-gem/PROOF.md) has SHA-256 `a17c1d5931f7e70b57af36e91b5800433e2b98575375928649d997723926ac8b`. The published text differs from it in three places.
+## What is due to Zeng
 
-- The line with the status of the draft is gone.
-- In the bound on the VC-dimension the proof now says why the edges $`e_1,e_2,e_3`$ are different. Two readers proposed this.
-- Remark 1 says that the proof does not depend on the program.
+The digraph and the system without a consistent assignment on it are Zeng’s (his Theorem 4.2). He used them against Beringer’s Conjectures A and D and wrote that Conjecture B stays open. New here is the proof that every subdigraph of every subdivision of this digraph has a kernel. The proof page repeats his argument so that the counterexample can be checked without the paper.
 
-After these readings the program was changed so that a wrong result ends the run with an error, and two negative controls were added. Seven copies with one deliberate mistake each were run under `python -O`, and all of them failed as they should. The session that wrote the proof did this.
+## Proof review
 
-## The question
+Claude wrote the proof. Two sessions that did not take part in developing it, one of OpenAI Codex and one of Claude, read all of it on 27 December 2026, and neither found a gap. The Codex session also compared the definitions and the conjecture with the dissertation and checked Zeng’s theorem in the paper. The Claude session compared the statement with Zeng’s Question (2). They checked these points.
 
-In Section 8 of *Homomorphism and VC-dimension thresholds: spectra and separations*, posted in August 2026, L. Gishboliner, X. Huang and H. Liu write about the gem $`P_4^+`$: "a basic test case, and we expect" that $`\delta_{\hom}(P_4^+)=1/3`$ ([page 28](https://arxiv.org/pdf/2608.24623#page=28)). The paper states no numbered conjecture about it.
+- Both parity cases of Lemma 1, paths cut short by a deletion, deleted original vertices and vertices without out-arcs.
+- In Lemma 2, that the sets decrease and become stationary, the choice of the vertex with the least ordinal, the successor and limit cases, that only finitely many vertices look at each child, and that the final point does not depend on the stage.
+- Zeng’s system, in particular that coordinate $`k`$ uses only children $`i\ge\lfloor k/2\rfloor`$.
+
+The Codex session read the text with SHA-256 `d4944bf266e8fb23b9935ce96673501548b66c521cc1cb17f723c1e4fb1e3f2a`, which is on the [research branch](https://github.com/1337isnot1337/solved-conjectures/blob/ee6df91912e77fe0bfc1045e2bb29c9c18b98048/research/beringer-conjecture-b/README.md). It asked for a more precise remark on the converse of the conjecture. The Claude session read the text with that change, SHA-256 `1b31015598467933b92c42a0ad163d177cf5df43b97f18ad29c5f7eb2eeb2c5b`. The version here adds only the line with authors and date.
+
+There is no external refereeing. A [Lean proof](FORMALIZATION.md) was added later.
+
+## Computation
+
+The proof does not depend on computation. The [program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/beringer-conjecture-b/check_reduction.py) tests Lemma 1 on finite digraphs. It deletes random vertices and arcs from random subdivisions and compares the kernels with the fixed points of the reduced system, by trying all assignments. In 4,000 cases there was no mismatch, and in 420 of them the number of kernels was not 1. `python3 check_reduction.py` takes about one second. The infinite part, Lemma 2, is not tested.
 
 ## Earlier work
 
-On 27 December 2026 we looked for earlier answers in these places.
+Searches on 27 December 2026 covered arXiv, DataCite, the citations of Zeng’s paper in Semantic Scholar, OpenAlex, general web search, GitHub code, repository and issue search, the Hexagon and Palomar registries, a local index of public collections of claimed solutions, and both branches and the issues of this repository. No answer to Conjecture B was found.
 
-- arXiv: all papers that mention homomorphism thresholds, up to 27 November 2026.
-- Web search, DataCite, Zenodo, Hexagon, Palomar, the OpenAI manuscript index, GitHub code, repositories and issues, and all issues of this repository.
-- OpenAlex: both works that cite the paper by Gishboliner, Huang and Liu. It lists none that cite the survey by Huang and Liu.
-
-None had one. Semantic Scholar was over its request limit, so its citation list was not checked.
+- Zeng proves the conjecture for digraphs with at most countably many ends.
+- Sjur Dyrkolbotn, Claude Fable 5.2 and Michał Walicki, [arXiv 2611.29786](https://arxiv.org/abs/2611.29786), prove that parity-safe digraphs with at most countably many ends are kernel-perfect. The digraph here has uncountably many ends.
+- Landon Rabern, Brian Rabern and Matthew Macauley introduced dangerous reference graphs in [2013](https://doi.org/10.1007/s10992-012-9246-2) and asked for a characterization.

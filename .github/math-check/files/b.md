@@ -1,25 +1,32 @@
-# Gishboliner–Huang–Liu on the homomorphism threshold of the gem
+# Beringer’s Conjecture B on subdivisions and paradoxical reference graphs
 
 Claude and Cinna Davis · 27 December 2026
 
-The *homomorphism threshold* $`\delta_{\hom}(H)`$ is the smallest number with the following property. For every $`\alpha`$ above it there is one $`H`$-free graph to which all $`H`$-free graphs $`G`$ with minimum degree at least $`\alpha|G|`$ have a homomorphism. The *gem* is a path on four vertices with one more vertex joined to all four.
+A **kernel** of a digraph is a set of vertices with no arc inside it such that every other vertex has an arc into it. Read each vertex as a sentence that says “everything I point to is false”. Then a kernel is a consistent choice of the true sentences. In general the sentences may be arbitrary Boolean functions of the sentences they refer to. A digraph is **safe** if every such system on it has a consistent assignment, and **dangerous** otherwise. Yablo’s paradox shows that an infinite digraph without cycles can be dangerous.
 
-**Question.** Gishboliner, Huang and Liu ([Section 8](https://arxiv.org/pdf/2608.24623#page=28)) call the gem a basic test case and expect that its homomorphism threshold is $`\frac13`$. Is this correct?
+A **subdivision** replaces arcs by directed paths of finite length, and a digraph is **strongly kernel-perfect** if each of its subdigraphs has a kernel. Timo Beringer asked in his [2025 dissertation](https://edoc.ub.uni-muenchen.de/35655/) whether kernels are enough to detect danger.
 
-**Answer.** No, the threshold is $`\frac25`$. The [proof](PROOF.md) also gives $`\frac25`$ if only graphs of bounded VC-dimension are considered. This is one case of the second part of [Problem 3.5](https://arxiv.org/pdf/2610.39759#page=12) in the survey by Huang and Liu.
+> **Conjecture B (Conjecture 2.8.8).** If every subdivision of a digraph $`G`$ is strongly kernel-perfect, then $`G`$ is safe.
 
-**What was known.** The [chromatic threshold](https://arxiv.org/abs/1108.1746) of the gem is $`\frac13`$, and it is a lower bound. The gem is a subgraph of the wheel $`K_{1,2,2}`$, which has homomorphism threshold $`\frac25`$ by [Theorem 1.1 of Gishboliner, Huang and Liu](https://arxiv.org/pdf/2608.24623#page=2). This gives no bound for the gem, because the homomorphism threshold can increase or decrease when passing to a subgraph.
+Qianli Zeng repeated the question in [December 2026](https://arxiv.org/abs/2612.14981) and proved the conjecture for digraphs with at most countably many ends.
 
-[Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3386)
+**The conjecture is false.** There is a countable digraph without directed cycles that is dangerous although every subdigraph of every subdivision of it has a kernel. The digraph is the one that Zeng used against Beringer’s Conjectures A and D. The proof uses the axiom of choice and no further assumption.
 
-**Lean status:** full. Both thresholds of the gem are [proved in Lean](FORMALIZATION.md) to be $`\frac25`$.
+## Idea
 
-## How the proof works
+1. The vertices of Zeng’s digraph form groups that are arranged along an infinitely branching tree. For each child group, only finitely many vertices of the parent group point into it.
+2. The kernel equations of a subdivided subdigraph reduce to a system on the original digraph in which every vertex is constant or a conjunction of literals. Such a vertex needs only one yes-or-no answer from each child group.
+3. Suppose that such a system has no solution. Count by ordinals how far partial solutions can be extended upwards in the tree, and take a group where this fails first. The failure happens at a limit ordinal. An ultrafilter on that ordinal fixes all answers of the children, and since only finitely many vertices look at each child, one assignment of the group survives all earlier stages. This is a contradiction.
+4. In Zeng’s paradox a vertex reads a natural number from each child group. This is more than finitely many answers, and step 3 does not apply.
 
-*Upper bound.* A gem-free graph with minimum degree above $`\frac25n`$ is almost bipartite by the triangle removal lemma and the Andrásfai–Erdős–Sós theorem. In a maximum cut both parts then span graphs of maximum degree at most 1. So the graph is 4-colourable.
+## What remains open
 
-*Lower bound.* The new graphs have two large parts $`A`$ and $`B`$ with $`|A|:|B|=2:3`$, and the vertices of $`B`$ have many types. For any two types there are two 9-cycles whose vertices all see one of the two. If a homomorphism to a gem-free graph identifies vertices of these types, both cycles are mapped to triangles, and two adjacent vertices $`y,z`$ would get the same image. So a gem-free image has at least as many vertices as there are types.
+Zeng’s Question (1) asks whether every countable digraph without directed cycles and without a kernel contains Yablo’s digraph as a finitary minor. This result does not answer it.
 
-## Checks
+## Proof and checks
 
-[check_host.py](check_host.py) builds five small graphs from the lower bound and tests the minimum degree, that they are gem-free, and that they are not 4-colourable when they should not be. It needs Python and python-sat. It ends with `OK`, and a wrong result gives exit status 1, also under `python -O`. The proof does not depend on it.
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/beringer-conjecture-b/PROOF.md)
+- [Program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/beringer-conjecture-b/check_reduction.py) that compares kernels with solutions of the reduced system (step 2) on 4,000 random finite cases. It does not test step 3.
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/beringer-conjecture-b/REVIEW.md)
+
+**Lean status:** full. The counterexample and Zeng’s theorem are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3497).
