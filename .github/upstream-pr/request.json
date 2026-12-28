@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-lane-morrison-isolated",
-      "title": "Formalize isolated edges in proper rainbow saturation in Lean",
-      "body_file": ".github/upstream-pr/lean-lane-morrison-isolated.md"
+      "head": "FarzanAhmedHossain:claude/lean-disc-algebra-homeomorphisms",
+      "title": "Formalize the disc algebra up to homeomorphisms in Lean",
+      "body_file": ".github/upstream-pr/lean-disc-algebra-homeomorphisms.md"
     }
   ]
 }
