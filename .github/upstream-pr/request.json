@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-circuit-systems-unique-union",
-      "title": "Formalize unique unions in circuit systems of matroids in Lean",
-      "body_file": ".github/upstream-pr/lean-circuit-systems-unique-union.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-adjacent-gcd-permutations",
+      "title": "Formalize the adjacent gcd counterexample in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-adjacent-gcd-permutations.md"
     }
   ]
 }
