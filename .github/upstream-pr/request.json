@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-thin-subsets-aleph-one",
-      "title": "Formalize thin subsets of groups of cardinality ℵ₁ in Lean",
-      "body_file": ".github/upstream-pr/lean-thin-subsets-aleph-one.md"
+      "head": "FarzanAhmedHossain:claude/lean-kroo-nonconvex-polytopes",
+      "title": "Formalize Kroó’s question on polytopes that are not convex in Lean",
+      "body_file": ".github/upstream-pr/lean-kroo-nonconvex-polytopes.md"
     }
   ]
 }
