@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-zak-self-embedding",
-      "title": "Formalize Żak’s self-embedding conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-zak-self-embedding.md"
+      "head": "FarzanAhmedHossain:claude/lean-treewidth-weak-diameter",
+      "title": "Formalize weak diameter colorings of bounded treewidth in Lean",
+      "body_file": ".github/upstream-pr/lean-treewidth-weak-diameter.md"
     }
   ]
 }
