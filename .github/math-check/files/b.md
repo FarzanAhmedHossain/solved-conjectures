@@ -1,15 +1,16 @@
-# An ω-bounded group of cardinality 𝔠 without a suitable set
+# Bohr topologies, small groups and suitable sets
 
-A *suitable* set in a topological group is a discrete set $`S`$ such that $`S\cup\{e\}`$ is closed and $`S`$ generates a dense subgroup. Hofmann and Morris proved that every compact group has one. A space is $`\omega`$-bounded if every countable subset has compact closure. The known $`\omega`$-bounded groups without a suitable set are groups of continuous functions of cardinality $`2^{\mathfrak c}`$. [Tkachenko's 1997 survey](http://topology.nipissingu.ca/tp/reprints/v22/tp22231.pdf#page=28) asks whether cardinality $`\mathfrak c`$ is possible (Problem 2.4), and whether some group of cardinality $`\mathfrak c`$ has no suitable set in any of its powers (Problem 2.3).
+A *suitable* set in a topological group is a discrete set $`S`$ such that $`S\cup\{e\}`$ is closed and $`S`$ generates a dense subgroup. Every countable group, every locally compact group and every metrizable group has one. [Tkachenko's survey](http://topology.nipissingu.ca/tp/reprints/v22/tp22231.pdf) from 1997 asks two questions which turn out to have the same source of counterexamples.
 
-**The answer to both questions is yes, in ZFC and with one group.** There is an $`\omega`$-bounded Boolean group $`G`$ of cardinality $`\mathfrak c`$ such that no power $`G^\kappa`$, $`\kappa\ge1`$, has a suitable set.
+- [Problem 5.3](http://topology.nipissingu.ca/tp/reprints/v22/tp22231.pdf#page=46). Give a locally compact group its Bohr topology, the weakest one with the same continuous homomorphisms to compact groups, and assume that it is Hausdorff. Is there a suitable set? The answer was known to be yes for abelian groups and for Moore groups.
+- [Problem 1.2](http://topology.nipissingu.ca/tp/reprints/v22/tp22231.pdf#page=9). Does every topological group with fewer than $`\mathfrak c`$ elements have a suitable set?
 
-**The idea.** Take a coherent sequence of finite-to-one functions $`e_\alpha:\alpha\to\omega`$, $`\alpha\lt\omega_1`$. Two of them always differ only at finitely many places, but no function on $`\omega_1`$ is close to all of them. The graphs and the points of $`\omega_1\times\omega`$ span a vector space $`B`$ over $`\mathbb F_2`$, and $`G`$ consists of the linear functionals on $`B`$ which depend only on a countable part of $`\omega_1\times\omega`$. In a countably compact group a suitable set converges to the neutral element. So every graph is seen by only finitely many of its elements, and by Fodor's lemma these are the same for stationarily many graphs. This forces the functions $`e_\alpha`$ to agree exactly along a stationary set, which is impossible for finite-to-one functions.
+**The answer to Problem 5.3 is no, in ZFC. The answer to Problem 1.2 is yes if and only if the continuum hypothesis holds.** One discrete group of cardinality $`\aleph_1`$ settles both. It consists of the continuous functions from a certain compact space $`K`$ to the alternating group $`A_5`$. Every finitely generated subgroup of it is finite.
 
-- [Proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/omega-bounded-suitable-sets/proof.md), three pages.
-- [Sources, prior work and reviews](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/omega-bounded-suitable-sets/audit.md). 
+**The idea.** The space $`K`$ is $`\omega_1`$ with one more point at infinity. Every limit ordinal $`\delta`$ is the limit of a sequence $`A_\delta`$ of smaller isolated points, and the topology has no other limits below infinity. A suitable set for the topology of pointwise convergence needs for almost all $`\delta`$ an element that is nontrivial at $`\delta`$, and so also at some point $`\xi_\delta\lt\delta`$ of $`A_\delta`$. By Fodor's lemma uncountably many of these points are the same. An argument with elementary submodels shows that a suitable set cannot have uncountably many elements which are nontrivial at one point. The second step is that this topology is the Bohr topology. Since $`A_5`$ is perfect, a homomorphism to a unitary group $`U(n)`$ can only depend on the values at fewer than $`n`$ points of $`K`$.
+
+- [Proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bohr-suitable-sets/proof.md), two pages.
+- [Sources, prior work and reviews](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bohr-suitable-sets/audit.md).
 - **Lean status:** full. The results are [proved in Lean](FORMALIZATION.md).
 
-The group $`G`$ also has a closed subgroup $`N`$ such that $`N`$ and $`G/N`$ have suitable sets. For extensions in general see [Suitable sets in extensions and countable unions](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/suitable-set-extensions/README.md).
-
-Claude and Cinna Davis. Claude found the proof. The result is tracked in https://github.com/1337isnot1337/solved-conjectures/issues/3539 .
+Claude and Cinna Davis. Claude found the proof. The result is tracked in https://github.com/1337isnot1337/solved-conjectures/issues/3562 .
