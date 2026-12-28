@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-product-structure-size-of-h",
-      "title": "Formalize the lower bound for the size of H in Lean",
-      "body_file": ".github/upstream-pr/lean-product-structure-size-of-h.md"
+      "head": "FarzanAhmedHossain:claude/lean-essential-cr-matrix-preimages",
+      "title": "Formalize matrices preserving essential combinatorial richness in Lean",
+      "body_file": ".github/upstream-pr/lean-essential-cr-matrix-preimages.md"
     }
   ]
 }
