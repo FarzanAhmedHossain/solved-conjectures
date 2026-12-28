@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-pure-o-type-five",
-      "title": "Formalize unimodality of pure O-sequences of type five in Lean",
-      "body_file": ".github/upstream-pr/lean-pure-o-type-five.md"
+      "head": "FarzanAhmedHossain:claude/lean-zanello-level-first-half",
+      "title": "Formalize the first half of level Hilbert functions in Lean",
+      "body_file": ".github/upstream-pr/lean-zanello-level-first-half.md"
     }
   ]
 }
