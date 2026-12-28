@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-status-partial-page",
-      "title": "Give partial Lean proofs their own status page",
-      "body_file": ".github/upstream-pr/lean-status-partial-page.md"
+      "head": "FarzanAhmedHossain:claude/lean-yang-kappa-depth",
+      "title": "Formalize the counterexample to Yang’s depth conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-yang-kappa-depth.md"
     }
   ]
 }
