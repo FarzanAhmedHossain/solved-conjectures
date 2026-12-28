@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-fractional-chi-boundedness",
-      "title": "Formalize Nguyen's questions on fractional chromatic number in Lean",
-      "body_file": ".github/upstream-pr/lean-fractional-chi-boundedness.md"
+      "head": "FarzanAhmedHossain:claude/lean-just-infinite-dense-normal-subgroup",
+      "title": "Formalize the just infinite group with a dense normal subgroup in Lean",
+      "body_file": ".github/upstream-pr/lean-just-infinite-dense-normal-subgroup.md"
     }
   ]
 }
