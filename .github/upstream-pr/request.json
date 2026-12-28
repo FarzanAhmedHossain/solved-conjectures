@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-j-sets-prescribed-differences",
-      "title": "Formalize the prescribed differences of J-sets in Lean",
-      "body_file": ".github/upstream-pr/lean-j-sets-prescribed-differences.md"
+      "head": "FarzanAhmedHossain:claude/lean-even-path-packings",
+      "title": "Formalize the results on packings of even paths in Lean",
+      "body_file": ".github/upstream-pr/lean-even-path-packings.md"
     }
   ]
 }
