@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-shattered-matchings",
-      "title": "Formalize shattered matchings in maximal intersecting families in Lean",
-      "body_file": ".github/upstream-pr/lean-shattered-matchings.md"
+      "head": "FarzanAhmedHossain:claude/lean-ball-touching-graph-blowups",
+      "title": "Formalize blowups for touching graphs of balls in Lean",
+      "body_file": ".github/upstream-pr/lean-ball-touching-graph-blowups.md"
     }
   ]
 }
