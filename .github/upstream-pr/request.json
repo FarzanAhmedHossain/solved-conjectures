@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-omega-bounded-suitable-sets",
-      "title": "Formalize an ω-bounded group without a suitable set in Lean",
-      "body_file": ".github/upstream-pr/lean-omega-bounded-suitable-sets.md"
+      "head": "FarzanAhmedHossain:claude/lean-bohr-suitable-sets",
+      "title": "Formalize suitable sets in Bohr topologies in Lean",
+      "body_file": ".github/upstream-pr/lean-bohr-suitable-sets.md"
     }
   ]
 }
