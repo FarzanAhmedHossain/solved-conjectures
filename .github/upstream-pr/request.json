@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-central-sets-strict-hierarchy",
-      "title": "Formalize the strict hierarchy of central sets conclusions in Lean",
-      "body_file": ".github/upstream-pr/lean-central-sets-strict-hierarchy.md"
+      "head": "FarzanAhmedHossain:claude/lean-j-sets-prescribed-differences",
+      "title": "Formalize the prescribed differences of J-sets in Lean",
+      "body_file": ".github/upstream-pr/lean-j-sets-prescribed-differences.md"
     }
   ]
 }
