@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-homomorphism-threshold-gem",
-      "title": "Formalize the homomorphism threshold of the gem in Lean",
-      "body_file": ".github/upstream-pr/lean-homomorphism-threshold-gem.md"
+      "head": "FarzanAhmedHossain:claude/lean-beringer-conjecture-b",
+      "title": "Formalize the counterexample to Beringer’s Conjecture B in Lean",
+      "body_file": ".github/upstream-pr/lean-beringer-conjecture-b.md"
     }
   ]
 }
