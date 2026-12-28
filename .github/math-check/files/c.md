@@ -1,52 +1,31 @@
-# Review of the bound for 1-cross intersecting set pair systems
+# Review and sources for optimal tree-decompositions at maximum degree four
 
-## Exact question
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3419)
 
-D. King, V. Van Magnan and C. Palmer, *1-cross intersecting set pair systems are small*, [arXiv:2609.23891v1](https://arxiv.org/pdf/2609.23891v1), 20 September 2026.
+## Exact target
 
-[Problem 6, page 5](https://arxiv.org/pdf/2609.23891v1#page=5): "Is there an ε > 0 such that lim m(n, n, 1)^(1/n) ≤ e − ε?" The limit is for n to infinity. The paper explains on the same page why it exists.
+Kevin Hendrey and David R. Wood, *Optimal tree-decompositions with bags of bounded treewidth*, [arXiv 2511.22196](https://arxiv.org/abs/2511.22196), [published in Combinatorics, Probability and Computing](https://www.cambridge.org/core/journals/combinatorics-probability-and-computing/article/optimal-treedecompositions-with-bags-of-bounded-treewidth/A3AC29F7C32F0AD97C6526369A252637) on 24 July 2026. [Problem 1 in Section 9](https://arxiv.org/pdf/2511.22196#page=23) asks for a constant $`c`$ such that every graph of maximum degree at most $`4`$ has an optimal tree-decomposition in which every bag has treewidth at most $`c`$. The published version still lists the problem as open.
 
-| Question | Status here |
-| --- | --- |
-| Problem 6 | Answered, yes. The bound holds for all set sizes $`a,b\ge1`$ and all systems |
-| The value of the limit, known to be at least $`\sqrt5`$ | Open. The proof gives no explicit $`\varepsilon`$ |
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/optimal-tree-decompositions-degree-four/PROOF.md) shows that $`c=4`$ works and is best possible. It holds for every tree-decomposition that is basic in the sense of Hendrey and Wood. Problems 2 and 3 of the same section are not treated.
 
-The proof uses the set-up of the paper: the matrices, the rank bound and Karamata's inequality. The new parts are the stability step for two scales (Proposition 3) and the improved comparison function (Section 4). The product construction in Section 5 is due to Füredi, Gyárfás and Király.
+## Proof review
 
-## Mathematical readings
+Claude wrote the proof. An OpenAI Codex session that did not develop it read all of it at SHA-256 `5735258e4921e1c9c6f337bc3ae168aa4fb831f91f57f349086781e1a8c41ef9` ([research copy](https://github.com/1337isnot1337/solved-conjectures/blob/b3bb7784bebdd9d80c1c9e31b2eb24f74fa0879f/research/optimal-tree-decompositions-degree-four/PROOF.md)), compared the statement with the source, and passed it. It checked these points.
 
-Three Claude sessions that had no part in the argument read the proof completely. None found a gap. Two of them read all five sections. The third read Sections 1 to 4 before Section 5 was added.
+- Lemma 1 and Lemma 2 give tree-decompositions of the same graph with a smaller vector of bag sizes.
+- A vertex with three neighbours in a bag is in at most one adjacent bag.
+- The last case, in which three vertices of the bag are outside the adjacent bag, and the example $`K_5`$.
 
-After these readings one sentence was changed, and the trace is now written in a form that GitHub displays. In the proof of Proposition 3 the number $`\delta`$ is now a positive upper bound for $`\delta_r`$ and $`\delta_{r'}`$ and not their maximum, because the proof divides by a power of $`\delta`$. One of the readers had pointed this out. The published [PROOF.md](PROOF.md) has the SHA-256 `95b48f012a601b6c08dec658d189552b5cde6d83f1539bb50a08dbae7ea50225`. The version that was read has the SHA-256 `c0356939c1d2e51f6812f0b62a9ac28b99ab36f4a86d562d796788d2d2a43121`.
+The text here is the reviewed text. This is an internal mathematical review by an AI system. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later.
 
-The readings covered:
+## Earlier work
 
-- the match with Problem 6 and with the definitions in the paper,
-- the identity in Lemma 2 and all four steps of Proposition 3, with the powers of $`\delta`$,
-- the direction of the majorization in Lemma 4 and the case $`r\gt m`$,
-- the position of the intervals, the convexity of $`g`$ and the count of scales in Section 4,
-- the product construction and the limit in Section 5.
+- Hendrey and Wood prove the case of maximum degree $`3`$, and they introduce basic tree-decompositions.
+- Lemma 2 is close to a known property of potential maximal cliques, due to Bouchitté and Todinca. Two non-adjacent vertices of a bag have a common neighbouring component outside the bag.
+- Liu, Norin and Wood give the bound $`15`$ for tree-decompositions that need not be optimal.
 
-These are internal readings. There is no external referee report. A [Lean proof](FORMALIZATION.md) was added later.
+## Search for earlier resolutions
 
-## Finite check
+Claude and a separate Codex session each searched for an earlier answer and found none. The searches covered the published version, the five papers that cite it in OpenAlex, among them [work on optimal tree-decompositions with bags of bounded pathwidth](https://arxiv.org/abs/2607.27601), arXiv, DataCite (which includes Zenodo and figshare), literature on minimal triangulations, general web search, and the issues of this repository.
 
-[check_matrices.py](check_matrices.py), SHA-256 `646ea9ae9b8c65b7e9e55dd0c06f0ee6981d5a801661c7eace6d8d10a03bf8e9`, passed on 27 December 2026.
-
-- It builds seven product systems with 5 to 625 pairs and confirms the 1-cross condition.
-- It confirms that every $`C_r`$ has entries 0 and 1 and ones on the diagonal, that $`W(r)\ge m^2/r`$, and that one of the scales $`3q`$ and $`4q`$ has a positive gain for every $`q`$. For systems with at most 25 pairs it computes all ranks exactly.
-- Every check raises an exception when it fails, also under `python3 -O`. Five changed copies, each with one wrong condition or system, exit with a nonzero status in both modes.
-
-The script does not test Theorem 1 for all systems. Theorem 1 rests on the proof alone.
-
-## Search for earlier results, 27 December 2026
-
-No earlier answer to Problem 6 was found.
-
-- **Preprints and deposits.** arXiv and DataCite, including Zenodo, by title, authors and the terms *1-cross intersecting* and *set pair system*. The earlier papers on the same quantity are by Füredi, Gyárfás and Király, by Holzman, and by Kostochka, McCourt and Nahvi. Their bounds are weaker than $`e^{\sqrt{ab}}`$.
-- **Citing papers.** Semantic Scholar listed none for the source.
-- **Catalogues.** Crossref, Palomar, Hexagon, the OpenAI manuscript index and GitHub issues and repositories.
-- **This repository.** Both branches, issues and pull requests.
-- **Not checked.** GitHub code search was rate limited. OpenCitations and conjectures.io did not answer.
-
-These searches cannot show that every relevant source was indexed.
+**Limits.** A bounded search cannot prove that no other solution exists.

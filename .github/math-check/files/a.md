@@ -1,79 +1,63 @@
-# Lean formalization of the bound for 1-cross intersecting set pair systems
+# Lean formalization of optimal tree-decompositions at maximum degree four
 
-The module [`Conjectures.OneCrossSetPairs`](../../lean/Conjectures/OneCrossSetPairs.lean) proves the results of [the written proof](PROOF.md): Theorem 1 with its consequence for the limit, and Corollary 5. No published theorem is assumed. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The [Lean source](../../lean/Conjectures/OptimalTreeDecompositions.lean) proves the complete written theorem: every finite graph of maximum degree at most four has an optimal tree-decomposition in which every bag induces a subgraph of treewidth at most four, and the constant four is best possible. No published theorem is assumed. The proof uses only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-## Main statement
-
-There is an absolute $`\varepsilon\gt0`$ such that every 1-cross intersecting set pair system with set sizes at most $`a`$ and $`b`$ has at most $`e^{(1-\varepsilon)\sqrt{ab}}`$ pairs.
-
-**Lean excerpt**
-
-```lean
-theorem exists_rate : ∃ ε : ℝ, 0 < ε ∧ ε < 1 ∧ ∀ (ι : Type*) (α : Type*) [Fintype ι]
-    [DecidableEq α] (a b : ℕ) (A B : ι → Finset α), OneCross a b A B →
-    (Fintype.card ι : ℝ) ≤ Real.exp ((1 - ε) * √((a : ℝ) * b))
-```
-
-The statement also covers $`a=0`$ and $`b=0`$, where the bound is 1.
+All names below are in the namespace `OptimalTreeDecompositions`.
 
 ## Definitions
 
+Mathlib has no tree-decompositions or treewidth, so the file defines them as in the written proof.
+
 **Lean excerpt**
 
 ```lean
-structure OneCross {ι α : Type*} [DecidableEq α] (a b : ℕ) (A B : ι → Finset α) : Prop where
-  card_left : ∀ i, (A i).card ≤ a
-  card_right : ∀ i, (B i).card ≤ b
-  self : ∀ i, (A i ∩ B i).card = 0
-  cross : ∀ i j, i ≠ j → (A i ∩ B j).card = 1
-
-def HasSystem (m a b : ℕ) : Prop := ∃ A B : Fin m → Finset ℕ, OneCross a b A B
-
-noncomputable def maxSize (a b : ℕ) : ℕ := sSup {m | HasSystem m a b}
+structure TreeDecomposition {V : Type u} (G : SimpleGraph V) where
+  /-- The nodes of the tree. -/
+  Node : Type
+  [fintypeNode : Fintype Node]
+  /-- The tree. -/
+  tree : SimpleGraph Node
+  isTree : tree.IsTree
+  /-- The bag at a node. -/
+  bag : Node → Finset V
+  connected : ∀ v, (tree.induce {x | v ∈ bag x}).Connected
+  edge : ∀ v w, G.Adj v w → ∃ x, v ∈ bag x ∧ w ∈ bag x
 ```
 
-- `maxSize a b` is $`m(a,b,1)`$. By `maxSize_isGreatest` the maximum is attained, so the supremum has its usual meaning.
-- `HasSystem` uses the ground set `ℕ`. By `hasSystem_of` every system over another ground set and a finite index set gives such a system of the same size.
+- `TreeDecomposition G` consists of a finite tree and a finite bag at each node. For every vertex the nodes whose bags contain it induce a nonempty connected subgraph of the tree. Every edge has both ends in a common bag. Bags may be empty.
+- `TreeDecomposition.width` is the largest size of a bag minus one, as an integer, and `treewidth G` is the smallest width. The graph without vertices has treewidth $`-1`$. The definition is meant for finite graphs only: an infinite graph has no such tree-decomposition, and Lean then returns the meaningless value $`-1`$. `TreeDecomposition.Optimal` says that the width equals the treewidth. For finite graphs, `exists_optimal` shows that the minimum is attained, and `TreeDecomposition.optimal_iff` says that optimal means that no tree-decomposition has smaller width.
+- `TreeDecomposition.sizeVector` is the vector of the numbers of bags of sizes $`|V|,\dots,1`$ with Mathlib's lexicographic order. `TreeDecomposition.Basic` says that this vector is minimal among all tree-decompositions of the graph.
+- `TreeDecomposition.sideUnion x y` is the set $`V_{x,y}`$ of the written proof, the union of the bags in the component of $`T-xy`$ that contains $`x`$.
 
-## Other results
+## Main theorems
 
-| Lean theorem | Statement |
-| --- | --- |
-| `maxSize_le_const_mul_exp` | Theorem 1: there are absolute constants $`\varepsilon\gt0`$ and $`C`$ with $`m(a,b,1)\le Ce^{(1-\varepsilon)\sqrt{ab}}`$ for all $`a,b`$ |
-| `maxSize_le_exp` | Corollary 5: there is an absolute $`\varepsilon\gt0`$ with $`m(a,b,1)\le e^{(1-\varepsilon)\sqrt{ab}}`$ for all $`a,b`$ |
-| `maxSize_le_exp_of_const`, `limit_le_of_const` | Every $`\varepsilon`$ that is valid in Theorem 1 with some constant $`C`$ is valid without the constant, and gives the limit bound $`e^{1-\varepsilon}`$ |
-| `maxSize_le_exp_sqrt` | The bound $`m(a,b,1)\le e^{\sqrt{ab}}`$ of King, Van Magnan and Palmer |
-| `maxSize_zero_left`, `maxSize_one_one` | The small cases $`m(0,b,1)=1`$ and $`m(1,1,1)=2`$ |
-| `maxSize_mul_le` | $`m(a,b,1)\,m(a',b',1)\le m(a+a',b+b',1)`$, by the product construction of Füredi, Gyárfás and Király |
-| `tendsto_growth` | The sequence $`m(n,n,1)^{1/n}`$ converges |
-| `exists_limit` | For some $`\varepsilon\gt0`$ the limit $`L`$ satisfies $`\sqrt5\le L\le e^{1-\varepsilon}\lt e`$ |
-| `limit_lt_e` | For some $`\varepsilon\gt0`$ the limit is at most $`e-\varepsilon`$. This answers Problem 6 of King, Van Magnan and Palmer |
+**Lean excerpt**
 
-The lower bound $`\sqrt5`$ is the known one. It comes from powers of a system of five pairs on a pentagon.
+```lean
+theorem exists_optimal_bags_treewidth_le_four {V : Type u} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (hd : G.maxDegree ≤ 4) :
+    ∃ D : TreeDecomposition G, D.Optimal ∧
+      ∀ x, treewidth (G.induce (D.bag x : Set V)) ≤ 4
 
-## How the proof is organized
-
-| Part | Lean file |
-| --- | --- |
-| The matrix of the orthogonal projection onto a column space | [`Projection.lean`](../../lean/Conjectures/OneCrossSetPairs/Projection.lean) |
-| Lemma 2, and the mean square deviation of the column sums | [`ZeroOne.lean`](../../lean/Conjectures/OneCrossSetPairs/ZeroOne.lean) |
-| Proposition 3 | [`TwoScales.lean`](../../lean/Conjectures/OneCrossSetPairs/TwoScales.lean) |
-| The inequality of Karamata type and the tent functions | [`Comparison.lean`](../../lean/Conjectures/OneCrossSetPairs/Comparison.lean) |
-| The gain on every scale | [`Scales.lean`](../../lean/Conjectures/OneCrossSetPairs/Scales.lean) |
-| The passage from systems to matrices | [`System.lean`](../../lean/Conjectures/OneCrossSetPairs/System.lean) |
-| The product construction, the limit and the final theorems | [`OneCrossSetPairs.lean`](../../lean/Conjectures/OneCrossSetPairs.lean) |
-
-## Differences from the written proof
-
-- **Proposition 3** is proved for ranks at most $`3q`$ and $`4q`$ with the explicit value $`\delta_0=5000^{-2}`$. The projection in Lemma 2 has trace at most $`r`$ instead of rank exactly $`r`$. So Lemma 2 becomes an upper bound for $`\|C_r-s\Pi\|^2`$, which is enough. The exceptional indices are found from one estimate: the numbers $`x_i=\sqrt{s\pi_i}`$ and $`y_i=\sqrt{c_i/s}`$ satisfy $`x_iy_i\ge1`$, and this gives
-
-```math
-\sum_i\left((x_i-1)^2+(y_i-1)^2\right)\le\delta m .
+theorem four_isLeast :
+    IsLeast {c : ℤ | ∀ (V : Type) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj],
+      G.maxDegree ≤ 4 → ∃ D : TreeDecomposition G, D.Optimal ∧
+        ∀ x, treewidth (G.induce (D.bag x : Set V)) ≤ c} 4
 ```
 
-- **Section 4** does not use a smooth function. The comparison sequence is $`m^2/(\ell(\ell+1))`$ plus the differences of one small tent function for every scale $`4^j`$. In Lean all weights are divided by $`m^2`$. The Karamata step needs only that the weights $`w_\ell`$ are nonincreasing, so the comparison sequence need not be monotone. Lemma 4 is therefore not stated in Lean in its written form with a convex function $`g`$.
-- **Order of the points.** Lean numbers the points and the matrices from 0.
+The first theorem holds for finite vertex types in every universe. The second one says that four is the least integer $`c`$ with the property in Problem 1 of Hendrey and Wood. It quantifies over all finite vertex types in `Type`, which contains a copy of every finite graph. `four_isLeast_univ` states the same for the finite vertex types of any universe, and `treewidth_congr` shows that isomorphic finite graphs have the same treewidth.
 
-## Coverage
+`exists_bag_K5` gives the lower bound: every tree-decomposition of $`K_5`$, optimal or not, has a bag that contains all five vertices and has treewidth four. It follows from `TreeDecomposition.exists_bag_of_clique`, which says that every finite clique lies in a bag. `treewidth_top` shows that the complete graph on $`n`$ vertices has treewidth $`n-1`$.
 
-Theorem 1, its consequence for the limit and Corollary 5 are fully proved. The Lean statements only assert that $`\varepsilon`$ exists and give no value for it. The exact value of the limit stays open. The [finite check](check_matrices.py) is not part of the formalization.
+## Coverage of the written proof
+
+- **Basic tree-decompositions.** `TreeDecomposition.exists_basic` and `TreeDecomposition.Basic.optimal` show that they exist and are optimal.
+- **Sides of a tree edge.** `TreeDecomposition.sideUnion_cover`, `TreeDecomposition.sideUnion_inter` and `TreeDecomposition.not_adj_across` prove the three facts stated before Lemma 1.
+- **Lemma 1.** `TreeDecomposition.lemma_one_both` gives a neighbour strictly on each side of the tree edge.
+- **Lemma 2.** `TreeDecomposition.lemma_two` is the displayed equality of sets.
+- **The bound.** `TreeDecomposition.Basic.treewidth_bag_le_four` proves the theorem for every bag of every basic tree-decomposition.
+- **Remark 1.** `TreeDecomposition.adhesion_maxDegree` shows that for maximum degree at most $`d`$ the intersection of two adjacent bags of a basic tree-decomposition induces a subgraph of maximum degree at most $`d-2`$. The subtraction is in the natural numbers, so it gives zero for $`d\lt 2`$.
+
+One step differs from the written proof. The written proof excludes a $`K_4`$ minor in order to bound a treewidth by two. The Lean lemma `hasTD_two` instead constructs a tree-decomposition with bags of size at most three for every finite graph with at most three vertices of degree at least three. It removes a vertex with at most two neighbours, joins these neighbours, and later adds a new leaf bag. The same lemma covers the paths and cycles in the written proof.
+
+Remark 2 and the comparison of Lemma 2 with potential maximal cliques describe other work and are not formalized. The question for maximum degree five stays open.
