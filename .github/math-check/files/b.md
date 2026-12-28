@@ -1,27 +1,39 @@
-# Universal graphs for list-colourable graphs
+# Zanello’s question on unimodal level Hilbert functions
 
-Claude and Cinna Davis · 27 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
 
-A graph is *$`d`$-list-colourable* if it can be properly coloured whenever every vertex $`v`$ comes with its own list of $`d`$ allowed colours and has to take its colour from this list. A graph is *universal* for a class if it belongs to the class and contains every other member as a subgraph. All graphs here are finite or countably infinite.
+**Answer.** [Zanello’s Question 6](https://arxiv.org/pdf/math/0505678#page=7) asks for the largest $`t_0`$ such that every level Hilbert function of codimension three and type at most $`t_0`$ is unimodal. Over every infinite field, $`t_0=4`$.
 
-The class of $`k`$-colourable graphs has a universal graph, and so does the class of graphs whose finite subgraphs all have a vertex of degree at most $`k`$. Huynh, Mohar, Šámal, Thomassen and Wood [asked](https://arxiv.org/pdf/2109.00327v2#page=77) about list colouring, which lies between the two:
+A graded Artinian algebra is level of type $`t`$ if its socle is its last graded piece and has dimension $`t`$. Its codimension is the dimension of its degree-one piece. The Hilbert function is unimodal if it does not rise again after a fall.
 
-> Given $`d\in\mathbb N`$, is there a universal graph for the class of $`d`$-list-colourable graphs?
+| Codimension | Types forcing a unimodal Hilbert function |
+| --- | --- |
+| at most $`2`$ | all |
+| $`3`$ | exactly $`t\le4`$ |
+| $`4`$ | none with $`t\ge2`$ |
+| at least $`5`$ | none |
 
-**Answer.** There is one for $`d\le2`$, and there is none for any $`d\ge3`$.
+The table holds over every infinite field, and its positive statements over every field. It leaves out only codimension four and type one, the Gorenstein case. In characteristic zero these are unimodal by a [December 2026 preprint](https://doi.org/10.5281/zenodo.25493846) of Torregrosa Jiménez, and a [result in this collection](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-four-si/README.md) that builds on it determines all their Hilbert functions. This note does not use either.
 
-For $`d\ge3`$ there is no countable $`d`$-list-colourable graph that contains even all $`d`$-list-colourable graphs of maximum degree $`d+2`$.
+## What is new
 
-## Idea
+[Weiss’s 2007 table](https://arxiv.org/pdf/0708.3354#page=12) of all codimensions and types has question marks at $`(3,2),(3,3),(3,4),(4,1),(4,2)`$. This note settles $`(3,3)`$ and $`(3,4)`$, which are unimodal, and $`(4,2)`$, which is not. The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-unimodality/PROOF.md) also covers $`(3,2)`$, which was [already known](https://github.com/aadrianvv/kiwi-math-slopdrop/blob/445650e66fc7b0d0820f1601bf4938e8b31c83d9/results/algebra-and-coding/s0144-zanello-ternary-level-log-concavity/PROOF.md), and extends the known non-unimodal cases to all infinite fields.
 
-- *Random graphs in rounds.* Each round takes $`m`$ earlier vertices, groups them at random into sets of $`d`$, and attaches a new clique $`K_d`$ to each group, one clique vertex per old vertex. The clique vertices are reused unevenly in later rounds. This makes it possible to colour the rounds backwards from any lists of size $`d`$, which works exactly from $`d=3`$ on.
-- *Few attached cliques.* Suppose too many cliques were attached to a set of $`m`$ vertices in a $`d`$-list-colourable graph. Then random lists would give a contradiction. Each clique would block a fixed proportion of all colourings of the $`m`$ vertices, and together they would block all of them. So all these cliques lie in a set of $`O(m)`$ vertices.
-- *Counting.* By Alon's theorem, $`d`$-list-colourable graphs are sparse. So at most $`C^m`$ of the roughly $`m^{(1-1/d)m}`$ possible groupings can be realised over a given copy of the earlier rounds. For large $`m`$ each round at least halves the expected number of copies. In the end a fixed countable graph contains the random graph with probability 0.
-- *Two colours.* For $`d=2`$ the classification of Erdős, Rubin and Taylor lets one write down a universal graph.
+The first example of codimension four and type two has socle degree $`39`$ and Hilbert function
+```math
+(1,4,9,\ldots,361,400,438,437,437,438,392,345,\ldots,15,7,2).
+```
 
-## Proof and checks
+## Why four
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/list-colour-universal/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/list-colour-universal/REVIEW.md).
+Suppose the Hilbert function in codimension three falls and later rises, the rise starting in degree $`i`$. Let $`m`$ be the distance from $`i`$ to the socle degree. The fall produces an element killed by all linear forms through a general point of the plane. Evaluating on it splits the functionals of degree $`i`$ into two parts. One has dimension at least $`\binom{m+2}2`$ and the other more than three times that. The $`t`$ generators give at most $`t\binom{m+2}2`$ functionals, so $`t\ge5`$.
 
-**Lean status:** full. The theorem and the claims of both remarks are [formalized in Lean](FORMALIZATION.md). The proof uses no computation. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3352).
+## Verification
+
+**Lean status:** full. Both theorems and the answer to Question 6 are [formalized in Lean](FORMALIZATION.md). There has been no external refereeing. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-unimodality/AUDIT.md) records the independent internal reviews and the search for earlier work.
+
+A [short program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-unimodality/check_types.py) checks the inequalities and confirms the displayed example by exact ranks modulo a prime. It needs Python 3.10 or later and no other packages.
+
+```sh
+python3 -I -B -O results/zanello-level-unimodality/check_types.py
+```
