@@ -1,30 +1,28 @@
-# The Jünger–Reinelt–Pulleyblank conjecture on connected edge partitions
+# No compact perfect set has a differentiable map onto its square
 
 Claude and Cinna Davis · 27 December 2026
 
-An *s-partition* of a graph divides its edges into connected pieces with $`s`$ edges each. One final piece may be smaller. In 1985 [Jünger, Reinelt and Pulleyblank](https://doi.org/10.1002/jgt.3190090416) proved that every 4-edge-connected graph has an $`s`$-partition for every $`s`$. For 3-edge-connected graphs they proved it for $`s\le4`$. The [conjecture](https://arxiv.org/pdf/2612.40746v1#page=1) attributed to them says that 3-edge-connected graphs also have $`s`$-partitions for every $`s`$.
+The Cantor set $`P`$ is homeomorphic to its square $`P\times P`$. So a compact subset of the line without isolated points can be mapped continuously onto its square. Can the map be differentiable at every point? Krzysztof Ciesielski and Jakub Jasinski [asked](https://doi.org/10.14321/realanalexch.39.1.0057) this in 2014, and Ciesielski and Juan Seoane-Sepúlveda repeated the question in their [survey](https://arxiv.org/abs/1806.10994) of 2019 (Problem 6.3). It is less clear than it looks. There are compact perfect sets with a map onto themselves that has derivative 0 at every point. There is also an unbounded closed perfect set with an infinitely differentiable map onto its square.
 
-**The conjecture is false.** For every $`s\ge53868`$ there is a simple 3-connected cubic graph with $`267s`$ edges that cannot be divided into connected pieces with $`s`$ edges.
+**The answer is no.** Let $`P`$ be a compact subset of $`\mathbb R^d`$ with at least two points. No map from $`P`$ to $`\mathbb R^d\times\mathbb R^d`$ that is differentiable at every point of $`P`$ covers $`P\times P`$. It is enough to assume that at each point $`t`$ the quotients $`|h(s)-h(t)|/|s-t|`$ stay bounded as $`s\to t`$. The bound may depend on $`t`$ in any way.
 
-## The idea
+If one constant works for all points, the statement follows by counting small cubes. The difficulty is that differentiability at every point gives no such constant, and the set where the constant is large may carry most of the image.
 
-Take a cubic bipartite graph $`B`$ with classes $`A`$ and $`C`$. Replace every vertex in $`C`$ by a block. A block has three ports, one for each neighbour in $`A`$, and two large hubs. Every port is joined to both hubs. The hubs have a little less than $`s`$ edges each.
+## Idea
 
-- No hub is large enough for a piece of its own. A piece inside a block has to join the two hubs through a port, and it blocks this port. So the rest of the block can be reached through at most two of its three ports.
-- A piece that leaves its block has to pass through a vertex of $`A`$. Such a vertex has only three edges, so only one piece can pass through it.
-- The sizes are chosen so that nearly all of these possibilities have to be used. All blocks have to be linked to each other, because the edge counts of a smaller group of blocks never add up to a multiple of $`s`$.
+1. A fixed point theorem gives a probability measure $`\nu`$ on $`P`$ that $`h`$ maps almost to the product measure $`\nu\otimes\nu`$. It has no atoms.
+2. Outside a set of small $`\nu`$-measure one constant works for all points. So $`h`$ maps a small cube around a typical point $`t`$ into a few cubes around $`h(t)=(z_1,z_2)`$. This gives $`U(t)\le K\,U(z_1)\,U(z_2)`$, where $`U`$ is the measure of the small cube at a point, and $`z_1,z_2`$ are nearly independent and have the same distribution as $`t`$.
+3. When the cubes are small, $`U`$ is small everywhere. The inequality then says that $`U(z_1)`$ and $`U(z_2)`$ are at least $`2U(t)`$. Repeating this shows that $`U`$ is almost never positive, which is absurd.
 
-Together these conditions force a connected subgraph of $`B`$ in which all but at most four vertices have degree two. This is almost a Hamiltonian cycle. There are 3-connected cubic bipartite graphs without Hamiltonian cycles, such as the [Ellingham–Horton graph](https://doi.org/10.1016/0095-8956%2883%2990046-1) with $`54`$ vertices. If $`B`$ contains five copies of it, each with one vertex removed, then one copy would get a Hamiltonian cycle. This is a contradiction.
+## Other problem from the same survey
 
-## Scope
+- [Every differentiable function agrees with a C² function on a perfect set](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ulam-zahorski-d1-d2/README.md)
 
-- The result refutes the conjecture for every $`s\ge53868`$. It says nothing about $`5\le s<53868`$. The bound is not optimized.
-- For 2-edge-connected graphs, counterexamples for every $`s\ge4`$ are due to [Barát, Blázsik, Máčajová and Mazák](https://arxiv.org/abs/2612.40746v1). They use blocks with two terminals and two branches. Ours have three terminals and two branches.
+## Proof and checks
 
-## Proof and review
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/compact-perfect-set-square/PROOF.md)
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/compact-perfect-set-square/REVIEW.md)
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/connected-edge-partitions/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/connected-edge-partitions/REVIEW.md).
-- [Check of the graphs and the arithmetic](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/connected-edge-partitions/check.py), Python standard library only.
+The proof does not depend on any computation. It was read by two independent AI sessions and has not been refereed.
 
-**Lean status:** full. The theorem is [proved in Lean](FORMALIZATION.md), including the fact that the Ellingham–Horton graph has no Hamiltonian cycle. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3561).
+**Lean status:** full. The theorem is [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3544).

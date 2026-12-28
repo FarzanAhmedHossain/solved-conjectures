@@ -1,49 +1,56 @@
-# Lean formalization: connected edge partitions
+# Lean formalization: no compact perfect set has a differentiable map onto its square
 
-The theorem of [PROOF.md](PROOF.md) is proved in Lean 4 with Mathlib, without hypotheses other than the bound on $`s`$. The fact that the Ellingham–Horton graph has no Hamiltonian cycle is also proved, by a computation that the Lean kernel checks.
+The theorem of the [written proof](PROOF.md) is proved in Lean 4 with Mathlib in full, without assumed results. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-## Main statements
+Sources: [main file](../../lean/Conjectures/CompactPerfectSetSquare.lean), [cells and the contradiction](../../lean/Conjectures/CompactPerfectSetSquare/Cells.lean), [self-consistent measures](../../lean/Conjectures/CompactPerfectSetSquare/SelfConsistent.lean), [smooth fixed point theorem](../../lean/Conjectures/CompactPerfectSetSquare/SmoothFixedPoint.lean). All names below are in the namespace `CompactPerfectSetSquare`.
 
-The [main module](../../lean/Conjectures/ConnectedEdgePartitions.lean) contains the following theorems in the namespace `ConnectedEdgePartitions`.
+## Statements
 
-- `exists_cubic_graph_without_partition`: for every $`s\ge53868`$ there is a finite simple graph that is cubic, 3-connected and 3-edge-connected, has exactly $`267s`$ edges and has no $`s`$-partition.
-- `conjecture_false`: for every $`s\ge53868`$ it is false that every finite 3-edge-connected graph has an $`s`$-partition. `conjecture_false_all` is the negation of the conjecture as quoted, with the quantifier over all positive $`s`$ inside.
-- `exists_cubic_graph_without_exact_partition`: the same graphs also have no partition into connected subgraphs with exactly $`s`$ edges each, although $`s`$ divides the number of edges.
-- `hasSPartition_of_connected`: a connected graph with between $`1`$ and $`s`$ edges has an $`s`$-partition, as a check of the definition.
-- `IsSPartition.exact`: if $`s\ge1`$ and a finite graph has $`ms`$ edges, then every $`s`$-partition of it has exactly $`m`$ parts, each with exactly $`s`$ edges.
+**The theorem.** Let $`P`$ be a compact set with at least two points in a finite-dimensional real normed space $`E`$, and let $`h:P\to E\times E`$ satisfy condition (1) of the written proof at every point of $`P`$. Then $`P\times P\not\subset h(P)`$.
 
 **Lean excerpt**
 
 ```lean
-theorem exists_cubic_graph_without_partition (s : ℕ) (hs : 53868 ≤ s) :
-    ∃ (V : Type) (_ : Fintype V) (G : SimpleGraph V) (_ : DecidableRel G.Adj),
-      G.IsRegularOfDegree 3 ∧ IsVertexConnected 3 G ∧ G.IsEdgeConnected 3 ∧
-        G.edgeSet.ncard = 267 * s ∧ ¬ HasSPartition G s
+theorem not_prod_subset_range {P : Set E} (hP : IsCompact P) (hP2 : P.Nontrivial) {h : P → E × E}
+    (hh : ∀ t : P, limsup (fun s : P ↦ ENNReal.ofReal (‖h s - h t‖ / ‖(s : E) - t‖)) (𝓝[≠] t) < ∞) :
+    ¬ P ×ˢ P ⊆ range h
 ```
 
-## Definitions
+The limit superior is taken over the points $`s\ne t`$ of $`P`$, with values in $`[0,\infty]`$. The space `E` can be the Euclidean space of any dimension, so this contains the written statement. The norm of `E × E` is the maximum norm; condition (1) does not depend on the choice of norm. The theorem `not_prod_subset_range_of_eventually` has the same conclusion under the equivalent hypothesis that for every $`t`$ there is a constant $`C`$ with $`|h(s)-h(t)|\le C|s-t|`$ for all $`s\in P`$ near $`t`$.
 
-- `HasSPartition G s` says that for some $`k`$ there are connected subgraphs $`P_0,\dots,P_{k-1}`$ of $`G`$ with pairwise disjoint edge sets that cover all edges. All but the last have exactly $`s`$ edges, and the last has between $`1`$ and $`s`$ edges. Subgraphs and their connectedness are those of Mathlib. The value $`k=0`$ is possible only for a graph without edges.
-- `IsVertexConnected k G` says that $`G`$ has more than $`k`$ vertices and stays connected when fewer than $`k`$ vertices are removed.
-- `IsEdgeConnected` and `IsRegularOfDegree` are Mathlib's definitions.
+**Differentiable maps.** The same conclusion holds for a map which is differentiable within $`P`$ at every point of $`P`$.
 
-## Steps of the proof
+**Lean excerpt**
 
-- [Horton.lean](../../lean/Conjectures/ConnectedEdgePartitions/Horton.lean) treats the Ellingham–Horton graph. `no_hamiltonian` says that no set of edges has exactly two edges at each vertex other than one fixed vertex and at least one edge in every cut. The 54 vertices are divided into three pieces, and four decision trees, two for the first piece and one for each of the others, are checked with `decide +kernel`. The connection with Mathlib's `IsHamiltonian` is not stated, because the proof does not need it.
-- [Skeleton.lean](../../lean/Conjectures/ConnectedEdgePartitions/Skeleton.lean) contains the cubic bipartite graph with 268 vertices as a table. `three_crossing` proves its 3-edge-connectivity by three edge-disjoint paths from every vertex to a root. `five_exceptions` is Lemma 2 for connected edge sets that meet every vertex of $`C`$, which is the case that the proof uses.
-- [Blocks.lean](../../lean/Conjectures/ConnectedEdgePartitions/Blocks.lean) contains the counting argument of Section 4. `Setup.exists_near_cycle` constructs the subgraph $`F`$ and proves that at most four vertices have a degree other than two.
-- [EdgeGraph.lean](../../lean/Conjectures/ConnectedEdgePartitions/EdgeGraph.lean) relates cuts to connectivity. `cut_of_projection` is a form of Lemma 1 for several substitutions at once. `isVertexConnected_three` proves that a cubic graph with more than three vertices in which every cut has at least three edges is 3-connected.
-- [Graph.lean](../../lean/Conjectures/ConnectedEdgePartitions/Graph.lean) constructs $`G`$ and proves that it is cubic and that every cut has at least three edges.
+```lean
+theorem not_prod_subset_image_of_differentiableOn {P : Set E} (hP : IsCompact P)
+    (hP2 : P.Nontrivial) {h : E → E × E} (hh : DifferentiableOn ℝ h P) :
+    ¬ P ×ˢ P ⊆ h '' P
+```
+
+**The question of Ciesielski and Jasinski.** There is no nonempty compact perfect $`P\subset\mathbb R`$ with a map from $`P`$ onto $`P\times P`$ whose two coordinates have a finite derivative along $`P`$ at every point of $`P`$.
+
+**Lean excerpt**
+
+```lean
+theorem no_compact_perfect_square :
+    ¬ ∃ (P : Set ℝ) (f g : P → ℝ), P.Nonempty ∧ IsCompact P ∧ Perfect P ∧
+      (∀ t : P, ∃ a, Tendsto (fun s : P ↦ (f s - f t) / ((s : ℝ) - t)) (𝓝[≠] t) (𝓝 a)) ∧
+      (∀ t : P, ∃ a, Tendsto (fun s : P ↦ (g s - g t) / ((s : ℝ) - t)) (𝓝[≠] t) (𝓝 a)) ∧
+      range (fun t ↦ (f t, g t)) = P ×ˢ P
+```
+
+Mathlib's `Perfect` means closed and without isolated points, so the empty set is perfect and has to be excluded.
+
+**Continuity is not enough.** `cantorSet_continuous_square` proves that the Cantor set is a nonempty compact perfect set with a continuous map onto its square. `nonempty_cantorSet_homeomorph_prod` gives a homeomorphism of the Cantor set with its square, and `exists_continuous_range_eq_prod` gives a continuous map onto the square for every totally disconnected compact perfect subset of the line.
 
 ## Differences from the written proof
 
-- The hubs are not made from Möbius ladders. Each hub is an ordinary ladder with one more vertex that is joined to both ends of the first rung. It also has $`h`$ edges when it has $`h/3`$ rungs, and the written proof allows any 3-connected cubic graph here.
-- Connectedness is used in the form that a connected set of edges cannot be divided into two nonempty sets without a common vertex. This replaces the arguments with shortest paths and walks in Claims 1 and 2.
+- Mathlib has no fixed point theorem of Kakutani, Fan and Glicksberg. `exists_selfConsistent` constructs the measure of Lemma 1 from discrete measures: for finitely many states the problem is a fixed point problem for a quadratic map of a simplex, and a limit in the compact space of probability measures gives the measure. The fixed point theorem for continuously differentiable maps of a simplex, `exists_fixedPoint_probSimplex`, is proved from the volume argument of Milnor and Rogers.
+- The self-consistent measure is constructed on the compact set $`h^{-1}(P\times P)`$ and regarded as a measure on $`P`$.
+- For countable $`P`$, finite or infinite, the Cantor–Bendixson argument is replaced by the argument of the uncountable case. The measure $`\mu`$ is half the sum of two point masses, the atoms of $`\nu`$ then have mass at most $`1/64`$, and the points of $`P`$ take the place of the small cubes.
+- Bad pairs of cells are counted with a constant $`K=32R`$, where $`R`$ is the number of neighbouring pairs of cubes. The distances in $`E`$ are compared with those in coordinates, which changes this number but not the argument.
 
 ## Not covered
 
-- The remarks in Section 5 are not formalized. This includes the statement that other skeletons also give examples.
-- Lemma 1 for a single substitution and Lemma 2 for arbitrary connected subgraphs are not stated separately. Only the forms described above are proved.
-- As in the written proof, nothing is said about $`5\le s\lt53868`$.
-
-The proofs use no `sorry`, no `native_decide` and no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
+The remark that every totally disconnected compact perfect subset of the line is homeomorphic to its square is proved as a homeomorphism only for the Cantor set. For a general such set only a continuous map onto the square is constructed. The result of Ciesielski and Jasinski on unbounded closed perfect sets, which the written proof cites to show that compactness cannot be dropped, is not formalized. The compact perfect sets with a map onto themselves that has derivative 0 at every point, which the landing page mentions as background, are not constructed here either. The theorem uses none of these.

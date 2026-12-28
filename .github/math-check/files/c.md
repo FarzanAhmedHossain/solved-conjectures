@@ -1,36 +1,27 @@
-# Review and sources for connected edge partitions
+# Review and sources: no compact perfect set has a differentiable map onto its square
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3561)
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3544)
 
 ## Exact target
 
-The conjecture is Conjecture 1.1 on [page 1 of arXiv:2612.40746v1](https://arxiv.org/pdf/2612.40746v1#page=1) (24 December 2026), attributed to Jünger, Reinelt and Pulleyblank and recorded in [Catlin's survey](https://doi.org/10.1002/jgt.3190160209) of 1992:
+K. C. Ciesielski and J. B. Seoane-Sepúlveda, [*Differentiability versus continuity: Restriction and extension theorems and monstrous examples*](https://arxiv.org/abs/1806.10994), Bull. Amer. Math. Soc. 56 (2019), 211–260, Section 6:
 
-> Every 3-edge-connected graph has an s-partition for every positive integer s, where the final part is allowed to have between 1 and s edges.
+> **Problem 6.3.** Does there exist a compact perfect $`P\subset\mathbb R`$ and a map $`h`$ from $`P`$ onto $`P^2`$ such that $`h`$ is $`D^1`$ (i.e., $`h`$ has $`D^1`$ coordinates)?
 
-The original paper is M. Jünger, G. Reinelt and W. R. Pulleyblank, *On partitioning the edges of graphs into connected subgraphs*, [J. Graph Theory 9 (1985), 539–549](https://doi.org/10.1002/jgt.3190090416). We used the statement as given in arXiv:2612.40746. We did not have access to the full text of the two older papers.
-
-The result refutes the conjecture for every $`s\ge53868`$. The values $`5\le s<53868`$ are not settled by it. The counterexamples are simple, cubic and 3-connected, and their number of edges is a multiple of $`s`$.
-
-## What was already known
-
-- Every connected graph with an even number of edges has a 2-partition (Kotzig 1957). Every 2-edge-connected graph has a 3-partition, every 3-edge-connected graph has a 4-partition, and every 4-edge-connected graph has an $`s`$-partition for every $`s`$ (Jünger, Reinelt and Pulleyblank).
-- For every $`s\ge4`$ there is a simple cubic 2-edge-connected graph whose number of edges is a multiple of $`s`$ and which has no $`s`$-partition ([Barát, Blázsik, Máčajová and Mazák](https://arxiv.org/abs/2612.40746v1)). They state that their examples do not address the conjecture and that it remains open to the best of their knowledge. Their blocks with two terminals and two branches are related to the three-terminal blocks used here.
-- Cubic bipartite 3-connected graphs without a Hamiltonian cycle were found by Horton. The graph with $`54`$ vertices is due to [Ellingham and Horton](https://doi.org/10.1016/0095-8956%2883%2990046-1).
+The survey takes the question from K. C. Ciesielski and J. Jasinski, [*Smooth Peano functions for perfect subsets of the real line*](https://doi.org/10.14321/realanalexch.39.1.0057), Real Anal. Exchange 39 (2013/14), 57–72, Problem 1. The class $`D^1`$ consists of the functions that are differentiable at every point. A map with $`D^1`$ coordinates satisfies condition (1) of the theorem.
 
 ## Proof review
 
-The reviewed proof has SHA-256 `2013a5db68121d724065a5e5d1988027aec1ef97491b0d39316a19145961d66f`. The [published proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/connected-edge-partitions/PROOF.md), with SHA-256 `006b0d25ebe4b4a4b79da8f8c56404a438ce0e7bfd6603330155f93af8f7748d`, differs from it only in the wording of the sentence that defines substitution in Section 2. That sentence did not display correctly. The readers are AI sessions that took no part in the work. They read the text without running code.
+Claude wrote the proof. Two separate Claude sessions (Claude Opus 5.6) that did not develop it each read the complete [text](https://github.com/1337isnot1337/solved-conjectures/blob/738bcfea9dd7f8b78ad0f56a583fa5d3ca75583d/research/ciesielski-seoane-problems/SQUARE.md) with SHA-256 `6246dcbf6ecdb262d368d7df420fb0f20467fc02355b1832b62ee4fd0599cd08` and found no gap. The readers checked the successor and limit steps in the countable case, the fixed point argument and the absence of atoms, the sets $`P_n`$, the shift of cube indices, the count of bad cubes, the local inequality, Lemma 2 and the final induction.
 
-- One Claude session read Sections 1 to 4 in full. It rechecked both lemmas, the arithmetic of Section 3, all five claims and the three cases of Claim 5. It found no gap.
-- Two OpenAI Codex sessions, separately, read all five sections in full and rechecked the same points. One of them also compared the conjecture with page 1 of arXiv:2612.40746v1 and the existence of the 54-vertex graph with the abstract page of the 1983 paper. Neither found a gap.
+Between that version and the published [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/compact-perfect-set-square/PROOF.md) with SHA-256 `f08b62e84e5ccf48102004e8dafc40f590cac7d2d8caee563cdaad19c7fbd8db`, one less-than sign is written with `\lt`, and the end mark in one formula was replaced by a symbol that GitHub displays. The mathematics is unchanged.
 
-All three readers took the properties of the Ellingham–Horton graph as given. These are checked by [check.py](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/connected-edge-partitions/check.py), which counts Hamiltonian cycles exactly and reproduces the known counts for four small graphs. The program also checks the graph $`B`$, the skeleton of $`G`$, the arithmetic of Section 3 for a range of $`s`$, and one small instance of the complete construction. It does not search for partitions.
+This is an internal mathematical review by AI systems. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later. The readers did not search for earlier work.
 
-These are internal mathematical reviews by AI systems. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later.
+## Earlier work
 
-## Search for earlier answers
+Ciesielski and Jasinski proved in the paper above that no compact perfect $`P\subset\mathbb R`$ is covered in this way by a $`C^1`$ function on the line, and they constructed an unbounded closed perfect set with a $`C^\infty`$ map onto its square. Their later paper [*On closed subsets of ℝ and of ℝ² admitting Peano functions*](https://doi.org/10.14321/realanalexch.40.2.0309) (2015) appeared before the survey, which still lists the question as open.
 
-No earlier resolution was found on 27 December 2026. The search covered arXiv, DataCite, general web search, the papers listed by Semantic Scholar as citing the 1985 paper and arXiv:2612.40746, GitHub code by arXiv number and by author names, GitHub issues, a shared index of AI result collections, and both branches, issues and pull requests of this repository. A [public problem list](https://github.com/Matthew-Eucaristo/math-problems) contains the question as open.
+## Search for earlier resolutions
 
-**Limits.** OpenAlex refused our query because of a daily limit. A bounded search cannot prove that no other solution exists.
+No earlier answer was found on 27 December 2026. The search covered the papers that OpenCitations and Semantic Scholar list as citing Ciesielski and Jasinski (2014) and Olevskiĭ (1994), the papers that OpenCitations lists as citing the survey (by title, eight titles could not be retrieved), Ciesielski’s later preprints, arXiv, DataCite (which includes Zenodo and figshare), Crossref, the Hexagon and Palomar registries, the Omega problem records, the Open Math Agents list, the formal-conjectures and mathdb-lean repositories, openai/math, the Kiwi collection by file names, the campaign’s local indexes of other proof collections, GitHub code search, general web search, and both branches and the issues of this repository. OpenAlex was not available because of its daily limit.
