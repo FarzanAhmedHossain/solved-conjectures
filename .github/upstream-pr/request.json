@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-essential-cr-matrix-preimages",
-      "title": "Formalize matrices preserving essential combinatorial richness in Lean",
-      "body_file": ".github/upstream-pr/lean-essential-cr-matrix-preimages.md"
+      "head": "FarzanAhmedHossain:claude/lean-holleben-skeleton-questions",
+      "title": "Formalize the answers to Holleben's skeleton questions in Lean",
+      "body_file": ".github/upstream-pr/lean-holleben-skeleton-questions.md"
     }
   ]
 }
