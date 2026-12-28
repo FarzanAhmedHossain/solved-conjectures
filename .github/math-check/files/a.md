@@ -1,47 +1,63 @@
-# Lean formalization of the level Interval Conjecture
+# Lean formalization of the accumulation points of blowup thresholds
 
-The target is [Zanello’s Interval Conjecture 1.1(i)](https://arxiv.org/pdf/0705.0806#page=3) for Hilbert functions of level algebras. The Lean development proves every theorem of the four written proofs: the [first counterexamples](PROOF.md), the [longer quartic gaps](GAPS.md), the [failure in every higher socle degree](SOCLE.md) and the [cubic theorem](CUBIC.md). No published theorem is assumed. The cases of Macaulay’s growth theorem that the written proofs cite are proved.
-
-[Lean source of the main file](../../lean/Conjectures/ZanelloLevelInterval.lean)
+Theorem 1 and Corollary 2 of the [written proof](PROOF.md) are fully proved in Lean, with no assumed theorem. Corollary 2 is Conjecture 4.7 of Huang and Liu. The main file is [BlowupThresholdAccumulationPoints.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints.lean), and all names below are in the namespace `BlowupThresholdAccumulationPoints` unless another one is given.
 
 ## Definitions
 
-The [definitions](../../lean/Conjectures/ZanelloLevelInterval/Defs.lean) use quotients of polynomial rings directly.
+The blowup threshold is the one from the [formalization of the companion result](../blowup-threshold-interval/FORMALIZATION.md), in the namespace `BlowupThresholdInterval` and the file [Defs.lean](../../lean/Conjectures/BlowupThresholdInterval/Defs.lean).
 
-* `IsLevelAlgebra I e` says that $`I`$ is a homogeneous ideal of a polynomial ring, that the quotient has finite dimension over the field, that its graded piece of degree $`e`$ is nonzero, and that the elements annihilated by all variables form exactly this piece.
-* `IsLevelHilbert K e h` says that $`h`$ gives the dimensions of all graded pieces of such a quotient of a polynomial ring in finitely many variables over $`K`$.
-* `IsLevelVector K v` is the same for a finite list, whose last position is the socle degree.
-* `IntervalProperty K e` is the conjecture over $`K`$ in socle degree $`e`$. If two level Hilbert functions agree outside degree $`i`$, every integer from the first value to the second in that degree also gives a level Hilbert function.
+- `H.Free G` is Mathlib's notion: `G` has no subgraph isomorphic to `H`.
+- `MaximalFree H G` says that `G` is maximal among the `H`-free graphs on its vertex set. The theorem `maximalFree_iff` proves that this is the definition in the text: `G` is `H`-free and every single new edge creates a copy of `H`.
+- `IsBlowup G F` says that there is a map from the vertices of `G` to those of `F` such that two vertices are adjacent in `G` exactly when their images are adjacent in `F`. The fibres are the independent sets that replace the vertices of `F`. They may be empty.
+- `IsTemplate H α F` says that every maximal `H`-free graph `G` on $`n`$ vertices with minimum degree at least $`\alpha n`$ is a blowup of `F`. Here $`n`$ is any natural number.
+- `blowupThreshold H` is the infimum of all real $`\alpha\ge0`$ for which some finite `H`-free graph `F` satisfies `IsTemplate H α F`. The variant `blowupThreshold' H` allows any finite graph `F`.
 
-The proofs work with spaces of forms, where a form is a linear functional on polynomials that is zero outside one degree. This is the divided-power convention of the written proofs. The theorem `isLevelHilbert_iff` proves that it describes the same Hilbert functions as the definition above.
+The graphs are defined in [this module's Defs.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints/Defs.lean).
 
-## Results over every field
+- `H m k` is the graph $`H_{m,k}`$ of the written proof. With $`K=(m-1)(k-1)+k`$, its vertices are the $`2K+1`$ vertices of each of the $`m-1`$ sets $`U_i`$, the ends of $`k`$ disjoint edges, and the vertices of $`(m-1)(k-1)`$ complete graphs on $`m+1`$ vertices. The first vertex of the first set $`U_i`$ is the vertex $`w`$, and it is joined to the first vertex of each of these complete graphs.
+- `thresholds` is the set $`\Delta_B`$ of the blowup thresholds of all finite graphs with chromatic number at least 3. The graphs are taken on the vertex sets `Fin n`. By `blowupThreshold_congr`, isomorphic graphs have the same threshold.
+- `thresholds'` is the same set for the variant `blowupThreshold'`.
 
-* `level_15_16_12_2`, `level_15_18_12_2` and `not_level_15_17_12_2` state that $`(1,15,16,12,2)`$ and $`(1,15,18,12,2)`$ are level and $`(1,15,17,12,2)`$ is not.
-* `quartic_type_two` is the family of type two for every $`k\ge3`$.
-* `quartic_gap_iff` is the quartic gap theorem. For $`k\ge3`$ and $`2\le t\lt(k+1)(k+2)/6`$, with $`n=\binom{k+1}{2}`$ and $`p=\binom{k+2}{3}-k`$, the vector $`(1,tp+k,h,p+tk,t)`$ is level exactly for the three values
-
-```math
-h=(t+1)(n-1),\qquad h=(t+1)n-t,\qquad h=(t+1)n .
-```
-
-* `exists_long_gap` gives, for every $`e\ge4`$ and every $`M`$, two level Hilbert functions of socle degree $`e`$ that agree outside degree $`e-2`$, and $`M`$ consecutive integers strictly between their values there that do not occur with the same other entries.
-* `not_intervalProperty` concludes that the property fails in every socle degree $`e\ge4`$, and `interval_conjecture_false` that the conjecture is false. `interval_conjecture_vector_false` states the same for finite vectors, in the wording of the source.
-* `quintic_example` states that $`(1,136,106,h,46,6)`$ is level for $`h=71`$ and $`h=76`$ and not for $`h=75`$.
-* `isLevelHilbert_one_iff` and `isLevelHilbert_two_iff` list the level Hilbert functions of socle degrees one and two.
-
-## The positive theorem
-
-`intervalProperty_three` proves the property in socle degree three over every infinite field in which $`2\ne0`$. This includes characteristic zero, the hypothesis of the written theorem. All three entries $`r`$, $`a`$ and $`t`$ of $`(1,r,a,t)`$ are covered. The final classification is `intervalProperty_iff`.
+## Results
 
 **Lean excerpt**
 
 ```lean
-theorem intervalProperty_iff [CharZero K] (e : ℕ) : IntervalProperty K e ↔ e ≤ 3
+theorem blowupThreshold_H_bounds {m k : ℕ} (hm : 2 ≤ m) (hk : 2 ≤ k) :
+    (m - 1 : ℝ) / m - 1 / (m * (2 * k - 1)) ≤ blowupThreshold (H m k) ∧
+      blowupThreshold (H m k) < (m - 1 : ℝ) / m
+
+theorem huang_liu_conjecture_4_7 {m : ℕ} (hm : 2 ≤ m) :
+    ∃ y : ℕ → ℝ, Function.Injective y ∧ (∀ i, y i ∈ thresholds) ∧
+      Filter.Tendsto y Filter.atTop (nhds ((m - 1 : ℝ) / m))
 ```
 
-`intervalProperty_iff_of_two_ne_zero` is the same equivalence under the weaker hypothesis on the field.
+- `blowupThreshold_H_bounds` is Theorem 1.
+- `huang_liu_conjecture_4_7` is Corollary 2. For every integer $`m\ge2`$ there is a sequence of pairwise distinct elements of $`\Delta_B`$ with limit $`\frac{m-1}m`$.
+- `tendsto_blowupThreshold_H` states that the thresholds of $`H_{m,k}`$ tend to $`\frac{m-1}m`$ as $`k\to\infty`$. By `exists_injective_seq_chromaticNumber_eq` the sequence in Corollary 2 can be taken from graphs with chromatic number exactly $`m+1`$.
+- `accPt_thresholds` states Corollary 2 with Mathlib's notion of an accumulation point of a set.
+- `blowupThreshold_H_bounds'` and `huang_liu_conjecture_4_7'` are the same statements for the variant of the definition, as in Remark 2 of the proof.
+- `H_connected` proves that $`H_{m,k}`$ is connected for $`m\ge2`$ and $`k\ge1`$, and `H_chromaticNumber` that it has chromatic number $`m+1`$ for $`m,k\ge2`$.
+
+## The proof
+
+| File | Content |
+| --- | --- |
+| [Lower.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints/Lower.lean) | The graphs $`G(L,h)`$, their degrees, the exclusion of $`H_{m,k}`$, and the lower bound |
+| [Stability.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints/Stability.lean) | The stability theorem for graphs of large minimum degree |
+| [Partition.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints/Partition.lean) | Step 1: the optimal partition and its properties |
+| [Objects.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints/Objects.lean) | Step 2: among $`K`$ disjoint objects, $`k`$ have many common neighbours |
+| [Embed.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints/Embed.lean) | Step 2: the copy of $`H_{m,k}`$ |
+| [Template.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints/Template.lean) | Step 3: a maximal graph is a blowup of a graph of bounded size |
+
+The proof follows the written one, with these differences.
+
+- The written proof quotes the Erdős–Simonovits stability theorem. The theorem `stability` proves the case that is needed, for graphs with minimum degree at least $`(\frac{m-1}m-\varepsilon)n`$. It starts from the minimum-degree version of the Erdős–Stone theorem, which Mathlib proves. That theorem gives a large complete $`m`$-partite subgraph. Almost every vertex is adjacent to almost all of this subgraph outside one class, and this class determines its part.
+- In Step 2 the written proof chooses one random vertex in each part. The Lean proof averages over each part separately and adds the averages. The count of the sets $`D(o)`$ is the same.
+- All new vertices of the copy of $`H_{m,k}`$ are chosen by one application of a greedy lemma.
+
+The common template for all graphs of bounded size comes from the companion formalization.
 
 ## Scope
 
-Socle degree three over finite fields and in characteristic two is not treated, here or in the written proofs. The Gorenstein part (ii) of the conjecture is a separate question.
+Both numbered statements of the written proof are covered. The definitions were compared by reading with Section 4 of the [survey of Huang and Liu](https://arxiv.org/pdf/2610.39759#page=16). Remark 1 is about the companion result, and Remark 3, on the origin of two ideas, has no mathematical statement to prove. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.

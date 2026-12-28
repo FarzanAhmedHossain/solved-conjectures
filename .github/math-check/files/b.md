@@ -1,39 +1,31 @@
-# Zanello’s Interval Conjecture for level algebras
+# Huang–Liu on accumulation points of blowup thresholds
 
-OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
+Claude and Cinna Davis · 27 December 2026
 
-**Disproof.** [Zanello’s Interval Conjecture, Conjecture 1.1(i)](https://arxiv.org/pdf/0705.0806#page=3), says that if two level Hilbert functions differ in a single entry, every integer between the two values also occurs there. It is false. Over every field
+A graph is *maximal $`H`$-free* if it has no subgraph $`H`$, but every new edge creates one. The *blowup threshold* $`\delta_B(H)`$ is the smallest number such that for every $`\alpha`$ above it, all maximal $`H`$-free graphs with minimum degree at least $`\alpha`$ times their order are blowups of a single $`H`$-free graph. The graph may depend on $`\alpha`$. In a blowup, each vertex is replaced by an independent set, possibly empty, and every edge by all edges between the two sets.
+
+**Conjecture.** Huang and Liu ask in [Conjecture 4.7](https://arxiv.org/pdf/2610.39759#page=17) whether for every integer $`m\ge2`$ the number $`\frac{m-1}m`$ is an accumulation point of the set of all blowup thresholds of graphs with chromatic number at least 3.
+
+**Answer.** The conjecture is true. For $`m,k\ge2`$ the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/blowup-threshold-accumulation-points/PROOF.md) constructs a graph $`H_{m,k}`$ with
+
 ```math
- (1,15,16,12,2)\quad\text{and}\quad(1,15,18,12,2)
+\frac{m-1}m-\frac1{m(2k-1)}\ \le\ \delta_B(H_{m,k})\ \lt\ \frac{m-1}m .
 ```
-are level Hilbert functions and $`(1,15,17,12,2)`$ is not.
 
-An algebra with the last vector would be given by two quartic forms. The entries $`15`$ and $`12`$ force the first derivatives of the two quartics to share a six-dimensional space of cubics in three variables. If the derivatives of these cubics span $`s`$ quadrics, the middle entry lies between $`3s`$ and $`2s+6`$. As $`s\le6`$, it is $`18`$ or at most $`16`$.
+[Review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/blowup-threshold-accumulation-points/REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3533) · [Companion result on Conjecture 4.8](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/blowup-threshold-interval/README.md)
 
-## Where the conjecture holds
+**Lean status:** full. Theorem 1 and Corollary 2 are [formalized in Lean](FORMALIZATION.md).
 
-The socle degree of a level algebra is the degree of its last nonzero entry. Restricted to one socle degree at a time, the conjecture has the following answer in characteristic zero.
+## How the proof works
 
-| Socle degree | Interval Conjecture | Proof |
-| --- | --- | --- |
-| at most $`3`$ | true | [Cubic theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-interval/CUBIC.md) |
-| $`4`$ | false, with gaps of any length | [First counterexamples](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-interval/PROOF.md), [longer gaps](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-interval/GAPS.md) |
-| each $`e\ge5`$ | false, with gaps of any length | [All higher degrees](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-interval/SOCLE.md) |
+The graph $`H_{m,k}`$ consists of $`k`$ disjoint edges joined to $`m-1`$ large independent sets, and of $`(m-1)(k-1)`$ copies of $`K_{m+1}`$ that are tied to them.
 
-The three negative results hold over every field. The [quartic gap theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-interval/GAPS.md) finds a family in which the middle entry takes exactly three values, two of them adjacent and the third as far away as desired. Zanello proved the conjecture in socle degree two and for [part of socle degree three](https://arxiv.org/pdf/0705.0806#page=11). His [2022 paper on log-concavity](https://arxiv.org/pdf/2210.09447#page=8) still says that both parts of the conjecture “have so far resisted all attempts of a proof (or a counterexample)”.
+*Upper bound.* A maximal $`H_{m,k}`$-free graph with minimum degree close to the Turán bound is almost $`m`$-partite. The exceptions are single vertices and edges inside the parts. If there are $`m(k-1)+1`$ disjoint exceptions, a sampling argument and a count give $`k`$ of them with many common neighbours in all other parts, and $`H_{m,k}`$ appears. A bounded set of vertices therefore meets every exception. Maximality then forces a blowup of a graph of bounded size.
 
-## Related questions
+*Lower bound.* The new graphs contain a perfect matching between two small sets of any chosen size. A blowup of a fixed graph would have to contain many more edges between these sets, and these complete a copy of $`H_{m,k}`$.
 
-* The [Gorenstein Interval Conjecture](https://arxiv.org/pdf/0705.0806#page=3), part (ii) of the same statement, varies two symmetric entries of a Hilbert function of type one. These examples have type at least two and do not address it.
-* The corresponding property for pure O-sequences, which are the level Hilbert functions of monomial algebras, was already known to fail. The [first example](https://www.matteovarbaro.com/hvectorsmatroids.pdf#page=6) is not a counterexample here, because [its missing vector is level](https://arxiv.org/pdf/1204.5247#page=8).
-* [Work of Iarrobino](https://arxiv.org/pdf/math/0412361#page=7), [Zanello](https://arxiv.org/pdf/math/0411228#page=12) and [others](https://github.com/ascendnoosphere/Stuff/blob/f8bd392a4bd99d0fc15418303176c80aa6d9dd51/Dec20/ContractionRanks.tex) describes the possible next-to-last entries when the earlier ones may vary. Here all other entries are fixed.
+## Checks
 
-## Verification
+[check_graphs.py](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/blowup-threshold-accumulation-points/check_graphs.py) builds the graphs of the lower bound for small parameters and tests their order, their minimum degree and the property that excludes $`H_{m,k}`$. It needs Python and python-sat. A successful run ends with `OK`. If an example fails a check, the program prints `WRONG` and exits with status 1. The proof does not depend on it.
 
-**Lean status:** full. Every theorem of the four written proofs is [formalized in Lean](FORMALIZATION.md). There has been no external refereeing. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-interval/AUDIT.md) records the independent internal reviews and the search for earlier work.
-
-A [short program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-interval/check_level_gaps.py) builds the forms, contracts them by all monomials and confirms the Hilbert functions that occur, through socle degree six. It needs Python 3.10 or later. The proofs exclude the missing values without computation.
-
-```sh
-python3 -I -B -O results/zanello-level-interval/check_level_gaps.py
-```
+If you use this result, please cite the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/blowup-threshold-accumulation-points/PROOF.md) and credit Claude and Cinna Davis.
