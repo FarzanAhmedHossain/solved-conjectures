@@ -1,24 +1,27 @@
-# Campbell’s question on primitives of univalent functions
+# Fremlin’s question on permutation-invariant lower densities
 
 Claude and Cinna Davis · 27 December 2026
 
-An analytic function $`g`$ in the unit disc is normal if $`(1-|z|^2)|g'|/(1+|g|^2)`$ is bounded. A univalent function, its derivative, and its second, third and later primitives are all normal. D. Campbell asked whether the first primitive $`\int_0^zf(t)\,dt`$ of a univalent function $`f`$ must be normal. It is Problem 6.80 in [*Research Problems in Function Theory*](https://arxiv.org/pdf/1809.07200) by Hayman and Lingham.
+A measurable set is often considered only up to null sets. A *lower density* chooses one representative $`\varphi(E)`$ of every measurable set $`E`$, such that sets that differ by a null set have the same representative, the empty set represents itself, and $`\varphi(E\cap F)=\varphi(E)\cap\varphi(F)`$. On the real line, the set of all points at which $`E`$ has Lebesgue density 1 is such a choice. It is invariant under translations. In his treatise [*Measure Theory*](https://www1.essex.ac.uk/maths/people/fremlin/chap34.pdf) (Volume 3, 346Z(b)) and in his [list of problems](https://www1.essex.ac.uk/maths/people/fremlin/problems.pdf) (Problem EV) David Fremlin asks for the same kind of symmetry in the space of infinite sequences of coin tosses:
 
-**The answer is no.** The function
+> Is there a lower density φ for the usual measure on $`\{0,1\}^{\mathbb N}`$ which is invariant under all permutations of coordinates?
 
-```math
-f(z)=\frac{d}{dz}\left[(1-z)^{-1/20}-(1-z)^{-1/20-i/2}\right]
-```
+**The answer is no.** The same holds for sequences of independent points of any probability space that has an event of probability strictly between 0 and 1. By an exercise in the treatise, a lower density can be invariant under all permutations that move only finitely many coordinates.
 
-is univalent. The function in the brackets is its primitive with value 0 at the origin, and it is not normal.
+## Idea
 
-## The idea
+1. Give the coordinates the weights $`2^{-n}`$ and $`-2^{-n}`$, each of them $`K3^n`$ times, where $`K`$ is a large constant. For a sequence $`x`$ of coin tosses $`\pm1`$ the series $`W(x)=\sum w_ix_i`$ converges, because the sum of the squares of the weights is finite.
+2. Let $`y`$ be a typical sequence with $`W(y)>0`$. Its coordinates can be divided into groups of three on which $`y`$ is constant, such that the weights in every group are $`\pm(2^{-n},-2^{-n-1},-2^{-n-1})`$. There are enough partners because $`3>2`$.
+3. Let $`g`$ rotate every group. Then $`g`$ does not change $`y`$. But for almost every sequence $`x`$ the sum of $`W(x)`$, $`W(gx)`$ and $`W(g^2x)`$ is 0, since the weights in every group cancel.
+4. So the set $`E=\{W>0\}`$ and its images under $`g`$ and $`g^2`$ have no common points outside a null set. If $`\varphi`$ were invariant, the point $`y`$ would lie in the representatives of all three sets, and so in the representative of the empty set.
 
-The primitive has zeros on the radius towards 1, at $`1-e^{-4\pi n}`$. Its derivative at these zeros is larger than $`1/(1-|z|)`$ by an unbounded factor, which a normal function does not allow. The derivative $`f`$ is close to a constant multiple of $`1/(1-z)`$ in logarithmic scale, and this keeps it univalent.
+The series for $`W(y)`$ converges only conditionally. This is why the sum over the groups can be 0 although $`W(y)`$ is positive.
 
-## Proofs and checks
+## Proof and checks
 
-- [Written proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/campbell-primitive-univalent/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/campbell-primitive-univalent/REVIEW.md).
+- [Full proof](PROOF.md).
+- [Review and sources](REVIEW.md).
 
-**Lean status:** full. The theorem and the versions for functions without zeros and for the class $`S`$ are [proved in Lean](FORMALIZATION.md). The proof uses no computation. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3380).
+The proof uses no computation.
+
+**Lean status:** full. The theorem is [proved in Lean](FORMALIZATION.md) for the product measure and for its completion. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3428).

@@ -1,47 +1,48 @@
-# Lean formalization of the answer to Campbell's question
+# Lean formalization of the theorem on permutation-invariant lower densities
 
-The [written proof](PROOF.md) answers Problem 6.80 of Hayman and Lingham in the negative: the primitive of a univalent function in the unit disc need not be normal. The [Lean source](../../lean/Conjectures/CampbellPrimitiveUnivalent.lean) proves this theorem and the first two remarks, with no assumed results. All names below are in the namespace `CampbellPrimitiveUnivalent`.
+The [Lean module](../../lean/Conjectures/PermutationInvariantLowerDensity.lean) proves the theorem of the [written proof](PROOF.md) in full, with no assumed results. It answers Fremlin's question 346Z(b) (Problem EV) negatively. All names below are in the namespace `PermutationInvariantLowerDensity`.
 
 ## Definitions
 
-- `IsNormalOnDisc g` says that $`(1-|z|^2)\,|g'(z)|/(1+|g(z)|^2)`$ is bounded in the open unit disc. The written proof uses the same condition. It is equivalent to the definition by normal families, by a theorem of Lehto and Virtanen. The equivalence is neither used nor proved in Lean.
-- `primitive h` is $`\int_0^zh(t)\,dt`$, integrated along the segment from $`0`$ to $`z`$. For every analytic $`h`$ in the unit disc its derivative there is $`h`$ (`hasDerivAt_primitive`).
-- `IsClassS h` says that $`h`$ is analytic and injective in the unit disc, with $`h(0)=0`$ and $`h'(0)=1`$.
-- `f` is the function of the written proof, with principal powers:
+- `IsLowerDensity μ φ` contains the four properties of a lower density in the written proof and the condition that `φ E` is measurable for measurable `E`. The map `φ` is defined on all sets, but only its values on measurable sets are restricted.
+- `permAct g x` is the point with the coordinates $`x(g^{-1}(i))`$.
+- `InvariantUnder φ T` says that $`\varphi(TE)=T\varphi(E)`$ for every measurable set $`E`$.
+- The product measure is Mathlib's `Measure.infinitePi`. The completed measure is its `completion`, whose measurable sets are the null-measurable sets of the product measure.
+- `fairCoin` gives both elements of `Bool` the measure $`1/2`$.
 
-```math
-f(z)=\tfrac1{20}(1-z)^{-1-1/20}-\left(\tfrac1{20}+\tfrac i2\right)(1-z)^{-1-1/20-i/2}.
-```
-
-- `fS` is the normalised function $`(f-f(0))/f'(0)`$.
-
-## Theorems
-
-- `counterexample`: `f` is analytic, injective and zero-free in the half-plane $`\mathop{\mathrm{Re}}z\lt1`$, and its primitive is not normal in the unit disc.
-- `campbell_question_false`: it is not true that the primitive of every injective analytic function in the unit disc is normal.
-- `zeroFree_question_false`: this also fails for injective analytic functions without zeros (Remark 1).
-- `isClassS_fS`, `not_normal_primitive_fS` and `classS_question_false`: `fS` is in the class $`S`$, its primitive is not normal, and so the answer is also no in this class (Remark 2).
-- `primitive_f`: in the unit disc, the primitive of `f` equals $`(1-z)^{-1/20}-(1-z)^{-1/20-i/2}`$.
+## Main theorems
 
 **Lean excerpt**
 
 ```lean
-theorem counterexample :
-    AnalyticOnNhd ℂ f {z : ℂ | z.re < 1} ∧ InjOn f {z : ℂ | z.re < 1} ∧
-      (∀ z : ℂ, z.re < 1 → f z ≠ 0) ∧ ¬ IsNormalOnDisc (primitive f)
-
-theorem campbell_question_false :
-    ¬ ∀ h : ℂ → ℂ, AnalyticOnNhd ℂ h (ball 0 1) → InjOn h (ball 0 1) →
-      IsNormalOnDisc (primitive h)
-
-theorem classS_question_false :
-    ¬ ∀ h : ℂ → ℂ, IsClassS h → IsNormalOnDisc (primitive h)
+theorem no_invariant_lowerDensity {Z I : Type*} [MeasurableSpace Z] [Infinite I]
+    (ν : Measure Z) [IsProbabilityMeasure ν]
+    (hν : ∃ C, MeasurableSet C ∧ 0 < ν C ∧ ν C < 1) :
+    ¬ ∃ φ : Set (I → Z) → Set (I → Z),
+      IsLowerDensity (Measure.infinitePi fun _ : I => ν) φ ∧
+        ∀ g : Equiv.Perm I, g ^ 3 = 1 → InvariantUnder φ (permAct g)
 ```
+
+This is the theorem for an arbitrary infinite index set, countable or not, and an arbitrary probability space with an event of probability strictly between 0 and 1.
+
+- `no_invariant_lowerDensity_completion` is the same statement for the completed product measure.
+- `fremlin_question` is the answer to Fremlin's question: the completed fair-coin measure on `ℕ → Bool` has no lower density that is invariant under all permutations of `ℕ`.
+- `fremlin_question_borel` is the same statement without completion.
+
+## Remarks of the written proof
+
+- Remark 2: `IsLinearLifting.isLowerDensity` shows that a linear lifting gives a lower density. `no_invariant_linearLifting` and `no_invariant_linearLifting_completion` show that no linear lifting is invariant under all permutations $`g`$ with $`g^3=1`$. A linear lifting is written as a map on essentially bounded functions that depends only on the class of the function.
+- Remark 3: `isLowerDensity_invariantCore` proves that $`\bigcap_g g\varphi_0(g^{-1}E)`$ is an invariant lower density for a countable group, if $`\varphi_0`$ is a lower density. `exists_invariant_of_countable` and `exists_invariant_of_countable_completion` apply this to permutations of the coordinates. The existence of a lower density $`\varphi_0`$ is a hypothesis of these two theorems. It is a known theorem that is not formalized here in general.
+- `isLowerDensity_cellDensity` proves that every finite measure on a countably generated $`\sigma`$-algebra has a lower density. So `exists_invariant_of_countablyGenerated` proves Remark 3 without that hypothesis for countably many coordinates in a space with a countably generated $`\sigma`$-algebra.
+- `exists_invariant_finite_support` gives a lower density for the completed fair-coin measure that is invariant under all permutations of `ℕ` that move only finitely many points. So the definitions can be satisfied in the setting of `fremlin_question`.
+
+Remark 1 explains the idea of the proof and has no separate Lean statement.
 
 ## Differences from the written proof
 
-The proof that the primitive is not normal is the written one. For injectivity, Lean also uses the coordinate $`w=1-z=e^s`$ and the function $`\Lambda`$. It then applies the mean value inequality to $`\Lambda(s)-s`$, which is Lipschitz with constant $`7/10`$ in the strip $`|\mathop{\mathrm{Im}}s|\lt\pi/2`$, in place of the integral of $`\Lambda'`$ along a segment. The bound $`e^{\pi/4}\lt e`$ is enough here, so the constants are weaker than the written ones.
+The weights, the triples and the event $`W\gt 0`$ are the same up to the choice of names and a constant factor of $`W`$. These steps differ.
 
-## Not covered
-
-Remark 3 explains the idea and is not formalized. Neither are the background facts in the introduction: the theorem of Lehto and Virtanen, and the normality of $`f`$, $`f'`$ and the second and later primitives.
+- Lemma 1 uses the set `Balanced K` in place of $`A`$. It contains the colourings for which the count of each colour at least doubles from one level to the next. This is the property that Lemma 2 needs. Chebyshev's inequality replaces Hoeffding's inequality.
+- The proof that $`W`$ is not almost everywhere zero compares $`W`$ with its composition with one transposition of two coordinates.
+- `exists_perm` proves Lemma 2 for each balanced colouring. The measurable choice of the permutation in the second sentence of Lemma 2 is not formalized. It is not needed, because `transfer` chooses the colours first and the values afterwards, so that the permutation is fixed when the values are chosen.
+- The case $`Z=\{0,1\}`$ is a special case of the general argument and has no separate proof.
