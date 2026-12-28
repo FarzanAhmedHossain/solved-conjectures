@@ -1,35 +1,41 @@
-# Nonsquare grids fail the weak Lefschetz property
+# Homogeneous approximation on bodies that are not symmetric
 
-Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026
+Claude and Cinna Davis · 27 December 2026
 
-**Answer.** [Conjecture 8.1](https://arxiv.org/pdf/2406.09571#page=13) of Favacchio and Migliore is true. For an $`a\times b`$ grid of points with $`b>a\ge2`$ and every $`d\ge a`$, the algebra given by the $`d`$-th powers of the dual linear forms fails the weak Lefschetz property.
+Let $`H_n`$ be the space of homogeneous polynomials of degree $`n`$ in $`d\ge2`$ real variables. András Kroó and others study which continuous functions on the boundary of a body can be approximated uniformly by sums $`h_n+h_{n+1}`$ with $`h_n\in H_n`$ and $`h_{n+1}\in H_{n+1}`$, as $`n\to\infty`$. Two degrees are needed, because one of them gives even functions and the other gives odd functions.
 
-## Background
+If the body is symmetric about the origin, this fits the symmetry of the polynomials. In his [survey of 2023](https://drna.padovauniversitypress.it/system/files/papers/KrooSurvey2023.pdf) Kroó wrote that nothing was known without symmetry. He asked for a convex body that is not symmetric and has this approximation property (Problem 7), for one that does not have it (Problem 8), and whether a ball with centre away from the origin has it (Problem 9).
 
-A smooth quadric surface in $`\mathbb P^3`$ carries two families of lines. Take $`a`$ lines of one family and $`b`$ lines of the other. Their $`ab`$ intersection points form an $`a\times b`$ *grid*. Each point has a dual linear form in four variables. Let $`A_{X,d}`$ be the polynomial ring modulo the $`d`$-th powers of these $`ab`$ forms, in characteristic zero.
+**All three questions are answered.**
 
-A graded algebra has the *weak Lefschetz property* if multiplication by a general linear form has the largest possible rank in every degree. For powers of linear forms this is connected with surfaces that have prescribed multiple points. [Favacchio and Migliore](https://arxiv.org/abs/2406.09571) settled the square grids and stated the conjecture for the others.
+1. A ball of radius 1 with centre $`a`$ has the property exactly when $`|a|\ne1`$. So it holds for every ball whose boundary does not contain the origin.
+2. A convex polytope that contains the origin in its interior and is not symmetric never has the property. Even the constant function 1 cannot be approximated.
+3. If a convex body around the origin has the property, then its boundary is infinitely smooth near every boundary point $`v`$ for which $`-v`$ lies outside the body.
 
-## Results
+## Idea
 
-| Grid | Exponent | Weak Lefschetz property |
-| --- | --- | --- |
-| $`a\le b`$ | $`d\le a-1`$ | holds, by Favacchio and Migliore |
-| $`a=b`$ | $`d\ge a`$ | holds exactly when $`a-1`$ divides $`d`$, by Favacchio and Migliore |
-| $`a\lt b`$ | $`d\ge a`$ | **fails**, Conjecture 8.1 |
+On the boundary of the ball, $`|x|^2-2a\cdot x`$ is a nonzero constant. So 1 is the sum of a linear form and a quadratic form there. Multiplying by this identity again and again writes 1, and then every polynomial, as a sum of two homogeneous polynomials of consecutive degrees.
 
-So the question is now decided for all grids. The proof also gives a lower bound for the size of the failure. Write $`d=(a-1)q+r`$ with $`1\le r\le a-1`$. Up to degree $`d+q-1`$ the multiplication maps have kernels of total dimension at least $`q\binom{a-r+1}2`$, although none of them is surjective.
+For the other two statements, compare the values at $`x`$ and at the boundary point in direction $`-x`$. Where $`-v`$ lies outside the body, the quotient of the two polynomials must approximate the gauge function of the body with an exponentially small error. At a corner this is impossible, and in general it forces smoothness.
 
-## Idea of the proof
+## What is not decided
 
-Favacchio and Migliore computed the cokernels of the multiplication maps. They are not zero up to degree $`t=d+q-1`$. So the weak Lefschetz property would make all maps up to this degree injective, and the dimension of $`A_{X,d}`$ in degree $`t`$ would be a known number $`V`$.
+The theorem does not say which smooth bodies without symmetry have the property. Ellipsoids are covered when the origin is not on the boundary.
 
-This dimension also counts the surfaces of degree $`t`$ that have multiplicity $`q`$ at every point of the grid. Restrict such a surface to the quadric, divide by the equation of the quadric if the restriction is zero, and repeat. This bounds the dimension by an explicit number $`U`$.
+## Other problems from the same survey
 
-It remains to compare two sums. For square grids the difference $`V-U`$ is $`q\binom{a-r}2`$. When $`b`$ grows, both sums decrease. A matching between their terms shows that $`U`$ decreases faster, so $`U\lt V`$ for every $`b\gt a`$.
+- [The logarithmic lower bound at corners](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-lower-bound-corners/README.md)
+- [The rate on smooth convex bodies](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-rate-smooth-bodies/README.md)
+- [Spheres with an irrational exponent](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-l-alpha-spheres/README.md)
+- [Polytopes that are not convex](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonconvex-polytopes/README.md)
 
-The complete argument is in the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/grid-weak-lefschetz/PROOF.md).
+Problem 1 of the same survey, density on every symmetric convex body, was solved by M. J. Colbrook in [October 2026](https://arxiv.org/abs/2610.38877). That result is not part of this work.
 
-## Verification
+## Proof and checks
 
-**Lean status:** full. The theorems are [proved in Lean](FORMALIZATION.md), including the earlier cases of Favacchio and Migliore. A [program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/grid-weak-lefschetz/check.py) tests the inequality for 3,129 triples $`(a,b,d)`$ and computes the algebras of 18 random grids directly. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/grid-weak-lefschetz/AUDIT.md) records the sources, the search for earlier answers and the checks.
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonsymmetric-bodies/PROOF.md)
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonsymmetric-bodies/REVIEW.md)
+
+The proof does not depend on any computation. It was read by an independent AI session and has not been refereed.
+
+**Lean status:** full. The theorems are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3509).
