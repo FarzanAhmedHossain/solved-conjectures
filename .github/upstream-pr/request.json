@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-blowup-threshold-interval",
-      "title": "Formalize an interval of blowup thresholds in Lean",
-      "body_file": ".github/upstream-pr/lean-blowup-threshold-interval.md"
+      "head": "FarzanAhmedHossain:claude/lean-homomorphism-threshold-k123",
+      "title": "Formalize the homomorphism threshold bound for K(1,2,3) in Lean",
+      "body_file": ".github/upstream-pr/lean-homomorphism-threshold-k123.md"
     }
   ]
 }
