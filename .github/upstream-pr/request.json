@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-independent-pairs-minimal",
-      "title": "Formalize independent pairs in minimal systems in Lean",
-      "body_file": ".github/upstream-pr/lean-independent-pairs-minimal.md"
+      "head": "FarzanAhmedHossain:claude/lean-connected-edge-partitions",
+      "title": "Formalize the counterexamples on connected edge partitions in Lean",
+      "body_file": ".github/upstream-pr/lean-connected-edge-partitions.md"
     }
   ]
 }
