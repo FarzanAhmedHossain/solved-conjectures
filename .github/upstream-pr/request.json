@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-codegree-rigidity",
-      "title": "Formalize the results on codegree and rigidity in Lean",
-      "body_file": ".github/upstream-pr/lean-codegree-rigidity.md"
+      "head": "FarzanAhmedHossain:claude/lean-pach-selection-constant",
+      "title": "Formalize the order of growth of Pach's selection constant in Lean",
+      "body_file": ".github/upstream-pr/lean-pach-selection-constant.md"
     }
   ]
 }
