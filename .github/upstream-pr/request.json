@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-becker-schwarzian-convergence",
-      "title": "Formalize the answer to Becker's question in Lean",
-      "body_file": ".github/upstream-pr/lean-becker-schwarzian-convergence.md"
+      "head": "FarzanAhmedHossain:claude/lean-rubel-bounded-entire",
+      "title": "Formalize the answer to Rubel's question on bounded entire functions in Lean",
+      "body_file": ".github/upstream-pr/lean-rubel-bounded-entire.md"
     }
   ]
 }
