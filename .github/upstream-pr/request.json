@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-beringer-conjecture-b",
-      "title": "Formalize the counterexample to Beringer’s Conjecture B in Lean",
-      "body_file": ".github/upstream-pr/lean-beringer-conjecture-b.md"
+      "head": "FarzanAhmedHossain:claude/lean-tournament-domination-fractional-dichromatic",
+      "title": "Formalize domination and the fractional dichromatic number of tournaments in Lean",
+      "body_file": ".github/upstream-pr/lean-tournament-domination-fractional-dichromatic.md"
     }
   ]
 }
