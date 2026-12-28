@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-tree-alpha-fragile-independence-degeneracy",
-      "title": "Formalize the independence degeneracy of tree-alpha-fragile classes in Lean",
-      "body_file": ".github/upstream-pr/lean-tree-alpha-fragile-independence-degeneracy.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-stretched-exponential-frequencies",
+      "title": "Formalize the Gaussian limit for stretched exponential frequencies in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-stretched-exponential-frequencies.md"
     }
   ]
 }
