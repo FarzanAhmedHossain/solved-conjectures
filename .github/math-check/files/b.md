@@ -1,30 +1,34 @@
-# Füredi, Riet and Tyomkyn on packings of even paths
+# Alon’s question on eliminating cycles in the torus
 
 Claude and Cinna Davis · 27 December 2026
 
-Pack edge-disjoint paths of a fixed even length $`2k`$ into a graph until no further path fits. Can this always be done so that no vertex is the end of too many of the paths? [Füredi, Riet and Tyomkyn (2011)](https://arxiv.org/abs/1007.4287) needed such packings to complete partial packings of bipartite graphs, and conjectured that the answer depends only on how sparse the graph is:
+Take the $`d`$-dimensional discrete torus of side $`m`$. Its points are the elements of $`\mathbb Z_m^d`$, and two points are joined when they differ by $`\pm1`$ in one coordinate. How many points must be deleted so that no cycle winds around the torus any more? Let $`S_1(m,d)`$ be this number. Each of the $`m^{d-1}`$ lines in one direction must lose a point, so $`S_1(m,d)\ge m^{d-1}`$.
 
-> **Conjecture.** For every integer $`k`$ and a graph $`G`$ of degeneracy $`d`$ there is a maximal collection $`C`$ of edge disjoint paths of length $`2k`$ on $`G`$ such that each vertex of $`G`$ is an endvertex to at most $`c_kd`$ paths in $`C`$.
+[Bollobás, Kindler, Leader and O'Donnell](https://www.cs.cmu.edu/~odonnell/papers/eliminating-cycles.pdf) raised the problem. After an improvement by [Alon and Klartag](https://arxiv.org/abs/0809.3169), [Alon (2009)](https://web.math.princeton.edu/~nalon/PDFS/torusone1.pdf) proved $`S_1(m,d)\le c\,(\log d)\,m^{d-1}`$ for $`d\ge2`$. In his notation the cycles have length $`2m`$. He wrote:
 
-A graph has degeneracy $`d`$ if $`d`$ is the least number such that every subgraph has a vertex of degree at most $`d`$.
+> It will be interesting to decide if the size of the smallest spine in $`G(m,d)`$ is in fact upper bounded by an absolute constant times $`(2m)^{d-1}`$.
 
-**The conjecture is false for every $`k\ge6`$.** For each such $`k`$ there are graphs of degeneracy $`2`$ in which every maximal packing has a vertex that is an end of as many paths as we like. The graphs are bipartite, so the conjecture fails for bipartite graphs as well.
+**The answer is no.** For all $`m\ge3`$ and $`d\ge1`$,
 
-**It is true for $`k\le4`$.** The case $`k=1`$ is due to Füredi and Lehel. The case $`k=5`$ is not decided here.
+```math
+S_1(m,d)\ \ge\ \frac{\log(2d+1)}{4+(10d+2)\frac{\log(2d+1)}m}\ m^{d-1},
+```
 
-The authors also asked whether the path can be replaced by any tree in which all distances between leaves are even. Paths are such trees, so the answer is negative too.
+so $`S_1(m,d)\ge\frac15\log(2d+1)\,m^{d-1}`$ once $`m\ge(10d+2)\log(2d+1)`$. Alon's upper bound therefore has the right order. Slicing gives $`S_1(m,d)\ge c'\log(\min(m,d))\,m^{d-1}`$ for all $`m\ge3`$ and $`d\ge2`$, so the order is $`(\log d)\,m^{d-1}`$ whenever $`m\ge d^\varepsilon`$, for each fixed $`\varepsilon>0`$.
 
 ## Idea
 
-1. For the counterexample take a chain of hubs and join consecutive hubs by many parallel links. All links have length $`2`$ except those of one block in the middle, which have length $`3`$. The links of one route from the first hub to the last have total length $`2k-1`$.
-2. A path of length $`2k`$ is one edge longer than such a route, and it has no room to turn back anywhere else. So it runs through all blocks and has exactly one end at the first or the last hub. A maximal packing must use many links, so these two vertices collect many ends.
-3. For $`k\le4`$ choose the paths in two stages. First use only paths whose ends are not overloaded. A case analysis shows that the paths added afterwards put a bounded load on every vertex.
+1. After the deletion no remaining cycle winds around the torus. So the remaining points lift to a set $`D\subset\mathbb Z^d`$ that is disjoint from all its translates by $`m\mathbb Z^d`$.
+2. Such a set has many neighbours. If it had few, Plünnecke's inequality would give a subset $`X`$ of $`D`$ that stays small after adding $`m`$ steps $`\pm e_i`$. But $`m`$ equal steps already move $`X`$ to $`2d`$ further disjoint translates. This gives at least $`\frac{\log(2d+1)}m|D|`$ neighbours.
+3. One deleted point can be a neighbour of many lifted pieces, so step 2 alone does not bound the number of deleted points. Average $`D`$ with a product of geometric distributions and take the level sets above $`\frac12`$. They are again disjoint from their translates, and at most two of them matter near each point.
 
-All cycles of the counterexample lie in one block, where two links form a cycle of length $`4`$ or $`6`$. This is why the graphs are bipartite.
+## What remains open
+
+The best constant is not known. For $`m`$ smaller than every fixed power of $`d`$ the order is not known either.
 
 ## Proof and checks
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/even-path-packings/PROOF.md). It uses no computation.
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/even-path-packings/REVIEW.md).
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alon-torus-spine/PROOF.md). It uses no computation.
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alon-torus-spine/REVIEW.md).
 
-**Lean status:** full. Both theorems and the answer to the question about trees are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3515).
+**Lean status:** full. The theorems, including Alon's upper bound, are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3429).
