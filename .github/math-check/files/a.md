@@ -1,64 +1,57 @@
-# Lean formalization of the rate on smooth convex bodies
+# Lean formalization of the counterexample to Rubel’s light open criterion
 
-The Lean development proves the theorem of the [written proof](PROOF.md) in full, without assumed results. It also proves that the order $`1/n`$ is optimal, for which the written proof quotes a theorem of S. Bernstein. The main file is [KrooRateSmoothBodies.lean](../../lean/Conjectures/KrooRateSmoothBodies.lean). All names below are in the namespace `KrooRateSmoothBodies`.
+The [Lean module](../../lean/Conjectures/RubelLightOpenCriterion.lean) proves the complete theorem of the written proof for every $`n\ge3`$, together with its consequences for harmonic functions. It assumes no unproved theorem. The proof of the second part is different from the written one and does not use triangulations of analytic sets.
 
-## Statements
+## Definitions
 
-`homogeneous_approximation_rate_supNorm` is the theorem. Let $`K=-K`$ be a compact convex set in $`\mathbb R^d`$ with nonempty interior and a boundary of class $`C^{1,1}`$. There is a constant $`C\gt 0`$, chosen before the function and the degree, such that for every function $`f`$ that is Lipschitz on $`\partial K`$ and every $`n\ge1`$ there are homogeneous polynomials $`h`$ and $`g`$ of degrees $`n`$ and $`n+1`$ with
+Points are elements of `EuclideanSpace ℝ (Fin n)`. The coordinates are numbered from 0 in Lean, so the written $`x_1,x_2,x_3`$ are `x 0`, `x 1`, `x 2`.
 
-```math
-\sup_{\partial K}|f-h-g|\le\frac Cn\left(\sup_{\partial K}|f|+\mathop{\mathrm{Lip}}(f)\right).
-```
+* `phi` is the function $`\phi(s)=e^{-1/s^2}\sin\frac1s`$ for $`s\ne0`$ with $`\phi(0)=0`$.
+* `rubelMap hn` is the mapping $`U(x)=(x_1^2-x_2^2+\phi(x_3),2x_1x_2,x_3,\dots,x_n)`$, and `rubelFun hn` is its first component $`u`$. The argument `hn` is a proof of `3 ≤ n`.
+* `IsLight f` says that every fibre of `f` is totally disconnected.
+* Smooth, open and analytic mappings, homeomorphisms and harmonic functions are those of Mathlib (`ContDiff ℝ ∞`, `IsOpenMap`, `AnalyticOnNhd`, `≃ₜ`, `HarmonicOnNhd`).
+
+## Main theorem
+
+The theorem `RubelLightOpenCriterion.rubel_light_open_theorem` contains both parts of the written theorem.
 
 **Lean excerpt**
 
 ```lean
-theorem homogeneous_approximation_rate_supNorm {K : Set (EuclideanSpace ℝ (Fin d))}
-    (hc : Convex ℝ K) (hcomp : IsCompact K) (hint : (interior K).Nonempty) (hsymm : -K = K)
-    (hK : HasC11Boundary K) :
-    ∃ C : ℝ, 0 < C ∧ ∀ f : EuclideanSpace ℝ (Fin d) → ℝ,
-      (∃ l : ℝ≥0, LipschitzOnWith l f (frontier K)) → ∀ n : ℕ, 1 ≤ n →
-      ∃ h g : MvPolynomial (Fin d) ℝ, h.IsHomogeneous n ∧ g.IsHomogeneous (n + 1) ∧
-        supNorm (frontier K) (fun x ↦ f x - MvPolynomial.eval (fun i ↦ x i) h -
-          MvPolynomial.eval (fun i ↦ x i) g) ≤
-        C / n * (supNorm (frontier K) f + lipConst (frontier K) f)
+theorem rubel_light_open_theorem {n : ℕ} (hn : 3 ≤ n) :
+    (ContDiff ℝ ∞ (rubelMap hn) ∧ IsOpenMap (rubelMap hn) ∧ Function.Surjective (rubelMap hn) ∧
+      (∀ y, (rubelMap hn ⁻¹' {y}).encard ≤ 2) ∧ IsLight (rubelMap hn) ∧
+      ∀ x, rubelMap hn x ⟨0, by omega⟩ = rubelFun hn x) ∧
+    ∀ W ∈ 𝓝 (0 : EuclideanSpace ℝ (Fin n)),
+      ¬ ∃ (W' : Set (EuclideanSpace ℝ (Fin n))) (h : W ≃ₜ W') (v : EuclideanSpace ℝ (Fin n) → ℝ),
+        IsOpen W' ∧ AnalyticOnNhd ℝ v W' ∧ ∀ x : W, rubelFun hn x = v (h x)
 ```
 
-- `homogeneous_approximation_rate` is the same theorem with an arbitrary bound for $`|f|`$ and an arbitrary Lipschitz constant in place of the two smallest ones.
-- `kroo_problem_two` is Problem 2 as Kroó states it. If the boundary is of class $`C^2`$ and $`f`$ is Lipschitz on it, there are sequences of homogeneous polynomials of degrees $`n`$ and $`n+1`$ with an error $`O(1/n)`$ in the supremum norm.
-- `HasC2Boundary.hasC11Boundary` shows that a boundary of class $`C^2`$ is of class $`C^{1,1}`$.
-- `rate_optimal` treats the closed Euclidean unit ball in each dimension $`d\ge2`$. The ball satisfies all hypotheses, the function $`\lvert x_1\rvert`$ (`|x 0|` in Lean) is Lipschitz with constant 1 on the sphere, and for every $`n\ge1`$ and all homogeneous $`h`$ and $`g`$ of degrees $`n`$ and $`n+1`$ the error on the sphere is at least $`1/(48n)`$.
+1. The mapping $`U`$ is $`C^\infty`$, open and onto. Every point has at most two preimages, $`U`$ is light, and its first component is $`u`$.
+2. For every neighbourhood $`W`$ of the origin there are no homeomorphism $`h`$ from $`W`$ onto an open set $`W'`$ and real analytic function $`v`$ on $`W'`$ with $`u=v\circ h`$ on $`W`$.
 
-## Definitions
+## Consequences for harmonic functions
 
-- `HasC11Boundary K`: each boundary point has a neighbourhood on which $`K`$ is the set where $`g\le0`$, for a differentiable function $`g`$ whose derivative is Lipschitz there and not zero at the point.
-- `HasC2Boundary K`: the same with a function that is $`C^2`$ near the point.
-- As a test, `not_hasC11Boundary_square` shows that a square does not have a $`C^{1,1}`$ boundary.
-- `supNorm S f` is the supremum of $`|f|`$ on $`S`$, and `lipConst S f` is the infimum of the Lipschitz constants of $`f`$ on $`S`$. The lemma `lipschitzOnWith_lipConst` shows that this infimum is attained when $`f`$ is Lipschitz on $`S`$.
-- Functions are defined on the whole space, but only their values on the boundary matter. Norms and Lipschitz constants are Euclidean.
+All of these theorems hold for every $`n\ge3`$.
 
-The written proof assumes $`d\ge2`$. The Lean theorem has no condition on $`d`$.
+* `not_harmonic_after_local_homeomorph`: the second part with a harmonic function $`v`$ on $`W'`$.
+* `not_harmonic_from_domain`: there is no homeomorphism $`\psi`$ from an open set $`\Omega\subset\mathbb R^n`$ onto $`\mathbb R^n`$ for which $`u\circ\psi`$ is harmonic in $`\Omega`$.
+* `not_harmonic_after_homeomorph`: there is no homeomorphism $`\psi`$ of $`\mathbb R^n`$ for which $`u\circ\psi`$ is harmonic.
+* `rubel_criterion_not_sufficient`: not every continuous function that is the first component of a continuous light open mapping of $`\mathbb R^n`$ into $`\mathbb R^n`$ is harmonic after a homeomorphism of $`\mathbb R^n`$.
 
-## Differences from the written proof
+The comment on constant functions is also proved. A constant function is harmonic, but it is not the first component of any open mapping of $`\mathbb R^n`$ into $`\mathbb R^n`$ (`criterion_not_necessary_for_const`).
 
-The kernel is the one of the written proof up to the choice of the exponents. The remaining changes make the argument shorter to formalize.
+## The proof of the second part
 
-- The operator integrates over the shell $`\tfrac12\le p(z)\le\tfrac32`$, where $`p`$ is the gauge of $`K`$, and not over the boundary. The function $`f`$ is extended by $`f(z/p(z))`$, and $`x-ay`$ is replaced by $`x-az`$ with $`a=\nu(z/p(z))\cdot x`$. The comparison integral is then over the whole space and does not depend on $`x`$, by translation invariance. No surface measure and no tangent graphs are needed.
-- The estimate $`1-\nu(y)\cdot x\le L|x-y|^2`$ for boundary points comes directly from the local functions $`g`$.
-- A bound for differences of the one-variable kernel replaces the bound (3) for its derivative.
-- The estimate for the part far from $`x`$ and $`-x`$ is explicit and does not use a compactness argument.
-- For the optimality, an alternating sum over equally spaced points with weights from the Fejér kernel vanishes on trigonometric polynomials of degree at most $`n+1`$, but not on $`|\sin\theta|`$. This replaces the theorem of Bernstein.
+The written proof compares small loops in the zero set of $`u`$ with the local contractibility of analytic sets, which follows from a theorem of Łojasiewicz. The Lean proof compares critical values.
 
-## Files
+* **Critical values of analytic functions** (`eventually_eq_of_fderiv_eq_zero`). Let $`v`$ be real analytic at $`q`$. Then $`v(p)=v(q)`$ for all critical points $`p`$ of $`v`$ close to $`q`$. This is proved from the beginning. The [Weierstrass division theorem](../../lean/Conjectures/RubelLightOpenCriterion/Weierstrass.lean) for real analytic functions gives an [induction on the dimension](../../lean/Conjectures/RubelLightOpenCriterion/Critical.lean), which uses derivations on an ultrapower of the real numbers.
+* **Topological obstruction** ([`not_analytic_after_homeomorph`](../../lean/Conjectures/RubelLightOpenCriterion/Obstruction.lean)). The function $`\phi`$ has local maxima $`s\gt0`$ with $`\phi(s)\gt0`$ arbitrarily close to $`0`$. Let $`p=(0,0,s,0,\dots,0)`$. Close to $`p`$ the set $`u\gt\phi(s)`$ does not meet the hyperplane $`x_1=0`$, but it has points on both sides in every neighbourhood of $`p`$. Close to a regular point $`q`$ of $`v`$ the set $`v\gt v(q)`$ is connected in arbitrarily small neighbourhoods. So $`h(p)`$ is a critical point of $`v`$ with the value $`\phi(s)\ne0`$. As $`s\to0`$, these points tend to $`h(0)`$, where $`v=0`$. This contradicts the first item.
 
-- [Chebyshev.lean](../../lean/Conjectures/KrooRateSmoothBodies/Chebyshev.lean): the one-variable kernel and its bounds.
-- [Boundary.lean](../../lean/Conjectures/KrooRateSmoothBodies/Boundary.lean): the two classes of boundaries and the normal functionals.
-- [Kernel.lean](../../lean/Conjectures/KrooRateSmoothBodies/Kernel.lean): the kernel and its bound on the whole shell.
-- [Near.lean](../../lean/Conjectures/KrooRateSmoothBodies/Near.lean): the comparison with a radial function.
-- [Integral.lean](../../lean/Conjectures/KrooRateSmoothBodies/Integral.lean): the integral operator and its error.
-- [Homogeneous.lean](../../lean/Conjectures/KrooRateSmoothBodies/Homogeneous.lean): the operator has values in the homogeneous polynomials.
-- [Sharp.lean](../../lean/Conjectures/KrooRateSmoothBodies/Sharp.lean): the lower bound on the sphere.
+The consequences also need that harmonic functions are real analytic. The theorem [`analyticAt_of_harmonicAt`](../../lean/Conjectures/RubelLightOpenCriterion/HarmonicAnalytic.lean) proves this in every Euclidean space of dimension at least three, by a representation with the Newtonian kernel.
 
 ## Scope
 
-The development covers the theorem and the remark on the optimal order. The history of the problem, the earlier bound with a logarithmic factor and the numerical checks are not part of it. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+Not formalized are the lemma of the written proof that the curves $`c_k`$ are not null-homotopic in the zero set, which the Lean proof does not need, and the remarks after the proof (the example with Liouville’s theorem and the quasiregular version). As in the written proof, the necessity of the criterion for nonconstant functions is not treated.
+
+The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.

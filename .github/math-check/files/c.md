@@ -1,31 +1,27 @@
-# Review and sources: the rate of homogeneous approximation on smooth convex bodies
+# Review record for Rubel’s light open criterion
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3513)
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC. Claude found and wrote the proof for Cinna Davis’s project.
 
-## Exact target
+## Statement checked
 
-A. Kroó, [*Homogeneous polynomial approximation on convex and star like domains*](https://drna.padovauniversitypress.it/system/files/papers/KrooSurvey2023.pdf), Dolomites Research Notes on Approximation 16 (2023), Section 5:
+[Problem 3.20 in arXiv:1809.07200v2](https://arxiv.org/pdf/1809.07200v2#page=67), due to L. A. Rubel, asks whether a continuous function $`u`$ on $`\mathbb R^n`$ is harmonic after a homeomorphism if and only if it is the first component of a light open mapping of $`\mathbb R^n`$ into $`\mathbb R^n`$. The source writes the mapping as $`(u,\mu_1,\dots,\mu_n)`$, which has one component too many. We read it as $`(u,\mu_2,\dots,\mu_n)`$. The theorem shows that the condition is not sufficient for $`n\ge3`$, also near a point. Whether it is necessary for nonconstant functions is not treated. For constant functions it fails for a trivial reason, because an open mapping has no constant component. On the whole space Liouville’s theorem gives a simpler example if the mapping need not be onto. The proof has a remark on this.
 
-> **Problem 2.** Show that for any $`C^2`$ 0-symmetric convex body $`K\subset\mathbb R^d`$ and every $`f\in\mathrm{Lip}\,1`$ on $`\partial K`$ there exist homogeneous polynomials $`h_n,h_{n+1}\in H_n^d,H_{n+1}^d`$, $`n\in\mathbb N`$ so that $`\|f-h_n-h_{n+1}\|_{C(\partial K)}=O\left(\frac1n\right)`$.
+## Mathematical readings
 
-The theorem proves this with a constant that is uniform in $`f`$, and for boundaries of class $`C^{1,1}`$.
+Two reviewers from other campaign assignments read the complete argument against the text with SHA-256 `e44a7be956fdb39994764a9cc83c7cba88928e4160bc728bf0c37325a6c5e084`. Neither found a gap.
 
-## Proof review
+* **First reader** (OpenAI Codex session, 27 December 2026). Read the full proof and both remarks by hand and compared the question with the source. Took the triangulation of analytic sets, Stoilow’s theorem and facts on winding numbers as cited.
+* **Second reader** (Claude session, 27 December 2026). Read the full proof and both remarks by hand and compared the question with the source. Asked for the sentence on the number of components of the mapping in the source.
 
-Claude wrote the proof. An OpenAI Codex session (gpt-6.3-astra) and a Claude session (Claude Opus 5.6) that did not develop it each read the complete [text](https://github.com/1337isnot1337/solved-conjectures/blob/a3591b04730a5c90628bb36730b1b28c0f0d3c77/research/kroo-homogeneous-approximation/RATE.md) with SHA-256 `b5945d60bd0032cd88323f9e316783a384dbdbbaceed06ab2c5ed9d2880d88dd` and found no gap. The readers checked the bounds for the kernel and its derivative, the moments up to order three, the uniform tangent graphs, the normalisation, the separation of the two near regions, the far region including $`a=0`$, and the reduction by parity. The Codex session also compared the theorem with Problem 2 in the source.
+The published text has SHA-256 `9f10b9978949c097c5635339d10fb16dd86afaae86f9b7008a571a4919fd8a64`. It differs from the text that was read in three places that do not touch the proof. The introduction now says how we read the printed mapping, the remark on quasiregular mappings gives the values at 0, and the last remark limits the open question on necessity to nonconstant functions. The coordinator of the publication queue proposed these changes.
 
-Between that version and the published [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-rate-smooth-bodies/PROOF.md) with SHA-256 `d4f927dd4e4e538fe2790429a5e4d5f19a8c5bcc61c914243fcc3aae41774382`, a byline and the source line were added, and the name Lip is written with a command that GitHub displays. Two passages follow suggestions of the Codex session. The introduction now says that the integral operator is for even functions, and the last paragraph explains the reduction to Bernstein’s theorem of 1914. The proof itself is unchanged.
+These are internal readings of the mathematics. They do not judge priority.
 
-This is an internal mathematical review by AI systems. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later. The readers did not search for earlier work.
+## Search for earlier answers
 
-## Numerical checks
+The search ran on 27 December 2026 UTC and found no earlier answer.
 
-The proof uses no computation. Small tests looked for mistakes in the statements. For the unit ball of $`\ell_4^2`$, a $`C^2`$ body with points of zero curvature, the error of the integral operator times $`n`$ is 195, 313, 372, 391 and 396 for $`n=1000,4000,16000,64000,256000`$. The scripts are [checks.py](https://github.com/1337isnot1337/solved-conjectures/blob/a3591b04730a5c90628bb36730b1b28c0f0d3c77/research/kroo-homogeneous-approximation/checks.py) and [checks2.py](https://github.com/1337isnot1337/solved-conjectures/blob/a3591b04730a5c90628bb36730b1b28c0f0d3c77/research/kroo-homogeneous-approximation/checks2.py).
-
-## Earlier work
-
-A. Kroó and J. Szabados, *On the density of homogeneous polynomials on regular convex surfaces*, Acta Sci. Math. 75 (2009), 143–159, have the bound with an extra factor of order $`\log^{d+2}n`$, according to the survey. Colbrook’s paper of 2026 proves density and contains no rates.
-
-## Search for earlier resolutions
-
-No earlier answer was found on 27 December 2026. The search covered arXiv, DataCite (which includes Zenodo and figshare), Crossref, the Hexagon and Palomar registries, the Omega problem records, the Open Math Agents list, the formal-conjectures and mathdb-lean repositories, openai/math, the Kiwi collection by file names, the campaign’s local indexes of other proof collections, GitHub code search, general web search, and both branches and the issues of this repository. OpenAlex was not available because of its daily limit, and Semantic Scholar refused the search by topic. The mathdb-lean repository states Problem 1 only.
+* **The source.** The 2018 edition says that no progress has been reported.
+* **Level sets of harmonic functions.** [Enciso and Peralta-Salas (2013)](https://arxiv.org/abs/1007.5181) describe Rubel’s problem and write that they know of no results related to it for $`n\ge3`$. They show that many hypersurfaces are level sets of harmonic functions up to diffeomorphism. They do not discuss light open mappings.
+* **Databases.** Crossref, DataCite, zbMATH, web searches, GitHub code search and the issues of this repository. Several zbMATH queries returned no result or an error.
+* **Public proof collections.** The full text of all branches of the [Kiwi collection](https://github.com/aadrianvv/kiwi-math-slopdrop) of 27 December 2026 and the files deleted in its history were searched for the names and terms of the problem. The titles and abstracts of 8,853 records in 17 mathematics subjects on [Hexagon](https://hexagonmath.org/) and the titles of the public repositories of Dave Goel were searched on the same day. They contain no answer to this problem.
