@@ -1,76 +1,61 @@
-# Lean formalization of the maximum number of isosceles triangles
+# Lean formalization of the answer to Becker's question
 
-The main module is [ErdosPurdyIsoscelesTriangles.lean](../../lean/Conjectures/ErdosPurdyIsoscelesTriangles.lean), with supporting modules in [ErdosPurdyIsoscelesTriangles](../../lean/Conjectures/ErdosPurdyIsoscelesTriangles). All names below are in the namespace `ErdosPurdyIsoscelesTriangles`. The formalization proves the theorems of the [three-dimensional proof](PROOF.md) and of the [companion for every fixed dimension at least three](DIMENSIONS.md). It assumes no published theorem, and the weighted graph inequality of Motzkin–Straus type is proved in the form needed.
+The theorem of the [written proof](PROOF.md) is completely formalized, including the quasiconformal extensions of the functions $`f_n`$. No published theorem is assumed. The main statements are in the [main Lean file](../../lean/Conjectures/BeckerSchwarzianConvergence.lean), in the namespace `BeckerSchwarzianConvergence`.
+
+**Lean excerpt**
+
+```lean
+theorem becker_counterexample :
+    IsSigma limitMap ∧ (∀ n, IsSigma (approximant n)) ∧
+    (∀ n : ℕ, 1 ≤ n → schwarzianDist (approximant n) limitMap ≤
+      ENNReal.ofReal (8 * Real.pi ^ 2 / (n : ℝ) ^ 2)) ∧
+    ENNReal.ofReal (2 / Real.pi) ≤
+      liminf (fun n => preSchwarzianDist (approximant n) limitMap) atTop ∧
+    ∀ n, ∃ F : ℂ → ℂ, Set.EqOn F (approximant n) exterior ∧
+      IsQuasiconformal dist F ∧ IsQuasiconformal chordal (OnePoint.map F)
+```
+
+## What is proved
+
+- `becker_counterexample` is the theorem for the explicit functions $`f=2/U`$ and $`f_n=2\alpha_n/(e^{\alpha_nU}-1)`$. They belong to $`\Sigma`$, the first supremum is at most $`8\pi^2/n^2`$ for $`n\ge1`$, and the lower limit of the second supremum is at least $`2/\pi`$. Every $`f_n`$ is the restriction to $`|z|\gt1`$ of a quasiconformal map of the plane. With $`\infty\mapsto\infty`$ this map is also quasiconformal on the sphere.
+- `becker_question_negative` says that the implication in the question fails, even if every $`f_n`$ is required to have a quasiconformal extension to the sphere that fixes $`\infty`$.
+- `limitMap_laurent_zero` and `approximant_laurent_zero` say that the constant Laurent coefficient is $`0`$ for $`f`$ and $`-\alpha_n`$ for $`f_n`$.
+- `schwarzian_approximant_sub` is the identity $`S_{f_n}-S_f=-\tfrac12\alpha_n^2U'^2`$, and `schwarzianDist_le` is the slightly stronger bound $`8\pi^2/(n^2+4\pi^2)`$.
+- `tendsto_weighted_preSchwarzian_testPoint` is the limit $`2/\pi`$ of the weighted difference at the points $`x_n=\coth(n/2)`$.
+- `limitMap_image` is the first remark. The image of $`|z|\gt1`$ under $`f`$ is the set of all $`w`$ outside the two closed discs $`|w\pm2i/\pi|\le2/\pi`$.
+- `limitMap_no_quasiconformal_extension_plane` and `limitMap_no_quasiconformal_extension_sphere` say that $`f`$ has no quasiconformal extension. The proof is direct. The function $`f`$ tends to 0 at both 1 and $`-1`$, so a continuous extension is not injective.
 
 ## Definitions
 
-`Site d` is `EuclideanSpace ℝ (Fin d)` and point sets are values of `Finset (Site d)`. `triangleCount S` counts the three-element subsets of `S` that are not collinear and contain a point equidistant from the other two. An equilateral triangle therefore counts once, and a collinear triple formed by two points and their midpoint does not count. `equalSidesCount S` drops the noncollinearity condition, so it counts those midpoint triples as well. `maxTriangles d n` and `maxEqualSides d n` are the suprema of these counts over all sets of `n` points. `maxTriangles_isGreatest` and `maxEqualSides_isGreatest` show that they are attained when $`d\ge1`$.
-
-`J`, `T`, `B` and `B₀` are the integer-valued functions
-
-```math
-J(m)=m+\left\lfloor\frac m2\right\rfloor,\qquad
-T(c)=c\left\lfloor\frac{c-1}{2}\right\rfloor-\frac{2c}{3}\mathbf 1_{c\equiv3\pmod6},
-```
+- `IsSigma f` means that $`f`$ is holomorphic and injective in $`|z|\gt1`$ and that there are coefficients $`b_k`$ with $`f(z)-z=\sum_{k\ge0}b_kz^{-k}`$ for all $`|z|\gt1`$.
+- `preSchwarzian` is $`f''/f'`$ and `schwarzian` is $`(f''/f')'-\tfrac12(f''/f')^2`$, with the complex derivative of Mathlib.
+- `schwarzianDist` and `preSchwarzianDist` are the two weighted suprema over $`|z|\gt1`$. Their values lie in $`[0,\infty]`$.
+- `IsQuasiconformal d F` is the metric definition of quasiconformality. The map $`F`$ is a homeomorphism, and its linear dilatation is bounded by one finite constant at all points. The linear dilatation at $`x`$ is
 
 ```math
-B(c)=\binom c3-T(c),\qquad B_0(c)=B(c)+\mathbf 1_{c\equiv2\pmod6}.
+\limsup_{r\to0+}\frac{\sup_{d(a,x)=r}d(F(a),F(x))}{\inf_{d(b,x)=r}d(F(b),F(x))}.
 ```
 
-`oddLoss c m` is the expression minimized in the odd-dimensional formula below, and `alpha p` is $`2p^2/(2p^2+1)`$.
+- The plane has the Euclidean distance. The sphere is the one-point compactification `OnePoint ℂ` with the chordal distance `chordal`.
 
-## The maximum
+The metric definition is a standard one. Its equivalence with the analytic and geometric definitions is a known theorem that Mathlib does not contain, and it is neither used nor proved here.
 
-Each statement holds for all $`n`$ beyond some threshold depending on the dimension. The threshold is existential.
+## Differences from the written proof
 
-- `three_dimensions`: `maxTriangles 3 n` is the greatest value of $`m\binom c2+cJ(m)+T(c)`$ over nonnegative integers with $`c+m=n`$.
-- `even_dimensions`: for $`p\ge2`$, `maxTriangles (2 * p) n` is $`\binom n3-L`$, where $`L`$ is the least value of $`\sum_iB_0(c_i)`$ over nonnegative integers $`c_1,\dots,c_p`$ with sum $`n-1`$.
-- `odd_dimensions`: for $`p\ge1`$, `maxTriangles (2 * p + 1) n` is $`\binom n3-L`$, where $`L`$ is the least value of the following loss over nonnegative integers with $`s+m=n`$ and $`s=\sum_ic_i`$.
+The extension is the one of the written proof, given by a formula. On the logarithms $`\zeta=x+iy`$ of $`(z+1)/(z-1)`$ it uses the piecewise affine map $`x+iy\mapsto x+iy+n\,h(y)`$ with $`h(y)=0`$ for $`|y|\le\pi/2`$, $`h(y)=(y-\pi/2)/\pi`$ for $`\pi/2\le y\le3\pi/2`$ and $`h(y+2\pi)=h(y)+1`$. The dilatation is bounded directly at every point. This includes the unit circle, the points $`\pm1`$ and $`\infty`$. So the removability of the unit circle and the theory of quasicircles are not needed.
 
-```math
-\sum_{i=1}^pB(c_i)+\binom m3+s\left(\binom m2-J(m)\right)
-```
+The index $`n=0`$ is allowed where the statement holds for it.
 
-## Maximizing and nearly maximizing sets
+## What is not covered
 
-The $`o(1)`$ terms are stated with an arbitrary $`\varepsilon\gt0`$ and a threshold depending on $`\varepsilon`$ and the dimension.
+- The second remark (Ahlfors' theorem and its consequence for the known positive result) and the third remark (the theorem of Astala and Gehring) are not formalized. The known positive result is not formalized either.
 
-- `three_dimensions_extremizers`: every sufficiently large maximizing set lies on a circle and the line through its center perpendicular to its plane. The center is absent. The circle has $`(2/3+o(1))n`$ points and the line $`(1/3+o(1))n`$.
-- `even_extremizers`: the set contains the common center, and every other point lies on one of $`p`$ circles of one radius about it in mutually orthogonal planes. Each circle has $`(1/p+o(1))n`$ points.
-- `odd_extremizers`: the set lies on $`p`$ such circles and the line through the center perpendicular to all the planes. The center is absent. Each circle has $`(\alpha/p+o(1))n`$ points and the line $`(1-\alpha+o(1))n`$.
-- `even_extremizer_sizes`, `odd_extremizer_sizes`: for large $`n`$ the numbers of points of a maximizing set on its circles, and on the line in odd dimension, form a minimizing tuple of the formula.
-- `three_dimensions_stability`: for every $`\varepsilon\gt0`$ there are $`\eta\gt0`$ and a threshold such that a larger set with at least $`(2/27-\eta)n^3`$ triangles has a circle and axis containing $`2n/3`$ and $`n/3`$ points, each up to $`\varepsilon n`$. This is the sequence statement of the written theorem in quantitative form.
-- `even_stability`, `odd_stability`: the analogous concentration in the other dimensions. In even dimension the circles may have different radii, but among any three circles two have equal radii. The hypotheses use `equalSidesCount`, which is at least `triangleCount`, so both counting conventions are covered.
+## Files
 
-## Limits and the bounded search
+- [Main theorems and the limit function](../../lean/Conjectures/BeckerSchwarzianConvergence.lean)
+- [Functions, derivatives and the class of univalent functions](../../lean/Conjectures/BeckerSchwarzianConvergence/Basic.lean)
+- [The two weighted distances](../../lean/Conjectures/BeckerSchwarzianConvergence/Distances.lean)
+- [Quasiconformal maps of the plane and the sphere](../../lean/Conjectures/BeckerSchwarzianConvergence/Quasiconformal.lean)
+- [The extensions](../../lean/Conjectures/BeckerSchwarzianConvergence/Extension.lean)
 
-- `even_limit`, `odd_limit`: the maximum divided by $`\binom n3`$ tends to $`1-1/p^2`$ and $`\alpha^2`$, respectively.
-- `even_search_region`, `odd_search_region`: for large $`n`$ the circle sizes in every minimizing tuple differ by at most 2, which is stronger than the written bound 6. In odd dimension also $`|m-n/(2p^2+1)|\le6p+6`$.
-- `even_quasipolynomial`, `odd_quasipolynomial`: for large $`n`$ the maximum is given by a rational polynomial in $`n`$ that depends only on the residue of $`n`$ modulo $`6p`$, respectively $`6(2p^2+1)`$.
-
-## The local counts
-
-These are in [LocalCounts.lean](../../lean/Conjectures/ErdosPurdyIsoscelesTriangles/LocalCounts.lean).
-
-- `axialPairs_le`, `axialPairs_attained`: a point of a circle makes noncollinear isosceles triples with at most $`J(m)`$ pairs from $`m`$ points of the axis, and with at most $`J(m)-1`$ if the center is one of them. For $`m\ge4`$ one set avoiding the center attains $`J(m)`$ for every point of the circle.
-- `circle_max`: the greatest count for $`c`$ points of a circle is $`T(c)`$, for every $`c\ge0`$.
-- `regular_polygon_count`, `deleted_polygon_count`: the regular $`c`$-gon attains $`T(c)`$ unless $`6\mid c`$. If $`6\mid c`$ and $`c\gt0`$, the regular $`(c+1)`$-gon with one vertex deleted attains it.
-- `circle_center_max`: for $`c\ge8`$ the greatest value of the count minus the number of antipodal pairs is $`T(c)-\mathbf 1_{c\equiv2\pmod6}`$.
-
-## Counting midpoint triples
-
-For `maxEqualSides` the following are proved.
-
-- `even_dimensions_midpoints`: the even-dimensional formula holds with $`B`$ in place of $`B_0`$.
-- `odd_dimensions_midpoints`: in odd dimension the maximum is strictly larger than the value of the formula in `odd_dimensions` for all large $`n`$.
-- `even_extremizers_midpoints`, `odd_extremizers_midpoints`: maximizing sets have the same support and proportions. In odd dimension nothing is stated about the center.
-- `even_limit_midpoints`, `odd_limit_midpoints`: the limiting fractions are unchanged.
-- `alternative_support_max`: fix a finite set $`A`$ of $`m`$ heights on the line, in units of the radius, and circle sizes $`c_i`$. Over all choices of the circular sets the greatest count is $`\binom n3`$ minus the loss below. Here $`P(A)`$, `progressions A`, counts the nontrivial three-term arithmetic progressions in $`A`$ as unordered triples, and $`J_A`$, `heightPairs A`, counts the unordered pairs that are opposite or related by the predecessor map $`f(y)=(y-1/y)/2`$, $`y\ne0`$.
-
-```math
-\sum_iB(c_i)+\binom m3-P(A)+s\left(\binom m2-J_A\right)
-```
-
-## Scope
-
-As in the written proofs, the thresholds are not explicit, the plane is not treated, and the exact odd-dimensional maximum with midpoint triples counted is not determined. The remark that two different radii also attain the even limiting fraction is not formalized, nor are the historical statements about earlier constructions.
+The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
