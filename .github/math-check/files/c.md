@@ -1,35 +1,26 @@
-# Review and sources: homogeneous approximation on bodies that are not symmetric
+# Review of the proof
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3509)
+27 December 2026. This record covers [PROOF.md](PROOF.md). All checks were internal to the project and done by reading. There is no external referee report. A [partial Lean proof](FORMALIZATION.md) was added later.
 
-## Exact target
+## Who checked what
 
-A. Kroó, [*Homogeneous polynomial approximation on convex and star like domains*](https://drna.padovauniversitypress.it/system/files/papers/KrooSurvey2023.pdf), Dolomites Research Notes on Approximation 16 (2023), Section 5:
+Claude wrote the proof. Two other Claude sessions, which had not worked on it, each read the whole text with SHA-256 `7b3dcb411d40428520c90288c8a68f80f9fcf7113e0d86a88051a877f0d053d4` ([research copy](https://github.com/1337isnot1337/solved-conjectures/blob/c0b7f458c9140fa67a4ca9ad0e53d5a18a4c3e19/research/thin-partitions-on-omega/PROOF.md)) and found no gap. The text published here is the text they read. Both checked these points.
 
-> **Problem 7.** Does there exist a non 0-symmetric convex body $`K\subset\mathbb R^d`$ such that homogeneous approximation property (1) holds for every $`f\in C(\partial K)`$?
->
-> **Problem 8.** Does there exist a non 0-symmetric convex body $`K\subset\mathbb R^d`$ for which homogeneous approximation property (1) fails for some $`f\in C(\partial K)`$?
->
-> **Problem 9.** Does the homogeneous approximation property (1) hold or fail for non 0-symmetric ball $`B^d(a,1)`$, $`a\ne0`$?
+- The classes for a finite set of group elements have at most $`m`$ points, up to finitely many exceptions.
+- The order on conditions is transitive, and the two families of dense sets are dense.
+- Two conditions with the same colouring are compatible, by Kőnig's edge colouring theorem.
+- The colouring given by the filter has thin colour classes.
 
-Property (1) is uniform convergence of sums $`h_n+h_{n+1}`$ to $`f`$ on $`\partial K`$. Theorem 1 answers Problems 7 and 9, and Theorem 2 answers Problem 8. The case $`|a|=1`$, where the origin lies on the boundary, fails for the trivial reason that all homogeneous polynomials of positive degree vanish there. The three problems are counted as one result.
+Both compared the question with the source. One of them also compared the definitions and Theorem 6.3.
 
-## Proof review
+## The question
 
-Claude wrote the proof. A Claude session (Claude Opus 5.6) that did not develop it read the complete [text](https://github.com/1337isnot1337/solved-conjectures/blob/a3591b04730a5c90628bb36730b1b28c0f0d3c77/research/kroo-homogeneous-approximation/NONSYM.md) with SHA-256 `808a985df1a0cc463a50314df45fad9e763a9e80d7742ec01701a21a2ac4aa03` and found no gap. The reader checked the parity signs in the gauge identities, the growth comparison in Proposition 4, the choice of the vertex in Theorem 2, the degree of $`W_n`$ and the derivative bounds in Theorem 3, and the remark on half balls.
-
-Between that version and the published [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonsymmetric-bodies/PROOF.md) with SHA-256 `4eaec4aee8bdbdb5df8dd24d434b28816ef6210d1ac3d8d77792ff0233f279aa`, a byline and the source line were added at the top. The mathematics is unchanged.
-
-This is an internal mathematical review by an AI system. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later. The reader did not search for earlier work.
-
-## Numerical checks
-
-The proof uses no computation. Small tests looked for mistakes in the statements. For a triangle around the origin, linear programming on a grid gives best errors 0.22, 0.65, 0.93 and 0.994 in the approximation of 1 for $`n=4,8,12,16`$. The identity for balls was confirmed to rounding error for centres at distance 0.3 and 1.7. The scripts are [checks.py](https://github.com/1337isnot1337/solved-conjectures/blob/a3591b04730a5c90628bb36730b1b28c0f0d3c77/research/kroo-homogeneous-approximation/checks.py) and [checks2.py](https://github.com/1337isnot1337/solved-conjectures/blob/a3591b04730a5c90628bb36730b1b28c0f0d3c77/research/kroo-homogeneous-approximation/checks2.py).
+The target is [Problem 6.7](https://arxiv.org/pdf/2004.01979v5#page=16) of Banakh and Protasov, *Set-Theoretical Problems in Asymptology*: "Is there a ZFC-example of a subgroup $`G\subseteq S_\omega`$ of cardinality $`|G|=\omega_1`$ such that the finitary coarse space $`(\omega,\mathcal E_G)`$ is 2-thin but cannot be covered by finitely many 1-thin subspaces?" Since such a group need not exist, the answer is no.
 
 ## Earlier work
 
-The survey states that nothing was known for bodies that are not symmetric. The papers listed there by D. Benko and A. Kroó (2009), P. Varjú (2007), V. Totik (2013), and Kroó with J. Szabados (2009) and Totik (2019) concern sets that are symmetric about the origin.
+The case of the continuum hypothesis follows from Theorem 6.3 of the source. Deklan Webster gave a [Lean proof](https://github.com/DRMacIver/topology-by-example/blob/cd2633004e8f/lean/TopologyByExample/OpenProblems/Resolved/TwoThinMatchingGroup.lean) of it on 20 December 2026. The [record](https://github.com/DRMacIver/topology-by-example/blob/HEAD/data/open-problems/solutions/TBE-OP-3282.yaml) there says that the consistency of nonexistence remains open. That is the statement proved here.
 
-## Search for earlier resolutions
+We found no earlier proof of it. On 27 December 2026 we searched arXiv, the papers that cite the problem list in Semantic Scholar, Crossref, DataCite with Zenodo, web search, public GitHub issues and commits, topology-by-example, Hexagon, Palomar, the OpenAI manuscript index, open-math-agents, unsolved-science, the Omega repository, Principia Math and the kiwi collection.
 
-No earlier answer was found on 27 December 2026. The search covered arXiv, DataCite (which includes Zenodo and figshare), Crossref, the Hexagon and Palomar registries, the Omega problem records, the Open Math Agents list, the formal-conjectures and mathdb-lean repositories, openai/math, the Kiwi collection by file names, the campaign’s local indexes of other proof collections, GitHub code search, general web search, and both branches and the issues of this repository. OpenAlex was not available because of its daily limit, and Semantic Scholar refused the search by topic. The mathdb-lean repository states Problem 1 only.
+**Limits.** OpenAlex was over its request limit and was not searched. A bounded search cannot prove that no other solution exists.

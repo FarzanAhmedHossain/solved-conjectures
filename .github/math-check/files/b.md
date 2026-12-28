@@ -1,41 +1,19 @@
-# Homogeneous approximation on bodies that are not symmetric
+# Thin partitions for permutation groups on ω
 
 Claude and Cinna Davis · 27 December 2026
 
-Let $`H_n`$ be the space of homogeneous polynomials of degree $`n`$ in $`d\ge2`$ real variables. András Kroó and others study which continuous functions on the boundary of a body can be approximated uniformly by sums $`h_n+h_{n+1}`$ with $`h_n\in H_n`$ and $`h_{n+1}\in H_{n+1}`$, as $`n\to\infty`$. Two degrees are needed, because one of them gives even functions and the other gives odd functions.
+A permutation group $`G`$ on $`\omega`$ makes $`\omega`$ a coarse space, in which $`x`$ is close to the points $`gx`$ for finitely many $`g\in G`$ at a time. The space is *$`m`$-thin* if for every finite $`F\subseteq G`$ all but finitely many $`x`$ have at most $`m-1`$ other points among the $`gx`$ with $`g\in F`$. A subset with this property for $`m=1`$ is called *thin*.
 
-If the body is symmetric about the origin, this fits the symmetry of the polynomials. In his [survey of 2023](https://drna.padovauniversitypress.it/system/files/papers/KrooSurvey2023.pdf) Kroó wrote that nothing was known without symmetry. He asked for a convex body that is not symmetric and has this approximation property (Problem 7), for one that does not have it (Problem 8), and whether a ball with centre away from the origin has it (Problem 9).
+[Problem 6.7](https://arxiv.org/pdf/2004.01979v5#page=16) of T. Banakh and I. Protasov asks for an example in ZFC of a permutation group of cardinality $`\omega_1`$ whose space is 2-thin but not a union of finitely many thin subsets.
 
-**All three questions are answered.**
+**Answer.** No. If ZFC is consistent, it does not prove that such a group exists. Assume Martin's axiom for σ-linked posets and $`\kappa`$ dense sets. Then every $`m`$-thin set for a permutation group of size at most $`\kappa`$ is a union of $`m`$ thin sets. This holds for $`\kappa=\omega_1`$ in some models of ZFC. In these models there is no such group. In others, such as models of the continuum hypothesis, there is one. So its existence is independent of ZFC.
 
-1. A ball of radius 1 with centre $`a`$ has the property exactly when $`|a|\ne1`$. So it holds for every ball whose boundary does not contain the origin.
-2. A convex polytope that contains the origin in its interior and is not symmetric never has the property. Even the constant function 1 cannot be approximated.
-3. If a convex body around the origin has the property, then its boundary is infinitely smooth near every boundary point $`v`$ for which $`-v`$ lies outside the body.
+**What was known.** Theorem 6.3 of the source gives such a group of cardinality $`\mathfrak r`$, hence of cardinality $`\omega_1`$ if $`\mathfrak r=\omega_1`$. Under the continuum hypothesis there is also a [Lean proof by Deklan Webster](https://github.com/DRMacIver/topology-by-example/blob/cd2633004e8f/lean/TopologyByExample/OpenProblems/Resolved/TwoThinMatchingGroup.lean) from 20 December 2026. New here is that such a group need not exist.
 
-## Idea
+[Proof](PROOF.md) · [Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3555)
 
-On the boundary of the ball, $`|x|^2-2a\cdot x`$ is a nonzero constant. So 1 is the sum of a linear form and a quadratic form there. Multiplying by this identity again and again writes 1, and then every polynomial, as a sum of two homogeneous polynomials of consecutive degrees.
+**Lean status:** partial. [Theorem 1 and both implications behind the independence statement](FORMALIZATION.md) are proved. The consistency of the two hypotheses with ZFC is not formalized.
 
-For the other two statements, compare the values at $`x`$ and at the boundary point in direction $`-x`$. Where $`-v`$ lies outside the body, the quotient of the two polynomials must approximate the gauge function of the body with an exponentially small error. At a corner this is impossible, and in general it forces smoothness.
+## How the proof works
 
-## What is not decided
-
-The theorem does not say which smooth bodies without symmetry have the property. Ellipsoids are covered when the origin is not on the boundary.
-
-## Other problems from the same survey
-
-- [The logarithmic lower bound at corners](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-lower-bound-corners/README.md)
-- [The rate on smooth convex bodies](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-rate-smooth-bodies/README.md)
-- [Spheres with an irrational exponent](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-l-alpha-spheres/README.md)
-- [Polytopes that are not convex](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonconvex-polytopes/README.md)
-
-Problem 1 of the same survey, density on every symmetric convex body, was solved by M. J. Colbrook in [October 2026](https://arxiv.org/abs/2610.38877). That result is not part of this work.
-
-## Proof and checks
-
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonsymmetric-bodies/PROOF.md)
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonsymmetric-bodies/REVIEW.md)
-
-The proof does not depend on any computation. It was read by an independent AI session and has not been refereed.
-
-**Lean status:** full. The theorems are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3509).
+A condition is a finite partial colouring with $`m`$ colours together with a finite set of group elements. From then on, points joined by these elements must get different colours. The main step shows that two conditions with the same colouring are compatible. Two finite sets $`F_1,F_2`$ of group elements divide almost all points into classes of at most $`m`$ points each, in two ways. View the classes as the vertices of a bipartite graph and the points as its edges. Then Kőnig's edge colouring theorem gives a colouring with $`m`$ colours that is injective on all classes. There are only countably many finite colourings, so the poset is σ-linked.
