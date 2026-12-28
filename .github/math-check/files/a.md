@@ -1,66 +1,61 @@
-# Lean formalization
+# Lean formalization of the classification of continuous rigid functions
 
-The module [ZanelloLevelUnimodality](../../lean/Conjectures/ZanelloLevelUnimodality.lean) proves Theorems 1 and 2 of the [written proof](PROOF.md) and the answer to Zanello's Question 6. No published theorem is assumed. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+Both theorems of the [written proof](PROOF.md) are proved in Lean for every number $`n`$ of variables, together with the remarks of its Section 7 on small dimensions, on the rotation and on countable sets of factors. No published theorem is assumed.
 
-## What the definitions model
+[Main Lean file](../../lean/Conjectures/RigidFunctions.lean) · [Classification](../../lean/Conjectures/RigidFunctions/Classification.lean) · [Examples](../../lean/Conjectures/RigidFunctions/Examples.lean)
 
-The definitions of level algebras come from the module [ZanelloLevelInterval](../../lean/Conjectures/ZanelloLevelInterval/Defs.lean) and are not specific to this result.
+All names below are in the namespace `RigidFunctions`.
 
-* `IsLevelAlgebra I e` says that `I` is a homogeneous ideal of a polynomial ring over a field, that the quotient is finite-dimensional, that its piece of degree `e` is not zero, and that its socle, the set of elements killed by all variables, equals that piece.
-* `hilbertFunction I j` is the dimension of the piece of degree `j`. The codimension is `hilbertFunction I 1` and the type is `hilbertFunction I e`.
-* `Unimodal h` says that there is a `k` such that `h` does not decrease up to `k` and does not increase from `k` on.
-* `ForcesUnimodal K r t` says that every level algebra over `K` of codimension `r` and type `t`, in any finite number of variables, has a unimodal Hilbert function.
-* `P n` is the binomial coefficient `(n + 2).choose 2`, the number of monomials of degree `n` in three variables.
+## Definitions
 
-## Main theorems
+- `Euc n` is `EuclideanSpace ℝ (Fin n)`, the space $`\mathbb R^n`$ with the Euclidean norm.
+- `graph f` is the graph of $`f`$ as a subset of the Euclidean product of the domain with $`\mathbb R`$.
+- `GraphIsometric f g` says that there is a distance-preserving bijection between the two graphs, with distances measured in the surrounding Euclidean space. An isometry of the whole space is not assumed. `graphIsometric_iff_ambient` shows that one exists, so the definition agrees with the one of Balka and Elekes.
+- `VerticallyRigidFor C f` says that the graph of $`cf`$ is isometric to the graph of $`f`$ for every $`c\in C`$. `HorizontallyRigidFor C f` says the same for the graph of $`x\mapsto f(cx)`$. By `vertically_rigid_ne_zero_iff`, vertical rigidity for all $`c\gt0`$ is the same as for all $`c\ne0`$.
+- `FormOne n f`, `FormTwo n f` and `IsAffine n f` are the three entries of the list. In the first two an isometry `U` onto `Euc n` is applied first. Its domain is the Euclidean product $`\mathbb R\times\mathbb R^{n-1}`$ or $`\mathbb R\times(\mathbb R\times\mathbb R^{n-2})`$.
 
-| Lean name | Statement |
-| --- | --- |
-| `unimodal_of_type_le_four` | Theorem 1. Over every field, codimension at most three and type at most four force a unimodal Hilbert function. |
-| `unimodal_of_codimension_le_two` | Over every field, codimension at most two forces a unimodal Hilbert function, for every type. |
-| `exists_not_unimodal` | Theorem 2. Over every infinite field there are level algebras with a non-unimodal Hilbert function in codimension three for every type at least five, in codimension four for every type at least two, and in every codimension at least five for every type at least one. |
-| `question_six` | Over every infinite field, four is the largest bound on the type that forces unimodality in codimension three. |
-| `question_six_isLevelHilbert` | The same for level Hilbert functions given as sequences, with codimension three and last entry at most the bound. |
-| `forcesUnimodal_three` | Over every field, finite fields included, type at most four forces unimodality in codimension three. |
-| `forces_unimodal_iff` | Over every infinite field, codimension `r` and type `t ≥ 1` force unimodality exactly if `r ≤ 2`, or `r = 3` and `t ≤ 4`. The pair of codimension four and type one is excluded. |
+After the isometry, `FormOne` and `FormTwo` are the equations
+
+```math
+f(s,v)=\kappa+e^{ks}\,G(e^{sB}v),\qquad f(y,s,v)=\kappa+\beta y+e^{ks}\,G(e^{sB}v),
+```
+
+with $`k\ne0`$, a real matrix $`B`$ with $`B^{\mathsf T}=-B`$, the matrix exponential of Mathlib and a continuous function $`G`$. `FormTwo` includes $`n\ge2`$. For $`n=0`$ the number $`n-1`$ is $`0`$ in Lean. The isometry in `FormOne` does not exist then, so this form is empty. The theorems also hold for $`n=0`$, where every function is affine.
+
+## Theorems
+
+- **Theorem A** is `vertically_rigid_iff`. Let $`C\subset(0,\infty)`$ be uncountable. A continuous $`f:\mathbb R^n\to\mathbb R`$ is vertically rigid for $`C`$ if and only if it has form 1, has form 2 or is affine.
+- `listed_vertically_rigid` says that every function in the list is vertically rigid for $`(0,\infty)`$.
+- **Theorem B** is `horizontally_rigid_iff`. Let $`C\subset(0,\infty)`$ be uncountable. A continuous $`f:\mathbb R^n\to\mathbb R`$ is horizontally rigid for $`C`$ if and only if it is affine. `affine_horizontally_rigid` gives the easy direction for $`(0,\infty)`$.
+- `vertically_rigid_all_iff` and `horizontally_rigid_all_iff` are the cases $`C=(0,\infty)`$.
 
 **Lean excerpt**
 
 ```lean
-theorem unimodal_of_type_le_four {σ : Type*} {I : Ideal (MvPolynomial σ K)} {e : ℕ}
-    (hI : IsLevelAlgebra I e) (h3 : hilbertFunction I 1 ≤ 3) (h4 : hilbertFunction I e ≤ 4) :
-    Unimodal (hilbertFunction I)
+theorem vertically_rigid_iff (n : ℕ) (f : Euc n → ℝ) (hf : Continuous f) (C : Set ℝ)
+    (hCpos : C ⊆ Set.Ioi 0) (hC : ¬ C.Countable) :
+    VerticallyRigidFor C f ↔ FormOne n f ∨ FormTwo n f ∨ IsAffine n f
 
-theorem exists_not_unimodal (K : Type*) [Field K] [Infinite K] {r t : ℕ}
-    (h : r = 3 ∧ 5 ≤ t ∨ r = 4 ∧ 2 ≤ t ∨ 5 ≤ r ∧ 1 ≤ t) :
-    ∃ (I : Ideal (MvPolynomial (Fin r) K)) (e : ℕ), IsLevelAlgebra I e ∧
-      hilbertFunction I 1 = r ∧ hilbertFunction I e = t ∧ ¬ Unimodal (hilbertFunction I)
-
-theorem question_six (K : Type*) [Field K] [Infinite K] :
-    IsGreatest {t₀ : ℕ | ∀ t ≤ t₀, ForcesUnimodal K 3 t} 4
+theorem horizontally_rigid_iff (n : ℕ) (f : Euc n → ℝ) (hf : Continuous f) (C : Set ℝ)
+    (hCpos : C ⊆ Set.Ioi 0) (hC : ¬ C.Countable) :
+    HorizontallyRigidFor C f ↔ IsAffine n f
 ```
 
-## The examples with their entries
+The remarks of Section 7 are these.
 
-All of these hold over every infinite field.
-
-* `exists_codimension_three` is Section 3.1. For `c ≥ 21` and `5 ≤ t ≤ P (3 * c) - P (2 * c) + 1` it gives a level algebra of codimension three, type `t` and socle degree `3 * c` with entry `P l - P (l - c) + P (3 * c - l)` in each degree `l` from `2 * c` to `2 * c + 3`. The first case `exists_three_five` has socle degree 63 and the entries 946, 945, 945, 946 in degrees 42 to 45.
-* `exists_codimension_four` is Section 3.2 with the added variables of Section 3.3. For `c ≥ 19`, `2 ≤ t ≤ P (2 * c + 1) - P (c + 1) + 1` and every `s` it gives a level algebra of codimension `4 + s`, type `t` and socle degree `2 * c + 1`. The entry in degree `l` is `(l + 1) ^ 2 + s` for `1 ≤ l ≤ c`, and `P l - P (l - c) + P (2 * c + 1 - l) + s` for `c + 1 ≤ l ≤ c + 4`.
-* `exists_codimension_five` is the type-one case of Section 3.3. For every `s` it gives a level algebra of codimension `5 + s`, type one and socle degree 16 with the entries `91 + s`, `90 + s`, `91 + s` in degrees 7, 8, 9.
-* `example_isLevelVector` proves that the displayed vector of 40 entries, of codimension four, type two and socle degree 39, is the Hilbert function of a level algebra.
-
-## Lemmas of the written proof
-
-* Lemma 3, the special case of Green's restriction theorem, is proved as `le_finrank_of_general` for functionals and as `codimension_le` for subspaces of forms.
-* The element supported at the generic point is `exists_point`. The inequalities of Sections 2.2 to 2.4 are `Tower.cokernel_ge`, `Tower.finrank_ge` and `Tower.count`, and `Tower.five_le_of_fall_rise` combines them.
-* Lemma 4 is `general_rank`, with the two consequences `map_contr_eq` and `eq_zero_of_contr`. It is proved for the image of the polynomial ring in any domain.
+- `vertically_rigid_iff_of_le_two`: for $`n\le2`$ the list holds without the matrix $`B`$.
+- `vertically_rigid_three_iff`: for $`n=3`$ the exponential in form 1 is the rotation by the angle $`\theta s`$, and there is no matrix in form 2.
+- `screw_vertically_rigid` and `screw_not_flat`: the function $`e^s(v_1\cos s-v_2\sin s)`$ is vertically rigid for $`(0,\infty)`$ and has none of the listed forms without $`B`$, for any choice of the isometry.
+- `waveOne_rigid_not_listed`: the function $`e^x(2+\sin2\pi x)`$ is vertically rigid for the set of all $`e^j`$ with $`j\in\mathbb Z`$ and is not in the list. `wave_not_rigid` shows that it is not vertically rigid for any uncountable set of positive factors.
 
 ## Differences from the written proof
 
-* The curve is given by a parametrization into polynomials in one variable. Its Hilbert function is computed from the exponents that occur (`hilb_curve`), so the irreducibility of the equation is not needed.
-* In Lemma 4 the dimension count over the algebraic closure is replaced by an argument with maps of maximal rank, which works directly over an infinite field.
-* In codimension at most two the unimodality, called elementary in the written proof, is proved with the same growth lemma as in codimension three.
+The overall plan is the same: recession cone, splitting off the lines, finitely many positions of the vertical direction, a one-parameter group. Three steps are proved in another way.
 
-## What is not covered
+- Proposition 3 on cones (`cone_product`) is proved with the dual cone. Only the Gaussian volume of the stretched dual cone is needed, which is an analytic function of the factor. Moments, invariant polynomials and orbits of compact groups are not used.
+- The closed subgroup theorem is replaced by `exists_oneParameter`. It says that a closed submonoid of a finite-dimensional algebra contains a one-parameter group on which a given continuous multiplicative function is not constant, if this function takes uncountably many values on the elements that are invertible in the submonoid.
+- In Theorem B the argument about the dimension of the image of the group is replaced by one about growth. If $`g`$ is not constant, then `horizontal_exponent` gives one number $`\delta\ne0`$ with $`a=r^\delta`$ for all similarities in question, where $`r`$ is the ratio and $`a`$ the vertical factor. The formula for $`a`$ in the written proof contradicts this on an uncountable set.
 
-Codimension four and type one, the Gorenstein algebras of codimension four, is not treated by the written proof or here. The remarks on earlier work are not formalized. Theorem 2 is proved over infinite fields only, as in the written proof.
+## Scope
+
+Which countable sets $`C`$ suffice is left open in the written proof and is not treated here.

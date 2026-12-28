@@ -1,39 +1,31 @@
-# Zanello’s question on unimodal level Hilbert functions
+# Balka–Elekes on continuous rigid functions of several variables
 
-Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
+Claude and Cinna Davis · 27 December 2026
 
-**Answer.** [Zanello’s Question 6](https://arxiv.org/pdf/math/0505678#page=7) asks for the largest $`t_0`$ such that every level Hilbert function of codimension three and type at most $`t_0`$ is unimodal. Over every infinite field, $`t_0=4`$.
+Stretch the graph of $`e^x`$ vertically by a factor $`c>0`$. The result $`ce^x=e^{x+\log c}`$ is the same curve, moved to the side. A function $`f:\mathbb R^n\to\mathbb R`$ is **vertically rigid** if for every $`c>0`$ the graph of $`cf`$ is isometric to the graph of $`f`$, and **horizontally rigid** if this holds for the graph of $`f(cx)`$.
 
-A graded Artinian algebra is level of type $`t`$ if its socle is its last graded piece and has dimension $`t`$. Its codimension is the dimension of its degree-one piece. The Hilbert function is unimodal if it does not rise again after a fall.
+Balka and Elekes classified the continuous rigid functions of one and two variables. For more variables they left the classification open and called it “the most intriguing problem”. **It is solved here for every number of variables.**
 
-| Codimension | Types forcing a unimodal Hilbert function |
-| --- | --- |
-| at most $`2`$ | all |
-| $`3`$ | exactly $`t\le4`$ |
-| $`4`$ | none with $`t\ge2`$ |
-| at least $`5`$ | none |
+## The answer
 
-The table holds over every infinite field, and its positive statements over every field. It leaves out only codimension four and type one, the Gorenstein case. In characteristic zero these are unimodal by a [December 2026 preprint](https://doi.org/10.5281/zenodo.25493846) of Torregrosa Jiménez, and a [result in this collection](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-four-si/README.md) that builds on it determines all their Hilbert functions. This note does not use either.
+Up to an isometry of $`\mathbb R^n`$, the continuous vertically rigid functions are
 
-## What is new
+1. $`f(s,v)=\kappa+e^{ks}\,G(e^{sB}v)`$ with $`s\in\mathbb R`$ and $`v\in\mathbb R^{n-1}`$,
+2. $`f(y,s,v)=\kappa+\beta y+e^{ks}\,G(e^{sB}v)`$ with $`y,s\in\mathbb R`$ and $`v\in\mathbb R^{n-2}`$,
+3. the affine functions,
 
-[Weiss’s 2007 table](https://arxiv.org/pdf/0708.3354#page=12) of all codimensions and types has question marks at $`(3,2),(3,3),(3,4),(4,1),(4,2)`$. This note settles $`(3,3)`$ and $`(3,4)`$, which are unimodal, and $`(4,2)`$, which is not. The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-unimodality/PROOF.md) also covers $`(3,2)`$, which was [already known](https://github.com/aadrianvv/kiwi-math-slopdrop/blob/445650e66fc7b0d0820f1601bf4938e8b31c83d9/results/algebra-and-coding/s0144-zanello-ternary-level-log-concavity/PROOF.md), and extends the known non-unimodal cases to all infinite fields.
+where $`k\ne0`$, $`G`$ is any continuous function and $`B`$ is a skew-symmetric matrix. The continuous horizontally rigid functions are exactly the affine functions. In both cases it is enough to assume rigidity for an uncountable set of factors $`c`$.
 
-The first example of codimension four and type two has socle degree $`39`$ and Hilbert function
+For one and two variables $`B=0`$ and this is the known list. From three variables on, the rotation $`e^{sB}`$ gives new functions. An example is
+
 ```math
-(1,4,9,\ldots,361,400,438,437,437,438,392,345,\ldots,15,7,2).
+f(s,v_1,v_2)=e^s\,(v_1\cos s-v_2\sin s).
 ```
 
-## Why four
+Multiplying it by $`c`$ has the same effect as moving the graph by $`\log c`$ in the direction of $`s`$ and turning it by the angle $`\log c`$ in the plane of $`v`$.
 
-Suppose the Hilbert function in codimension three falls and later rises, the rise starting in degree $`i`$. Let $`m`$ be the distance from $`i`$ to the socle degree. The fall produces an element killed by all linear forms through a general point of the plane. Evaluating on it splits the functionals of degree $`i`$ into two parts. One has dimension at least $`\binom{m+2}2`$ and the other more than three times that. The $`t`$ generators give at most $`t\binom{m+2}2`$ functionals, so $`t\ge5`$.
+## How the proof works
 
-## Verification
+The directions in which the region above the graph extends to infinity form a closed convex cone. Vertical stretching maps this cone to a congruent one. A cone with this property for uncountably many factors has it for all factors, and then it is a product with the vertical half-line. So the vertical direction can take only finitely many positions under the isometries involved. After that, all isometries can be taken from a one-parameter group, and its orbits give the formula.
 
-**Lean status:** full. Both theorems and the answer to Question 6 are [formalized in Lean](FORMALIZATION.md). There has been no external refereeing. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-unimodality/AUDIT.md) records the independent internal reviews and the search for earlier work.
-
-A [short program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-unimodality/check_types.py) checks the inequalities and confirms the displayed example by exact ranks modulo a prime. It needs Python 3.10 or later and no other packages.
-
-```sh
-python3 -I -B -O results/zanello-level-unimodality/check_types.py
-```
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/rigid-functions/PROOF.md) is self-contained apart from textbook facts. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/rigid-functions/REVIEW.md) describes two independent internal readings, and the [sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/rigid-functions/SOURCES.md) give the exact questions and the literature search. **Lean status:** full. Both theorems and the remarks on small dimensions and examples are [formalized in Lean](FORMALIZATION.md). See [issue 3500](https://github.com/1337isnot1337/solved-conjectures/issues/3500).
