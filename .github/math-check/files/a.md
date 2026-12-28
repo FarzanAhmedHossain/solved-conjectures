@@ -1,80 +1,76 @@
-# Lean formalization of the blowup theorem for touching graphs of balls
+# Lean formalization of the continuous Finch problem
 
-The main file is [BallTouchingBlowups.lean](../../lean/Conjectures/BallTouchingBlowups.lean). All names below are in the namespace `BallTouchingBlowups`. The proofs use no `sorry` and only the axioms `propext`, `Classical.choice` and `Quot.sound`. No published theorem is assumed.
+The Lean development covers the theorems of [PROOF.md](PROOF.md) and [JUNCTIONS.md](JUNCTIONS.md): the integral bound, the counterexample to part (iii), the recursive maximum with Finch's formulas, and the description of the integer coincidences. No published theorem is assumed.
 
-## Results
+Main file: [FinchContinuousMaximum.lean](../../lean/Conjectures/FinchContinuousMaximum.lean). The other modules are [Bound.lean](../../lean/Conjectures/FinchContinuousMaximum/Bound.lean), [Improvement.lean](../../lean/Conjectures/FinchContinuousMaximum/Improvement.lean), [Recursion.lean](../../lean/Conjectures/FinchContinuousMaximum/Recursion.lean), [Contact.lean](../../lean/Conjectures/FinchContinuousMaximum/Contact.lean), [Discrete.lean](../../lean/Conjectures/FinchContinuousMaximum/Discrete.lean) and [Analytic.lean](../../lean/Conjectures/FinchContinuousMaximum/Analytic.lean). All names below are in the namespace `FinchContinuousMaximum`.
 
-**Theorem 1** is `fat_body_blowup`. For all natural numbers $`d\ge2`$ and $`k\ge1`$ and every real $`\alpha\ge2`$ there is a constant $`C\gt0`$ such that the following holds for every $`n`$ and every family of $`n`$ convex bodies in $`\mathbb R^d`$ that are $`\alpha`$-fat and have ply at most $`k`$. There are an apex-forest $`H`$, a number $`b`$ and a map $`f`$ from the bodies to the vertices of $`H`$ such that at most $`b`$ bodies go to each vertex, bodies with a common point go to equal or adjacent vertices, and
+## Definitions
 
-```math
-b\le C\,n^{1-1/d}.
-```
+Functions are total functions on the real line, and every condition refers only to $`[1,\infty)`$.
+
+* `Feasible f` is Finch's class $`X`$. It asks that $`f`$ be continuous on $`[1,\infty)`$, that $`f(x)\ge x`$ for $`1\le x\lt 2`$, and that $`f(x)\ge(y+1)(x-f(y))`$ for $`x\ge2`$ and $`1\le y\le x`$. Convexity and monotonicity are not required.
+* `recipIntegral f` is the integral of $`1/f`$ over $`[1,\infty)`$. It is a Bochner integral, and integrability is proved for every feasible function.
+* `IsFinch a` is the recursive maximum: $`a(x)=x`$ on $`[1,2]`$, and for $`x\ge2`$ the value $`a(x)`$ is the greatest element of the set of all $`(y+1)(x-a(y))`$ with $`1\le y\le x`$.
+* `finch` is the function built from the recursion interval by interval.
+* `discrete` is Finch's integer sequence, with value 1 at 1 and the maximum of $`(j+1)(m-a_j)`$ over $`1\le j\lt m`$ at $`m\ge2`$. The theorem `discrete_isGreatest` states this maximum.
+* `next` sends $`(k,v,s)`$ to $`(v+(k+1)s,(k+1)^2s,k+1)`$, and `starts` contains $`(1,1,1)`$, $`(2,2,1)`$ and $`(2,2,2)`$.
+
+## The integral
 
 **Lean excerpt**
 
 ```lean
-theorem fat_body_blowup (d k : ℕ) (α : ℝ) (hd : 2 ≤ d) (hk : 1 ≤ k) (ha : 2 ≤ α) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (A : Fin n → Set (Space d)),
-      (∀ i, Fat α (A i)) →
-      (∀ x : Space d, (Finset.univ.filter fun i => x ∈ interior (A i)).card ≤ k) →
-      ∃ (q b : ℕ) (H : SimpleGraph (Fin q)) (f : Fin n → Fin q),
-        ApexForest H ∧ (∀ j, (Finset.univ.filter fun i => f i = j).card ≤ b) ∧
-        (∀ i j, (A i ∩ A j).Nonempty → f i = f j ∨ H.Adj (f i) (f j)) ∧
-        (b : ℝ) ≤ C * (n : ℝ) ^ (1 - 1 / (d : ℝ))
+theorem integral_le_four {f : ℝ → ℝ} (hf : Feasible f) :
+    MeasureTheory.IntegrableOn (fun x => 1 / f x) (Ici 1) ∧ recipIntegral f ≤ 4
+
+theorem exists_improvement {f : ℝ → ℝ} (hf : Feasible f)
+    (h2 : ∀ x ∈ Icc (2 : ℝ) 3, f x = 2 * (x - 1)) :
+    ∃ g, Feasible g ∧ recipIntegral f + 1 / 10 ^ 7 < recipIntegral g
+
+theorem finch_not_maximizer :
+    ∃ g, Feasible g ∧ recipIntegral finch + 1 / 10 ^ 7 < recipIntegral g
 ```
 
-- `ball_blowup` is the case of closed balls of any positive radii with disjoint interiors, for every $`d\ge2`$. The case $`d=3`$ answers the question of Dvořák and Wood. The constant depends only on $`d`$.
-- `touchingGraph_isContained` states the same for the touching graph itself. It is contained in the strong product of a graph of treewidth at most two and a complete graph with $`b\le Cn^{1-1/d}`$ vertices.
-- `nearest_neighbour_blowup` is Remark 1 of the written proof. It is about $`n`$ distinct points in $`\mathbb R^d`$ and any choice of $`k`$ nearest other points for each of them, with $`d\ge2`$ and $`k\ge1`$. The constant depends only on $`d`$ and $`k`$.
-- `HasCuts.exists_treePartition` is **Theorem 2**. If a class of graphs has cuts of exponent $`p\ge2`$, then there is a constant $`c`$ such that every graph with $`n`$ vertices in the class has a set $`X`$ of at most $`cn^{1-1/p}`$ vertices for which $`G-X`$ has a tree-partition of width at most $`cn^{1-1/p}`$. Here $`p`$ is any real number that is at least two.
-- `HasCuts.exists_blowup` is the form of Theorem 2 with an apex-forest.
-- `hasCuts_fatGraph` is **Lemma 1**. For $`d\ge2`$, $`k\ge1`$ and $`\alpha\ge2`$ the intersection graphs of finite families of $`\alpha`$-fat convex bodies of ply at most $`k`$ have cuts of exponent $`d`$.
-- `grid_le` shows that the order is best possible. For all $`d,N\ge1`$ there are $`n=N^d`$ balls of radius $`\frac12`$ in $`\mathbb R^d`$ with disjoint interiors such that every $`b`$ as above, with a graph $`H`$ of treewidth at most $`w`$ in place of the apex-forest, satisfies
+The first statement is part (ii). The second is the counterexample to part (iii) for every feasible function with Finch's values on $`[2,3]`$. The theorem `exists_improvement_of_Ico` needs those values only on $`[2,3)`$, so it applies under any reading of the later implicit formulas. The modification is the explicit function `improve f` of Section 2 of the proof.
 
-```math
-n^{1-1/d}\le 2d(w+1)\,b.
+## The recursive maximum
+
+* `finch_solution`: `finch` solves the recursion, is continuous and feasible, and every solution agrees with it on $`[1,\infty)`$. Uniqueness does not assume continuity.
+* `isFinch_iff_Ico`: taking the maximum over $`1\le y\lt x`$, as Finch does on page 4, gives the same recursion.
+* `finch_pieces`: the values are $`x`$, $`2(x-1)`$, $`(x+1)^2/4`$, $`3(x-2)`$ and $`(x+4)^2/8`$ on $`[1,2]`$, $`[2,3]`$, $`[3,5]`$, $`[5,8]`$ and $`[8,12]`$.
+* `finch_prescription`: for $`3\le x\lt5`$ or $`x\ge8`$ there is exactly one $`y\ge1`$ with $`(y+1)a'(y)+a(y)=x`$, where $`a'`$ is the right derivative, and that $`y`$ gives $`a(x)=(y+1)(x-a(y))`$. This is the implicit prescription on page 1.
+* `finch_prescription_deriv`: for $`x\gt8`$ there is exactly one $`y\gt2`$ satisfying the same equation with the ordinary derivative.
+* `finch_existsUnique_maximizer`: for $`x\ge2`$ the maximum is attained at exactly one $`y`$.
+* `finch_derivative`: the function is convex and strictly increasing, its maximizing argument is continuous, and $`a'(x)=y(x)+1`$ for $`x\gt2`$, with right derivative 2 at 2.
+* `contact_subgradient`: at the maximizing $`y`$ the right derivative of $`(y+1)a(y)`$ is at least $`x`$, and for $`y\gt1`$ its left derivative is at most $`x`$.
+* `strictConvexOn_mul`: $`(y+1)a(y)`$ is strictly convex on $`[1,\infty)`$.
+
+## The coincidences
+
+**Lean excerpt**
+
+```lean
+theorem finch_coincidence {t : ℕ × ℕ × ℕ} (ht : t ∈ starts) (n : ℕ) :
+    finch (next^[n] t).1 = (next^[n] t).2.1 ∧ discrete (next^[n] t).1 = (next^[n] t).2.1
+
+theorem finch_infinite_coincidences : {k : ℕ | 1 ≤ k ∧ finch k = discrete k}.Infinite
+
+theorem finch_junctions :
+    {x : ℝ | 1 < x ∧ ¬ AnalyticAt ℝ finch x}
+      = {2} ∪ {x : ℝ | ∃ t ∈ starts, ∃ n : ℕ, x = (next^[n + 1] t).1}
+
+theorem finch_at_245395 : finch 245395 = 269919540 ∧ discrete 245395 = 269919540
 ```
 
-- `ApexForest.treewidthLE_two` states that an apex-forest has treewidth at most two.
-- `isContained_strongProduct_iff` states that a finite graph is contained in the strong product of $`H`$ and a complete graph with $`b`$ vertices exactly if there is a map $`f`$ as in the theorems.
+The second statement is Finch's conjecture on page 5. The third lists every point above 1 where the function is not real analytic, and `finch_eq_discrete_of_not_analyticAt` says that each of them is an integer where the two functions agree. `coordinate_table` checks the three rows of first coordinates in the written table. `finch_at_six` is the coincidence at 6, where the function is analytic.
 
-## Definitions
+## Differences from the written argument
 
-- `Space d` is Mathlib's Euclidean space of dimension $`d`$. `Fat α A` means that $`A`$ is compact and convex, has nonempty interior, and contains a closed ball whose radius is the diameter of $`A`$ divided by $`\alpha`$.
-- `ApexForest H` means that $`H`$ has a vertex for which the subgraph induced on the other vertices is acyclic.
-- `HasCuts 𝒢 p` is the definition in Section 1 of the written proof. The class is closed under taking induced subgraphs, the number of edges is at most $`e_0`$ times half the number of vertices, and all nonempty finite graphs of the class have property (P) with the same constants. `PropertyP` is property (P). The interval of a vertex is given by its two ends.
-- In Theorem 2 the tree is a graph on finitely many nodes with Mathlib's property `IsTree`, and the partition is given by the map from the vertices outside $`X`$ to the nodes. Bags may be empty.
-- `TreewidthLE H w` means that there is a tree-decomposition of $`H`$ with a finite tree and with bags of at most $`w+1`$ vertices. `IsTreeDecomposition` states the usual conditions.
-- `IsNearest k x N` means that $`N(i)`$ is a set of $`k`$ indices other than $`i`$ and that no other point is closer to $`x_i`$ than a point of $`N(i)`$.
-
-## Differences from the written proof
-
-The construction is the same: rounds of random cuts with parallel copies, degree thresholds, and Hölder's inequality. Some steps are organized in another way.
-
-- Every region carries its own part of the fronts and slabs. A local invariant takes the place of the depths in Lemmas 5 and 6.
-- A potential function on the measures replaces the chains and antichains in Lemma 8.
-- One dyadic argument proves Lemma 4 for all exponents $`p\ge2`$. So the case $`d=2`$ does not need the proof for minor-closed classes.
-- All rounds use the same distance between parallel copies.
-- In Lemma 1, a ball that is smallest up to a factor $`\frac43`$ takes the place of the smallest ball.
-
-The written proof only cites the treewidth of grids for the lower bound. The Lean proof of `grid_le` is direct. It counts the paths that change one coordinate after the other, and it uses that connected sets with more than half of the points meet.
+* The loss near 1 is bounded by $`4\epsilon^2`$ instead of the exact $`2\epsilon^2`$. The final gain is still more than $`10^{-7}`$.
+* A jump at a junction is expressed by distinct one-sided derivatives of $`a'`$ at the point, not by distinct one-sided limits of $`a''`$. The theorem `IsFinch.hasJump_iterate` proves such a jump at every first coordinate of a successor.
 
 ## Not covered
 
-- Remark 2, that for $`d=2`$ the graph $`H`$ cannot always be a forest.
-- The statement in Remark 3 that proper minor-closed classes have cuts of exponent two.
-- Open Problem 6 of Dvořák and Wood for other classes, which the written proof does not answer either.
+Part (i), the power-function criterion, is Finch's own theorem and is not formalized. The other formulas in his table on page 3 are not checked. The exact supremum, and whether it is attained, remain open in the written result.
 
-## Files
-
-- [Numeric.lean](../../lean/Conjectures/BallTouchingBlowups/Numeric.lean): Hölder's inequality for lists and the potential function.
-- [Cut.lean](../../lean/Conjectures/BallTouchingBlowups/Cut.lean): a random cut with its parallel copies, Lemma 2.
-- [Split.lean](../../lean/Conjectures/BallTouchingBlowups/Split.lean): small components, Lemma 3.
-- [Schedule.lean](../../lean/Conjectures/BallTouchingBlowups/Schedule.lean): the rounds and the degree thresholds, Lemma 4.
-- [State.lean](../../lean/Conjectures/BallTouchingBlowups/State.lean), [Weight.lean](../../lean/Conjectures/BallTouchingBlowups/Weight.lean) and [CutStep.lean](../../lean/Conjectures/BallTouchingBlowups/CutStep.lean): regions, their measures, and one cut.
-- [Round.lean](../../lean/Conjectures/BallTouchingBlowups/Round.lean) and [Tree.lean](../../lean/Conjectures/BallTouchingBlowups/Tree.lean): one round in one region, and the tree-partition.
-- [Levels.lean](../../lean/Conjectures/BallTouchingBlowups/Levels.lean) and [Count.lean](../../lean/Conjectures/BallTouchingBlowups/Count.lean): all regions of a round together, Lemma 9, and the number of deleted vertices.
-- [Core.lean](../../lean/Conjectures/BallTouchingBlowups/Core.lean): the theorem for one graph, with a constant that depends only on the constants of property (P), the exponent and the edge density.
-- [Class.lean](../../lean/Conjectures/BallTouchingBlowups/Class.lean): Theorem 2 for classes of graphs, and strong products.
-- [Fat.lean](../../lean/Conjectures/BallTouchingBlowups/Fat.lean): Lemma 1.
-- [Treewidth.lean](../../lean/Conjectures/BallTouchingBlowups/Treewidth.lean) and [Grid.lean](../../lean/Conjectures/BallTouchingBlowups/Grid.lean): the lower bound.
+The proofs use no `sorry`, `native_decide` or added axiom. The theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
