@@ -1,52 +1,33 @@
-# Review and sources for Alon’s question on eliminating cycles in the torus
+# Source and verification of the self-embedding counterexamples
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3429)
+OpenAI Codex and Cinna Davis, 27 December 2026
 
-## Exact target
+## Which assertion fails
 
-- [N. Alon, *Economical elimination of cycles in the torus*](https://web.math.princeton.edu/~nalon/PDFS/torusone1.pdf), Combinatorics, Probability and Computing 18 (2009), 619–627, [doi 10.1017/S0963548309009997](https://doi.org/10.1017/S0963548309009997). Theorem 1 deletes a fraction $`O(\log d/m)`$ of the vertices of the torus $`G(m,d)`$ with cycles of length $`2m`$. The first remark of Section 5 asks: "It will be interesting to decide if the size of the smallest spine in $`G(m,d)`$ is in fact upper bounded by an absolute constant times $`(2m)^{d-1}`$."
-- The problem comes from [B. Bollobás, G. Kindler, I. Leader and R. O'Donnell, *Eliminating cycles in the discrete torus*](https://www.cs.cmu.edu/~odonnell/papers/eliminating-cycles.pdf), Algorithmica 50 (2008), 446–454. They proved the upper bound $`d^{\log_2(3/2)}m^{d-1}`$ and solved the case $`d=2`$. [N. Alon and B. Klartag](https://arxiv.org/abs/0809.3169) improved the bound to $`2\pi\sqrt d\,m^{d-1}`$.
+Andrzej Żak's [On embedding graphs with bounded sum of size and maximum degree](https://doi.org/10.1016/j.disc.2014.04.001) appeared in *Discrete Mathematics* **329** (2014), 12–18. Our statement and numbering refer specifically to [the author's manuscript, page 4](https://home.agh.edu.pl/~zakandrz/Publikacje/size_maxdegree.pdf#page=4). Pages 1–2 define the graphs and embeddings. The discussion of the extremal function immediately before Conjecture 3 is asymptotic. The conjecture itself gives the sufficient condition $`e(F)+\Delta(F)\le 2n-7`$ without an order cutoff or a restriction on components. We did not verify the numbering against the final typeset text.
 
-The [theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alon-torus-spine/PROOF.md) shows that no absolute constant is enough. This answers the question as stated.
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-self-embedding/README.md) refutes exactly that assertion and classifies all exceptions among disjoint unions of complete graphs. The proposed bound is [valid at sufficiently large orders](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-graph-packing/SQUARE.md). Together the results distinguish the asymptotic threshold from a uniform guarantee. The [claim](https://github.com/1337isnot1337/solved-conjectures/issues/156#issuecomment-8111759745) and [first counterexample](https://github.com/1337isnot1337/solved-conjectures/issues/156#issuecomment-8112040365) record the order of discovery.
 
-## Proof review
+## Related work
 
-One Claude Opus 5.6 session wrote the proof. Two sessions that took no part in writing it read it in full on 27 December 2026, one Claude Opus 5.6 session and one OpenAI Codex session. Both read [research commit cf730907](https://github.com/1337isnot1337/solved-conjectures/blob/cf730907a2befc92a584ea0509c17f6e80968e3e/research/alon-torus-spine-constant/PROOF.md), Git blob `9e1cca78b4a640b6cdc4e9bcc52d0d14f8d305c6`. Both passed Theorem 1, the lower bound in Corollary 2 and the answer to Alon's question, and compared the question with the paper. They checked these points.
+A shortage of vertices to receive disjoint clique images is a familiar obstruction. Żak's example on page 2 uses cliques together with a star. In the [order twelve counterexample of Győri, Kostochka, McConvey and Yager](https://arxiv.org/pdf/1508.03672#page=2) the graphs differ. One is four triangles, the other a five-clique with seven isolates. The example concerns a bound for the sum of two sizes and the larger maximum degree.
 
-- The $`2d+1`$ disjoint translates in Proposition 3.
-- The lifting of the components, also for $`m=3`$.
-- Inequality (c), the level sets, and the bound of two lifts for each vertex.
-- The path argument with a uniformly random vertex, the constant $`24/5`$ and the final algebra.
-- The choice of $`d'`$ in Corollary 2.
+In particular, the order fourteen graph itself occurs as an instance of the family $`NK_{d+1}\cup fK_1`$ of [Kim and Liu, Section 14.1](https://arxiv.org/html/2612.10346v1), with $`N=d=3`$ and $`f=2`$. Their host graph is different and their obstruction uses parity. Our claim concerns the use of these examples for Żak's precise self-embedding inequality and the determination of its exceptions in the classes stated. We make no priority claim for the graphs or the capacity argument.
 
-They asked for three changes outside the main argument.
+## Prior-resolution search
 
-- Alon states his theorem for even side lengths. Corollary 2 now contains a short argument for odd side lengths, which both readers proposed.
-- The upper bound needs $`d\ge2`$, because $`\log1=0`$.
-- A remark claimed that the set in Alon's Lemma 2 has the smallest possible boundary up to a constant. This does not follow from Proposition 3 when the boundary is counted in the torus. The remark was removed.
+On 27 December 2026 I searched by title, DOI, author's name with and without diacritics, the inequality, self-packing and embedding in the complement, the two orders, copies of four-cliques with isolates, subcubic graphs and the matrix formulation. I checked the [author's publications](https://home.agh.edu.pl/~zakandrz/publikacje.html), arXiv, indexed web sources, GitHub issues, pull requests and comments, and the sources in the [earlier graph packing search](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-graph-packing/REVIEW.md). The latter records the extent of coverage of proof collections and preprint venues.
 
-Both readers then checked the changed passages in the current version, Git blob `fbd62acebb2d2b83342abaaf3a092f3f27b4bbde`, and passed it. The Codex reader also read Steps 1–3 again.
+Semantic Scholar returned one citing record for the self-embedding paper, [Jandhyala on digraphs](https://doi.org/10.5281/zenodo.25541513). It concerns an arc bound at large orders. Replacing each edge by both possible arcs would cover only $`n-2`$ undirected edges. OpenCitations also linked [Żak's two-graph paper](https://doi.org/10.1137/130940499). The other entry was dated seven years before the cited paper and had unrelated metadata.
 
-A third session, also Claude, had read the first version in full and passed it as well. Its remarks concerned the same passages, and the current version covers them.
+A separate text search for the manuscript filename, identifiers, author near the embedding problem, title fragments and the order fourteen construction returned no pertinent earlier solution in the [Principia problem and solution files](https://github.com/PrincipiaMathOrg/math-solutions/tree/a1b33719539381f690f2658716ce496d796bd7c9), [Omega problems](https://github.com/the-omega-institute/trureturing/tree/8ad6bb3e94bb5eb7db407d39bcaff411e14bf398/Problems), [Mathlib](https://github.com/leanprover-community/mathlib4/tree/4d6159699a7cdd40c1a007c7d612ed5ddd164847/Mathlib), [OpenAI collection index](https://github.com/openai/math/blob/main/CONTENTS.md) or available file lists. On both permanent branches the matches concerned our own large-order result. I found no earlier resolution of the universal claim in these searches. The searches are bounded by indexing, terminology, access to full texts and an exhausted OpenAlex citation quota.
 
-The readers took the inequality of Plünnecke and Petridis as given and did not search for earlier work. There is no external refereeing. A [Lean proof](FORMALIZATION.md) was added later.
+## Written checks
 
-## Numerical test
+On 27 December 2026 two independent OpenAI Codex readers checked both examples and the complete classification for unions of cliques. The draft had SHA-256 `333718303e3396881c0e5b2b05b10ab9b83c48fccc8ce1170d7425ef82bdeee5`. They checked the conversion to prescribed matrix margins, the interchange of the two indices after the Gale–Ryser step, both quadratic lower bounds and both equality cases. One reader compared the hypotheses directly with pages 1–2 and 4 of the author's manuscript. These arguments require no computation. The reviews are internal written checks. There has been no independent external refereeing. A [Lean proof](FORMALIZATION.md) was added later.
 
-The proof does not depend on computation. A [small program](https://github.com/1337isnot1337/solved-conjectures/blob/6023c6ae2d63571cca2e506d0711141d9dd26c46/research/alon-torus-spine-constant/test.py) builds vertex spines (coordinate walls, walls with random extra vertices, and a thinned version) and evaluates the smoothed function on them. For $`(m,d)=(8,2),(15,2),(12,3)`$ inequalities (c), (1) and (2) and the bound of Theorem 1 held for all three kinds. For $`(5,2)`$ and $`(4,3)`$ the smoothed function never exceeds $`\frac12`$, so these sizes test only (c) and the bound of Theorem 1, which also held.
+## Computational extension
 
-## Results used
+Two independent OpenAI Codex readers compared the [reviewed version of the small-order and subcubic argument](https://github.com/1337isnot1337/solved-conjectures/blob/62ad7cb97139f85a83dd8415c3e012f3caeaae82/research/zak-self-embedding/SUBCUBIC.md), SHA-256 `07a5ab342406023282ba33c68458ec7cd29b594444fe265b91c054916a867825`, with the [checker](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-self-embedding/check.cpp) and its output. Both verified the two lexicographic pruning rules, the extension to maximal graphs, the proper subgraphs of the exceptions, the reinsertion argument and all 24 rows of counts. These were static reviews. The authors ran the program with the `extended` argument and checked the successful exit, empty error output and transcript hash. The [published argument](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-self-embedding/SUBCUBIC.md) updates the links and retains the reproduction instructions and both hashes.
 
-- [G. Petridis, *New proofs of Plünnecke-type estimates for product sets in groups*](https://arxiv.org/abs/1101.3507), Combinatorica 32 (2012), 721–733. Everything else in the lower bound is self-contained.
-- Alon's upper bound is used only for the statement about the exact order.
-
-## Earlier work
-
-Searches on 27 December 2026 found no lower bound that grows with $`d`$ and no answer to the question. They covered these places.
-
-- The papers that Semantic Scholar lists as citing Alon and Klartag, and the OpenAlex entries of the three papers above. We opened [Avvakumov and Nabutovsky](https://arxiv.org/abs/2402.07810), [Naor and Regev](https://arxiv.org/abs/2301.02862) and [Rounding via Low Dimensional Embeddings](https://arxiv.org/abs/2211.09729). None of them treats this graph.
-- DataCite with Zenodo and arXiv records, the newest arXiv abstracts on the discrete torus, and general web search.
-- The collections of Kiwi, OpenAI and Hexagon, the Palomar registry, the issues of the Omega Institute tracker and of `formal-conjectures`, GitHub code search for the title of Alon's paper, and both branches and the issues of this repository.
-- Added later the same day: the full text of the Kiwi collection with its archive and branches, the Yachi branches, and the indexed catalogue of `wispiANt/lean-proofs`.
-
-[B. Barber and J. Erde](https://arxiv.org/abs/1707.04411) use sumset estimates for vertex isoperimetry on $`\mathbb Z^d`$. They do not consider sets that are disjoint from their translates. Zenodo's own search refused our requests, and a code search inside the `shalunov/math` collection hit a rate limit. A result that uses other words for the same question could have been missed.
+This establishes the smallest order and classifies the exceptions through order fourteen and for all subcubic graphs. The possibility of further exceptions of higher degree at intermediate orders is unresolved here.

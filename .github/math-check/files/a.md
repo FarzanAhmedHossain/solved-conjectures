@@ -1,78 +1,58 @@
-# Lean formalization of the torus spine theorem
+# Lean formalization of the self-embedding results
 
-Everything stated as a theorem in the [written proof](PROOF.md) is proved in Lean 4 with Mathlib: Theorem 1, Corollary 2 with both bounds, Proposition 3, and the negative answer to Alon's question. No published result is assumed. Alon's upper bound is proved in Lean too, for every side $`m\ge3`$, odd or even. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The results concern [Conjecture 3 in Żak's author manuscript](https://home.agh.edu.pl/~zakandrz/Publikacje/size_maxdegree.pdf#page=4). A finite simple graph $`F`$ of order $`n`$ embeds in its complement if some permutation of its vertices sends every edge to a nonedge. The conjecture says that this holds whenever
 
-The main file is [AlonTorusSpine.lean](../../lean/Conjectures/AlonTorusSpine.lean). The definitions are in [Defs.lean](../../lean/Conjectures/AlonTorusSpine/Defs.lean).
+```math
+e(F)+\Delta(F)\le 2n-7 .
+```
+
+The Lean module proves the counterexamples and the clique-union theorem of the [main page](README.md), and the theorem of the page on [subcubic graphs and small orders](SUBCUBIC.md). No published result is assumed as a hypothesis.
 
 ## Definitions
 
-- `torus m d` is the graph on `Fin d → ZMod m` in which two distinct vertices are adjacent when one coordinate changes by $`+1`$ or $`-1`$ and all others agree. `lattice d` is the same graph on `Fin d → ℤ`.
-- `IsLift w c` says that the lattice walk `w` reduces modulo $`m`$, vertex by vertex, to the torus walk `c`.
-- `IsNontrivial c` says that the closed walk `c` has a lift that is not closed. For $`m\ge3`$ every walk has a lift from every starting point above its first vertex (`exists_lift`), and all lifts have the same displacement (`IsLift.displacement_unique`). So it does not matter which lift is used (`isNontrivial_iff_forall`).
-- `IsSpine m d S` says that the finite set `S` meets every cycle (Mathlib's `IsCycle`) that is nontrivial.
-- `spineNumber m d` is the least size of such a set, written $`S_1(m,d)`$ in the text. `exists_minimal_spine` shows that the minimum is attained.
+Graphs are Mathlib's `SimpleGraph V` on any finite type `V`. The number of edges is `F.edgeFinset.card` and the maximum degree is `F.maxDegree`. The bound is written without subtraction, as `F.edgeFinset.card + F.maxDegree + 7 ≤ 2 * Fintype.card V`.
+
+**Lean excerpt**
+
+```lean
+def SelfPacks (F : SimpleGraph V) : Prop :=
+  ∃ f : Equiv.Perm V, ∀ x y, F.Adj x y → ¬ F.Adj (f x) (f y)
+
+def IsException (F : SimpleGraph V) : Prop :=
+  Nonempty (F ≃g k4s 2 11) ∨ Nonempty (F ≃g k4s 3 14)
+```
+
+Here `k4s r n` is the graph on `Fin n` that consists of $`r`$ disjoint copies of $`K_4`$ and isolated vertices. The two exceptions are therefore $`2K_4\cup 3K_1`$ and $`3K_4\cup 2K_1`$. The theorem `selfPacks_iff_exists_hom` shows that `SelfPacks F` holds exactly when there is an injective graph homomorphism from `F` to its complement.
 
 ## Theorems
 
-**Theorem 1.** For all $`m\ge3`$ and $`d\ge1`$,
+All names are in the namespace `ZakSelfEmbedding`.
 
-```math
-S_1(m,d)\ \ge\ \frac{\log(2d+1)}{4+(10d+2)\frac{\log(2d+1)}m}\ m^{d-1}.
-```
-
-**Lean excerpt**
-
-```lean
-theorem theorem_one {m d : ℕ} (hm : 3 ≤ m) (hd : 1 ≤ d) :
-    Real.log (2 * d + 1) / (4 + (10 * d + 2) * (Real.log (2 * d + 1) / m)) * (m : ℝ) ^ (d - 1)
-      ≤ spineNumber m d
-```
-
-`theorem_one_large_side` is the bound $`S_1(m,d)\ge\frac15\log(2d+1)\,m^{d-1}`$ for $`m\ge(10d+2)\log(2d+1)`$. Both are in [Lower.lean](../../lean/Conjectures/AlonTorusSpine/Lower.lean).
-
-**Corollary 2.** `corollary_two_lower` gives the lower bound for all $`m\ge3`$ and $`d\ge2`$ with the constant $`c'=\frac1{200}`$. `corollary_two_order` gives the exact order: for every $`\varepsilon\gt0`$ there are positive constants $`c`$ and $`C`$ that work for all $`m\ge3`$ and $`d\ge2`$ with $`m\ge d^\varepsilon`$.
+* `counterexamples`: both exceptional graphs attain equality in the bound and do not embed in their complements.
+* `bound_not_sufficient`: the conjecture, stated for all orders, is false.
+* `cliqueUnion_classification`: among the graphs that satisfy the bound and whose components are complete, exactly the two exceptions do not embed.
+* `classification`: among the graphs that satisfy the bound and have order at most fourteen or maximum degree at most three, exactly the two exceptions do not embed.
+* `selfPacks_of_card_le_ten`: a graph of order at most ten that satisfies the bound embeds. With `counterexamples` this gives `isLeast_counterexample_order`: eleven is the smallest order of a counterexample.
+* `selfPacks_of_subcubic`: a graph of maximum degree at most three embeds when its order is fifteen, seventeen or at least nineteen, without any bound on the number of edges.
 
 **Lean excerpt**
 
 ```lean
-theorem corollary_two_lower {m d : ℕ} (hm : 3 ≤ m) (hd : 2 ≤ d) :
-    1 / 200 * Real.log (min m d : ℕ) * (m : ℝ) ^ (d - 1) ≤ spineNumber m d
-
-theorem corollary_two_order (ε : ℝ) (hε : 0 < ε) :
-    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ m d : ℕ, 3 ≤ m → 2 ≤ d → (d : ℝ) ^ ε ≤ m →
-      c * Real.log d * (m : ℝ) ^ (d - 1) ≤ spineNumber m d ∧
-      (spineNumber m d : ℝ) ≤ C * Real.log d * (m : ℝ) ^ (d - 1)
+theorem classification (F : SimpleGraph V) [DecidableRel F.Adj] [Fintype F.edgeSet]
+    (h : F.edgeFinset.card + F.maxDegree + 7 ≤ 2 * Fintype.card V)
+    (hn : Fintype.card V ≤ 14 ∨ F.maxDegree ≤ 3) : SelfPacks F ↔ ¬ IsException F
 ```
 
-**Alon's upper bound.** `spineNumber_upper` in [Upper.lean](../../lean/Conjectures/AlonTorusSpine/Upper.lean) proves $`S_1(m,d)\le24\,(\log d)\,m^{d-1}`$ for all $`m\ge3`$ and $`d\ge2`$. The theorem is Alon's.
+## Proof
 
-**Lean excerpt**
+The clique-union theorem follows the written proof. The needed direction of the Gale–Ryser theorem, for equal row and column sums, is proved in the module.
 
-```lean
-theorem spineNumber_upper {m d : ℕ} (hm : 3 ≤ m) (hd : 2 ≤ d) :
-    (spineNumber m d : ℝ) ≤ 24 * Real.log d * (m : ℝ) ^ (d - 1)
-```
+The classification uses its own finite check instead of the C++ program. A checker written in Lean enumerates labelled graphs with prescribed degrees and finds a packing for each, apart from graphs contained in explicit lists. Two further functions of the checker add a vertex to a listed graph and remove edges from it. The soundness of all three functions is proved. Each evaluation is a theorem proved by `decide +kernel`, so the kernel performs the whole search and `native_decide` is not used.
 
-**Alon's question.** His torus $`G(n,d)`$ has side $`2n`$ with $`n\gt2`$. No absolute constant bounds the size of the smallest spine divided by $`(2n)^{d-1}`$. `exceeds_every_constant` says more: for every constant there is a dimension in which the bound fails for all large sides.
-
-**Lean excerpt**
-
-```lean
-theorem alon_question :
-    ¬ ∃ C : ℝ, ∀ n d : ℕ, 3 ≤ n → 2 ≤ d →
-      (spineNumber (2 * n) d : ℝ) ≤ C * ((2 * n : ℕ) : ℝ) ^ (d - 1)
-```
-
-The simple bound $`S_1(m,d)\ge m^{d-1}`$ from the landing page is `pow_le_spineNumber`, for $`m\ge3`$ and $`d\ge1`$. The trivial bound $`S_1(m,d)\le m^d`$ is `spineNumber_le_pow`. `exists_nontrivial_cycle` shows that nontrivial cycles exist, so the condition on spines is not empty.
-
-## How the proof follows the text
-
-- **Step 1**, in [Isoperimetry.lean](../../lean/Conjectures/AlonTorusSpine/Isoperimetry.lean). `plunnecke_petridis` is the Fact, derived from Mathlib's Plünnecke–Petridis inequality. `isoperimetry` and `log_div_le_growth` are Proposition 3.
-- **Step 2**, in [Lift.lean](../../lean/Conjectures/AlonTorusSpine/Lift.lean). Instead of decomposing a closed walk into cycles, the Lean proof uses induction on the length of a lattice walk that avoids the spine and whose ends have the same image. The set $`D`$ is a union of components of the preimage of the complement, one from each class under translation by $`m\mathbb Z^d`$.
-- **Step 3**, in [Kernel.lean](../../lean/Conjectures/AlonTorusSpine/Kernel.lean), [Level.lean](../../lean/Conjectures/AlonTorusSpine/Level.lean) and [Lower.lean](../../lean/Conjectures/AlonTorusSpine/Lower.lean). The distribution $`K`$ is a product measure. The integral over the levels becomes the choice of one level that is at least as good as the average. The path from $`x_0+z`$ to $`x_0+z'`$ is any walk of length $`\sum_i\lvert z_i-z_i'\rvert`$, and the bound for $`q(y)`$ comes from one suitable $`z`$ instead of the sum of squares.
-- **Slicing**, in [Slice.lean](../../lean/Conjectures/AlonTorusSpine/Slice.lean). `pow_mul_spineNumber_le` is the inequality $`S_1(m,d)\ge m^{d-d'}S_1(m,d')`$.
-- **Upper bound.** The text cites Alon for even sides and passes to odd sides by contracting an edge. The Lean proof treats all sides at once. It uses a level set of a product function, as in Section 4.2 of Alon's paper but with a simpler weight, and removes translates of this set one after the other. Each translate is chosen by averaging, in place of Alon's random sequence.
+Additional reductions make this search smaller than the written one. They remove a vertex of degree one, a vertex of degree two whose neighbours have degree two, an isolated vertex together with a vertex of maximum degree, or a component $`K_2`$ together with a vertex of maximum degree. For subcubic graphs, the orders from thirteen to eighteen are treated by reinserting a vertex of degree at most two, and the orders from nineteen on by the Sauer–Spencer bound. That bound is a consequence of a packing theorem already proved in the shared Lean package.
 
 ## Not covered
 
-The inequality $`S_1(m,d)/m^d\le S_1(m-1,d)/(m-1)^d`$ for odd $`m\ge7`$, a step in the text's proof of the upper bound, is not formalized because the Lean proof does not need it. The statements about earlier work and the numerical test are outside the formalization.
+The large-order form of the conjecture is a separate result and is not part of this module. The C++ program and the counts in its table are not formalized. The remark on the main page about the Bollobás–Eldridge–Catlin conjecture is also not formalized.
+
+[Lean source](../../lean/Conjectures/ZakSelfEmbedding.lean)

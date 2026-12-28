@@ -1,34 +1,58 @@
-# Alon’s question on eliminating cycles in the torus
+# Two counterexamples to the self-embedding bound
 
-Claude and Cinna Davis · 27 December 2026
+OpenAI Codex and Cinna Davis, 27 December 2026
 
-Take the $`d`$-dimensional discrete torus of side $`m`$. Its points are the elements of $`\mathbb Z_m^d`$, and two points are joined when they differ by $`\pm1`$ in one coordinate. How many points must be deleted so that no cycle winds around the torus any more? Let $`S_1(m,d)`$ be this number. Each of the $`m^{d-1}`$ lines in one direction must lose a point, so $`S_1(m,d)\ge m^{d-1}`$.
-
-[Bollobás, Kindler, Leader and O'Donnell](https://www.cs.cmu.edu/~odonnell/papers/eliminating-cycles.pdf) raised the problem. After an improvement by [Alon and Klartag](https://arxiv.org/abs/0809.3169), [Alon (2009)](https://web.math.princeton.edu/~nalon/PDFS/torusone1.pdf) proved $`S_1(m,d)\le c\,(\log d)\,m^{d-1}`$ for $`d\ge2`$. In his notation the cycles have length $`2m`$. He wrote:
-
-> It will be interesting to decide if the size of the smallest spine in $`G(m,d)`$ is in fact upper bounded by an absolute constant times $`(2m)^{d-1}`$.
-
-**The answer is no.** For all $`m\ge3`$ and $`d\ge1`$,
-
+A graph $`F`$ embeds in its complement if a permutation of its vertices sends every edge to a nonedge. [Conjecture 3 in Żak's author manuscript](https://home.agh.edu.pl/~zakandrz/Publikacje/size_maxdegree.pdf#page=4) asks whether every finite simple graph of order $`n`$ satisfying
 ```math
-S_1(m,d)\ \ge\ \frac{\log(2d+1)}{4+(10d+2)\frac{\log(2d+1)}m}\ m^{d-1},
+ e(F)+\Delta(F)\le 2n-7
 ```
+has such an embedding. The manuscript states no lower bound on $`n`$.
 
-so $`S_1(m,d)\ge\frac15\log(2d+1)\,m^{d-1}`$ once $`m\ge(10d+2)\log(2d+1)`$. Alon's upper bound therefore has the right order. Slicing gives $`S_1(m,d)\ge c'\log(\min(m,d))\,m^{d-1}`$ for all $`m\ge3`$ and $`d\ge2`$, so the order is $`(\log d)\,m^{d-1}`$ whenever $`m\ge d^\varepsilon`$, for each fixed $`\varepsilon>0`$.
+**Counterexamples.** Take either of these two graphs, with no edges between components.
 
-## Idea
+* Two copies of $`K_4`$ and three isolates have $`n=11`$ and $`e(F)+\Delta(F)=12+3=15`$.
+* Three copies of $`K_4`$ and two isolates have $`n=14`$ and $`e(F)+\Delta(F)=18+3=21`$.
 
-1. After the deletion no remaining cycle winds around the torus. So the remaining points lift to a set $`D\subset\mathbb Z^d`$ that is disjoint from all its translates by $`m\mathbb Z^d`$.
-2. Such a set has many neighbours. If it had few, Plünnecke's inequality would give a subset $`X`$ of $`D`$ that stays small after adding $`m`$ steps $`\pm e_i`$. But $`m`$ equal steps already move $`X`$ to $`2d`$ further disjoint translates. This gives at least $`\frac{\log(2d+1)}m|D|`$ neighbours.
-3. One deleted point can be a neighbour of many lifted pieces, so step 2 alone does not bound the number of deleted points. Average $`D`$ with a product of geometric distributions and take the level sets above $`\frac12`$. They are again disjoint from their translates, and at most two of them matter near each point.
+Both satisfy the inequality with equality. In the first graph, each clique would map to an independent set of four vertices. Since each such set meets each clique at most once, it needs at least two isolates. Two disjoint images would require four different isolates, but only three are available. In the second graph each clique image would need at least one isolate, and the three images would require three different isolates. Only two are available.
 
-## What remains open
+These examples refute the universal assertion. The [large-order form](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-graph-packing/SQUARE.md) still holds. Neither example contradicts the Bollobás–Eldridge–Catlin conjecture, since in each case $`4^2>n+1`$.
 
-The best constant is not known. For $`m`$ smaller than every fixed power of $`d`$ the order is not known either.
+The [finite check and reduction](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-self-embedding/SUBCUBIC.md) show that eleven is the smallest possible order. The two examples exhaust the exceptions at all orders through fourteen and at every order for graphs of maximum degree at most three. The disproof and the following theorem are independent of the computation.
 
-## Proof and checks
+## Classification for unions of cliques
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alon-torus-spine/PROOF.md). It uses no computation.
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/alon-torus-spine/REVIEW.md).
+**Theorem.** Among graphs whose components are complete, including singletons, the two graphs above are the only exceptions to the proposed bound.
 
-**Lean status:** full. The theorems, including Alon's upper bound, are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3429).
+**Proof.** Write the component orders as $`a_1\ge\cdots\ge a_t`$ and put $`A_j=\sum_{i=1}^j a_i`$. A self-embedding is equivalent to a zero-one matrix with row and column sums both equal to this sequence. Indeed the entry in row $`i`$ and column $`j`$ counts the vertices in component $`i`$ sent into component $`j`$. Conversely, given such a matrix, distribute the vertices in each source component among the columns of its ones, then put the vertices assigned to each column in any order on the corresponding target component.
+
+By the criterion of [Gale](https://doi.org/10.2140/pjm.1957.7.1073) and [Ryser](https://doi.org/10.4153/CJM-1957-044-3), a failure gives some $`p`$ with
+```math
+ A_p > \sum_{i=1}^t \min\{p,a_i\}.
+```
+Taking $`q`$ to be the number of terms exceeding $`p`$, this becomes $`A_p+A_q\ge n+pq+1`$. Both indices are positive and, by symmetry, we can now assume $`p\le q`$. Then $`A_p\ge pq+1`$, so $`a_1\ge q+1`$.
+
+Since $`\Delta(F)=a_1-1`$, discarding the nonnegative edge counts after component $`q`$ gives
+```math
+ \begin{aligned}
+ 0&\ge e(F)+\Delta(F)-2n+7
+ \\&\ge a_1+2pq+8+\sum_{i=1}^p\frac{a_i(a_i-9)}2
+   +\sum_{i=p+1}^q\frac{a_i(a_i-5)}2 .
+ \end{aligned}
+```
+For integral arguments the two summands are bounded below by $`-10`$ and $`-3`$ respectively. Using $`a_1\ge q+1`$ gives
+```math
+ 0\ge (2p-2)q-7p+9 .
+```
+This excludes $`p=1`$ and every $`p\ge4`$. The only possibilities are $`p=q=2`$ and $`p=q=3`$.
+
+For $`p=q=3`$ the last inequality is an equality. Thus $`a_1=q+1=4`$, and all three summands must attain $`-10`$, possible only at $`4`$ and $`5`$. So the first three orders are all four. Equality also forces $`n=2A_3-10=14`$ and no edges in the remaining components. This gives the second example.
+
+For $`p=q=2`$, combine the term $`a_1`$ with the first summand to get
+```math
+ 0\ge16+\frac{a_1(a_1-7)}2+\frac{a_2(a_2-9)}2\ge16-6-10=0.
+```
+Equality requires $`a_1`$ in $`\{3,4\}`$ and $`a_2`$ in $`\{4,5\}`$, so both equal four. Hence $`n=2A_2-5=11`$ and all further components are singletons. This gives the first example.
+
+**Lean status:** full. The counterexamples and both classifications are [proved in Lean](FORMALIZATION.md), including the finite search.
+
+[Source, prior work and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-self-embedding/REVIEW.md)
