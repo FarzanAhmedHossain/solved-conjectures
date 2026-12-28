@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-parker-vectors-wreath",
-      "title": "Formalize Parker vectors of generalised wreath products in Lean",
-      "body_file": ".github/upstream-pr/lean-parker-vectors-wreath.md"
+      "head": "FarzanAhmedHossain:claude/lean-covering-index-convex-bodies",
+      "title": "Formalize three problems on the covering index of convex bodies in Lean",
+      "body_file": ".github/upstream-pr/lean-covering-index-convex-bodies.md"
     }
   ]
 }
