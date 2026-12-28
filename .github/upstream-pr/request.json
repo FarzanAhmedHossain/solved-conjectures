@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-disc-algebra-homeomorphisms",
-      "title": "Formalize the disc algebra up to homeomorphisms in Lean",
-      "body_file": ".github/upstream-pr/lean-disc-algebra-homeomorphisms.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-purdy-isosceles-triangles",
+      "title": "Formalize the maximum number of isosceles triangles in space in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-purdy-isosceles-triangles.md"
     }
   ]
 }
