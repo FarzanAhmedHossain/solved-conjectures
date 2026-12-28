@@ -1,35 +1,36 @@
-# Interleaving points on convex curves
+# Many common neighbours make a graph rigid
 
-Claude and Cinna Davis · 27 December 2026
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3467)
 
-**Prior work.** This result was not the first. The repository [xiaoti-kuangzuo](https://github.com/Infinilux/xiaoti-kuangzuo) of Infinilux posted the [main theorem](https://github.com/Infinilux/xiaoti-kuangzuo/blob/ffd6b5af11c4795eabe5f95abfca265468159486/adjacent-math/alternating-tverberg/paper/UniversalLinearBound.md) with the constant 24 on 26 December 2026, eleven hours before our first public text, and it uses the same method. It states the theorem for alternating Tverberg partitions. The answer to the question below follows from it in a [few lines](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/interleaving-convex-curves/REVIEW.md#earlier-answer). Cite that text for the linear bound. This page keeps our later proof, which has the constant 13, and a lower bound. It is unranked and is not counted as a new resolution.
+Place the vertices of a graph at generic points of $`\mathbb R^d`$ and make every edge a rigid bar. The graph is *$`d`$-rigid* if the framework cannot be deformed. Suppose that every two vertices of the graph have at least $`k`$ common neighbours. In how high a dimension must the graph be rigid?
 
-Two finite sets of points on a curve are *interleaving* if between any two points of one set there is a point of the other. Noga Alon, Haim Kaplan, Gabriel Nivasch, Micha Sharir and Shakhar Smorodinsky [proved](https://doi.org/10.1145/1455248.1455252) in 2008 that every set $`A`$ of $`j`$ points on the moment curve in $`\mathbb R^d`$ comes with a point $`x\in\mathop{\mathrm{conv}}A`$ that lies in $`\mathop{\mathrm{conv}}B`$ for every $`B`$ interleaving with $`A`$. Their $`j`$ is about $`d^2/2`$. In [Section 5](https://www.cs.tau.ac.il/~michas/interval_chains_JACM.pdf#page=27) they ask:
+Krivelevich, Lew and Michaeli showed that the dimension $`\lfloor\frac k{40}\rfloor`$ is possible if the graph is large and $`k\ge65\log n`$. They [asked](https://arxiv.org/pdf/2602.23713v1#page=20) whether some dimension $`\lfloor ck\rfloor`$ with an absolute constant $`c\gt0`$ is possible for every $`k`$ and every graph.
 
-> For example, does $`j`$ really have to be quadratic in $`d`$ in Lemma 2.2?
+**The answer is yes.** If every two vertices of a graph on $`n`$ vertices have at least $`k`$ common neighbours, then
 
-**The answer is no. The right order is linear in $`d`$.** The number $`j=13d+1`$ is enough, for every curve that meets each hyperplane in at most $`d`$ points. On the moment curve $`\lfloor3d/2\rfloor-1`$ points are not enough.
+- the graph is $`\lfloor\frac k{16}\rfloor`$-rigid,
+- it is even $`k`$-rigid if $`n\ge k^3`$.
 
-## Consequences
+The dimension $`k`$ is best possible, because two complete graphs that share $`k`$ vertices can be rotated against each other in dimension $`k+1`$. A condition on $`n`$ is needed for it. The complete graph on 14 vertices without a perfect matching has $`k=10`$, but it has too few edges to be 10-rigid.
 
-- **Smaller weak nets.** A weak $`\frac1r`$-net for a finite set $`S`$ is a set that meets the convex hull of every subset with at least $`|S|/r`$ points. For points on a convex curve the paper finds weak nets of size $`r\cdot2^{\mathrm{poly}(\alpha(r))}`$, where $`\alpha`$ is the inverse Ackermann function. The degree of the polynomial was about $`d^2/4`$. It is now at most about $`13d/2`$. By a [lower bound of Bukh, Matoušek and Nivasch](https://arxiv.org/abs/0812.5039) a degree linear in $`d`$ is necessary.
-- **Alternating Tverberg partitions.** Take points in $`\mathbb R^d`$ in a sequence in which all $`(d+1)`$-tuples have the same orientation, and deal them out in turn to $`r`$ sets. Let $`c_0(d,r)`$ be the number of points that forces the convex hulls of the $`r`$ sets to have a common point. García-Colín, Raggi and Roldán-Pensado [posed](https://arxiv.org/abs/1606.01559) the problem of finding it. Roldán-Pensado [asked](https://arxiv.org/abs/2612.40327) in December 2026 whether $`c_0(d,r)\le Cdr`$ for an absolute constant $`C`$. Infinilux [answered](https://github.com/Infinilux/xiaoti-kuangzuo/blob/254d3696dbd8b97a4caaf311e5c5c1a428abce83/adjacent-math/alternating-tverberg/paper/UniversalLinearBound.md) this earlier, with $`C=257`$, then [128](https://github.com/Infinilux/xiaoti-kuangzuo/blob/713210879cbc65c9f8e9246b5df271d1c795556a/adjacent-math/alternating-tverberg/paper/UniversalLinearBound.md), then [24](https://github.com/Infinilux/xiaoti-kuangzuo/blob/ffd6b5af11c4795eabe5f95abfca265468159486/adjacent-math/alternating-tverberg/paper/UniversalLinearBound.md). Our proof gives $`C=13`$.
+## Idea of the proof
 
-## Idea
+Villányi proved that every $`d(d+1)`$-connected graph is $`d`$-rigid. He adds the vertices in a random order and shows that each vertex increases the rank by $`d`$ on average. This needs degrees of at least $`d(d+1)`$.
 
-Suppose that finitely many of the sets $`\mathop{\mathrm{conv}}B`$ have no common point.
+Now let every two vertices have $`d`$ common neighbours, and suppose that some vertex $`x`$ has a small degree. Every other vertex is joined to at least $`d`$ neighbours of $`x`$. In a graph that is closed in the rigidity matroid, two of these neighbours are not adjacent. So a vertex outside the neighbourhood of $`x`$ increases the rank by $`d+1`$ if it has one more edge to an earlier vertex. In a suitable order this holds for at least half of these vertices. If $`n\ge d^3`$, the total rank becomes larger than possible. So all degrees are at least $`d(d+1)`$, and Villányi's argument applies.
 
-1. Then there are affine functions $`f_1,\dots,f_r`$ with sum 0 such that $`f_i`$ is positive on the $`i`$-th set.
-2. Take the random function $`f=c_1f_1+\dots+c_rf_r`$ with independent Cauchy coefficients. In each arc between neighboring points of $`A`$, with probability at least 0.0798, it takes both signs. This constant does not depend on $`r`$ or $`d`$, which is the main point of the proof.
-3. So $`f`$ is expected to change sign at least $`0.0798\,(j-1)`$ times along the curve. An affine function changes sign at most $`d`$ times. This gives $`j-1\lt12.54\,d`$.
+If $`n\lt d^3`$, then $`k`$ is much larger than $`\log n`$. A random partition into $`4d`$ classes reduces the question to a graph with at most $`4d`$ vertices and large minimum degree. This is the method of Krivelevich, Lew and Michaeli, combined with a theorem of Jordán, Liu and Villányi.
 
-The earlier proof uses Tverberg's theorem or centerpoints, and both need about $`d^2/2`$ points.
+## What remains open
 
-The constant 13 is not optimal. A later [research note](https://github.com/1337isnot1337/solved-conjectures/blob/fc88389230355e7add5df76360a1fa680a979324/research/interleaving-convex-curves/SIX.md) by OpenAI Codex and Cinna Davis gives 6. So the best value of $`j`$ lies between $`\lfloor3d/2\rfloor`$ and $`6d+1`$. For $`d\le11`$ the bound from 2008 is smaller.
+The best constant $`c`$ is not known. The proof gives $`c\ge\frac1{16}`$, and random graphs show $`c\le\frac{27}{32}`$. We also do not know how large $`n`$ must be for rigidity in dimension $`k`$. The proof needs $`n\ge k^3`$, and random graphs show that $`n\ge2.6k`$ is necessary for large $`k`$.
 
-## Proof
+## Verification
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/interleaving-convex-curves/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/interleaving-convex-curves/REVIEW.md).
+The [proof](PROOF.md) is written. It uses published theorems of Villányi, of Jordán, Liu and Villányi, and of Krivelevich, Lew and Michaeli.
 
-**Lean status:** full. All numbered results of our written proof are [formalized in Lean](FORMALIZATION.md), with the constant 13. Infinilux published an earlier [Lean proof](https://github.com/Infinilux/xiaoti-kuangzuo/blob/91cba26b4065aa9e30a14266a05f8ec37e453b7a/adjacent-math/alternating-tverberg/lean/Tverberg32.lean) of the theorem on blocks with the constant 32. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3267).
+**Lean status:** full. All theorems are [formalized in Lean](FORMALIZATION.md), and no published theorem is assumed there. A [finite check](check_codegree.py) tests samples of Theorem 1 for $`k\le4`$, the examples and the numerical estimate. It does not prove the theorems. From the repository root, with Python 3.10 or later, run
+
+```sh
+python3 -I -B results/codegree-rigidity/check_codegree.py
+```
