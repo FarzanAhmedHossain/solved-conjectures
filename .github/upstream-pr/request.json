@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-zanello-level-unimodality",
-      "title": "Formalize Zanello's question on unimodal level Hilbert functions in Lean",
-      "body_file": ".github/upstream-pr/lean-zanello-level-unimodality.md"
+      "head": "FarzanAhmedHossain:claude/lean-rigid-functions",
+      "title": "Formalize the classification of continuous rigid functions in Lean",
+      "body_file": ".github/upstream-pr/lean-rigid-functions.md"
     }
   ]
 }
