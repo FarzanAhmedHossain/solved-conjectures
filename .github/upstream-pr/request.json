@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-adjacent-gcd-permutations",
-      "title": "Formalize the adjacent gcd counterexample in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-adjacent-gcd-permutations.md"
+      "head": "FarzanAhmedHossain:claude/lean-parker-vectors-wreath",
+      "title": "Formalize Parker vectors of generalised wreath products in Lean",
+      "body_file": ".github/upstream-pr/lean-parker-vectors-wreath.md"
     }
   ]
 }
