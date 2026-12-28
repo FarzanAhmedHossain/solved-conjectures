@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-croft-rotation",
-      "title": "Formalize the answer to Croft's rotation question in Lean",
-      "body_file": ".github/upstream-pr/lean-croft-rotation.md"
+      "head": "FarzanAhmedHossain:claude/lean-gorenstein-hilbert-minima",
+      "title": "Formalize pairs of Gorenstein Hilbert function entries in Lean",
+      "body_file": ".github/upstream-pr/lean-gorenstein-hilbert-minima.md"
     }
   ]
 }
