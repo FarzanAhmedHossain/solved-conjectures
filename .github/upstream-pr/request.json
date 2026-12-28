@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-common-uncountable-chromatic-subgraphs",
-      "title": "Formalize Soukup’s problems on common uncountably chromatic subgraphs in Lean",
-      "body_file": ".github/upstream-pr/lean-common-uncountable-chromatic-subgraphs.md"
+      "head": "FarzanAhmedHossain:claude/lean-girth-clique-free-targets",
+      "title": "Formalize Soukup’s problem on girth and homomorphisms in Lean",
+      "body_file": ".github/upstream-pr/lean-girth-clique-free-targets.md"
     }
   ]
 }
