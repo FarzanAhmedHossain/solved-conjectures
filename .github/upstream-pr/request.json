@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-interleaving-convex-curves",
-      "title": "Formalize the results on interleaving points on convex curves in Lean",
-      "body_file": ".github/upstream-pr/lean-interleaving-convex-curves.md"
+      "head": "FarzanAhmedHossain:claude/lean-codegree-rigidity",
+      "title": "Formalize the results on codegree and rigidity in Lean",
+      "body_file": ".github/upstream-pr/lean-codegree-rigidity.md"
     }
   ]
 }
