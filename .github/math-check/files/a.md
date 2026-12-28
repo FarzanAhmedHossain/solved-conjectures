@@ -1,63 +1,77 @@
-# Lean formalization of the accumulation points of blowup thresholds
+# Lean formalization of Croft's rotation question
 
-Theorem 1 and Corollary 2 of the [written proof](PROOF.md) are fully proved in Lean, with no assumed theorem. Corollary 2 is Conjecture 4.7 of Huang and Liu. The main file is [BlowupThresholdAccumulationPoints.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints.lean), and all names below are in the namespace `BlowupThresholdAccumulationPoints` unless another one is given.
+Both written results of this folder are proved in Lean, without unproved hypotheses: the [counterexample in every dimension from three](PROOF.md) and the [positive result for hulls of balls centred on a line](BALLS-ON-A-LINE.md). The entry file is [CroftRotation.lean](../../lean/Conjectures/CroftRotation.lean).
 
 ## Definitions
 
-The blowup threshold is the one from the [formalization of the companion result](../blowup-threshold-interval/FORMALIZATION.md), in the namespace `BlowupThresholdInterval` and the file [Defs.lean](../../lean/Conjectures/BlowupThresholdInterval/Defs.lean).
+The definitions are in [Defs.lean](../../lean/Conjectures/CroftRotation/Defs.lean).
 
-- `H.Free G` is Mathlib's notion: `G` has no subgraph isomorphic to `H`.
-- `MaximalFree H G` says that `G` is maximal among the `H`-free graphs on its vertex set. The theorem `maximalFree_iff` proves that this is the definition in the text: `G` is `H`-free and every single new edge creates a copy of `H`.
-- `IsBlowup G F` says that there is a map from the vertices of `G` to those of `F` such that two vertices are adjacent in `G` exactly when their images are adjacent in `F`. The fibres are the independent sets that replace the vertices of `F`. They may be empty.
-- `IsTemplate H α F` says that every maximal `H`-free graph `G` on $`n`$ vertices with minimum degree at least $`\alpha n`$ is a blowup of `F`. Here $`n`$ is any natural number.
-- `blowupThreshold H` is the infimum of all real $`\alpha\ge0`$ for which some finite `H`-free graph `F` satisfies `IsTemplate H α F`. The variant `blowupThreshold' H` allows any finite graph `F`.
+- `Space d` is `EuclideanSpace ℝ (Fin d)`, and `SO d` is Mathlib's special orthogonal group of real matrices with its matrix topology. `act ρ` is multiplication by the matrix of the rotation.
+- `copy S ρ w` is the set $`\rho(S)+w`$.
+- `IsConvexBody K` says that `K` is compact and convex and has nonempty interior.
+- `IsKakeya S K` says that for every rotation some translate of the rotated set lies in `K`.
+- `CanRotate S K ρ₀ w₀ ρ₁ w₁` asks for continuous maps from the unit interval to `SO d` and to `Space d` that join the two copies, with the moving copy inside `K` at all times.
+- `RotationProperty S` says that any two copies of `S` in `K` can be rotated into each other, for every convex body `K` with `IsKakeya S K`. For $`d\ge2`$ the condition that `K` has interior points is no restriction: `RotationProperty.canRotate_of_isCompact` gives the same conclusion for every compact convex `K`.
 
-The graphs are defined in [this module's Defs.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints/Defs.lean).
-
-- `H m k` is the graph $`H_{m,k}`$ of the written proof. With $`K=(m-1)(k-1)+k`$, its vertices are the $`2K+1`$ vertices of each of the $`m-1`$ sets $`U_i`$, the ends of $`k`$ disjoint edges, and the vertices of $`(m-1)(k-1)`$ complete graphs on $`m+1`$ vertices. The first vertex of the first set $`U_i`$ is the vertex $`w`$, and it is joined to the first vertex of each of these complete graphs.
-- `thresholds` is the set $`\Delta_B`$ of the blowup thresholds of all finite graphs with chromatic number at least 3. The graphs are taken on the vertex sets `Fin n`. By `blowupThreshold_congr`, isomorphic graphs have the same threshold.
-- `thresholds'` is the same set for the variant `blowupThreshold'`.
-
-## Results
+## The counterexample
 
 **Lean excerpt**
 
 ```lean
-theorem blowupThreshold_H_bounds {m k : ℕ} (hm : 2 ≤ m) (hk : 2 ≤ k) :
-    (m - 1 : ℝ) / m - 1 / (m * (2 * k - 1)) ≤ blowupThreshold (H m k) ∧
-      blowupThreshold (H m k) < (m - 1 : ℝ) / m
-
-theorem huang_liu_conjecture_4_7 {m : ℕ} (hm : 2 ≤ m) :
-    ∃ y : ℕ → ℝ, Function.Injective y ∧ (∀ i, y i ∈ thresholds) ∧
-      Filter.Tendsto y Filter.atTop (nhds ((m - 1 : ℝ) / m))
+theorem croft_counterexample (hd : 3 ≤ d) {η : ℝ} (hη : 0 < η) :
+    ∃ (e₁ : Space d) (S K : Set (Space d)),
+      e₁ = EuclideanSpace.single ⟨0, by omega⟩ 1 ∧ IsConvexBody S ∧ IsConvexBody K ∧
+      (∀ ρ : SO d, act ρ e₁ = e₁ → act ρ '' S = S) ∧
+      Metric.closedBall 0 (1 - η) ⊆ S ∧ S ⊆ Metric.closedBall 0 (1 + η) ∧
+      IsKakeya S K ∧
+      (∀ (γ : unitInterval → SO d) (δ : unitInterval → Space d), Continuous γ → Continuous δ →
+        act (γ 0) e₁ = e₁ → (∀ t, copy S (γ t) (δ t) ⊆ K) → ∀ t, act (γ t) e₁ = e₁) ∧
+      (∃ w₀, copy S 1 w₀ ⊆ K) ∧ (∃ ρ w₁, act ρ e₁ ≠ e₁ ∧ copy S ρ w₁ ⊆ K) ∧
+      (∀ w₀ ρ w₁, act ρ e₁ ≠ e₁ → ¬ CanRotate S K 1 w₀ ρ w₁)
 ```
 
-- `blowupThreshold_H_bounds` is Theorem 1.
-- `huang_liu_conjecture_4_7` is Corollary 2. For every integer $`m\ge2`$ there is a sequence of pairwise distinct elements of $`\Delta_B`$ with limit $`\frac{m-1}m`$.
-- `tendsto_blowupThreshold_H` states that the thresholds of $`H_{m,k}`$ tend to $`\frac{m-1}m`$ as $`k\to\infty`$. By `exists_injective_seq_chromaticNumber_eq` the sequence in Corollary 2 can be taken from graphs with chromatic number exactly $`m+1`$.
-- `accPt_thresholds` states Corollary 2 with Mathlib's notion of an accumulation point of a set.
-- `blowupThreshold_H_bounds'` and `huang_liu_conjecture_4_7'` are the same statements for the variant of the definition, as in Remark 2 of the proof.
-- `H_connected` proves that $`H_{m,k}`$ is connected for $`m\ge2`$ and $`k\ge1`$, and `H_chromaticNumber` that it has chromatic number $`m+1`$ for $`m,k\ge2`$.
+This is the theorem of the written proof. For every $`d\ge3`$ and every $`\eta\gt0`$ there are a body of revolution `S`, between the balls of radius $`1-\eta`$ and $`1+\eta`$, and a convex body `K` that contains `S` in every orientation. A copy of `S` with axis direction $`e_1`$ keeps this direction during every continuous motion inside `K`. Copies with rotation `1` and copies with another axis direction exist in `K`, and none of the first kind can be rotated into one of the second kind.
 
-## The proof
+`exists_not_rotationProperty` restates this as the failure of `RotationProperty S` and adds that `S` is not the hull of a compact family of balls with collinear centres. `rotationProperty_closedBall` records that balls have the property, so it is not stable under small perturbations.
 
-| File | Content |
-| --- | --- |
-| [Lower.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints/Lower.lean) | The graphs $`G(L,h)`$, their degrees, the exclusion of $`H_{m,k}`$, and the lower bound |
-| [Stability.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints/Stability.lean) | The stability theorem for graphs of large minimum degree |
-| [Partition.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints/Partition.lean) | Step 1: the optimal partition and its properties |
-| [Objects.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints/Objects.lean) | Step 2: among $`K`$ disjoint objects, $`k`$ have many common neighbours |
-| [Embed.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints/Embed.lean) | Step 2: the copy of $`H_{m,k}`$ |
-| [Template.lean](../../lean/Conjectures/BlowupThresholdAccumulationPoints/Template.lean) | Step 3: a maximal graph is a blowup of a graph of bounded size |
+The Lean proof uses the same wedges and alternating tilts as the written proof, with a simpler profile function. The profile is an infimum of explicit functions made of constants and parabolas, and `S` is defined as an intersection of half-spaces. Only upper bounds for its support function and the contact points in the wedge directions and in the direction $`-e_1`$ are needed, so no smoothness of the profile is used. The key inequality holds at every scale, without a compactness argument.
 
-The proof follows the written one, with these differences.
+## Hulls of balls centred on a line
 
-- The written proof quotes the Erdős–Simonovits stability theorem. The theorem `stability` proves the case that is needed, for graphs with minimum degree at least $`(\frac{m-1}m-\varepsilon)n`$. It starts from the minimum-degree version of the Erdős–Stone theorem, which Mathlib proves. That theorem gives a large complete $`m`$-partite subgraph. Almost every vertex is adjacent to almost all of this subgraph outside one class, and this class determines its part.
-- In Step 2 the written proof chooses one random vertex in each part. The Lean proof averages over each part separately and adds the averages. The count of the sets $`D(o)`$ is the same.
-- All new vertices of the copy of $`H_{m,k}`$ are chosen by one application of a greedy lemma.
+**Lean excerpt**
 
-The common template for all graphs of bounded size comes from the companion formalization.
+```lean
+theorem rotationProperty_ballHull (hd : 2 ≤ d) {𝓑 : Set (Space d × ℝ)} (hB : IsCompact 𝓑)
+    (hne : 𝓑.Nonempty) (hr : ∀ b ∈ 𝓑, 0 ≤ b.2) (hl : Collinear ℝ (Prod.fst '' 𝓑)) :
+    RotationProperty (ballHull 𝓑)
+```
 
-## Scope
+Here `𝓑` is a nonempty compact set of pairs (centre, radius) with nonnegative radii and collinear centres, and `ballHull 𝓑` is the convex hull of the union of these closed balls. `isCompact_ballHull` shows that the hull is compact. The proof follows the written one. The measure step differs in one point: instead of polar coordinates and counting, it covers the exceptional set by countably many compact sets that every line in a suitable direction meets in a set of Hausdorff dimension at most one half.
 
-Both numbered statements of the written proof are covered. The definitions were compared by reading with Section 4 of the [survey of Huang and Liu](https://arxiv.org/pdf/2610.39759#page=16). Remark 1 is about the companion result, and Remark 3, on the origin of two ideas, has no mathematical statement to prove. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+Consequences, all for $`d\ge2`$:
+
+- `rotationProperty_segment`: segments.
+- `rotationProperty_two_balls`: the hull of any two balls, which includes sausages and cones over a ball.
+- `rotationProperty_ellipsoid`: ellipsoids of revolution with semi-axis $`\alpha`$ along the axis and the other semi-axes $`\beta`$, where $`0\lt\beta\lt\alpha`$.
+- `exists_rotationProperty`: a convex body that is neither a segment nor a ball and has the rotation property, as asked in Janzer's Question 5.2.
+
+`ballHull_iff` proves the description in the closing remark of the written proof. Let `S` be a nonempty compact convex set in a real inner product space of finite dimension at least two, and let $`e`$ be a unit vector. Then `S` is the hull of a nonempty compact family of balls centred on $`\mathbb Re`$ if and only if its support function at unit vectors $`z`$ is a function of $`\langle z,e\rangle`$ that is convex on $`[-1,1]`$.
+
+## Not covered
+
+- Janzer's theorem that copies can always be rotated in the plane, and his counterexamples for $`d\ge4`$. They are cited in the remarks and not used in either proof.
+- The one-line deduction of the sausage case from Janzer's theorem. The sausage case itself is covered.
+- The numerical cross-check described in the review.
+
+## Modules
+
+- [Profile.lean](../../lean/Conjectures/CroftRotation/Profile.lean): the profile function and the key inequality.
+- [Wedge.lean](../../lean/Conjectures/CroftRotation/Wedge.lean): the bodies `S` and `K`, the translates in every orientation, the barriers and the argument for continuous motions.
+- [Counterexample.lean](../../lean/Conjectures/CroftRotation/Counterexample.lean): the first theorem.
+- [Rotations.lean](../../lean/Conjectures/CroftRotation/Rotations.lean): lifting paths of unit vectors to paths of rotations, and paths in the stabilizer of a subspace.
+- [Support.lean](../../lean/Conjectures/CroftRotation/Support.lean): free and critical axes, certificates and the estimates (1) to (6) of the written proof.
+- [Glue.lean](../../lean/Conjectures/CroftRotation/Glue.lean) and [Lift.lean](../../lean/Conjectures/CroftRotation/Lift.lean): Lemma 1, lifting a transverse arc.
+- [Generic.lean](../../lean/Conjectures/CroftRotation/Generic.lean): Lemma 2 and the path connectedness of the set of copies.
+- [Balls.lean](../../lean/Conjectures/CroftRotation/Balls.lean) and [Examples.lean](../../lean/Conjectures/CroftRotation/Examples.lean): the second theorem, its examples and the description of the class.
+
+The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
