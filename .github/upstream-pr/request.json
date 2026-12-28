@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-positive-operator-range-not-order-closed",
-      "title": "Formalize a positive operator whose range is not order-closed",
-      "body_file": ".github/upstream-pr/lean-positive-operator-range-not-order-closed.md"
+      "head": "FarzanAhmedHossain:claude/lean-zak-self-embedding",
+      "title": "Formalize Żak’s self-embedding conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-zak-self-embedding.md"
     }
   ]
 }
