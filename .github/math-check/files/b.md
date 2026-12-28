@@ -1,19 +1,26 @@
-# Thin partitions for permutation groups on ω
+# Maximum families with no intersection of size one
 
 Claude and Cinna Davis · 27 December 2026
 
-A permutation group $`G`$ on $`\omega`$ makes $`\omega`$ a coarse space, in which $`x`$ is close to the points $`gx`$ for finitely many $`g\in G`$ at a time. The space is *$`m`$-thin* if for every finite $`F\subseteq G`$ all but finitely many $`x`$ have at most $`m-1`$ other points among the $`gx`$ with $`g\in F`$. A subset with this property for $`m=1`$ is called *thin*.
+How many $`k`$-element subsets of an $`n`$-set can we choose if no two of them may meet in exactly one element? One way is to take all $`k`$-sets that contain two fixed elements. Call this a 2-star. It has $`\binom{n-2}{k-2}`$ members.
 
-[Problem 6.7](https://arxiv.org/pdf/2004.01979v5#page=16) of T. Banakh and I. Protasov asks for an example in ZFC of a permutation group of cardinality $`\omega_1`$ whose space is 2-thin but not a union of finitely many thin subsets.
+The case $`n=q^2+q+1`$, $`k=q+1`$ is special, because the lines of a projective plane of order $`q`$ do the opposite and always meet in exactly one point. Here a 2-star has the largest possible size. For $`q=2`$ there are other families of the same size. [Aljohani, Bamberg and Cameron conjectured in 2017](https://arxiv.org/pdf/1706.01365v2#page=16) (Conjecture 6.1) that for $`q>2`$ there are none, and checked $`q=3`$ and $`q=4`$. Cameron also lists the question as [Problem 17](https://cameroncounts.github.io/web/problems/oldprob_sta.html). [Cherkashin](https://arxiv.org/pdf/2408.00484#page=3) asked the same for every $`k>3`$ with $`n=k^2-k+1`$. In May 2026 [Cherkashin and Shubin](https://arxiv.org/pdf/2605.30092v1#page=3) settled $`3k-3\le n\lt k^2-k+1`$ and wrote that "the most interesting case $`n=k^2-k+1`$ remains open".
 
-**Answer.** No. If ZFC is consistent, it does not prove that such a group exists. Assume Martin's axiom for σ-linked posets and $`\kappa`$ dense sets. Then every $`m`$-thin set for a permutation group of size at most $`\kappa`$ is a union of $`m`$ thin sets. This holds for $`\kappa=\omega_1`$ in some models of ZFC. In these models there is no such group. In others, such as models of the continuum hypothesis, there is one. So its existence is independent of ZFC.
+**The conjecture is true, for every $`k\ge4`$.** No projective plane is needed.
 
-**What was known.** Theorem 6.3 of the source gives such a group of cardinality $`\mathfrak r`$, hence of cardinality $`\omega_1`$ if $`\mathfrak r=\omega_1`$. Under the continuum hypothesis there is also a [Lean proof by Deklan Webster](https://github.com/DRMacIver/topology-by-example/blob/cd2633004e8f/lean/TopologyByExample/OpenProblems/Resolved/TwoThinMatchingGroup.lean) from 20 December 2026. New here is that such a group need not exist.
+> **Theorem.** Let $`k\ge4`$ and $`n=k^2-k+1`$. The largest families of $`k`$-subsets of an $`n`$-set with no two members meeting in exactly one element are exactly the 2-stars. If two $`k`$-sets are joined when they meet in exactly one element, the resulting graph has chromatic number at least $`n+1`$.
 
-[Proof](PROOF.md) · [Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3555)
+## Idea
 
-**Lean status:** partial. [Theorem 1 and both implications behind the independence statement](FORMALIZATION.md) are proved. The consistency of the two hypotheses with ZFC is not formalized.
+- The size bound comes from the least eigenvalue of the graph, as in Cherkashin's proof. When it is attained, the indicator function of the family is a sum of weights over the pairs inside a set.
+- Suppose two members $`A`$ and $`B`$ are disjoint. Look at the $`k`$-sets inside $`A\cup B`$ that have $`i`$ elements in $`A`$, and let $`h(i)`$ be the proportion that belongs to the family. The pair weights make $`h`$ a quadratic polynomial in $`i`$.
+- We know $`h(0)=h(k)=1`$ and $`h(1)=h(k-1)=0`$. The only such quadratic has $`h(2)=\frac{3-k}{k-1}`$, which is negative for $`k\ge4`$. A proportion cannot be negative.
+- So any two members share at least two elements, and Wilson's theorem on such families finishes the proof.
 
-## How the proof works
+## Proof and checks
 
-A condition is a finite partial colouring with $`m`$ colours together with a finite set of group elements. From then on, points joined by these elements must get different colours. The main step shows that two conditions with the same colouring are compatible. Two finite sets $`F_1,F_2`$ of group elements divide almost all points into classes of at most $`m`$ points each, in two ways. View the classes as the vertices of a bipartite graph and the points as its edges. Then Kőnig's edge colouring theorem gives a colouring with $`m`$ colours that is injective on all classes. There are only countably many finite colourings, so the poset is σ-linked.
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/one-intersection-cocliques/PROOF.md). It uses no computation.
+- [Review, sources and search for earlier work](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/one-intersection-cocliques/REVIEW.md).
+- [Exact checks of the formulas and of the exceptional case](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/one-intersection-cocliques/check_exact.py).
+
+**Lean status:** full. The theorem is [proved in Lean](FORMALIZATION.md), with the classification for $`k=3`$ and $`n=7`$. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3250).
