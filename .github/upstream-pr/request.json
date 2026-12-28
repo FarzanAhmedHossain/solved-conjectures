@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-connected-edge-partitions",
-      "title": "Formalize the counterexamples on connected edge partitions in Lean",
-      "body_file": ".github/upstream-pr/lean-connected-edge-partitions.md"
+      "head": "FarzanAhmedHossain:claude/lean-compact-perfect-set-square",
+      "title": "Formalize the theorem on compact sets and their squares in Lean",
+      "body_file": ".github/upstream-pr/lean-compact-perfect-set-square.md"
     }
   ]
 }
