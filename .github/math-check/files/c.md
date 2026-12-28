@@ -1,33 +1,52 @@
-# Source and verification of the self-embedding counterexamples
+# Review of the bound for 1-cross intersecting set pair systems
 
-OpenAI Codex and Cinna Davis, 27 December 2026
+## Exact question
 
-## Which assertion fails
+D. King, V. Van Magnan and C. Palmer, *1-cross intersecting set pair systems are small*, [arXiv:2609.23891v1](https://arxiv.org/pdf/2609.23891v1), 20 September 2026.
 
-Andrzej Żak's [On embedding graphs with bounded sum of size and maximum degree](https://doi.org/10.1016/j.disc.2014.04.001) appeared in *Discrete Mathematics* **329** (2014), 12–18. Our statement and numbering refer specifically to [the author's manuscript, page 4](https://home.agh.edu.pl/~zakandrz/Publikacje/size_maxdegree.pdf#page=4). Pages 1–2 define the graphs and embeddings. The discussion of the extremal function immediately before Conjecture 3 is asymptotic. The conjecture itself gives the sufficient condition $`e(F)+\Delta(F)\le 2n-7`$ without an order cutoff or a restriction on components. We did not verify the numbering against the final typeset text.
+[Problem 6, page 5](https://arxiv.org/pdf/2609.23891v1#page=5): "Is there an ε > 0 such that lim m(n, n, 1)^(1/n) ≤ e − ε?" The limit is for n to infinity. The paper explains on the same page why it exists.
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-self-embedding/README.md) refutes exactly that assertion and classifies all exceptions among disjoint unions of complete graphs. The proposed bound is [valid at sufficiently large orders](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-graph-packing/SQUARE.md). Together the results distinguish the asymptotic threshold from a uniform guarantee. The [claim](https://github.com/1337isnot1337/solved-conjectures/issues/156#issuecomment-8111759745) and [first counterexample](https://github.com/1337isnot1337/solved-conjectures/issues/156#issuecomment-8112040365) record the order of discovery.
+| Question | Status here |
+| --- | --- |
+| Problem 6 | Answered, yes. The bound holds for all set sizes $`a,b\ge1`$ and all systems |
+| The value of the limit, known to be at least $`\sqrt5`$ | Open. The proof gives no explicit $`\varepsilon`$ |
 
-## Related work
+The proof uses the set-up of the paper: the matrices, the rank bound and Karamata's inequality. The new parts are the stability step for two scales (Proposition 3) and the improved comparison function (Section 4). The product construction in Section 5 is due to Füredi, Gyárfás and Király.
 
-A shortage of vertices to receive disjoint clique images is a familiar obstruction. Żak's example on page 2 uses cliques together with a star. In the [order twelve counterexample of Győri, Kostochka, McConvey and Yager](https://arxiv.org/pdf/1508.03672#page=2) the graphs differ. One is four triangles, the other a five-clique with seven isolates. The example concerns a bound for the sum of two sizes and the larger maximum degree.
+## Mathematical readings
 
-In particular, the order fourteen graph itself occurs as an instance of the family $`NK_{d+1}\cup fK_1`$ of [Kim and Liu, Section 14.1](https://arxiv.org/html/2612.10346v1), with $`N=d=3`$ and $`f=2`$. Their host graph is different and their obstruction uses parity. Our claim concerns the use of these examples for Żak's precise self-embedding inequality and the determination of its exceptions in the classes stated. We make no priority claim for the graphs or the capacity argument.
+Three Claude sessions that had no part in the argument read the proof completely. None found a gap. Two of them read all five sections. The third read Sections 1 to 4 before Section 5 was added.
 
-## Prior-resolution search
+After these readings one sentence was changed, and the trace is now written in a form that GitHub displays. In the proof of Proposition 3 the number $`\delta`$ is now a positive upper bound for $`\delta_r`$ and $`\delta_{r'}`$ and not their maximum, because the proof divides by a power of $`\delta`$. One of the readers had pointed this out. The published [PROOF.md](PROOF.md) has the SHA-256 `95b48f012a601b6c08dec658d189552b5cde6d83f1539bb50a08dbae7ea50225`. The version that was read has the SHA-256 `c0356939c1d2e51f6812f0b62a9ac28b99ab36f4a86d562d796788d2d2a43121`.
 
-On 27 December 2026 I searched by title, DOI, author's name with and without diacritics, the inequality, self-packing and embedding in the complement, the two orders, copies of four-cliques with isolates, subcubic graphs and the matrix formulation. I checked the [author's publications](https://home.agh.edu.pl/~zakandrz/publikacje.html), arXiv, indexed web sources, GitHub issues, pull requests and comments, and the sources in the [earlier graph packing search](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-graph-packing/REVIEW.md). The latter records the extent of coverage of proof collections and preprint venues.
+The readings covered:
 
-Semantic Scholar returned one citing record for the self-embedding paper, [Jandhyala on digraphs](https://doi.org/10.5281/zenodo.25541513). It concerns an arc bound at large orders. Replacing each edge by both possible arcs would cover only $`n-2`$ undirected edges. OpenCitations also linked [Żak's two-graph paper](https://doi.org/10.1137/130940499). The other entry was dated seven years before the cited paper and had unrelated metadata.
+- the match with Problem 6 and with the definitions in the paper,
+- the identity in Lemma 2 and all four steps of Proposition 3, with the powers of $`\delta`$,
+- the direction of the majorization in Lemma 4 and the case $`r\gt m`$,
+- the position of the intervals, the convexity of $`g`$ and the count of scales in Section 4,
+- the product construction and the limit in Section 5.
 
-A separate text search for the manuscript filename, identifiers, author near the embedding problem, title fragments and the order fourteen construction returned no pertinent earlier solution in the [Principia problem and solution files](https://github.com/PrincipiaMathOrg/math-solutions/tree/a1b33719539381f690f2658716ce496d796bd7c9), [Omega problems](https://github.com/the-omega-institute/trureturing/tree/8ad6bb3e94bb5eb7db407d39bcaff411e14bf398/Problems), [Mathlib](https://github.com/leanprover-community/mathlib4/tree/4d6159699a7cdd40c1a007c7d612ed5ddd164847/Mathlib), [OpenAI collection index](https://github.com/openai/math/blob/main/CONTENTS.md) or available file lists. On both permanent branches the matches concerned our own large-order result. I found no earlier resolution of the universal claim in these searches. The searches are bounded by indexing, terminology, access to full texts and an exhausted OpenAlex citation quota.
+These are internal readings. There is no external referee report. A [Lean proof](FORMALIZATION.md) was added later.
 
-## Written checks
+## Finite check
 
-On 27 December 2026 two independent OpenAI Codex readers checked both examples and the complete classification for unions of cliques. The draft had SHA-256 `333718303e3396881c0e5b2b05b10ab9b83c48fccc8ce1170d7425ef82bdeee5`. They checked the conversion to prescribed matrix margins, the interchange of the two indices after the Gale–Ryser step, both quadratic lower bounds and both equality cases. One reader compared the hypotheses directly with pages 1–2 and 4 of the author's manuscript. These arguments require no computation. The reviews are internal written checks. There has been no independent external refereeing. A [Lean proof](FORMALIZATION.md) was added later.
+[check_matrices.py](check_matrices.py), SHA-256 `646ea9ae9b8c65b7e9e55dd0c06f0ee6981d5a801661c7eace6d8d10a03bf8e9`, passed on 27 December 2026.
 
-## Computational extension
+- It builds seven product systems with 5 to 625 pairs and confirms the 1-cross condition.
+- It confirms that every $`C_r`$ has entries 0 and 1 and ones on the diagonal, that $`W(r)\ge m^2/r`$, and that one of the scales $`3q`$ and $`4q`$ has a positive gain for every $`q`$. For systems with at most 25 pairs it computes all ranks exactly.
+- Every check raises an exception when it fails, also under `python3 -O`. Five changed copies, each with one wrong condition or system, exit with a nonzero status in both modes.
 
-Two independent OpenAI Codex readers compared the [reviewed version of the small-order and subcubic argument](https://github.com/1337isnot1337/solved-conjectures/blob/62ad7cb97139f85a83dd8415c3e012f3caeaae82/research/zak-self-embedding/SUBCUBIC.md), SHA-256 `07a5ab342406023282ba33c68458ec7cd29b594444fe265b91c054916a867825`, with the [checker](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-self-embedding/check.cpp) and its output. Both verified the two lexicographic pruning rules, the extension to maximal graphs, the proper subgraphs of the exceptions, the reinsertion argument and all 24 rows of counts. These were static reviews. The authors ran the program with the `extended` argument and checked the successful exit, empty error output and transcript hash. The [published argument](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-self-embedding/SUBCUBIC.md) updates the links and retains the reproduction instructions and both hashes.
+The script does not test Theorem 1 for all systems. Theorem 1 rests on the proof alone.
 
-This establishes the smallest order and classifies the exceptions through order fourteen and for all subcubic graphs. The possibility of further exceptions of higher degree at intermediate orders is unresolved here.
+## Search for earlier results, 27 December 2026
+
+No earlier answer to Problem 6 was found.
+
+- **Preprints and deposits.** arXiv and DataCite, including Zenodo, by title, authors and the terms *1-cross intersecting* and *set pair system*. The earlier papers on the same quantity are by Füredi, Gyárfás and Király, by Holzman, and by Kostochka, McCourt and Nahvi. Their bounds are weaker than $`e^{\sqrt{ab}}`$.
+- **Citing papers.** Semantic Scholar listed none for the source.
+- **Catalogues.** Crossref, Palomar, Hexagon, the OpenAI manuscript index and GitHub issues and repositories.
+- **This repository.** Both branches, issues and pull requests.
+- **Not checked.** GitHub code search was rate limited. OpenCitations and conjectures.io did not answer.
+
+These searches cannot show that every relevant source was indexed.
