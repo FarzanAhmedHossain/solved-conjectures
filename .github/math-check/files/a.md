@@ -1,55 +1,71 @@
-# Lean formalization of the infinite midpoint set theorem
+# Lean formalization of the splitting theorems for rich sets
 
-Theorem 1 and Proposition 2 of the [written proof](PROOF.md) are proved in Lean 4 without assuming any published theorem. The statements are in the [main module](../../lean/Conjectures/InfiniteMidpointSets.lean) and in [the module on positively curved spheres](../../lean/Conjectures/InfiniteMidpointSets/Finite.lean).
+Every numbered statement of the [proof for combinatorially rich sets](PROOF.md) and of the [proof for PP-rich sets](POLYNOMIALS.md) is proved in Lean, with no assumed theorem. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+
+The main statements are in [SplittingRichSets.lean](../../lean/Conjectures/SplittingRichSets.lean). All names below are in the namespace `SplittingRichSets`.
 
 ## Definitions
 
-- `IsMSet S` says that every vector in $`S`$ has norm greater than $`1`$, and that the midpoint of any two distinct vectors in $`S`$ has norm $`1`$.
-- `IsSmoothSpace X` says that the norm of $`X`$ is differentiable at every nonzero vector.
-- Strict convexity is Mathlib's `StrictConvexSpace ℝ X`.
-- `HasPositivelyCurvedSphere X` says that the unit sphere is a hypersurface of class $`C^2`$ with positive definite second fundamental form. Near every unit vector $`x`$ the sphere is the zero set of a function $`g`$ that is $`C^2`$ at $`x`$ and has nonzero derivative there. The second derivative of $`g`$ at $`x`$ is positive definite on the kernel of the first derivative, which is the tangent space. Replacing $`g`$ by $`-g`$ is allowed, so the choice of the normal direction does not matter.
+The semigroup is a type `S` with Mathlib's `AddCommSemigroup` structure. There is no zero and no cancellation. Cardinalities are Mathlib cardinals, and singular cardinals are allowed throughout.
 
-## Theorems
+* `shiftSum a f H` is the element $`a+\sum_{t\in H}f(t)`$. It is defined by adding the terms to `a`, so no zero is needed.
+* `RowBound A k R` says that every array with `R` rows and `k` columns has a witness in `A`, and `IsCR A` says that each $`k\ge1`$ has such an $`R\ge1`$. Repeated columns are allowed. `rowBound_iff_injective` proves that arrays with distinct columns suffice in an infinite semigroup.
+* `Thick T` and `thickNumber S` are the thick sets and the least cardinality $`\mu`$ of a thick set.
+* `DisjointFamily P A 𝒟` says that `𝒟` is a set of pairwise disjoint subsets of `A` with the property `P`.
+* `AlmostDisjointFamily Y 𝒴` says that the members of `𝒴` are subsets of `Y` of the same cardinality as `Y`, and that distinct members meet in a set of smaller cardinality. `AlmostDisjointFamily.transfer` shows that the possible sizes depend only on the cardinality of `Y`.
+* `destructionNumber A` is the least size of a set $`B\subseteq A`$ for which $`A\setminus B`$ is not CR.
+* `IsDifferenceRing ι` describes the setting for polynomials. The map `ι` embeds `S` in the additive group of a commutative ring `D`, every element of `D` is a difference of two elements of the image, and the image omits zero. `isDifferenceRing_pnat` checks this for the positive integers in $`\mathbb Z`$.
+* `PPRich ι A` says that each finite nonempty set of polynomials over `D` with zero constant term has $`a,x\in S`$ with all $`a+f(x)`$ in `A`. By `pprich_iff_exists_mem` one may also require $`a`$ in `A`, which is Lemma 5.5 of Zhang. The whole semigroup is PP-rich (`IsDifferenceRing.pprich_univ`).
 
-`exists_smooth_strictConvex_infinite_isMSet` is Theorem 1. For every $`d\ge4`$ there is a real normed space of dimension $`d`$ that is smooth and strictly convex and has an infinite M-set.
+## Combinatorially rich sets
+
+Let `S` be infinite.
+
+* `cr_disjoint_families` is part 1. Every CR set contains `#S` disjoint CR sets exactly when $`\mu`$ is the cardinality of `S`. For infinite $`\mu`$ every CR set contains $`\mu`$ disjoint CR sets, and some CR set has no larger disjoint family of CR subsets. For finite $`\mu`$ some singleton is CR.
+* `cr_almost_disjoint_families` is part 2, for every infinite CR set.
+* `thickNumber_eq_mk` is part 3, including the criterion by solution sets, the cancellative case and the size of CR sets when $`\mu`$ is the cardinality of `S`. `thickNumber_lt_iff` is the equivalence of Section 2 for any infinite cardinal.
+* `cr_max_eq_min` is equation (3) of part 4. Both the maximum and the minimum are attained and both are `destructionNumber A`.
+* `cr_optimal_values` realizes every value between $`\mu`$ and the size of the set by thick sets in a single semigroup with prescribed infinite $`\mu`$ and cardinality.
+* `cr_common_row_bounds` gives a maximum family with common row bounds for infinite $`\mu`$, unless the maximum exceeds $`\mu`$ and has countable cofinality. `cr_no_common_row_bound` gives the examples in that exceptional case for all allowed cardinals.
+* `cr_partition` turns a nonempty disjoint family into a partition of the same size.
+* `cr_finite_case` describes the CR sets for finite $`\mu`$. They are the sets that meet a certain finite ideal, which is a group.
 
 **Lean excerpt**
 
 ```lean
-theorem exists_smooth_strictConvex_infinite_isMSet (d : ℕ) (hd : 4 ≤ d) :
-    ∃ (X : Type) (_ : NormedAddCommGroup X) (_ : NormedSpace ℝ X),
-      finrank ℝ X = d ∧ IsSmoothSpace X ∧ StrictConvexSpace ℝ X ∧
-        ∃ S : Set X, S.Infinite ∧ IsMSet S
+theorem cr_max_eq_min [Infinite S] {A : Set S} (hA : IsCR A) :
+    IsGreatest {c | ∃ 𝒟, DisjointFamily IsCR A 𝒟 ∧ #𝒟 = c} (destructionNumber A) ∧
+    IsLeast {c | ∃ B ⊆ A, ¬ IsCR (A \ B) ∧ #B = c} (destructionNumber A)
 ```
 
-`swanepoel_conjecture_one` is the case $`d=4`$, which is Conjecture 1 of Swanepoel (2011).
+For Question 3.3, `question_3_3_cancellative` proves both assertions for cancellative semigroups and `question_3_3_of_eq` proves them whenever $`\mu`$ is the cardinality of `S`. The theorem `question_3_3_counterexample` refutes both for general commutative semigroups. For every cardinal above the continuum it gives a semigroup of that size in which every CR set is infinite, together with a countable thick set that has fewer subsets than the size of the semigroup. `question_3_3_fails` states the failure of both assertions directly, for one set in one semigroup.
 
-`IsMSet.finite` is Proposition 2.
+## PP-rich sets
+
+* `question_5_8` proves that each finite coloring of a PP-rich set has a PP-rich cell. The Lean statement needs only a commutative ring `D` and an additive map from `S` to `D`.
+* `question_5_9` assumes that `D` is an integral domain, that `S` is infinite and that `IsDifferenceRing ι` holds. It proves that a PP-rich set has the size of `S`, has a partition into that many PP-rich sets, and supports an almost disjoint family of PP-rich sets of each size possible on `S`.
 
 **Lean excerpt**
 
 ```lean
-theorem IsMSet.finite [FiniteDimensional ℝ X] (hX : HasPositivelyCurvedSphere X) {S : Set X}
-    (hS : IsMSet S) : S.Finite
+theorem question_5_9 [IsDomain D] [Infinite S] (hι : IsDifferenceRing ι) {A : Set S}
+    (hA : PPRich ι A) :
+    #A = #S ∧ (∃ 𝒟, DisjointFamily (PPRich ι) A 𝒟 ∧ ⋃₀ 𝒟 = A ∧ #𝒟 = #S) ∧
+    ∀ 𝒴 : Set (Set S), AlmostDisjointFamily Set.univ 𝒴 →
+      ∃ 𝒜, AlmostDisjointFamily A 𝒜 ∧ (∀ B ∈ 𝒜, PPRich ι B) ∧ #𝒜 = #𝒴
 ```
 
-`hasPositivelyCurvedSphere_of_innerProductSpace` checks the hypothesis of Proposition 2 for every real inner product space.
+## Differences from the written proofs
 
-`IsMSet.encard_le_three` proves the remark on $`d=1`$: in a one-dimensional real normed space every M-set has at most $`3`$ points. `IsMSet.encard_le_two` improves this to $`2`$ points, and `isMSet_real_pair` shows that $`2`$ is attained.
+* The written proof cites a theorem of Bergelson, Johnson and Moreira for the finite set of formal polynomials. The Lean proof uses the [polynomial van der Waerden theorem](../../lean/Conjectures/PolynomialJSets/VanDerWaerden.lean) already proved in this repository. It is applied in the polynomial ring over `D` to the constant sequence $`X`$, so no finitely generated subgroup is needed. The result is `exists_formal_patterns`.
+* For an optimum above $`\mu`$, Section 6 treats countable cofinality in successive stages. The Lean proof uses one transfinite recursion for all cofinalities. At each step it takes a row bound that is valid after deleting any set no larger than the part already used.
+* In Section 7 the disjoint sets of labels of increasing size are replaced by a function from the labels to the natural numbers for which each initial range of values has fewer than $`\tau`$ labels.
 
-`exists_smooth_strictConvex_not_positivelyCurved` combines Theorem 1 and Proposition 2: for every $`d\ge4`$ there is a smooth and strictly convex space of dimension $`d`$ whose unit sphere is not positively curved in this sense.
+## Source files
 
-## Differences from the written proof
-
-- The written proof quotes a convex extension theorem of Azagra and Mudarra. The Lean proof does not use it. It constructs the norm directly from the compact family of points and functionals, in [the module on smooth norms](../../lean/Conjectures/InfiniteMidpointSets/SmoothNorm.lean). One part of the norm is the support function of a strictly convex compact set, which is differentiable away from $`0`$ because its maximizers are unique. A small multiple of the squared Euclidean norm is added to its square, and this makes the norm strictly convex.
-- The [points and functionals](../../lean/Conjectures/InfiniteMidpointSets/Points.lean) are those of the written proof, up to an index shift, the signs of two coordinates and a rescaling of the functionals. The sets $`I`$ with at most two elements are pairs in a compact subspace of $`\mathbb N_\infty\times\mathbb N_\infty`$, where $`\mathbb N_\infty`$ is the set of natural numbers with a point at infinity.
-- All dimensions $`d\ge4`$ are treated at once, with the points in a four-dimensional subspace.
-- The proof of Proposition 2 uses the defining function $`g`$ instead of a graph. It replaces the Gram matrix by a limit direction in the tangent space on which the second derivative would vanish.
-
-## Not covered
-
-The written proof cites Swanepoel's theorems that an M-set in a strictly convex space has at most $`3`$ points in dimension $`2`$ and at most $`4`$ points in dimension $`3`$. They are not formalized and not assumed. So the remark that $`d\ge4`$ is necessary is proved in Lean only for $`d=1`$. The extension theorem of Azagra and Mudarra is not formalized either.
-
-## Checks
-
-The modules contain no `sorry` and no custom axiom. The theorems named above depend only on `propext`, `Classical.choice` and `Quot.sound`.
+* [Families.lean](../../lean/Conjectures/SplittingRichSets/Families.lean) has the set theory of disjoint and almost disjoint families.
+* [Rich.lean](../../lean/Conjectures/SplittingRichSets/Rich.lean) covers Sections 1 to 3 and the witnesses of Section 4.
+* [Optimum.lean](../../lean/Conjectures/SplittingRichSets/Optimum.lean) covers Sections 4 and 6 for infinite $`\mu`$.
+* [Finite.lean](../../lean/Conjectures/SplittingRichSets/Finite.lean) covers finite $`\mu`$.
+* [Sharp.lean](../../lean/Conjectures/SplittingRichSets/Sharp.lean) covers Section 7.
+* [Polynomial.lean](../../lean/Conjectures/SplittingRichSets/Polynomial.lean) covers PP-rich sets.
