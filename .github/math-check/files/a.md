@@ -27,7 +27,7 @@ theorem rational_blowupThreshold {q : ℚ} (h1 : 2 / 5 ≤ q) (h2 : q < 1 / 2) :
       blowupThreshold H = q ∧ blowupThreshold' H = q
 ```
 
-- `blowupThreshold_H_bounds` is Theorem 1. `blowupThreshold'_H_bounds` is the same statement for the variant of the definition, as in Remark 2 of the proof.
+- `blowupThreshold_H_bounds` is Theorem 1. `blowupThreshold_H_bounds'` is the same statement for the variant of the definition, as in Remark 2 of the proof.
 - `blowupThreshold_H_eq` gives the exact value $`\frac{N+k}{3N+k+2}`$ when this number is at least $`\frac25`$.
 - `rational_blowupThreshold` is Corollary 2. It also states that the graph is connected.
 - `huang_liu_conjecture_4_8` states the conjecture itself: there are real numbers $`a\lt b`$ with $`[a,b)\subseteq(0,1]`$ such that every rational number in $`[a,b)`$ is the blowup threshold of a finite graph.
