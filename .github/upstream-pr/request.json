@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-rothberger-property-sorgenfrey",
-      "title": "Formalize Rothberger's property on the Sorgenfrey line in Lean",
-      "body_file": ".github/upstream-pr/lean-rothberger-property-sorgenfrey.md"
+      "head": "FarzanAhmedHossain:claude/lean-weakly-disjoint-operators",
+      "title": "Formalize the answers on weakly disjoint operators in Lean",
+      "body_file": ".github/upstream-pr/lean-weakly-disjoint-operators.md"
     }
   ]
 }
