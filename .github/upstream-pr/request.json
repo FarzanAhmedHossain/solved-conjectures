@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-finch-continuous-maximum",
-      "title": "Formalize Finch's continuous maximization problem in Lean",
-      "body_file": ".github/upstream-pr/lean-finch-continuous-maximum.md"
+      "head": "FarzanAhmedHossain:claude/lean-radial-limits-small-coefficients",
+      "title": "Formalize radial limits of power series with small coefficients in Lean",
+      "body_file": ".github/upstream-pr/lean-radial-limits-small-coefficients.md"
     }
   ]
 }
