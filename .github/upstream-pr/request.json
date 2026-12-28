@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-mixing-shift-perturbations",
-      "title": "Formalize mixing perturbations of the identity in Lean",
-      "body_file": ".github/upstream-pr/lean-mixing-shift-perturbations.md"
+      "head": "FarzanAhmedHossain:claude/lean-lane-morrison-isolated",
+      "title": "Formalize isolated edges in proper rainbow saturation in Lean",
+      "body_file": ".github/upstream-pr/lean-lane-morrison-isolated.md"
     }
   ]
 }
