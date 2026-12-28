@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-tournament-domination-fractional-dichromatic",
-      "title": "Formalize domination and the fractional dichromatic number of tournaments in Lean",
-      "body_file": ".github/upstream-pr/lean-tournament-domination-fractional-dichromatic.md"
+      "head": "FarzanAhmedHossain:claude/lean-kroo-lower-bound-corners",
+      "title": "Formalize Kroó’s logarithmic lower bound at corners in Lean",
+      "body_file": ".github/upstream-pr/lean-kroo-lower-bound-corners.md"
     }
   ]
 }
