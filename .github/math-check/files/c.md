@@ -1,30 +1,34 @@
 # Review of the proof
 
-27 December 2026. This record covers [PROOF.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/blowup-threshold-interval/PROOF.md). All checks were internal to the project and done by reading. There is no external referee report. A [Lean proof](FORMALIZATION.md) was added later.
+27 December 2026. This record covers [PROOF.md](PROOF.md). All checks were internal to the project and done by reading. There is no external referee report. A [Lean proof](FORMALIZATION.md) was added later.
 
 ## Who checked what
 
-Claude wrote the proof. Two other sessions that had no part in the work read it separately.
+Claude wrote the proof. Other Claude sessions that had no part in the work read it separately.
 
 | Reader | Scope | Result |
 | --- | --- | --- |
-| Codex session f7ee4e04 | Whole text | No gap |
-| Claude session 162a003d | Whole text, and the definitions and statements in the two source papers | No gap |
+| Claude session cc51ae37 | Whole text, and the quotations from the source paper | No gap |
+| Claude session 7b1b8b22 | Whole text, and the quotations from the source paper | No gap |
+| Claude session a9b65205 | Whole text, and the quotations from the source paper | No gap |
 
-They used the standard theorems that the proof quotes as given and did not run the program. The readings covered mathematical correctness. The separate search for earlier work is below.
+All three checked the seven sets and the second table by hand. They did not run the program. The session that wrote the proof ran it with and without `python -O`. It also changed the graph, a weight and a set on purpose, and each change made the program fail.
 
-The [text they read](https://github.com/1337isnot1337/solved-conjectures/blob/81ddad240b092f04cff2cbfa14fdde8dc62b71d4/research/blowup-threshold-interval/PROOF.md) has SHA-256 `def0d3ffd000858e16b73f055983a0c2399fa8f3a89babeade5c39ef8be67ece`.
+The [text they read](https://github.com/1337isnot1337/solved-conjectures/blob/6faa436681a1a6e6f7d83e720e7b2d24656ab7df/research/homomorphism-threshold-k123/PROOF.md) has SHA-256 `e004d3fcb552f7b9dfa7193cf50c8ece72496089b60e439f4f90af9d5e9f9217`. The published text differs from it in two places.
 
-## The questions
+- The line with the status of the draft is gone.
+- Section 3 says that the VC-bounded threshold is not the VC-dimension threshold of the source paper. A reader proposed this.
 
-[Conjecture 4.8](https://arxiv.org/pdf/2610.39759#page=17) is in *Minimum-degree thresholds beyond bounded colourability* by X. Huang and H. Liu, posted in October 2026. [Question 5.3](https://arxiv.org/pdf/2607.03035#page=20) is in *On the spectrum and structure of blowup thresholds* by X. Huang, H. Liu and M. Rong, posted in July 2026. The two papers define the blowup threshold in slightly different ways. The proof gives the same values for both definitions.
+## The question
 
-For display on GitHub, less-than signs directly before letters use the equivalent TeX command `\lt`. The SHA-256 of the proof in this package is `429edbbd29a61bc16dbe9626de6cf2d161f3a0a1dd13e2e7158ac9bc31204cef`.
+The target is [Conjecture 1.2](https://arxiv.org/pdf/2608.24623#page=3) in *Homomorphism and VC-dimension thresholds: spectra and separations* by L. Gishboliner, X. Huang and H. Liu, posted in August 2026. It gives a formula for $`\delta_{\hom}(K_{1,s,t})`$ for all integers $`1\le s\le t`$, so one pair with another value refutes it.
 
 ## Earlier work
 
-On 27 December 2026 we checked the source, both repository catalogues, open and closed issues and pull requests, and searched by the authors, paper identifiers and the threshold in question. Semantic Scholar and OpenAlex recorded no citations to the [survey](https://arxiv.org/abs/2610.39759) and two to the [earlier paper](https://arxiv.org/abs/2607.03035). The two records on Semantic Scholar concern [other threshold spectra](https://arxiv.org/abs/2608.24623) and [spectral extremality](https://arxiv.org/abs/2609.37208). Neither gives this theorem.
+On 27 December 2026 we looked for earlier answers in these places.
 
-We examined the [formal statements in PaperLib](https://github.com/google-deepmind/formal-papers/blob/a83cc06f548cf3e81555fba2de928e8d66fbe8e5/PaperLib/Combinatorics/MinDegreeThreshold/Conjectures.lean). They define the open problems and prove equivalences. The accumulation result there assumes the interval conjecture and concerns points in that interval. It does not prove the conjectures. The [removal library](https://github.com/google-deepmind/formal-papers/blob/a83cc06f548cf3e81555fba2de928e8d66fbe8e5/PaperLib/Combinatorics/MinDegreeThreshold/Removal.lean) has definitions and basic comparisons.
+- arXiv: all papers that mention homomorphism thresholds, up to 27 November 2026. The papers that came after the source are [2609.25390](https://arxiv.org/abs/2609.25390), [2610.39759](https://arxiv.org/abs/2610.39759) and [2611.37020](https://arxiv.org/abs/2611.37020). On $`K_{1,s,t}`$ they do not go beyond it.
+- Web search, DataCite, Zenodo, Hexagon, Palomar, the OpenAI manuscript index, GitHub code, repositories and issues, and all issues of this repository.
+- OpenAlex: both works that cite the source paper.
 
-Other searches included arXiv, DataCite, Zenodo, Hexagon, Palomar, Omega, Principia and the project’s archive of public proof catalogues, including the Kiwi branches, Infinilux, Open Math Agents, Formal Conjectures and Mathlib. We checked public titles and identifiers for some of these collections and read relevant candidates. GitHub code search returned matches for the paper identifiers but rate-limited an additional keyword search. Direct access to Conjectures.io timed out. We found no earlier resolution of the stated question.
+None had one. Semantic Scholar was over its request limit, so its citation list was not checked.

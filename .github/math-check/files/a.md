@@ -1,55 +1,64 @@
-# Lean formalization of the blowup threshold interval
+# Lean formalization of the lower bound for the homomorphism threshold of $`K_{1,2,3}`$
 
-Theorem 1 and Corollary 2 of the [written proof](PROOF.md) are fully proved in Lean, with no assumed theorem. The main file is [BlowupThresholdInterval.lean](../../lean/Conjectures/BlowupThresholdInterval.lean), and all names below are in the namespace `BlowupThresholdInterval`.
+The module [K123HomThreshold.lean](../../lean/Conjectures/K123HomThreshold.lean) proves every numbered statement of the [written proof](PROOF.md): Theorem 1, Propositions 2 and 6 and Lemmas 3, 4 and 5. It also proves that the conjecture of Gishboliner, Huang and Liu is false. No published theorem is assumed. All names below are in the namespace `K123HomThreshold`.
 
 ## Definitions
 
-The definitions are in [Defs.lean](../../lean/Conjectures/BlowupThresholdInterval/Defs.lean).
+- `K1 s t` is the complete tripartite graph $`K_{1,s,t}`$, written with Mathlib's `completeMultipartiteGraph`. "Free" is Mathlib's `SimpleGraph.Free`: there is no injective homomorphism from $`H`$.
+- `homSet H` is the set of all real $`\alpha\ge0`$ for which there is a finite $`H`$-free graph $`F`$ such that every finite $`H`$-free graph $`G`$ with $`\delta(G)\ge\alpha|G|`$ has a homomorphism to $`F`$. `homThreshold H` is its infimum. `homSet_nonempty` proves that the set is not empty when $`H`$ has a vertex, so the infimum is a real threshold and not a default value.
+- `graphVCDim G` is Mathlib's `Finset.vcDim` of the family of neighbourhoods of $`G`$.
+- `vcHomSet H` and `vcHomThreshold H` are the same with bounded VC-dimension. Here $`\alpha`$ has to work for every $`D`$, and $`F`$ may depend on $`D`$.
+- `Covering Q W s t L` collects the hypotheses of Proposition 2 on a finite graph $`Q`$ and a finite indexed family of vertex sets, so repetitions are allowed.
+- `GishbolinerHuangLiuConjecture` is Conjecture 1.2 of the source paper, for all $`1\le s\le t`$.
 
-- `H.Free G` is Mathlib's notion: `G` has no subgraph isomorphic to `H`.
-- `MaximalFree H G` says that `G` is maximal among the `H`-free graphs on its vertex set. The theorem `maximalFree_iff` proves that this is the definition in the text: `G` is `H`-free and every single new edge creates a copy of `H`.
-- `IsBlowup G F` says that there is a map $`\varphi`$ from the vertices of `G` to those of `F` such that two vertices are adjacent in `G` exactly when their images are adjacent in `F`. The fibres are the independent sets that replace the vertices of `F`. They may be empty.
-- `IsTemplate H α F` says that every maximal `H`-free graph `G` on $`n`$ vertices with minimum degree at least $`\alpha n`$ is a blowup of `F`. Here $`n`$ is any natural number.
-- `blowupThreshold H` is the infimum of all real $`\alpha\ge0`$ for which some finite `H`-free graph `F` satisfies `IsTemplate H α F`. The variant `blowupThreshold' H` allows any finite graph `F`.
-- `H k N` is the graph $`H_{k,N}`$ of the written proof. Its vertices are the $`2N+2k+1`$ vertices of $`U`$, the ends of $`k`$ disjoint edges, the vertices of $`N`$ triangles, and two inner vertices for each of the $`N`$ paths of length 3.
-
-## Results
+## Main theorems
 
 **Lean excerpt**
 
 ```lean
-theorem blowupThreshold_H_bounds {k N : ℕ} (hk : 2 ≤ k) (hN : k ≤ N + 1) :
-    (N + k : ℝ) / (3 * N + k + 2) ≤ blowupThreshold (H k N) ∧
-      blowupThreshold (H k N) ≤ max (2 / 5) ((N + k : ℝ) / (3 * N + k + 2))
+theorem theorem_one : (15 : ℝ) / 44 ≤ homThreshold (K1 2 3) ∧ (1 : ℝ) / 3 < 15 / 44
 
-theorem rational_blowupThreshold {q : ℚ} (h1 : 2 / 5 ≤ q) (h2 : q < 1 / 2) :
-    ∃ (W : Type) (_ : Fintype W) (H : SimpleGraph W), H.Connected ∧ H.chromaticNumber = 3 ∧
-      blowupThreshold H = q ∧ blowupThreshold' H = q
+theorem conjecture_false : ¬ GishbolinerHuangLiuConjecture
+
+theorem proposition_two (h : Covering Q W s t L) (hs : 1 ≤ s) (hst : s ≤ t) :
+    (L : ℝ) / (L + Fintype.card ι) ≤ homThreshold (K1 s t)
+
+theorem proposition_six (h : Covering Q W s t L) (hs : 1 ≤ s) (hst : s ≤ t) :
+    (L : ℝ) / (L + Fintype.card ι) ≤ vcHomThreshold (K1 s t)
+
+theorem proposition_six_K123 : (15 : ℝ) / 44 ≤ vcHomThreshold (K1 2 3)
 ```
 
-- `blowupThreshold_H_bounds` is Theorem 1. `blowupThreshold_H_bounds'` is the same statement for the variant of the definition, as in Remark 2 of the proof.
-- `blowupThreshold_H_eq` gives the exact value $`\frac{N+k}{3N+k+2}`$ when this number is at least $`\frac25`$.
-- `rational_blowupThreshold` is Corollary 2. It also states that the graph is connected.
-- `huang_liu_conjecture_4_8` states the conjecture itself: there are real numbers $`a\lt b`$ with $`[a,b)\subseteq(0,1]`$ such that every rational number in $`[a,b)`$ is the blowup threshold of a finite graph.
-- `parameters_iff` shows that the values $`\frac{N+k}{3N+k+2}\ge\frac25`$ with $`k\ge2`$ and $`N\ge k-1`$ are exactly the rational numbers in $`[\frac25,\frac12)`$.
-- `blowupThreshold_mem_Icc` shows that the blowup threshold of a graph with at least one vertex lies in $`[0,1]`$. By `one_mem_thresholdSet` the infimum in the definition is over a nonempty set.
-- `Icc_subset_closure_thresholds` is Remark 1: the blowup thresholds of graphs with chromatic number 3 are dense in $`[\frac25,\frac12]`$.
-- `H_connected` and `H_chromaticNumber` prove that $`H_{k,N}`$ is connected and has chromatic number 3 for $`k\ge1`$.
+Here `Fintype.card ι` is the number $`M`$ of sets. The text assumes $`s\ge2`$ and $`L\ge1`$ in Proposition 2. The Lean proof needs only $`s\ge1`$ and no condition on $`L`$.
 
-## The proof
-
-The proof follows the written one, with explicit constants in place of $`O(\beta)`$.
-
-| File | Content |
+| Text | Lean |
 | --- | --- |
-| [Lower.lean](../../lean/Conjectures/BlowupThresholdInterval/Lower.lean) | The graphs $`G(L,h)`$, their degrees, the exclusion of $`H_{k,N}`$, and the lower bound |
-| [Triangles.lean](../../lean/Conjectures/BlowupThresholdInterval/Triangles.lean) | A graph without a fixed 3-colourable subgraph has $`o(n^3)`$ triangles; Step 1 |
-| [Weights.lean](../../lean/Conjectures/BlowupThresholdInterval/Weights.lean) | The optimal partition, the sets of Step 2, and Lemma 3 |
-| [Embed.lean](../../lean/Conjectures/BlowupThresholdInterval/Embed.lean), [Objects.lean](../../lean/Conjectures/BlowupThresholdInterval/Objects.lean) | Step 3: the count and the greedy embedding |
-| [Template.lean](../../lean/Conjectures/BlowupThresholdInterval/Template.lean) | Step 4, and one common template for all graphs of bounded size |
+| Proposition 2 | `proposition_two` |
+| The case $`Q=K_{t+1}`$ after Proposition 2, giving $`\frac s{1+s+t}`$ | `covering_complete`, `known_lower_bound` (for all $`1\le s\le t`$) |
+| Size of $`Q`$: 21 vertices and 35 edges | `Q21_card`, `Q21_edges` |
+| Lemma 3 | `lemma_three` |
+| Lemma 4 | `lemma_four` |
+| Lemma 5 | `lemma_five` |
+| Theorem 1 | `theorem_one` |
+| Inequality between the two thresholds in Section 3 | `vcHomThreshold_le` |
+| Proposition 6 | `proposition_six`, `proposition_six_K123` |
 
-The triangle removal lemma and the Andrásfai–Erdős–Sós theorem come from Mathlib, where they are proved. The step from many triangles to a blowup of a triangle is proved here by double counting.
+`one_third_lt` and `one_third_lt_vc` state that both thresholds of $`K_{1,2,3}`$ are larger than $`\frac13`$. `homSet_mono`, `mem_homSet_of_lt` and `notMem_homSet_of_lt` show that every $`\alpha`$ above the threshold has the property in the definition and no $`\alpha`$ below it does.
 
-## Scope
+## The proof in Lean
 
-Every numbered statement of the written proof is covered. The identification of the definitions with those in the two source papers was made by reading. Remark 3, on the origin of two ideas, has no mathematical statement. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+`host` is the graph $`G`$ of Section 1. The lemmas `host_free`, `host_minDegree`, `host_image` and `host_vcDim` are its four properties, and `exists_bad_graph` combines them. The proof follows the text, with these differences.
+
+- The number of copies of $`Q`$ is $`sm\,|F|^m+1`$. The text uses $`sm\,C^m`$.
+- `host_vcDim` gives the explicit bound $`2m+2M+s+3`$ for the VC-dimension.
+- Proposition 6 is proved first. Proposition 2 follows because the VC-bounded threshold is at most the homomorphism threshold.
+- `colorable_of_degree_lt` proves the greedy bound: a finite graph with all degrees less than $`t`$ is $`t`$-colourable.
+- Lemma 4 uses that every edge of $`Q`$ lies in at most one triangle. The text looks at the vertices of degree at least 5 instead.
+
+Kernel evaluation (`decide`) checks the finite facts about the graph with 21 vertices: its edge count, the triangles, the eight automorphisms, the degrees in the seven sets and the covering number 120. Lemma 3 is proved by the argument in the text.
+
+## Not covered
+
+Section 4 of the text is a list of open questions. The remark there that the threshold is at most $`\frac12`$ by the Erdős–Stone theorem is not formalized, and neither is the theorem of the source paper on the range in which the conjecture holds. The main results do not use them.
+
+The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
