@@ -1,25 +1,24 @@
-# Finch’s continuous convex maximization problem
+# Ortel–Schneider on radial limits of power series with bounded coefficients
 
-OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
+Claude and Cinna Davis · 27 December 2026
 
-For which continuous functions $`f:[1,\infty)\to\mathbb R`$ can the integral of $`1/f`$ be large? In [Finch’s problem](https://arxiv.org/pdf/math/9912036#page=1), the constraints are
-```math
- f(x)\ge x\quad(1\le x<2),\qquad
- f(x)\ge (y+1)(x-f(y))\quad(x\ge2,\ 1\le y\le x).
-```
+Can the limits of an analytic function along the radii of the unit disc be prescribed at almost every boundary point, if its power series has bounded coefficients? M. Ortel and W. Schneider asked this in 1985 ([Mathematica Scandinavica 56, p. 291](https://journals.msp.org/mscand/article/download/1527/1526)). They had shown that it is possible with coefficients that grow as slowly as we like. The question is Problem 5.78 in [*Research Problems in Function Theory*](https://arxiv.org/pdf/1809.07200) by Hayman and Lingham.
 
-**The integral is at most 4. Finch’s proposed function does not maximize it.** Every feasible function agreeing with his on $`[2,3]`$ can be improved by more than $`10^{-7}`$. The exact supremum and whether it is attained remain open here.
+**The answer is yes, even with coefficients that tend to zero.** For every measurable function $`g`$ on the circle, with values in $`\mathbb C`$ or in $`[-\infty,\infty]`$, there is a power series $`f(z)=\sum a_nz^n`$ with $`f(rz)\to g(z)`$ as $`r\to1`$ for almost every $`z`$ on the circle and with $`\sum|a_n|^p\lt\infty`$ for all $`p>2`$.
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/finch-continuous-maximum/PROOF.md) first bounds the size of each level set of $`x/f(x)`$ on a logarithmic scale. For the counterexample, raising $`f`$ near 1 lets us lower it between $`9/4`$ and $`5/2`$. We pay for that decrease farther out, where $`f`$ already exceeds 20 and changing the denominator costs much less. The proof also justifies the implicit recursion on p. 1 by the maximum on p. 4.
+## More precisely
 
-## The integer coincidences
+- Let $`\omega:(0,\infty)\to(0,\infty)`$ be nondecreasing with $`\omega(t)\to0`$ as $`t\to0`$. Then we can have $`\sum_{a_n\ne0}|a_n|^2\omega(|a_n|)\lt\infty`$. This is sharp. If $`\sum|a_n|^2`$ is finite, then $`f`$ is in the Hardy space $`H^2`$, and its radial limit cannot vanish on a set of positive measure unless $`f=0`$.
+- Let $`M:[0,1)\to(0,\infty)`$ be nondecreasing and unbounded. Then we can have $`|f(z)|\le M(|z|)`$ for all $`|z|\lt1`$ at the same time.
+- The lower and upper limits of the real part and of the imaginary part along almost every radius can also be prescribed. Ortel and Schneider had this without control of the coefficients below a growing bound.
 
-Finch [conjectured](https://arxiv.org/pdf/math/9912036#page=5) that his proposed continuous function $`a`$ and the discrete sequence $`a_k`$ agree at infinitely many integers. **They agree at every point of nonanalyticity, and all those points are integers.** One example fills the last entry of his table,
-```math
- a(245395)=a_{245395}=269919540.
-```
-The [junction argument](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/finch-continuous-maximum/JUNCTIONS.md) gives three explicit sequences of such points. A supporting line shared by the continuous graph and the discrete points produces another shared line at a larger integer.
+## The idea
 
-See the [sources and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/finch-continuous-maximum/AUDIT.md) for the independent written reviews and the distinction from the earlier solution of the discrete maximization problem.
+The function is a sum of blocks. Each block uses a polynomial that is 1 at the centre and almost 0 on most of the circle. It is a product of many factors. Each factor is slightly smaller than 1 on most of the circle and very large near one point. Because there are many factors, the coefficients are small. The new point is the choice of the factor. Runge’s theorem gives a factor that is large only in a narrow strip that ends at one boundary point. So the product stays below an absolute constant along almost all radii.
 
-**Lean status:** full. The integral bound, the counterexample and the integer coincidences are [proved in Lean](FORMALIZATION.md). The exact supremum stays open.
+## Proofs and checks
+
+- [Written proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/radial-limits-small-coefficients/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/radial-limits-small-coefficients/REVIEW.md).
+
+**Lean status:** full. Theorem 1, both corollaries and the sharpness statement are [proved in Lean](FORMALIZATION.md). One cited remark, on the whole sequence of partial sums, is not formalized. No computation is used. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3301).

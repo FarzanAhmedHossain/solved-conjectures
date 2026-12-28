@@ -1,76 +1,66 @@
-# Lean formalization of the continuous Finch problem
+# Lean formalization of the radial limit theorem
 
-The Lean development covers the theorems of [PROOF.md](PROOF.md) and [JUNCTIONS.md](JUNCTIONS.md): the integral bound, the counterexample to part (iii), the recursive maximum with Finch's formulas, and the description of the integer coincidences. No published theorem is assumed.
-
-Main file: [FinchContinuousMaximum.lean](../../lean/Conjectures/FinchContinuousMaximum.lean). The other modules are [Bound.lean](../../lean/Conjectures/FinchContinuousMaximum/Bound.lean), [Improvement.lean](../../lean/Conjectures/FinchContinuousMaximum/Improvement.lean), [Recursion.lean](../../lean/Conjectures/FinchContinuousMaximum/Recursion.lean), [Contact.lean](../../lean/Conjectures/FinchContinuousMaximum/Contact.lean), [Discrete.lean](../../lean/Conjectures/FinchContinuousMaximum/Discrete.lean) and [Analytic.lean](../../lean/Conjectures/FinchContinuousMaximum/Analytic.lean). All names below are in the namespace `FinchContinuousMaximum`.
+[`RadialLimitsSmallCoefficients.lean`](../../lean/Conjectures/RadialLimitsSmallCoefficients.lean) proves Theorem 1, Corollary 2 and Corollary 3 of the [written proof](PROOF.md). They answer the question of Ortel and Schneider, Problem 5.78 of Hayman and Lingham. No published theorem is assumed as a hypothesis. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Definitions
 
-Functions are total functions on the real line, and every condition refers only to $`[1,\infty)`$.
+- The unit circle is Mathlib's `Circle`. The measure `mT` is its Haar probability measure, which is normalized Lebesgue measure. The theorem `ae_mT_iff` shows that a property holds almost everywhere for `mT` exactly when it holds at $`e^{it}`$ for Lebesgue almost every $`t\in[0,2\pi)`$.
+- `IsGauge ω` says that $`\omega`$ is positive and nondecreasing on $`(0,\infty)`$ and tends to 0 at 0.
+- `IsMajorant M` says that $`M`$ is positive, nondecreasing and unbounded on $`[0,1)`$.
+- `Controlled ω M a f` says that $`f(z)=\sum a_nz^n`$ for $`\lvert z\rvert\lt1`$, that $`\sum\lvert a_n\rvert^2\omega(\lvert a_n\rvert)`$ converges, and that $`\lvert f(z)\rvert\le M(\lvert z\rvert)`$ for $`\lvert z\rvert\lt1`$. Zero coefficients add 0 to the sum. The theorem `Controlled.differentiableOn` shows that $`f`$ is holomorphic in the disc.
 
-* `Feasible f` is Finch's class $`X`$. It asks that $`f`$ be continuous on $`[1,\infty)`$, that $`f(x)\ge x`$ for $`1\le x\lt 2`$, and that $`f(x)\ge(y+1)(x-f(y))`$ for $`x\ge2`$ and $`1\le y\le x`$. Convexity and monotonicity are not required.
-* `recipIntegral f` is the integral of $`1/f`$ over $`[1,\infty)`$. It is a Bochner integral, and integrability is proved for every feasible function.
-* `IsFinch a` is the recursive maximum: $`a(x)=x`$ on $`[1,2]`$, and for $`x\ge2`$ the value $`a(x)`$ is the greatest element of the set of all $`(y+1)(x-a(y))`$ with $`1\le y\le x`$.
-* `finch` is the function built from the recursion interval by interval.
-* `discrete` is Finch's integer sequence, with value 1 at 1 and the maximum of $`(j+1)(m-a_j)`$ over $`1\le j\lt m`$ at $`m\ge2`$. The theorem `discrete_isGreatest` states this maximum.
-* `next` sends $`(k,v,s)`$ to $`(v+(k+1)s,(k+1)^2s,k+1)`$, and `starts` contains $`(1,1,1)`$, $`(2,2,1)`$ and $`(2,2,2)`$.
+The data are functions on the circle that are measurable up to a null set (`AEMeasurable`). This includes Borel and Lebesgue measurable functions.
 
-## The integral
+## Main theorems
 
 **Lean excerpt**
 
 ```lean
-theorem integral_le_four {f : ℝ → ℝ} (hf : Feasible f) :
-    MeasureTheory.IntegrableOn (fun x => 1 / f x) (Ici 1) ∧ recipIntegral f ≤ 4
+theorem theorem1 {ω M : ℝ → ℝ} (hω : IsGauge ω) (hM : IsMajorant M) {g : ℕ → Circle → ℂ}
+    (hg : ∀ k, AEMeasurable (g k) mT)
+    (hd : ∀ᵐ ζ ∂mT, Tendsto (fun k => g (k + 1) ζ - g k ζ) atTop (𝓝 0)) :
+    ∃ (a : ℕ → ℂ) (f : ℂ → ℂ) (r : ℕ → ℝ) (N : ℕ → ℕ), Controlled ω M a f ∧
+      0 < r 0 ∧ StrictMono r ∧ Tendsto r atTop (𝓝 1) ∧
+      (∀ᵐ ζ : Circle ∂mT, ∀ ε : ℝ, 0 < ε → ∀ᶠ k in atTop, ∀ t ∈ Icc (r k) (r (k + 1)),
+        ‖f (t * (ζ : ℂ)) - g (k + 1) ζ‖ ≤ ε) ∧
+      StrictMono N ∧ ∀ᵐ ζ : Circle ∂mT,
+        Tendsto (fun k => ∑ n ∈ Finset.range (N k), a n * (ζ : ℂ) ^ n - g k ζ) atTop (𝓝 0)
 
-theorem exists_improvement {f : ℝ → ℝ} (hf : Feasible f)
-    (h2 : ∀ x ∈ Icc (2 : ℝ) 3, f x = 2 * (x - 1)) :
-    ∃ g, Feasible g ∧ recipIntegral f + 1 / 10 ^ 7 < recipIntegral g
-
-theorem finch_not_maximizer :
-    ∃ g, Feasible g ∧ recipIntegral finch + 1 / 10 ^ 7 < recipIntegral g
+theorem corollary2_ereal {ω M : ℝ → ℝ} (hω : IsGauge ω) (hM : IsMajorant M) {g : Circle → EReal}
+    (hg : AEMeasurable g mT) :
+    ∃ (a : ℕ → ℂ) (f : ℂ → ℂ), Controlled ω M a f ∧ ∀ᵐ ζ : Circle ∂mT,
+      Tendsto (fun t : ℝ => ((f (t * (ζ : ℂ))).re : EReal)) (𝓝[<] 1) (𝓝 (g ζ)) ∧
+        Tendsto (fun t : ℝ => (f (t * (ζ : ℂ))).im) (𝓝[<] 1) (𝓝 0)
 ```
 
-The first statement is part (ii). The second is the counterexample to part (iii) for every feasible function with Finch's values on $`[2,3]`$. The theorem `exists_improvement_of_Ico` needs those values only on $`[2,3)`$, so it applies under any reading of the later implicit formulas. The modification is the explicit function `improve f` of Section 2 of the proof.
+- `theorem1` is Theorem 1. The third condition is written with $`\varepsilon`$ instead of a maximum. The hypothesis $`g_0=0`$ is not needed. The last clause is an addition: a fixed sequence of partial sums of the series follows the functions $`g_k`$ almost everywhere on the circle.
+- `corollary2_complex` and `corollary2_ereal` are Corollary 2, for complex values and for values in $`[-\infty,\infty]`$. The theorems `corollary2_complex_angle` and `corollary2_ereal_angle` state it for Borel functions of the angle in $`[0,2\pi)`$.
+- `corollary3` is Corollary 3. The four functions take values in `EReal`, and the lower and upper radial limits are `liminf` and `limsup` in `EReal` as the radius tends to 1 from below. The inequalities between them are only needed almost everywhere.
+- `ortel_schneider` combines Corollary 2 with the gauge $`1/\log(e+1/t)`$. For every measurable function with values in $`[-\infty,\infty]`$ there is a power series with these radial limits almost everywhere, whose coefficients tend to zero and lie in $`\ell^p`$ for every $`p\gt2`$.
+- `coefficients_tendsto_zero` and `summable_rpow_of_logGauge` are the two consequences of condition (A) stated after Theorem 1.
+- `not_square_summable` shows that condition (A) cannot be replaced by $`\sum\lvert a_n\rvert^2\lt\infty`$. If the radial limit of such a series is zero on a set of positive outer measure, the series is zero.
+- `partial_sums_converge` is the first statement of Remark 2 for complex data. Some sequence of partial sums converges to $`g`$ almost everywhere on the circle. For data in $`[-\infty,\infty]`$ this follows from `prescribed_oscillation`, which adds to Corollary 3 the same lower and upper limits for a sequence of partial sums.
+- `G_eq_log` is the closed logarithmic formula for $`G`$ in Section 1, valid off the segment $`[0,1]`$ with the principal logarithm. The construction does not use it.
+- `coefficient_growth` is Remark 3, $`\sum_{n\le N}\lvert a_n\rvert^2\le16M(1-\frac1N)^2`$ for $`N\ge2`$.
 
-## The recursive maximum
+## Differences from the written proof
 
-* `finch_solution`: `finch` solves the recursion, is continuous and feasible, and every solution agrees with it on $`[1,\infty)`$. Uniqueness does not assume continuity.
-* `isFinch_iff_Ico`: taking the maximum over $`1\le y\lt x`$, as Finch does on page 4, gives the same recursion.
-* `finch_pieces`: the values are $`x`$, $`2(x-1)`$, $`(x+1)^2/4`$, $`3(x-2)`$ and $`(x+4)^2/8`$ on $`[1,2]`$, $`[2,3]`$, $`[3,5]`$, $`[5,8]`$ and $`[8,12]`$.
-* `finch_prescription`: for $`3\le x\lt5`$ or $`x\ge8`$ there is exactly one $`y\ge1`$ with $`(y+1)a'(y)+a(y)=x`$, where $`a'`$ is the right derivative, and that $`y`$ gives $`a(x)=(y+1)(x-a(y))`$. This is the implicit prescription on page 1.
-* `finch_prescription_deriv`: for $`x\gt8`$ there is exactly one $`y\gt2`$ satisfying the same equation with the ordinary derivative.
-* `finch_existsUnique_maximizer`: for $`x\ge2`$ the maximum is attained at exactly one $`y`$.
-* `finch_derivative`: the function is convex and strictly increasing, its maximizing argument is continuous, and $`a'(x)=y(x)+1`$ for $`x\gt2`$, with right derivative 2 at 2.
-* `contact_subgradient`: at the maximizing $`y`$ the right derivative of $`(y+1)a(y)`$ is at least $`x`$, and for $`y\gt1`$ its left derivative is at most $`x`$.
-* `strictConvexOn_mul`: $`(y+1)a(y)`$ is strictly convex on $`[1,\infty)`$.
+The construction is the written one. Some steps are arranged differently.
 
-## The coincidences
+- `lemma4` does not use Runge's theorem. The poles are moved from $`[0,1]`$ to $`-1`$ by geometric series, inside a closed algebra of bounded continuous functions on the half-plane without the strip ([source](../../lean/Conjectures/RadialLimitsSmallCoefficients/HalfPlane.lean)). The function $`G`$ is defined by its integral, and it is bounded by 18 off the segment.
+- `lemma5` uses the frequencies $`D^j`$ for one large integer $`D`$. The mean of $`1/(1+\lvert\xi\rvert^2)`$ over the circle is bounded with the mean value property. The absolute constant is $`e^{21}`$ ([source](../../lean/Conjectures/RadialLimitsSmallCoefficients/Product.lean)).
+- Corollary 3 interpolates with weights built from the integer square root instead of $`\log k`$, and Corollary 2 is deduced from it.
+- `not_square_summable` is proved with Egorov's theorem and Mahler measure.
 
-**Lean excerpt**
+## What is not covered
 
-```lean
-theorem finch_coincidence {t : ℕ × ℕ × ℕ} (ht : t ∈ starts) (n : ℕ) :
-    finch (next^[n] t).1 = (next^[n] t).2.1 ∧ discrete (next^[n] t).1 = (next^[n] t).2.1
+- The second statement of Remark 2, that the whole sequence of partial sums cannot converge almost everywhere for every $`g`$, is not formalized. The written page derives it from Abel's theorem and Privalov's uniqueness theorem.
 
-theorem finch_infinite_coincidences : {k : ℕ | 1 ≤ k ∧ finch k = discrete k}.Infinite
+## Sources
 
-theorem finch_junctions :
-    {x : ℝ | 1 < x ∧ ¬ AnalyticAt ℝ finch x}
-      = {2} ∪ {x : ℝ | ∃ t ∈ starts, ∃ n : ℕ, x = (next^[n + 1] t).1}
-
-theorem finch_at_245395 : finch 245395 = 269919540 ∧ discrete 245395 = 269919540
-```
-
-The second statement is Finch's conjecture on page 5. The third lists every point above 1 where the function is not real analytic, and `finch_eq_discrete_of_not_analyticAt` says that each of them is an integer where the two functions agree. `coordinate_table` checks the three rows of first coordinates in the written table. `finch_at_six` is the coincidence at 6, where the function is analytic.
-
-## Differences from the written argument
-
-* The loss near 1 is bounded by $`4\epsilon^2`$ instead of the exact $`2\epsilon^2`$. The final gain is still more than $`10^{-7}`$.
-* A jump at a junction is expressed by distinct one-sided derivatives of $`a'`$ at the point, not by distinct one-sided limits of $`a''`$. The theorem `IsFinch.hasJump_iterate` proves such a jump at every first coordinate of a successor.
-
-## Not covered
-
-Part (i), the power-function criterion, is Finch's own theorem and is not formalized. The other formulas in his table on page 3 are not checked. The exact supremum, and whether it is attained, remain open in the written result.
-
-The proofs use no `sorry`, `native_decide` or added axiom. The theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
+- [Circle measure](../../lean/Conjectures/RadialLimitsSmallCoefficients/CircleMeasure.lean)
+- [Half-plane and Lemma 4](../../lean/Conjectures/RadialLimitsSmallCoefficients/HalfPlane.lean)
+- [One factor](../../lean/Conjectures/RadialLimitsSmallCoefficients/Factor.lean) and [the product, Lemma 5](../../lean/Conjectures/RadialLimitsSmallCoefficients/Product.lean)
+- [One step](../../lean/Conjectures/RadialLimitsSmallCoefficients/Step.lean) and [the construction](../../lean/Conjectures/RadialLimitsSmallCoefficients/Construction.lean)
+- [Oscillating sequences](../../lean/Conjectures/RadialLimitsSmallCoefficients/Oscillation.lean)
+- [Power series on circles](../../lean/Conjectures/RadialLimitsSmallCoefficients/Hardy.lean)
