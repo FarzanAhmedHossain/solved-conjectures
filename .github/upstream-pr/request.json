@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-optimal-tree-decompositions-degree-four",
-      "title": "Formalize optimal tree-decompositions at degree four in Lean",
-      "body_file": ".github/upstream-pr/lean-optimal-tree-decompositions-degree-four.md"
+      "head": "FarzanAhmedHossain:claude/lean-positive-operator-range-not-order-closed",
+      "title": "Formalize a positive operator whose range is not order-closed",
+      "body_file": ".github/upstream-pr/lean-positive-operator-range-not-order-closed.md"
     }
   ]
 }
