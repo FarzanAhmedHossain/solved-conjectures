@@ -1,31 +1,29 @@
-# Pairs of Gorenstein Hilbert function entries over every field
+# The first factor in the Planar Graph Product Structure Theorem
 
-OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026 · [Issue 3260](https://github.com/1337isnot1337/solved-conjectures/issues/3260)
+Claude and Cinna Davis · 27 December 2026
 
-Which numbers can occur as the second entry $`h_2`$ of a standard graded Artinian Gorenstein Hilbert function of given codimension $`h_1`$ and socle degree $`e`$? [Migliore, Nagel and Zanello, Question 12](https://arxiv.org/pdf/math/0609414v3#page=7) ask when their lower bound is sharp.
+The Planar Graph Product Structure Theorem says that every planar graph $`G`$ is contained in a strong product $`H\boxtimes P\boxtimes K_3`$, where $`H`$ is a planar graph of treewidth at most $`3`$ and $`P`$ is a path. [Kevin Hendrey and David Wood](https://arxiv.org/abs/2502.01927) showed in 2025 that $`P`$ can be short, and asked how small $`H`$ can be. The path $`P`$ divides $`G`$ into layers, so $`H`$ cannot be much smaller than the largest layer. The path-partition-width $`\mathrm{ppw}(G)`$ measures how small the largest layer can be.
 
-**The answer is independent of the field.** For any $`1\le i\lt j\le\lfloor e/2\rfloor`$, fixing $`h_i=n`$ leaves exactly one interval of possible $`h_j`$. The [minimum proof, equation (1)](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-hilbert-minima/PROOF.md) gives its lower endpoint by a finite binomial formula. The upper endpoint is Macaulay growth from degree $`i`$ to degree $`j`$. The [construction](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-hilbert-minima/INTERVAL.md) realizes every integer in between, including over the two-element field. By symmetry this classifies all Gorenstein Hilbert functions of socle degree four or five.
+> **[Conjecture 27](https://arxiv.org/pdf/2502.01927#page=18).** There is an integer $`c\ge1`$ such that for any integers $`n,k,b\ge1`$ with $`n\le kb`$, every $`n`$-vertex planar graph $`G`$ with treewidth at most $`k`$ and path-partition-width at most $`b`$ is contained in $`H\boxtimes P\boxtimes K_c`$ for some planar graph $`H`$ with treewidth at most $`3`$ and $`|V(H)|\le b`$ and some path $`P`$ with $`|V(P)|\le k`$.
 
-## The sharpness test
-
-Put $`D=e-1`$ and let $`L`$ be the bound of [Theorem 4](https://arxiv.org/pdf/math/0609414v3#page=3) for codimension $`r\ge2`$ and $`e\ge4`$. If $`L=r`$ it is attained. Otherwise take degree $`D`$ monomials in colex order, placing first the monomial with smaller exponent at the highest indexed variable where two exponents differ. Let $`b_l(s)`$ count the distinct degree $`l`$ divisors of the first $`s`$ monomials.
-
-Find the least $`1\le s\le r`$ with $`s-b_2(s)\ge r-L`$. The bound is sharp exactly when such an $`s`$ exists and
+**The conjecture is false, even for trees $`G`$.** For every $`c`$ and arbitrarily large $`b`$ there is a tree $`G`$ with path-partition-width at most $`b`$ such that every planar graph $`H`$ with $`G`$ contained in $`H\boxtimes P\boxtimes K_c`$ has at least
 
 ```math
-  1+b_1(s)+\sum_{l=0}^D b_l(s)\le r.
+\frac{b\log_2b}{504\,c^2}
 ```
 
-For example, take $`e=4`$ and $`r=23`$. Then $`L=19`$. The first prefix with four more cubics than quadratic divisors has size ten. Its divisor counts are $`1,3,6,10`$, so it costs $`24`$. Nine cubics have the same six quadratic divisors and cost $`23`$. Thus a drop of three is possible and four is impossible. The vectors are precisely
+vertices. This holds for paths $`P`$ of any length and without a condition on the treewidth of $`H`$.
 
-```math
-  (1,23,h_2,23,1),\qquad 20\le h_2\le276 .
-```
+## Idea
 
-## What changes in small characteristic
+1. Take $`m`$ small trees with $`b=4^m`$ vertices each and join their roots by a path. The $`i`$-th tree has $`2^i`$ hubs, and each hub has about $`b/2^i`$ leaves. Every small tree is one layer.
+2. A small tree has diameter at most $`4`$, so it meets only a few layers of the product. Its $`2^i`$ hubs therefore need of the order of $`2^i`$ different vertices of $`H`$, each of degree of the order of $`b/2^i`$.
+3. This holds for all $`m`$ scales in the same graph $`H`$. Each scale adds of the order of $`b`$ to the sum of the degrees. So $`H`$ has at least of the order of $`b\log b`$ edges, but a planar graph with $`b`$ vertices has fewer than $`3b`$.
 
-[The earlier theorem R401](https://github.com/aadrianvv/kiwi-math-slopdrop/blob/bb866afeefe7afbbde7af0769469b76014a8c250/results/algebra-and-coding/r401-gorenstein-hilbert-projections/PROOF.md) gives the interval in characteristic zero and characteristic greater than $`e`$. The [minimum proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-hilbert-minima/PROOF.md) replaces differentiation along a pencil by an argument with subspaces and noncommutative rank. The [upper construction](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-hilbert-minima/INTERVAL.md) replaces interpolation at distinct points by a finite algebra constructed with exterior powers. Neither argument needs a lower bound on field size.
+## Proof and review
 
-Only one earlier entry is fixed. Prescribing all the other entries gives a different problem, [Zanello’s Gorenstein Interval Conjecture](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-gorenstein-interval/README.md), whose answer can be negative. The [source and review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-hilbert-minima/AUDIT.md) gives the scope of the two proofs.
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/product-structure-size-of-h/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/product-structure-size-of-h/REVIEW.md).
+- [Exact checks of the tree and the constants](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/product-structure-size-of-h/check.py). The proof does not depend on them.
 
-**Lean status:** full. The formula, the interval and the examples are [formalized in Lean](FORMALIZATION.md).
+**Lean status:** full. The theorem and the disproof of the conjecture are [formalized in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3567).

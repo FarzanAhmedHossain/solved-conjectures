@@ -1,38 +1,59 @@
-# Lean formalization
+# Lean formalization of the lower bound for the size of H
 
-The [Lean source](../../lean/Conjectures/GorensteinHilbertMinima.lean) proves the written results over every field: the formula for the least entry, the interval theorem, the classification in socle degrees four and five, and the sharpness test for the bound of Migliore, Nagel and Zanello. No published theorem is assumed. The parts of Macaulay's theorem that the argument needs are proved in the [supporting modules](../../lean/Conjectures/GorensteinHilbertMinima).
+The Lean development proves the theorem in [the written proof](PROOF.md), the disproof of Conjecture 27 of Hendrey and Wood, and the consequences for the question that precedes the conjecture. No published theorem is assumed.
+
+- [Main module](../../lean/Conjectures/ProductStructureSizeOfH.lean): the counting argument and the final theorems.
+- [Definitions and the tree](../../lean/Conjectures/ProductStructureSizeOfH/Defs.lean): path-partitions, containment in the product, and the tree in the written proof.
+- [Planar graphs](../../lean/Conjectures/ProductStructureSizeOfH/Planar.lean): the definition of planarity and the edge bound.
+
+All names below are in the namespace `ProductStructureSizeOfH`.
 
 ## Definitions
 
-`IsStandardGorenstein 𝒜 e` describes a commutative algebra over a field $`k`$ with a grading `𝒜`. The algebra is finite-dimensional, its component of degree zero is $`k`$, and it is generated in degree one. The component of degree $`e`$ is nonzero, all later components vanish, and the socle has dimension one. The socle is the set of elements that every homogeneous element of positive degree annihilates.
+- **Strong product.** `NearestNeighbourProducts.strongProduct` from the shared package. Two different pairs are adjacent if their entries are equal or adjacent in each coordinate.
+- **Containment in the product.** `InProduct G H l c` says that $`G`$ is contained, in the sense of Mathlib's `SimpleGraph.IsContained`, in $`H\boxtimes P\boxtimes K_c`$, where $`P`$ is Mathlib's `pathGraph l` with $`l`$ vertices.
+- **Path-partition-width.** `IsPathPartition G L` says that the ends of every edge are in the same set or in two consecutive sets. `ppw G` is the smallest possible maximum size of a set. The sets may be empty. This does not change the minimum, because empty sets can be left out.
+- **Treewidth.** `NearestNeighbourProducts.treewidth` from the shared package, by tree-decompositions.
+- **Planar graph.** Mathlib has no planar graphs. `IsPlanar G` is the usual combinatorial definition. A `RotationSystem` is a cyclic order of the directed edges at each vertex. The faces are the cycles of the permutation that goes along an edge and then turns to the next edge at the new vertex, and each isolated vertex has one more face. A graph is planar if it has a rotation system with $`|V|-|E|+|F|=2k`$, where $`k`$ is the number of components. This says that every component has genus zero.
 
-`IsGorensteinHilbert k e h` says that $`h`$ is the Hilbert function of such an algebra. It is a function on all natural numbers, equal to zero above $`e`$. The algebra has its type in the same universe as $`k`$, which loses nothing because it is finite-dimensional (`IsStandardGorenstein.isGorensteinHilbert`).
+The equivalence with drawings in the plane is a standard fact and is not formalized. As a check of the definition, `not_isPlanar_K5` proves that $`K_5`$ is not planar, `isPlanar_K4` proves that $`K_4`$ is planar, and `isPlanar_of_isTree` proves that every finite tree is planar.
 
-`growth` is Macaulay growth on the greedy binomial expansion, and `growthFrom i j n` is $`F_{i,j}(n)`$. The functions `lowCount`, `costP`, `costQ` and `gainT` are $`b_l(s)`$, $`P(s)`$, $`Q(s)`$ and $`T(s)`$ of the [written proof](PROOF.md), and `minEntry e i j n` is the formula for the least entry. The function `gainT` truncates $`n-P(s)`$ at zero. This changes nothing in the formula, because only the $`s`$ with $`T(s)\ge s\ge1`$ matter.
+## Results
 
-## Theorems
-
-All names are in the namespace `GorensteinHilbertMinima`. The field $`k`$ is arbitrary, and $`1\le i\lt j`$, $`2j\le e`$, $`n\ge1`$ in the first two theorems.
-
-* `isLeast_minEntry`: the least $`h_j`$ among the Gorenstein Hilbert functions with $`h_i=n`$ is `minEntry e i j n`.
-* `possible_entries`: the possible $`h_j`$ are exactly the integers from `minEntry e i j n` to $`F_{i,j}(n)`$. Neither endpoint depends on the field.
-* `isGreatest_maxDrop`: the integer $`n`$ minus the least entry is the maximum in equation (1), stated with integer subtraction.
-* `ncard_divisors`: $`b_l(s)`$ is the number of degree $`l`$ divisors of the first $`s`$ monomials of degree $`m`$ in colexicographic order.
-* `isGorensteinHilbert_four_iff` and `isGorensteinHilbert_five_iff`: the Hilbert functions of socle degree four are the vectors $`(1,r,h_2,r,1)`$, and those of socle degree five are $`(1,r,h_2,h_2,r,1)`$, with $`r\ge1`$ and $`h_2`$ between the least entry and $`\binom{r+1}{2}`$.
-* `isGorensteinHilbert_field_independent`: in socle degrees four and five, two arbitrary fields have the same Hilbert functions.
-
-For $`e\ge4`$ and $`r\ge2`$ let $`L`$ be the bound of Migliore, Nagel and Zanello, `mnzBound e r`. It is a sum over the greedy expansion of $`r`$ in degree $`e-1`$.
-
-* `mnzBound_le_of_isGorensteinHilbert`: $`h_2\ge L`$ over every field. This also proves the bound itself.
-* `mnzBound_attained_iff`: some Gorenstein Hilbert function has $`h_1=r`$ and $`h_2=L`$ exactly when $`L=r`$, or the least $`1\le s\le r`$ with $`s-b_2(s)\ge r-L`$ exists and satisfies
+- `exists_tree` is the theorem in the written proof. Let $`m\ge2`$ and $`b=4^m`$. There is a tree $`G`$ with at most $`mb`$ vertices and path-partition-width at most $`b`$. For every $`c\ge1`$, every path $`P`$ and every finite graph $`H`$ with $`G`$ contained in $`H\boxtimes P\boxtimes K_c`$ it satisfies the first bound below. If $`H`$ is planar, it satisfies the second bound. The Lean statement also says that $`G`$ is planar, has treewidth at most $`1`$ and has path-partition-width at least $`b/12`$.
 
 ```math
-s+\sum_{l=0}^{e-2}b_l(s)+1+b_1(s)\le r .
+|V(H)|+2|E(H)|\ge\frac{mb}{36c^2}=\frac{b\log_2b}{72c^2},
+\qquad
+|V(H)|\ge\frac{b\log_2b}{504c^2}
 ```
 
-* `isLeast_drop_one` and `testCost_four`: for a drop of one the least $`s`$ is four, and its cost is $`4e-3`$.
-* `example_ten`, `example_thirteen`, `example_twentythree` and `prefix_ten`: the written examples for $`e=4`$. The bound $`9`$ for $`r=10`$ is not attained, and the bound $`12`$ for $`r=13`$ is attained. For $`r=23`$ the bound is $`19`$ and the entries $`h_2`$ are the integers from $`20`$ to $`276`$. The first ten cubics cost $`24`$ and the first nine cost $`23`$.
+- `not_conjecture27` is the negation of `Conjecture27`, which states the conjecture with all its conditions.
+- `not_conjecture27_trees` is stronger. For every $`c\ge1`$ there are $`n,k,b`$ with $`n\le kb`$ and one tree $`G`$ with $`n`$ vertices, treewidth at most $`1`$ and path-partition-width at most $`b`$ that is not contained in $`H\boxtimes P\boxtimes K_c`$ for any path $`P`$ and any planar graph $`H`$ with at most $`b`$ vertices.
+- `InProduct.ppw_le` is the trivial bound $`\mathrm{ppw}(G)\le c\,|V(H)|`$.
+- `trivial_bound_not_tight` says that this bound is not tight up to a constant factor. For all $`c\ge1`$ and $`K`$ there is a tree $`G`$ such that $`|V(H)|\gt K\,\mathrm{ppw}(G)`$ for every planar $`H`$ and every path $`P`$ with $`G`$ contained in $`H\boxtimes P\boxtimes K_c`$.
+- `exists_tree_of_edge_bound` gives the missing logarithmic factor for every class of graphs with bounded average degree. There are trees $`G`$ of arbitrarily large path-partition-width $`w`$ such that the bound below holds for all $`c\ge1`$, all $`D\ge0`$, all paths $`P`$ and all graphs $`H`$ with $`|E(H)|\le D|V(H)|`$ and $`G`$ contained in $`H\boxtimes P\boxtimes K_c`$. For planar $`H`$ one can take $`D=3`$.
 
-## Scope
+```math
+|V(H)|\ge\frac{w\log_2w}{72(1+2D)c^2}
+```
 
-The proof follows the written argument, with explicit order ideals, functionals and a construction with exterior powers that works over the field of two elements. The written proof cites a theorem of Fortin and Reutenauer over the free skew field. In its place the module `NcRank` proves the rank statement that is needed over the division ring of left fractions of a skew polynomial ring. The comparisons with earlier work and the references to other results in this folder are not part of the formalization.
+- `IsPlanar.card_edges_le` is the edge bound $`|E|\le3|V|`$ for planar graphs, and `IsPlanar.card_edges_add_six_le` is Euler's bound $`|E|\le3|V|-6`$ for connected planar graphs with at least three vertices.
+
+**Lean excerpt**
+
+```lean
+def Conjecture27 : Prop :=
+  ∃ c : ℕ, 1 ≤ c ∧ ∀ n k b : ℕ, 1 ≤ n → 1 ≤ k → 1 ≤ b → n ≤ k * b →
+    ∀ G : SimpleGraph (Fin n), IsPlanar G → treewidth G ≤ k → ppw G ≤ b →
+      ∃ (h : ℕ) (H : SimpleGraph (Fin h)) (l : ℕ),
+        IsPlanar H ∧ treewidth H ≤ 3 ∧ h ≤ b ∧ l ≤ k ∧ InProduct G H l c
+
+theorem not_conjecture27 : ¬ Conjecture27
+```
+
+## Coverage
+
+The theorem, the disproof of the conjecture and the statements about the question before it are proved completely. The written proof mentions proper minor-closed classes as an example of classes with bounded average degree. That these classes have bounded average degree is a known theorem, which is not formalized. The remark about universal graphs for trees is background and is not formalized.
+
+The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
