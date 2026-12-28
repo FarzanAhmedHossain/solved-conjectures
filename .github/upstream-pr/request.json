@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-kroo-rate-smooth-bodies",
-      "title": "Formalize the rate of homogeneous approximation on smooth bodies in Lean",
-      "body_file": ".github/upstream-pr/lean-kroo-rate-smooth-bodies.md"
+      "head": "FarzanAhmedHossain:claude/lean-rubel-light-open-criterion",
+      "title": "Formalize the counterexample to Rubel's light open criterion in Lean",
+      "body_file": ".github/upstream-pr/lean-rubel-light-open-criterion.md"
     }
   ]
 }
