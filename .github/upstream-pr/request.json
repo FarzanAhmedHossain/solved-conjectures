@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-stretched-exponential-frequencies",
-      "title": "Formalize the Gaussian limit for stretched exponential frequencies in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-stretched-exponential-frequencies.md"
+      "head": "FarzanAhmedHossain:claude/lean-unexpected-parameters-acyclic",
+      "title": "Formalize unexpected systems of parameters of acyclic complexes in Lean",
+      "body_file": ".github/upstream-pr/lean-unexpected-parameters-acyclic.md"
     }
   ]
 }
