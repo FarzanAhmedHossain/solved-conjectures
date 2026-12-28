@@ -1,64 +1,74 @@
-# Lean formalization of the lower bound for the homomorphism threshold of $`K_{1,2,3}`$
+# Lean formalization of the homomorphism threshold of the gem
 
-The module [K123HomThreshold.lean](../../lean/Conjectures/K123HomThreshold.lean) proves every numbered statement of the [written proof](PROOF.md): Theorem 1, Propositions 2 and 6 and Lemmas 3, 4 and 5. It also proves that the conjecture of Gishboliner, Huang and Liu is false. No published theorem is assumed. All names below are in the namespace `K123HomThreshold`.
+The Lean development proves every result of the [written proof](PROOF.md): Lemma 1, the upper bound, Proposition 2 and the Theorem. No published theorem is assumed. The triangle removal lemma and the Andrásfai–Erdős–Sós theorem come from Mathlib.
+
+The main module is [GemHomThreshold.lean](../../lean/Conjectures/GemHomThreshold.lean). All names below are in the namespace `GemHomThreshold`.
 
 ## Definitions
 
-- `K1 s t` is the complete tripartite graph $`K_{1,s,t}`$, written with Mathlib's `completeMultipartiteGraph`. "Free" is Mathlib's `SimpleGraph.Free`: there is no injective homomorphism from $`H`$.
-- `homSet H` is the set of all real $`\alpha\ge0`$ for which there is a finite $`H`$-free graph $`F`$ such that every finite $`H`$-free graph $`G`$ with $`\delta(G)\ge\alpha|G|`$ has a homomorphism to $`F`$. `homThreshold H` is its infimum. `homSet_nonempty` proves that the set is not empty when $`H`$ has a vertex, so the infimum is a real threshold and not a default value.
-- `graphVCDim G` is Mathlib's `Finset.vcDim` of the family of neighbourhoods of $`G`$.
-- `vcHomSet H` and `vcHomThreshold H` are the same with bounded VC-dimension. Here $`\alpha`$ has to work for every $`D`$, and $`F`$ may depend on $`D`$.
-- `Covering Q W s t L` collects the hypotheses of Proposition 2 on a finite graph $`Q`$ and a finite indexed family of vertex sets, so repetitions are allowed.
-- `GishbolinerHuangLiuConjecture` is Conjecture 1.2 of the source paper, for all $`1\le s\le t`$.
+- `gem` is the path $`P_4`$ and one more vertex joined to all four, a graph on `Unit ⊕ Fin 4`. "Gem-free" is Mathlib's `SimpleGraph.Free`: there is no copy as a subgraph, induced or not.
+- `homSet H` is the set of real numbers $`\alpha\ge0`$ for which there is one finite $`H`$-free graph $`F`$ such that every finite $`H`$-free graph $`G`$ with $`\delta(G)\ge\alpha|G|`$ has a homomorphism to $`F`$. `homThreshold H` is its infimum.
+- `graphVCDim G` is Mathlib's VC-dimension of the family of all neighbourhoods $`N(v)`$. `graphVCDim_le_iff` states that it is at most $`d`$ exactly if every shattered set has at most $`d`$ elements.
+- `vcHomSet H` is the same as `homSet H`, except that for each number $`d`$ there is a graph $`F`$ and only graphs $`G`$ of VC-dimension at most $`d`$ count. The number $`\alpha`$ has to work for every $`d`$. `vcHomThreshold H` is the infimum.
 
 ## Main theorems
+
+The Theorem says that both thresholds of the gem are $`\frac25`$:
 
 **Lean excerpt**
 
 ```lean
-theorem theorem_one : (15 : ℝ) / 44 ≤ homThreshold (K1 2 3) ∧ (1 : ℝ) / 3 < 15 / 44
-
-theorem conjecture_false : ¬ GishbolinerHuangLiuConjecture
-
-theorem proposition_two (h : Covering Q W s t L) (hs : 1 ≤ s) (hst : s ≤ t) :
-    (L : ℝ) / (L + Fintype.card ι) ≤ homThreshold (K1 s t)
-
-theorem proposition_six (h : Covering Q W s t L) (hs : 1 ≤ s) (hst : s ≤ t) :
-    (L : ℝ) / (L + Fintype.card ι) ≤ vcHomThreshold (K1 s t)
-
-theorem proposition_six_K123 : (15 : ℝ) / 44 ≤ vcHomThreshold (K1 2 3)
+theorem homThreshold_gem : homThreshold gem = 2 / 5 ∧ vcHomThreshold gem = 2 / 5
 ```
 
-Here `Fintype.card ι` is the number $`M`$ of sets. The text assumes $`s\ge2`$ and $`L\ge1`$ in Proposition 2. The Lean proof needs only $`s\ge1`$ and no condition on $`L`$.
+`homThreshold_gem_ne` states that $`\delta_{\hom}(P_4^+)\ne\frac13`$. `mem_homSet` shows that every $`\alpha\gt\frac25`$ lies in `homSet gem`, and `le_of_mem_vcHomSet` shows that no $`\alpha\lt\frac25`$ lies in `vcHomSet gem`.
 
-| Text | Lean |
-| --- | --- |
-| Proposition 2 | `proposition_two` |
-| The case $`Q=K_{t+1}`$ after Proposition 2, giving $`\frac s{1+s+t}`$ | `covering_complete`, `known_lower_bound` (for all $`1\le s\le t`$) |
-| Size of $`Q`$: 21 vertices and 35 edges | `Q21_card`, `Q21_edges` |
-| Lemma 3 | `lemma_three` |
-| Lemma 4 | `lemma_four` |
-| Lemma 5 | `lemma_five` |
-| Theorem 1 | `theorem_one` |
-| Inequality between the two thresholds in Section 3 | `vcHomThreshold_le` |
-| Proposition 6 | `proposition_six`, `proposition_six_K123` |
+The upper bound, which is also Remark 2 of the written proof:
 
-`one_third_lt` and `one_third_lt_vc` state that both thresholds of $`K_{1,2,3}`$ are larger than $`\frac13`$. `homSet_mono`, `mem_homSet_of_lt` and `notMem_homSet_of_lt` show that every $`\alpha`$ above the threshold has the property in the definition and no $`\alpha`$ below it does.
+**Lean excerpt**
 
-## The proof in Lean
+```lean
+theorem large_gem_free_colorable {ε : ℝ} (hε : 0 < ε) : ∃ n₀ : ℕ, ∀ (V : Type) [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj], gem.Free G → n₀ ≤ Fintype.card V →
+      (2 / 5 + ε) * Fintype.card V ≤ G.minDegree → G.Colorable 4
+```
 
-`host` is the graph $`G`$ of Section 1. The lemmas `host_free`, `host_minDegree`, `host_image` and `host_vcDim` are its four properties, and `exists_bad_graph` combines them. The proof follows the text, with these differences.
+Proposition 2, for all positive integers $`k`$ and $`N`$:
 
-- The number of copies of $`Q`$ is $`sm\,|F|^m+1`$. The text uses $`sm\,C^m`$.
-- `host_vcDim` gives the explicit bound $`2m+2M+s+3`$ for the VC-dimension.
-- Proposition 6 is proved first. Proposition 2 follows because the VC-bounded threshold is at most the homomorphism threshold.
-- `colorable_of_degree_lt` proves the greedy bound: a finite graph with all degrees less than $`t`$ is $`t`$-colourable.
-- Lemma 4 uses that every edge of $`Q`$ lies in at most one triangle. The text looks at the vertices of degree at least 5 instead.
+**Lean excerpt**
 
-Kernel evaluation (`decide`) checks the finite facts about the graph with 21 vertices: its edge count, the triangles, the eight automorphisms, the degrees in the seven sets and the covering number 120. Lemma 3 is proved by the argument in the text.
+```lean
+theorem proposition_two {k N : ℕ} (hk : 0 < k) (hN : 0 < N) :
+    ∃ (V : Type) (_ : Fintype V) (G : SimpleGraph V) (_ : DecidableRel G.Adj), gem.Free G ∧
+      Fintype.card V = 5 * k * N + 180 * k ∧ 2 * k * N ≤ G.minDegree ∧ graphVCDim G ≤ 10 ∧
+      ∀ (X : Type) [Fintype X] (F : SimpleGraph X), gem.Free F → Fintype.card X < 3 * k →
+        IsEmpty (G →g F)
+```
+
+## Where each step is
+
+| Written proof | Lean | File |
+| --- | --- | --- |
+| Gem-free graphs have no $`P_4`$ in a neighbourhood | `gem_free_iff_neighborSet` | [Basic.lean](../../lean/Conjectures/GemHomThreshold/Basic.lean) |
+| Lemma 1 | `lemma_one_components`, `lemma_one_edges`, `lemma_one_odd_walk` | [Basic.lean](../../lean/Conjectures/GemHomThreshold/Basic.lean) |
+| The graph of Proposition 2, its order and minimum degree | `host`, `arc_eq_iff`, `HV.card_eq`, `host_minDegree` | [Host.lean](../../lean/Conjectures/GemHomThreshold/Host.lean) |
+| It is gem-free | `host_free` | [Host.lean](../../lean/Conjectures/GemHomThreshold/Host.lean) |
+| The Claim, and no small gem-free image | `claim`, `host_no_small_image` | [Host.lean](../../lean/Conjectures/GemHomThreshold/Host.lean) |
+| VC-dimension at most 10 | `shat_a`, `shat_b`, `shat_yz`, `shat_v`, `host_vcDim` | [VC.lean](../../lean/Conjectures/GemHomThreshold/VC.lean) |
+| Step 1 | `card_triangles`, `partition_of_triangleFree` | [Upper.lean](../../lean/Conjectures/GemHomThreshold/Upper.lean), [Colour.lean](../../lean/Conjectures/GemHomThreshold/Colour.lean) |
+| Steps 2 to 4 | `same_le_other`, `step_three_count`, `same_card_le_one` | [Upper.lean](../../lean/Conjectures/GemHomThreshold/Upper.lean), [Colour.lean](../../lean/Conjectures/GemHomThreshold/Colour.lean) |
+| 4-colourability | `colorable_four`, `colorable_of_small` | [Upper.lean](../../lean/Conjectures/GemHomThreshold/Upper.lean), [Colour.lean](../../lean/Conjectures/GemHomThreshold/Colour.lean) |
+| Remark 1, for all $`k\ge2`$ and $`N\ge1`$: not 4-colourable | `host_not_colorable` | [GemHomThreshold.lean](../../lean/Conjectures/GemHomThreshold.lean) |
+
+## Small differences from the written proof
+
+- Step 1 uses the weaker bound of $`n^2`$ instead of $`n^2/3`$ triangles, and slightly different constants.
+- The two parts of a cut are given by a function to `Bool`, so the cases $`v\in A`$ and $`v\in B`$ are one case.
+- A set of $`s`$ vertices of $`V`$ gets at most $`2s+1`$ traces from $`B`$ instead of $`2s`$. For five vertices this is at most 11, but there are 15 subsets with three or four elements, and only vertices of $`B`$ can have such a trace.
+- The graph $`F`$ for the upper bound is the disjoint union of all gem-free graphs on the vertex sets `Fin m` with $`m\lt\max(n_0,5)`$. This includes $`K_4`$.
 
 ## Not covered
 
-Section 4 of the text is a list of open questions. The remark there that the threshold is at most $`\frac12`$ by the Erdős–Stone theorem is not formalized, and neither is the theorem of the source paper on the range in which the conjecture holds. The main results do not use them.
+Two statements around the proof rest on other papers and are not formalized: the chromatic threshold of the gem is $`\frac13`$, and the wheel $`K_{1,2,2}`$ has homomorphism threshold $`\frac25`$ (Remark 3). The Theorem does not use them. The program `check_host.py` is not part of the formalization either.
 
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+All proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
