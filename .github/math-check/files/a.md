@@ -1,66 +1,75 @@
-# Lean formalization of the radial limit theorem
+# Lean formalization
 
-[`RadialLimitsSmallCoefficients.lean`](../../lean/Conjectures/RadialLimitsSmallCoefficients.lean) proves Theorem 1, Corollary 2 and Corollary 3 of the [written proof](PROOF.md). They answer the question of Ortel and Schneider, Problem 5.78 of Hayman and Lingham. No published theorem is assumed as a hypothesis. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+Both theorems of the [written proof](PROOF.md) are formalized without assumptions beyond their hypotheses, and so are the two statements about the characteristic in its Section 4. The answer to Murai's question is `HadamardGapDeficiency.deficiency_eq_zero`. The main file is [HadamardGapDeficiency.lean](../../lean/Conjectures/HadamardGapDeficiency.lean). No published theorem is assumed.
 
-## Definitions
+## Statements
 
-- The unit circle is Mathlib's `Circle`. The measure `mT` is its Haar probability measure, which is normalized Lebesgue measure. The theorem `ae_mT_iff` shows that a property holds almost everywhere for `mT` exactly when it holds at $`e^{it}`$ for Lebesgue almost every $`t\in[0,2\pi)`$.
-- `IsGauge ω` says that $`\omega`$ is positive and nondecreasing on $`(0,\infty)`$ and tends to 0 at 0.
-- `IsMajorant M` says that $`M`$ is positive, nondecreasing and unbounded on $`[0,1)`$.
-- `Controlled ω M a f` says that $`f(z)=\sum a_nz^n`$ for $`\lvert z\rvert\lt1`$, that $`\sum\lvert a_n\rvert^2\omega(\lvert a_n\rvert)`$ converges, and that $`\lvert f(z)\rvert\le M(\lvert z\rvert)`$ for $`\lvert z\rvert\lt1`$. Zero coefficients add 0 to the sum. The theorem `Controlled.differentiableOn` shows that $`f`$ is holomorphic in the disc.
+Throughout, $`q\gt1`$, the exponents are a sequence $`n_0\ge1`$, $`n_{k+1}\ge q\,n_k`$ of natural numbers, and `B q` is one real number that depends only on $`q`$. Indices start at 0.
 
-The data are functions on the circle that are measurable up to a null set (`AEMeasurable`). This includes Borel and Lebesgue measurable functions.
+**Theorem 1**, `theorem_one`. Let $`0\lt\sum|c_k|\lt\infty`$ and $`g(\theta)=\sum_kc_ke^{in_k\theta}`$. For every complex $`A`$ the function $`A+g`$ is nonzero almost everywhere on a period, the integrand below is integrable, and
 
-## Main theorems
+```math
+\frac1{2\pi}\int_0^{2\pi}\log^+\frac{\|g\|_2}{|A+g(\theta)|}\,d\theta\le B(q),\qquad \|g\|_2^2=\sum_k|c_k|^2 .
+```
+
+Coefficients may be 0, so finite sums are included: a finite sequence of exponents can always be continued with the same ratio.
+
+**Theorem 2**, `theorem_two`. Let $`f(z)=\sum_ka_kz^{n_k}`$ converge in the unit disc and let $`T(r,f)\to\infty`$ as $`r\to1`$. Then there is $`\rho\lt1`$ with $`m(r,\frac1{f-w})\le B(q)`$ for all $`r`$ in $`(\rho,1)`$ and all complex $`w`$. The number $`\rho`$ does not depend on $`w`$, and `B q` is the same constant as in Theorem 1.
 
 **Lean excerpt**
 
 ```lean
-theorem theorem1 {ω M : ℝ → ℝ} (hω : IsGauge ω) (hM : IsMajorant M) {g : ℕ → Circle → ℂ}
-    (hg : ∀ k, AEMeasurable (g k) mT)
-    (hd : ∀ᵐ ζ ∂mT, Tendsto (fun k => g (k + 1) ζ - g k ζ) atTop (𝓝 0)) :
-    ∃ (a : ℕ → ℂ) (f : ℂ → ℂ) (r : ℕ → ℝ) (N : ℕ → ℕ), Controlled ω M a f ∧
-      0 < r 0 ∧ StrictMono r ∧ Tendsto r atTop (𝓝 1) ∧
-      (∀ᵐ ζ : Circle ∂mT, ∀ ε : ℝ, 0 < ε → ∀ᶠ k in atTop, ∀ t ∈ Icc (r k) (r (k + 1)),
-        ‖f (t * (ζ : ℂ)) - g (k + 1) ζ‖ ≤ ε) ∧
-      StrictMono N ∧ ∀ᵐ ζ : Circle ∂mT,
-        Tendsto (fun k => ∑ n ∈ Finset.range (N k), a n * (ζ : ℂ) ^ n - g k ζ) atTop (𝓝 0)
+theorem theorem_two (hq : 1 < q) (hf : IsGapSeries q n a f)
+    (hT : Tendsto (characteristic f) (𝓝[<] 1) atTop) :
+    ∃ ρ < 1, ∀ r ∈ Set.Ioo ρ 1, ∀ w : ℂ, proximity f w r ≤ B q
 
-theorem corollary2_ereal {ω M : ℝ → ℝ} (hω : IsGauge ω) (hM : IsMajorant M) {g : Circle → EReal}
-    (hg : AEMeasurable g mT) :
-    ∃ (a : ℕ → ℂ) (f : ℂ → ℂ), Controlled ω M a f ∧ ∀ᵐ ζ : Circle ∂mT,
-      Tendsto (fun t : ℝ => ((f (t * (ζ : ℂ))).re : EReal)) (𝓝[<] 1) (𝓝 (g ζ)) ∧
-        Tendsto (fun t : ℝ => (f (t * (ζ : ℂ))).im) (𝓝[<] 1) (𝓝 0)
+theorem deficiency_eq_zero (hq : 1 < q) (hf : IsGapSeries q n a f)
+    (hT : Tendsto (characteristic f) (𝓝[<] 1) atTop) (w : ℂ) : deficiency w f = 0
 ```
 
-- `theorem1` is Theorem 1. The third condition is written with $`\varepsilon`$ instead of a maximum. The hypothesis $`g_0=0`$ is not needed. The last clause is an addition: a fixed sequence of partial sums of the series follows the functions $`g_k`$ almost everywhere on the circle.
-- `corollary2_complex` and `corollary2_ereal` are Corollary 2, for complex values and for values in $`[-\infty,\infty]`$. The theorems `corollary2_complex_angle` and `corollary2_ereal_angle` state it for Borel functions of the angle in $`[0,2\pi)`$.
-- `corollary3` is Corollary 3. The four functions take values in `EReal`, and the lower and upper radial limits are `liminf` and `limsup` in `EReal` as the radius tends to 1 from below. The inequalities between them are only needed almost everywhere.
-- `ortel_schneider` combines Corollary 2 with the gauge $`1/\log(e+1/t)`$. For every measurable function with values in $`[-\infty,\infty]`$ there is a power series with these radial limits almost everywhere, whose coefficients tend to zero and lie in $`\ell^p`$ for every $`p\gt2`$.
-- `coefficients_tendsto_zero` and `summable_rpow_of_logGauge` are the two consequences of condition (A) stated after Theorem 1.
-- `not_square_summable` shows that condition (A) cannot be replaced by $`\sum\lvert a_n\rvert^2\lt\infty`$. If the radial limit of such a series is zero on a set of positive outer measure, the series is zero.
-- `partial_sums_converge` is the first statement of Remark 2 for complex data. Some sequence of partial sums converges to $`g`$ almost everywhere on the circle. For data in $`[-\infty,\infty]`$ this follows from `prescribed_oscillation`, which adds to Corollary 3 the same lower and upper limits for a sequence of partial sums.
-- `G_eq_log` is the closed logarithmic formula for $`G`$ in Section 1, valid off the segment $`[0,1]`$ with the principal logarithm. The construction does not use it.
-- `coefficient_growth` is Remark 3, $`\sum_{n\le N}\lvert a_n\rvert^2\le16M(1-\frac1N)^2`$ for $`N\ge2`$.
+**Deficiencies**, `deficiency_eq_zero`. Under the hypotheses of Theorem 2, $`\delta(w,f)=0`$ for every finite $`w`$. The stronger `tendsto_proximity_div` says that $`m(r,\frac1{f-w})/T(r,f)`$ tends to 0.
 
-## Differences from the written proof
+**The characteristic**, `characteristic_formula`. There is a constant $`C`$ that depends only on $`q`$ such that for every gap series of ratio $`q`$ in the disc and all $`0\lt r\lt1`$
 
-The construction is the written one. Some steps are arranged differently.
+```math
+\Bigl|T(r,f)-\tfrac12\log^+\sum_k|a_k|^2r^{2n_k}\Bigr|\le C .
+```
 
-- `lemma4` does not use Runge's theorem. The poles are moved from $`[0,1]`$ to $`-1`$ by geometric series, inside a closed algebra of bounded continuous functions on the half-plane without the strip ([source](../../lean/Conjectures/RadialLimitsSmallCoefficients/HalfPlane.lean)). The function $`G`$ is defined by its integral, and it is bounded by 18 off the segment.
-- `lemma5` uses the frequencies $`D^j`$ for one large integer $`D`$. The mean of $`1/(1+\lvert\xi\rvert^2)`$ over the circle is bounded with the mean value property. The absolute constant is $`e^{21}`$ ([source](../../lean/Conjectures/RadialLimitsSmallCoefficients/Product.lean)).
-- Corollary 3 interpolates with weights built from the integer square root instead of $`\log k`$, and Corollary 2 is deduced from it.
-- `not_square_summable` is proved with Egorov's theorem and Mahler measure.
+It follows that $`T(r,f)\to\infty`$ exactly if $`\sum_k|a_k|^2`$ diverges (`tendsto_characteristic_iff`). The series $`\sum_kz^{2^k}`$ is an example (`exists_example`).
 
-## What is not covered
+**The zeros**, `zeroCounting_formula`. If $`T(r,f)\to\infty`$, then for every finite $`w`$ the difference $`N(r,\frac1{f-w})-T(r,f)`$ is bounded for all $`r`$ close to 1. Here the bound may depend on $`f`$ and $`w`$.
 
-- The second statement of Remark 2, that the whole sequence of partial sums cannot converge almost everywhere for every $`g`$, is not formalized. The written page derives it from Abel's theorem and Privalov's uniqueness theorem.
+## Definitions
 
-## Sources
+* `IsGapSeries q n a f` says that the exponents have ratio at least $`q`$ and that the series converges to `f z` at every point of the open unit disc. The values of `f` outside the disc play no role.
+* $`m(r,f)`$ and $`m(r,\frac1{f-w})`$ are Mathlib's `ValueDistribution.proximity`, the circle averages of $`\log^+|f|`$ and $`\log^+|f-w|^{-1}`$. Lean gives the second integrand the value 0 at a zero of $`f-w`$. This changes it only on a null set, unless $`f`$ is constantly equal to $`w`$. The hypothesis $`T(r,f)\to\infty`$ excludes that case.
+* `characteristic f r` is $`T(r,f)=m(r,f)+N(r,f)`$. Mathlib's characteristic is for functions that are meromorphic in the whole plane, so the pole term is defined here from Mathlib's divisor on the closed disc of radius $`r`$. For a gap series it is 0, as `IsGapSeries.characteristic_eq` proves.
+* `zeroCounting f w r` is $`N(r,\frac1{f-w})`$, from the same divisor.
+* `deficiency w f` is the lower limit of $`m(r,\frac1{f-w})/T(r,f)`$ as $`r\to1`$ from below.
 
-- [Circle measure](../../lean/Conjectures/RadialLimitsSmallCoefficients/CircleMeasure.lean)
-- [Half-plane and Lemma 4](../../lean/Conjectures/RadialLimitsSmallCoefficients/HalfPlane.lean)
-- [One factor](../../lean/Conjectures/RadialLimitsSmallCoefficients/Factor.lean) and [the product, Lemma 5](../../lean/Conjectures/RadialLimitsSmallCoefficients/Product.lean)
-- [One step](../../lean/Conjectures/RadialLimitsSmallCoefficients/Step.lean) and [the construction](../../lean/Conjectures/RadialLimitsSmallCoefficients/Construction.lean)
-- [Oscillating sequences](../../lean/Conjectures/RadialLimitsSmallCoefficients/Oscillation.lean)
-- [Power series on circles](../../lean/Conjectures/RadialLimitsSmallCoefficients/Hardy.lean)
+## The proof in Lean
+
+The development follows the written proof, with these changes.
+
+* The recursion is carried out for finite sums, where it is a downward induction on the record. The supremum over all sums and the truncation at $`Q`$ are not needed. Fatou's lemma then gives Theorem 1 for infinite sums.
+* The inequality $`\log|F(z)|\le\mathbb E_z\log|F|`$ is proved for each linear factor of the polynomial $`A+\sum c_kX^{n_k}`$ in $`X=e^{iz}`$.
+* The low frequencies are estimated with the exponent $`\frac34`$ in place of $`\frac12`$ in (4). This replaces the two cases in (3) by one geometric sum.
+* Lemma 3 uses the mean value over a long interval in place of a Schwartz function.
+* The fourth moment is bounded by adding one term at a time.
+* The bound for $`T(r,f)`$ has $`\log(1+C\sum|a_k|^2r^{2n_k})`$ with a constant $`C`$ that depends only on $`q`$, where the written proof has $`C=1`$.
+
+| File | Content |
+| --- | --- |
+| [Poisson](../../lean/Conjectures/HadamardGapDeficiency/Poisson.lean) | Poisson kernel of the half-plane, exponential integrals, semigroup property (1) |
+| [LogIneq](../../lean/Conjectures/HadamardGapDeficiency/LogIneq.lean) | The inequality for the logarithm of the modulus |
+| [Moments](../../lean/Conjectures/HadamardGapDeficiency/Moments.lean) | First, second and fourth moments of lacunary sums |
+| [Interval](../../lean/Conjectures/HadamardGapDeficiency/Interval.lean) | Lemmas 3 and 4 at a record of frequency 1 |
+| [Scale](../../lean/Conjectures/HadamardGapDeficiency/Scale.lean) | Lemma 1 at a record of frequency 1, comparison of kernels |
+| [Recursion](../../lean/Conjectures/HadamardGapDeficiency/Recursion.lean) | Records and Lemmas 1 to 4 for a finite sum |
+| [Bound](../../lean/Conjectures/HadamardGapDeficiency/Bound.lean) | The recursion (6) and Theorem 1 for finite sums |
+| [Limit](../../lean/Conjectures/HadamardGapDeficiency/Limit.lean) | Passage to infinite sums |
+| [Period](../../lean/Conjectures/HadamardGapDeficiency/Period.lean) | Mean values over a period |
+
+## Not covered
+
+The remarks in Section 4 on earlier results and on series with random signs describe the literature and are not formalized. The numerical check in the review record is not part of the proof.
