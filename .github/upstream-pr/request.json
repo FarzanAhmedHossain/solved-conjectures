@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-permutation-invariant-lower-density",
-      "title": "Formalize Fremlin’s question on permutation-invariant lower densities in Lean",
-      "body_file": ".github/upstream-pr/lean-permutation-invariant-lower-density.md"
+      "head": "FarzanAhmedHossain:claude/lean-central-sets-strict-hierarchy",
+      "title": "Formalize the strict hierarchy of central sets conclusions in Lean",
+      "body_file": ".github/upstream-pr/lean-central-sets-strict-hierarchy.md"
     }
   ]
 }
