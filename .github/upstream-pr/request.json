@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-covering-index-convex-bodies",
-      "title": "Formalize three problems on the covering index of convex bodies in Lean",
-      "body_file": ".github/upstream-pr/lean-covering-index-convex-bodies.md"
+      "head": "FarzanAhmedHossain:claude/lean-ordered-group-suitable-sets",
+      "title": "Formalize an ordered group without a suitable set in Lean",
+      "body_file": ".github/upstream-pr/lean-ordered-group-suitable-sets.md"
     }
   ]
 }
