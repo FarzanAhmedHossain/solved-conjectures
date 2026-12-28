@@ -1,49 +1,47 @@
-# Lean formalization of the restricted sumset counterexamples
+# Lean formalization of the answer to Campbell's question
 
-The target is Question 1.2 in Simon Griffiths, "(k + 1)-sums versus k-sums", *Integers* 12 (2012), A55. Lean proves the theorem of [PROOF.md](PROOF.md) and the theorem of [RANGE.md](RANGE.md), with no unproved hypothesis. The final statements are in [GriffithsRestrictedSums.lean](../../lean/Conjectures/GriffithsRestrictedSums.lean), and the supporting modules are in the folder of the same name next to it.
+The [written proof](PROOF.md) answers Problem 6.80 of Hayman and Lingham in the negative: the primitive of a univalent function in the unit disc need not be normal. The [Lean source](../../lean/Conjectures/CampbellPrimitiveUnivalent.lean) proves this theorem and the first two remarks, with no assumed results. All names below are in the namespace `CampbellPrimitiveUnivalent`.
 
 ## Definitions
 
-For a finite set `A` of integers, `W A j` is the number of distinct values of the sum over a `j`-element subset of `A`. The proportion `P A j` is `W A j` divided by the binomial coefficient of `A.card` and `j`. These are the quantities $`W_j`$ and $`P_j`$ of the written proof.
+- `IsNormalOnDisc g` says that $`(1-|z|^2)\,|g'(z)|/(1+|g(z)|^2)`$ is bounded in the open unit disc. The written proof uses the same condition. It is equivalent to the definition by normal families, by a theorem of Lehto and Virtanen. The equivalence is neither used nor proved in Lean.
+- `primitive h` is $`\int_0^zh(t)\,dt`$, integrated along the segment from $`0`$ to $`z`$. For every analytic $`h`$ in the unit disc its derivative there is $`h`$ (`hasDerivAt_primitive`).
+- `IsClassS h` says that $`h`$ is analytic and injective in the unit disc, with $`h(0)=0`$ and $`h'(0)=1`$.
+- `f` is the function of the written proof, with principal powers:
+
+```math
+f(z)=\tfrac1{20}(1-z)^{-1-1/20}-\left(\tfrac1{20}+\tfrac i2\right)(1-z)^{-1-1/20-i/2}.
+```
+
+- `fS` is the normalised function $`(f-f(0))/f'(0)`$.
 
 ## Theorems
 
-All names are in the namespace `GriffithsRestrictedSums`.
-
-* `middle_layer` is the theorem of PROOF.md. There is an absolute $`c\gt 0`$ such that for every sufficiently large multiple $`n`$ of eight some set $`A`$ of $`n`$ positive integers satisfies the bound below with $`j=n/2`$.
-* `layer_range` is the theorem of RANGE.md. There are absolute $`\delta,c\gt 0`$ and a threshold $`n_0`$ such that for every even $`n\ge n_0`$ and every integer $`j`$ with $`(1/2-\delta)n\le j\le n/2`$ some set $`A`$ of $`n`$ positive integers satisfies the bound below. The set may depend on $`j`$.
-* `question_fails` states that for every sufficiently large multiple $`n=2k+2`$ of eight some set of $`n`$ positive integers has $`P_k\lt P_{k+1}`$ and $`(n-k)W_k\lt (k+1)W_{k+1}`$.
-* `question_fails_linearly` gives an absolute $`\eta\gt 0`$ such that for every sufficiently large even $`n`$ the same two strict inequalities hold for some $`k`$ with $`n-2k\ge\eta n`$ and some set of $`n`$ positive integers.
-* `question_fails_range` gives both strict inequalities for every $`k`$ with $`(1/2-\delta)n\le k+1\le n/2`$, for some absolute $`\delta\gt 0`$ and every sufficiently large even $`n`$. The set may depend on $`k`$.
-* `ratio_le_iff` shows that the inequality of Question 1.2, printed there with quotients, is equivalent to $`P_{k+1}\le P_k`$.
-* `question_negative` states that $`(k+1)W_{k+1}\le(n-k)W_k`$ does not hold for all finite sets of integers and all $`k`$ with $`2k\lt n`$. Here $`n`$ is the size of the set.
-
-```math
-P_j(A)-P_{j-1}(A)\ge \frac{c}{\sqrt n}
-```
+- `counterexample`: `f` is analytic, injective and zero-free in the half-plane $`\mathop{\mathrm{Re}}z\lt1`$, and its primitive is not normal in the unit disc.
+- `campbell_question_false`: it is not true that the primitive of every injective analytic function in the unit disc is normal.
+- `zeroFree_question_false`: this also fails for injective analytic functions without zeros (Remark 1).
+- `isClassS_fS`, `not_normal_primitive_fS` and `classS_question_false`: `fS` is in the class $`S`$, its primitive is not normal, and so the answer is also no in this class (Remark 2).
+- `primitive_f`: in the unit disc, the primitive of `f` equals $`(1-z)^{-1/20}-(1-z)^{-1/20-i/2}`$.
 
 **Lean excerpt**
 
 ```lean
-theorem layer_range : ∃ δ > (0 : ℝ), ∃ c > (0 : ℝ), ∃ n₀ : ℕ, ∀ n ≥ n₀, Even n → ∀ j : ℕ,
-    (1 / 2 - δ) * n ≤ j → (j : ℝ) ≤ n / 2 →
-      ∃ A : Finset ℤ, A.card = n ∧ (∀ a ∈ A, 0 < a) ∧ c / √n ≤ P A j - P A (j - 1)
+theorem counterexample :
+    AnalyticOnNhd ℂ f {z : ℂ | z.re < 1} ∧ InjOn f {z : ℂ | z.re < 1} ∧
+      (∀ z : ℂ, z.re < 1 → f z ≠ 0) ∧ ¬ IsNormalOnDisc (primitive f)
+
+theorem campbell_question_false :
+    ¬ ∀ h : ℂ → ℂ, AnalyticOnNhd ℂ h (ball 0 1) → InjOn h (ball 0 1) →
+      IsNormalOnDisc (primitive h)
+
+theorem classS_question_false :
+    ¬ ∀ h : ℂ → ℂ, IsClassS h → IsNormalOnDisc (primitive h)
 ```
 
-## Where the argument differs from the written proof
+## Differences from the written proof
 
-The set is again a union of pairs with random offsets, and the comparison of consecutive layers follows the written proof. The offset law is different. The written proof takes offsets uniform on one long interval and uses Fourier inversion in several dimensions. In Lean most offsets lie in a short interval just above a large number $`\Lambda`$, and a few are uniform on $`\{1,\ldots,\Lambda\}`$.
+The proof that the primitive is not normal is the written one. For injectivity, Lean also uses the coordinate $`w=1-z=e^s`$ and the function $`\Lambda`$. It then applies the mean value inequality to $`\Lambda(s)-s`$, which is Lipschitz with constant $`7/10`$ in the strip $`|\mathop{\mathrm{Im}}s|\lt\pi/2`$, in place of the integral of $`\Lambda'`$ along a segment. The bound $`e^{\pi/4}\lt e`$ is enough here, so the constants are weaker than the written ones.
 
-The number of coincident sums then has factorial moments that can be computed by elementary counting. Families of subsets with a rare membership pattern are bounded through the rank of their indicator vectors. The main term uses a local limit theorem for binomial coefficients, proved from the limit of the scaled central coefficient, and the weak convergence of the binomial law to the normal law from Mathlib.
+## Not covered
 
-For $`U`$ uniform on $`[0,1]`$ and an independent standard normal variable $`Z`$, the limit of the expected fraction of distinct subset sums is
-
-```math
-\mathbb E \exp\left(-xU\sqrt{2/\pi}\,e^{-Z^2/2}\right).
-```
-
-This is the function $`G`$ of the written proof with a rescaled argument. As there, a Mellin integral shows that the alternating sum of its dyadic differences is positive at some $`x`$.
-
-## Scope
-
-Both written theorems are covered in full. The lemma in Section 2 of PROOF.md about offsets uniform on $`\{1,\ldots,L\}`$ is a step of the written argument and is not formalized. The asymptotic formulas for the expected difference are not stated in Lean either. Lean proves lower bounds of the required order. The constants and thresholds are not explicit. Griffiths's positive theorem for $`n\ge(k^2+7k)/2`$ and the literature search are outside the formalization.
+Remark 3 explains the idea and is not formalized. Neither are the background facts in the introduction: the theorem of Lehto and Virtanen, and the normality of $`f`$, $`f'`$ and the second and later primitives.
