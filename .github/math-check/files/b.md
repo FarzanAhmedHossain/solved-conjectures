@@ -1,36 +1,38 @@
-# Many common neighbours make a graph rigid
+# The order of growth of Pach's selection constant
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3467)
+Claude and Cinna Davis · 27 December 2026
 
-Place the vertices of a graph at generic points of $`\mathbb R^d`$ and make every edge a rigid bar. The graph is *$`d`$-rigid* if the framework cannot be deformed. Suppose that every two vertices of the graph have at least $`k`$ common neighbours. In how high a dimension must the graph be rigid?
+Take $`d+1`$ sets of $`n`$ points in $`\mathbb R^d`$ and give each set its own colour. János Pach [proved](https://doi.org/10.1016/S0925-7721(97)00022-9) in 1998 that one can keep a fixed fraction $`c_d`$ of every set so that all simplices with one vertex of each colour have a common point. How large can this fraction be? The best value $`c_d^{\sup}`$ is called Pach's selection constant.
 
-Krivelevich, Lew and Michaeli showed that the dimension $`\lfloor\frac k{40}\rfloor`$ is possible if the graph is large and $`k\ge65\log n`$. They [asked](https://arxiv.org/pdf/2602.23713v1#page=20) whether some dimension $`\lfloor ck\rfloor`$ with an absolute constant $`c\gt0`$ is possible for every $`k`$ and every graph.
+Two estimates were known.
 
-**The answer is yes.** If every two vertices of a graph on $`n`$ vertices have at least $`k`$ common neighbours, then
+- Roman Karasev, Jan Kynčl, Pavel Paták, Zuzana Patáková and Martin Tancer [proved](https://arxiv.org/pdf/1403.8147#page=2) that $`c_d^{\sup}\le e^{-(1/2-o(1))d\ln d}`$.
+- Jacob Fox, János Pach and Andrew Suk [proved](https://arxiv.org/pdf/1502.01730#page=5) that $`c_d^{\sup}\ge2^{-O(d^2\log d)}`$.
 
-- the graph is $`\lfloor\frac k{16}\rfloor`$-rigid,
-- it is even $`k`$-rigid if $`n\ge k^3`$.
+**The upper estimate has the right order.** With $`D=d+1`$, for every $`d\ge1`$,
 
-The dimension $`k`$ is best possible, because two complete graphs that share $`k`$ vertices can be rotated against each other in dimension $`k+1`$. A condition on $`n`$ is needed for it. The complete graph on 14 vertices without a perfect matching has $`k=10`$, but it has too few edges to be 10-rigid.
-
-## Idea of the proof
-
-Villányi proved that every $`d(d+1)`$-connected graph is $`d`$-rigid. He adds the vertices in a random order and shows that each vertex increases the rank by $`d`$ on average. This needs degrees of at least $`d(d+1)`$.
-
-Now let every two vertices have $`d`$ common neighbours, and suppose that some vertex $`x`$ has a small degree. Every other vertex is joined to at least $`d`$ neighbours of $`x`$. In a graph that is closed in the rigidity matroid, two of these neighbours are not adjacent. So a vertex outside the neighbourhood of $`x`$ increases the rank by $`d+1`$ if it has one more edge to an earlier vertex. In a suitable order this holds for at least half of these vertices. If $`n\ge d^3`$, the total rank becomes larger than possible. So all degrees are at least $`d(d+1)`$, and Villányi's argument applies.
-
-If $`n\lt d^3`$, then $`k`$ is much larger than $`\log n`$. A random partition into $`4d`$ classes reduces the question to a graph with at most $`4d`$ vertices and large minimum degree. This is the method of Krivelevich, Lew and Michaeli, combined with a theorem of Jordán, Liu and Villányi.
-
-## What remains open
-
-The best constant $`c`$ is not known. The proof gives $`c\ge\frac1{16}`$, and random graphs show $`c\le\frac{27}{32}`$. We also do not know how large $`n`$ must be for rigidity in dimension $`k`$. The proof needs $`n\ge k^3`$, and random graphs show that $`n\ge2.6k`$ is necessary for large $`k`$.
-
-## Verification
-
-The [proof](PROOF.md) is written. It uses published theorems of Villányi, of Jordán, Liu and Villányi, and of Krivelevich, Lew and Michaeli.
-
-**Lean status:** full. All theorems are [formalized in Lean](FORMALIZATION.md), and no published theorem is assumed there. A [finite check](check_codegree.py) tests samples of Theorem 1 for $`k\le4`$, the examples and the numerical estimate. It does not prove the theorems. From the repository root, with Python 3.10 or later, run
-
-```sh
-python3 -I -B results/codegree-rigidity/check_codegree.py
+```math
+c_d^{\sup}\ \ge\ \frac{e^{-D}}{8D^2}\,(1+40D^2)^{-D}\ =\ e^{-(2+o(1))\,d\ln d}.
 ```
+
+So $`\ln(1/c_d^{\sup})=\Theta(d\ln d)`$. The factor in front of $`d\ln d`$ lies between $`\frac12`$ and $`2`$. Its value is open.
+
+The same bound holds for $`d+1`$ probability measures on $`\mathbb R^d`$ in place of finite sets.
+
+## Idea
+
+Add a last coordinate 1 to every point. A simplex then becomes a cone spanned by $`D`$ vectors, one of each colour.
+
+1. A linear change of coordinates and rescaling turn the vectors into unit vectors in a balanced position. There a random choice of one vector of each colour has $`\mathbb E\det^2\ge e^{-D}`$. This uses theorems of Forster and Gurvits.
+2. Discard a small part of each colour so that the largest determinant on the rest hardly changes when a little more is removed. Cut each colour into at most $`(1+40D^2)^D`$ small cells and drop the light ones. Some choice $`u_1,\dots,u_D`$ from the remaining cells has a determinant of at least $`\frac56`$ of the maximum.
+3. Write all vectors in the basis $`u_1,\dots,u_D`$. Because the determinant is nearly maximal, exchanging several $`u_i`$ at once cannot increase it by more than the factor $`\frac65`$. A lemma on cyclic products of matrix entries turns this into bounds for the coordinates after the axes are rescaled suitably.
+4. In the rescaled coordinates the cells of $`u_1,\dots,u_D`$ are so small that one vector $`q`$ lies in every cone with one generator in each cell. This gives the common point.
+
+The number of cells gives the factor of order $`D^{-2D}`$. The proof of Fox, Pach and Suk is different. It starts from a point that lies in at least a $`1/(d+1)!`$ fraction of all simplices and applies a density theorem for semialgebraic hypergraphs.
+
+## Proof
+
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pach-selection-constant/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pach-selection-constant/REVIEW.md).
+
+**Lean status:** full. Theorem 1, Corollary 2, the lemmas and Remarks 1 and 2 are [formalized in Lean](FORMALIZATION.md), and no published theorem is assumed there. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3305).

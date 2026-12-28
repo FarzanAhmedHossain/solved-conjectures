@@ -1,54 +1,55 @@
-# Review of the theorem on codegree and rigidity
+# Review and sources for the order of Pach's selection constant
 
-## Exact question
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3305)
 
-M. Krivelevich, A. Lew and P. Michaeli, *Combinatorial sufficient conditions for graph rigidity and applications to random graphs*, [arXiv:2602.23713v1](https://arxiv.org/pdf/2602.23713v1), 27 February 2026.
+## Exact target
 
-[Section 8.3, page 20](https://arxiv.org/pdf/2602.23713v1#page=20): "Is there an absolute constant c > 0, such that for every k ≥ 1, every graph G with minimum codegree at least k is ⌊ck⌋-rigid?"
+J. Pach, [*A Tverberg-type result on multicolored simplices*](https://doi.org/10.1016/S0925-7721(97)00022-9), Comput. Geom. 10 (1998), 71–76, proved the selection theorem. R. Karasev, J. Kynčl, P. Paták, Z. Patáková and M. Tancer, [*Bounds for Pach's selection theorem and for the minimum solid angle in a simplex*](https://arxiv.org/pdf/1403.8147#page=2), Discrete Comput. Geom. 54 (2015), define $`c_d^{\sup}`$ as the largest constant for which the theorem holds and set out to estimate it. They write:
 
-[Theorem 1.4, page 3](https://arxiv.org/pdf/2602.23713v1#page=3), of the same paper gives $`\lfloor\frac k{40}\rfloor`$-rigidity if $`n`$ is large and $`k\ge65\log n`$.
+> The goal of this paper is to establish tighter bounds on $`c_d^{\sup}`$.
 
-| Question | Status here |
-| --- | --- |
-| Is there an absolute constant $`c\gt0`$? | Yes, $`c=\frac1{16}`$ for all $`k`$ and $`n`$ |
-| Rigidity in dimension $`k`$ itself | Proved for $`n\ge k^3`$. False in general, for example for 14 vertices and $`k=10`$ |
-| The best constant $`c`$ | Open, between $`\frac1{16}`$ and $`\frac{27}{32}`$ |
-| The smallest $`n`$ for rigidity in dimension $`k`$ | Open, between about $`2.6k`$ and $`k^3`$ for large $`k`$ |
+- **Upper estimate.** Theorem 2 of that paper gives $`c_d^{\sup}\le e^{-(1/2-o(1))d\ln d}`$.
+- **Lower estimate.** Theorem 1.6 of J. Fox, J. Pach and A. Suk, [*A polynomial regularity lemma for semialgebraic hypergraphs and its applications in geometry and property testing*](https://arxiv.org/pdf/1502.01730#page=5), SIAM J. Comput. 45 (2016), gives $`c_d^{\sup}\ge2^{-O(d^2\log(d+1))}`$.
 
-## Mathematical readings
+Fox, Pach and Suk [compare](https://arxiv.org/pdf/1502.01730#page=3) the same two orders for their density theorem on semialgebraic hypergraphs and note that “there is still a gap between the lower and upper bounds”.
 
-One session of OpenAI Codex and two Claude sessions that had no part in the argument read the whole [proof](PROOF.md). All three passed it without corrections, SHA-256 `111b0a09bcdaa0e924f4a9de7f3ecd7d110b21120c1c867df61481c983c0115d`. The published file, SHA-256 `63424cc851a2616faf338acb7c54f404ff8263e3bd4667112d792864dc8724b2`, differs from that version only in the quotation marks around one title in the list of sources.
+**Scope.** The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pach-selection-constant/PROOF.md) determines the order of $`\ln(1/c_d^{\sup})`$, which is $`d\ln d`$. The upper estimate for $`c_d^{\sup}`$ is the theorem of Karasev and coauthors. The new part is the lower estimate. The limit of $`\ln(1/c_d^{\sup})/(d\ln d)`$ is not determined. If it exists, it lies in $`[\frac12,2]`$. No numbered conjecture in these papers states this order, so the target is the gap between the two published estimates. The general density theorem for semialgebraic hypergraphs is not improved.
 
-The readings covered:
+## Proof review
 
-- facts (F1) to (F3) on closed graphs,
-- the order of the vertices in Step 3, the expected rank increase and the final count,
-- the comparison of Theorem 4 with Lemmas 3.1 and 3.2 of Villányi,
-- the colouring estimate in Section 4,
-- the sharpness examples and the limits in Section 5.
+Claude wrote the proof. Three AI sessions that did not take part in the work read it, two of OpenAI Codex and one of Claude. All three read the full text at Git blob `90955b57b71d178eddb3df1e7cc5fb47856e74ae` and found no gap. They checked these points.
 
-One reader also compared the quoted question and the two theorems used in Section 4 with their sources.
+- The induction in Lemma 3, including the case of two variables, the averages over circles and the limit $`t\to1`$.
+- The constant in Corollary 4.
+- The reduction to general position and the passage between cones and simplices.
+- The use of the theorems of Forster and Gurvits, with the normalization of the matrices $`A_i`$.
+- The choice of the stable level in Section 3 and its constants.
+- The count of cells when the points of one colour span a proper subspace.
+- Claims 5 and 6 and the diagonal dominance in Section 5.
 
-These are internal readings. There is no external referee report. A [Lean formalization](FORMALIZATION.md) was added later, and it does not assume the published theorems. The theorems of Villányi, of Jordán, Liu and Villányi, and of Krivelevich, Lew and Michaeli are used as published. The theorem of Jordán on global rigidity is used only for Corollary 3.
+They then read the changes up to blob `c12c93027de6c0f2af223e35f30431ef21a2aead` at [research commit 83010d3a](https://github.com/1337isnot1337/solved-conjectures/blob/83010d3ac8c49eb9ff554da3d551548e805db3c9/research/pach-selection-constant/PROOF.md). These are two clarifications in Sections 1 and 4 and new versions of Remarks 1 and 3. All three passed them. Both Codex sessions asked for a correct description of the arc weights in Remark 3, and the Claude session asked for sets of distinct points in Remark 1. The published text contains both corrections, links to the sources and no other mathematical change.
 
-## Finite check
+This is an internal mathematical review by AI systems. The proof has not been refereed. A [Lean formalization](FORMALIZATION.md) was added later, and it does not assume the cited theorems. The readers did not verify the proofs of the theorems it cites. Theorem 1 uses the theorems of Forster and Gurvits. Corollary 2 also uses the upper estimate of Karasev and coauthors.
 
-[check_codegree.py](check_codegree.py), SHA-256 `477bbf2e2f2873240590af1e700d9f48d7c63e7484ed8feb368f1e361959a63a`, passed on 27 December 2026.
+## Computation
 
-- It removes edges at random from complete graphs as long as all codegrees stay at least $`d`$, and confirms that the resulting 136 graphs with $`d\le4`$ are $`d`$-rigid. The ranks are computed modulo a prime, which proves rigidity for these graphs.
-- It confirms the two examples for sharpness and for the condition on $`n`$.
-- It confirms the union bound of Section 4 in exact integers for $`5\le d\le100`$.
+The proof does not depend on computation.
 
-The script does not prove the theorems.
+## Related work
 
-## Search for earlier results, 27 December 2026
+- Brown, Laddha, Pittu, Singh and Tetali, [*Determinant maximization via matroid intersection algorithms*](https://arxiv.org/abs/2207.04318), FOCS 2022, use exchange cycles for a different purpose. Remark 3 explains that their Lemma 7 can replace Lemma 3 with a weaker constant. We do not know of an earlier use for Pach's theorem.
+- The bound for the structured singular value in Remark 2 is due to Megretski.
+- Bukh and Hubard, [*On a topological version of Pach's overlap theorem*](https://arxiv.org/abs/1708.04350), and Bárány, Meshulam, Nevo and Tancer, [*Pach's selection theorem does not admit a topological extension*](https://arxiv.org/abs/1610.05053), study other versions of the theorem. They do not improve the estimates for $`c_d^{\sup}`$.
+- Recent bounds for the [same-type lemma](https://arxiv.org/abs/2309.10731) have constants that are too small to give this result.
 
-No earlier answer was found.
+## Search for earlier resolutions
 
-- **Preprints and deposits.** arXiv since February 2026, and DataCite with Zenodo, by title, authors, arXiv number and the terms *codegree* and *rigidity*. A [later paper on expanders](https://arxiv.org/abs/2608.21058) does not treat codegrees.
-- **Citing papers.** OpenAlex listed none that answers the question.
-- **Catalogues.** Hexagon, Palomar, public collections of solved problems, and GitHub repositories and issues.
-- **Web search.** One extended search for the statement.
-- **This repository.** Both branches, issues and pull requests.
+No improvement of the lower estimate from 2016 was found on 27 December 2026. The search covered these sources.
 
-These searches cannot show that every relevant source was indexed.
+- Papers that cite Pach's paper (32 in OpenCitations), the paper of Karasev and coauthors (9 in Semantic Scholar) and the paper of Fox, Pach and Suk (63 in Semantic Scholar).
+- arXiv queries on the selection theorem, positive fractions and rainbow simplices. A [preprint of December 2026](https://arxiv.org/abs/2612.38618) on the second selection lemma cites the estimates of 2015 and 2016 as the current ones.
+- DataCite (which includes Zenodo, figshare and Valency Hub) and general web search.
+- hexagonmath.org, the Palomar registry, OpenAI's manuscript index, the Omega tracker, open-math-agents, formal-conjectures and Kiwi.
+- Both branches and the issues of this repository.
+
+**Limits.** GitHub code search and OpenAlex refused requests because of rate limits. A bounded search cannot prove that no other solution exists.
