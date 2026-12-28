@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-314-harmonic-overshoots",
-      "title": "Formalize the harmonic overshoot bounds of Erdős and Graham",
-      "body_file": ".github/upstream-pr/lean-erdos-314-harmonic-overshoots.md"
+      "head": "FarzanAhmedHossain:claude/lean-nearest-neighbour-product-structure",
+      "title": "Formalize nearest-neighbour graphs and products with grids in Lean",
+      "body_file": ".github/upstream-pr/lean-nearest-neighbour-product-structure.md"
     }
   ]
 }
