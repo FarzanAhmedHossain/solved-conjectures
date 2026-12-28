@@ -1,30 +1,29 @@
-# A metrizable coarse structure that is not determined by closeness
+# Thin subsets of groups of cardinality ℵ₁
 
 Claude and Cinna Davis · 27 December 2026
 
-A *coarse structure* on $`\omega`$ is a family of relations, closed under composition, inverses and smaller relations, that says which sets of pairs count as uniformly close. It is *finitary* if in each relation the number of neighbours of a point is bounded. Two sets are *close* if one relation in the family moves each of them over the other. In the usual metric structure on $`\omega`$ this means that the sets have finite Hausdorff distance.
+A subset $`T`$ of a group is *$`n`$-thin* if for every finite set $`F`$ of group elements all but finitely many $`x\in T`$ have at most $`n-1`$ other points of $`T`$ among the elements $`gx`$ with $`g\in F`$. A 1-thin set is called *thin*. A union of $`n`$ thin sets is $`n`$-thin. The question is about the converse.
 
-**Questions.** Do the close pairs of sets determine a coarse structure? T. Banakh and I. Protasov ask this in [*Set-Theoretical Problems in Asymptology*](https://arxiv.org/pdf/2004.01979v5#page=7) in two forms, for finitary structures on $`\omega`$ with the same close pairs.
+[Problem 6.10](https://arxiv.org/pdf/2004.01979v5#page=17) of T. Banakh and I. Protasov asks whether every $`n`$-thin subset of a group of cardinality $`\aleph_1`$ can be partitioned into $`n`$ thin subsets.
 
-| Problem | Question | Answer in ZFC |
-| --- | --- | --- |
-| 2.11 | Are the two structures equal? | No. |
-| 2.14 | If one of them is metrizable, is the other one metrizable too? | No. |
+**Answer.** No, for every $`n\ge2`$. There is one group $`G`$ of cardinality $`\aleph_1`$ such that $`G\times\mathbb Z`$ has a counterexample for each $`n\ge2`$. This is a theorem of ZFC.
 
-Both are from I. Protasov and K. Protasova, [*Closeness and linkness in balleans*](https://arxiv.org/abs/1911.10004v3). There Question 1 asks whether every metrizable structure is determined by its close pairs. The answer is no.
+**What was known.**
 
-**Theorem.** The usual metric structure on $`\omega`$ has the same close pairs as $`2^{\mathfrak c}`$ smaller finitary coarse structures. None of these is metrizable.
+- The answer is yes for [countable groups](https://arxiv.org/abs/1308.1497) and for abelian groups of cardinality $`\aleph_1`$ ([Theorem 4.4](https://doi.org/10.4995/agt.2015.3584)), both in papers of I. Protasov and S. Slobodianiuk.
+- In every group of cardinality $`\aleph_1`$, $`n^2`$ thin sets are enough.
+- G. Bergman found a group of cardinality $`\aleph_2`$ with a 2-thin subset that is not a union of two thin sets.
 
-**What was known.** The answer to Problem 2.11 was no if $`\mathfrak b=\mathfrak c`$. Two metrizable structures with the same close pairs are equal.
+**What it does not say.** We do not know the least number of thin sets that is always enough at $`\aleph_1`$. It is more than $`n`$ and at most $`n^2`$.
 
-**A related question.** I. Protasov asks in [*Finitary approximations of coarse structures*](https://doi.org/10.30970/ms.55.1.33-36) whether a finitary structure with a countable base can have the same close pairs as a smaller cellular one without being cellular. We show that it cannot.
+[Proof](PROOF.md) · [Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3550)
 
-[Proof](PROOF.md) · [Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3611)
-
-**Lean status:** full. The theorem and the answers to all these questions are [proved in Lean](FORMALIZATION.md).
+**Lean status:** full. The theorem is [proved in Lean](FORMALIZATION.md).
 
 ## How the proof works
 
-Cut $`\omega`$ between $`c-1`$ and $`c`$, for each $`c\ge1`$. A relation of bounded distance is allowed if the set of cuts that it crosses is not in a fixed ultrafilter $`p`$. The allowed relations form a finitary coarse structure without a countable base.
+The group is an HNN extension of a free group with $`\aleph_1`$ stable letters. For $`n=2`$, a partition into two thin sets is a 2-colouring in which $`x`$ and $`tx`$ get different colours for almost every $`x`$, for each fixed $`t\ne1`$.
 
-If $`p`$ is in a minimal closed shift-invariant set of ultrafilters, then every set in $`p`$ has translates in $`p`$ in both directions. So if two sets have finite Hausdorff distance, then near almost every cut, in the sense of $`p`$, both sets have points on the same sides. The pairs of points that show closeness can then be chosen so that they do not cross these cuts.
+The set $`T`$ contains $`\aleph_1`$ infinite paths. On almost all of them such a colouring must alternate from some point on. Each stable letter joins the paths before it to a second layer of points. Going from a path to the second layer, one step there, and back makes three steps, and it ends two steps further along the path. So the colours cannot match. Countability is used twice, because only countably many letters are responsible for the steps on the paths and in the second layer.
+
+For larger $`n`$ the points are replaced by blocks of sizes $`1`$ and $`n-1`$ in the factor $`\mathbb Z`$.

@@ -1,69 +1,70 @@
 # Lean formalization
 
-The Lean development proves both theorems of the [written proof](PROOF.md) and its Remarks 1, 2 and 3. It assumes no published theorem.
+The Lean development proves every statement of [PROOF.md](PROOF.md), without unproved hypotheses. This includes Theorem 1, the lemmas and propositions behind it, and the closing remark about three thin subsets.
 
-Source: [main module](../../lean/Conjectures/ClosenessCoarseStructures.lean), [definitions](../../lean/Conjectures/ClosenessCoarseStructures/Basic.lean), [structures from ultrafilters](../../lean/Conjectures/ClosenessCoarseStructures/Cuts.lean), [cellular structures](../../lean/Conjectures/ClosenessCoarseStructures/Cellular.lean). All names below are in the namespace `ClosenessCoarseStructures`.
+- [Main theorems and Section 4](../../lean/Conjectures/ThinSubsetsAlephOne.lean)
+- [Definitions and basic facts on thin subsets](../../lean/Conjectures/ThinSubsetsAlephOne/Thin.lean)
+- [The group](../../lean/Conjectures/ThinSubsetsAlephOne/Group.lean)
+- [The set and Proposition 3.2](../../lean/Conjectures/ThinSubsetsAlephOne/Set.lean)
+- [The exact form of (3.1)](../../lean/Conjectures/ThinSubsetsAlephOne/Words.lean)
 
-## Definitions
+All names below are in the namespace `ThinSubsetsAlephOne`.
 
-Mathlib has no coarse structures, so the development defines them as in Section 1 of the proof. Relations are Mathlib's `SetRel`.
-
-| Lean name | Meaning |
-| --- | --- |
-| `CoarseStructure X` | A family of relations on `X` that contain the diagonal. It covers all pairs and is closed under composition, inverses and smaller relations that contain the diagonal. |
-| `CoarseStructure.IsFinitary` | For each entourage one integer bounds the sizes of all sets $`E(x)`$ and $`E^{-1}(x)`$. |
-| `CoarseStructure.ofMetric X` | The relations that contain the diagonal and on which the distance is bounded. |
-| `CoarseStructure.IsMetrizable` | The structure is `ofMetric` for some metric on `X`. |
-| `CoarseStructure.HasCountableBase` | There is a countable base. |
-| `CoarseStructure.IsCellular` | There is a base of equivalence relations. |
-| `CoarseStructure.Close` | $`A\subseteq E[B]`$ and $`B\subseteq E[A]`$ for some entourage $`E`$. |
-| `CoarseStructure.DeltaEquiv` | The two structures have the same close pairs. |
-| `usual` | The structure $`\mathcal M`$ of the usual metric on the natural numbers. |
-| `cuts E` | The set $`D(E)`$ of cuts that $`E`$ crosses. |
-| `cutStructure p hp` | The structure $`\mathcal E_p`$ for a nonprincipal ultrafilter $`p`$. |
-| `Returning p` | The property of the ultrafilter in Lemma 3. |
-
-The proof cites the theorem that metrizable means countable base. Here it is proved for nonempty sets, as `CoarseStructure.isMetrizable_iff_hasCountableBase`.
-
-## Theorems
-
-| Lean name | Statement |
-| --- | --- |
-| `exists_nonmetrizable_deltaEquiv_usual` | Theorem 1: a finitary structure strictly smaller than $`\mathcal M`$ has the same close pairs and is not metrizable. |
-| `problem_2_14` | The answer to Problem 2.14 is no. |
-| `problem_2_11` | The answer to Problem 2.11 is no. |
-| `metrizable_not_deltaRigid` | The answer to Question 1 of Protasov and Protasova is no, already on the natural numbers. |
-| `cutStructure_not_hasCountableBase` | Lemma 2, for every nonprincipal ultrafilter. |
-| `exists_nonprincipal_returning` | Lemma 3. |
-| `cutStructure_deltaEquiv` | Section 4: if $`p`$ is as in Lemma 3, then $`\mathcal E_p`$ and $`\mathcal M`$ have the same close pairs. |
-| `isCellular_of_deltaEquiv` | Theorem 5, for structures on an arbitrary set. |
-| `no_noncellular_example` | The answer to the question behind Theorem 5 is no. |
-| `mk_smaller` | There are exactly $`2^{\mathfrak c}`$ finitary structures that are strictly smaller than $`\mathcal M`$, have the same close pairs and are not metrizable. |
-| `mk_finitary_deltaEquiv_usual` | Remark 1: there are exactly $`2^{\mathfrak c}`$ finitary structures with the same close pairs as $`\mathcal M`$. |
-| `not_close_of_sparse` | Remark 2: if $`p`$ contains a sequence of positive integers with gaps that tend to infinity, then the sequence and its shift by one are $`\mathcal M`$-close and not $`\mathcal E_p`$-close. |
-| `exists_nonprincipal_not_deltaEquiv` | Some nonprincipal ultrafilter does not work. |
-| `subset_of_deltaEquiv_of_isMetrizable` | Remark 3: a metrizable coarse structure on any set contains every coarse structure with the same close pairs. |
-| `eq_of_deltaEquiv_of_isMetrizable` | Remark 3: two metrizable coarse structures with the same close pairs are equal. |
+## Main theorems
 
 **Lean excerpt**
 
 ```lean
-theorem problem_2_14 : ¬ ∀ 𝓔 𝓔' : CoarseStructure ℕ, 𝓔.IsFinitary → 𝓔'.IsFinitary →
-    𝓔.DeltaEquiv 𝓔' → 𝓔'.IsMetrizable → 𝓔.IsMetrizable
+theorem thin_subsets_aleph_one : ∃ (G : Type) (_ : Group G), #G = ℵ₁ ∧
+    (∀ n ≥ 2, ∃ X : Set (G × Multiplicative ℤ), IsNThin n X ∧ ¬ IsUnionOfThin n X) ∧
+    ∃ X : Set G, IsNThin 2 X ∧ ¬ IsUnionOfThin 2 X ∧ IsUnionOfThin 3 X
 
-theorem isCellular_of_deltaEquiv {𝓔 𝓔₀ : CoarseStructure X} (hfin : 𝓔.IsFinitary)
-    (hbase : 𝓔.HasCountableBase) (hsub : 𝓔₀.entourages ⊆ 𝓔.entourages) (hcell : 𝓔₀.IsCellular)
-    (hδ : 𝓔₀.DeltaEquiv 𝓔) : 𝓔.IsCellular
+theorem banakh_protasov_problem_6_10 (n : ℕ) (hn : 2 ≤ n) :
+    ¬ ∀ (Γ : Type) [Group Γ], #Γ = ℵ₁ → ∀ X : Set Γ, IsNThin n X →
+      ∃ P : Fin n → Set Γ, (∀ i, IsNThin 1 (P i)) ∧ X = ⋃ i, P i ∧
+        Pairwise fun i j => Disjoint (P i) (P j)
 ```
+
+`thin_subsets_aleph_one` is Theorem 1. One group $`G`$ of cardinality $`\aleph_1`$ works for all $`n\ge2`$: the group $`G\times\mathbb Z`$ has an $`n`$-thin subset that is not a union of $`n`$ thin subsets. The group $`G`$ itself has a 2-thin subset that is not a union of two thin subsets but is a union of three.
+
+`banakh_protasov_problem_6_10` is the negative answer to Problem 6.10 for each $`n\ge2`$, in the words of the question: not every $`n`$-thin subset of every group of cardinality $`\aleph_1`$ can be partitioned into $`n`$ thin subsets.
+
+## Definitions
+
+- `IsNThin n X` is the definition of the written proof. For every finite $`F`$, all but finitely many $`x\in X`$ satisfy $`|(\{x\}\cup Fx)\cap X|\le n`$. A thin set is a 1-thin set. The source defines $`n`$-thin sets through the entourages of the finitary coarse structure. `isNThin_iff_coarse` proves that its definition is equivalent to `IsNThin`.
+- `IsUnionOfThin n X` says that $`X`$ is the union of $`n`$ thin subsets. They may overlap or be empty. `isUnionOfThin_iff_partition` shows that disjoint subsets give the same notion.
+- `Multiplicative ℤ` is the group $`\mathbb Z`$ in multiplicative notation.
+- `Omega1` is the well-ordered type of the countable ordinals.
+
+## The parts of the proof
+
+| Written proof | Lean |
+|---|---|
+| (1.1) | `isNThin_one_iff`, `isNThin_two_iff` |
+| The variant with $`xF`$ in place of $`Fx`$ | `isNThinRight_inv_iff` |
+| Lemma 2.1 | `exists_phi` |
+| The group and its cardinality | `G`, `b_rel`, `G_universal`, `mk_G` |
+| Britton's lemma for `G` | `britton` |
+| (2.2) | `b_mul_notMem`, `b_mul_inj`, `b_conj_mem`, `b_conj_inj` |
+| The words $`\pi_\xi(i)`$ are reduced and positive, of length $`i+1`$ | `pw_toWord` |
+| (3.1) | `claim_3_1`, `claim_3_1_a`, `claim_3_1_h` |
+| Proposition 3.2 | `prop_3_2_finite`, `prop_3_2_a`, `prop_3_2_a_inv`, `prop_3_2_h`, `prop_3_2_h_inv`, `prop_3_2_s`, `prop_3_2_s_inv`, `prop_3_2_b`, `prop_3_2_b_inv` |
+| Corollary 3.3 | `T_two_thin` |
+| Lemma 4.1 | `Tn_thin` |
+| Proposition 4.2 | `Tn_not_union` |
+| Remark on three thin subsets | `T_union_three` |
+
+`IsUnionOfThin.isNThin` proves the remark of the landing page that a union of $`n`$ thin sets is $`n`$-thin.
 
 ## Differences from the written proof
 
-- The upper bounds in the two counts are not in the written proof. They hold because a coarse structure is a set of subsets of a countable set. The number of ultrafilters on a countable set comes from Mathlib.
-- For statement (5.1) the Lean proof does not use components of a graph. If all finite connected sets outside a finite set $`F`$ had bounded size, then an equivalence relation in $`\mathcal E`$ would contain all pairs of $`E_s`$ outside $`F`$. The points of $`F`$ can then be added one at a time.
-- The Lean proof of Theorem 5 colours ordered pairs, so no order of the two points of an edge has to be chosen.
+- Mathlib has HNN extensions with one stable letter. The group `G` is the amalgamated product over the free group $`\mathbb F`$ of the HNN extensions with the single stable letters $`b_\eta`$. `G_universal` proves that it has the universal property of the presentation in the written proof, so it is the same group up to isomorphism.
+- The main argument uses (3.1) only up to finitely many points, in the form `quotient_finite`. That form is proved with exponent sums. The exact statement (3.1) is proved separately and is not used in the main theorems. For the letters $`a_\xi`$ and $`h_k`$ it is stated for the letter itself; the inverse is the same statement with the two points exchanged.
 
-## Not covered
+## What is not covered
 
-The earlier answer to Problem 2.11 under $`\mathfrak b=\mathfrak c`$ is not formalized. It is not used in the proofs.
+The results that the landing page quotes from other papers are not formalized and not used. These are the positive answers for countable groups and for abelian groups of cardinality $`\aleph_1`$, the bound $`n^2`$ at $`\aleph_1`$, and the example of G. Bergman at $`\aleph_2`$.
 
-The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+## Checks
+
+The files contain no `sorry` and no added axioms. The two main theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.

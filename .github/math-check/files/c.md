@@ -1,27 +1,28 @@
 # Review of the proof
 
-27 December 2026. This record covers [PROOF.md](PROOF.md). All checks were internal to the project and done by reading. There is no external referee report. A [Lean proof](FORMALIZATION.md) was added later.
+27 December 2026. This record covers [PROOF.md](PROOF.md). All checks were internal to the project. There is no external referee report. A [Lean proof](FORMALIZATION.md) was added later.
 
 ## Who checked what
 
-Claude wrote the proof. Another Claude session, which had not worked on it, read the whole text with SHA-256 `4c1f21730ee4546b4705ec121858adcf3def20859b59accf4814ce74d293036b` ([research copy](https://github.com/1337isnot1337/solved-conjectures/blob/3c26ea26ae43f2d308762e44abd033cc72ff4779/research/metrizable-delta-rigidity/PROOF.md)) and found no gap. It checked these points.
+Claude wrote the proof. Another Claude session, which had not worked on it, read the whole text with SHA-256 `74b0f4542692b918acb1d454a543ee36f1f58d29daad4d9fdffe52970273a78f` ([research copy](https://github.com/1337isnot1337/solved-conjectures/blob/8d8ac314b716f5e9bcda6618141393294575a01d/research/thin-subsets-aleph-one/PROOF.md)) and found no gap. The published text differs only in the line breaks of one displayed formula. It checked these points line by line.
 
-- Lemma 2, that the structure has no countable base.
-- Lemma 3 on ultrafilters in a minimal shift-invariant set.
-- The claim in Section 4 for both sides of a cut, the three cases and the spacing of the chosen cuts.
-- Theorem 5: the choice of the finite sets, the colouring, the diagonal argument and the last step.
-- The remarks.
+- The recursion in Lemma 2.1 and the free generators of the groups $`A_\eta`$ and $`B_\eta`$.
+- Both consequences of Britton's lemma, including the case of equal stable letters.
+- All four cases of Proposition 3.2 and every pair of sets in Corollary 3.3.
+- The count in Lemma 4.1 and both countability steps in Proposition 4.2.
 
-The text published here (SHA-256 `bab6f29d6e8947717057535388b63a3de68912918d2d97260d1f6a23b60fc393`) differs in one place. After Theorem 1 it now quotes Problem 2.11 and says that the negative answer was known if $`\mathfrak b=\mathfrak c`$. The reader asked for this.
+It also compared the definitions and the question with the source.
 
-The author also ran a finite test of the three cases in Section 4 on random sets. It found no error in 161,425 cases.
+A [small program](https://github.com/1337isnot1337/solved-conjectures/blob/8d8ac314b716f5e9bcda6618141393294575a01d/research/thin-subsets-aleph-one/check_thin.py) builds the set for 5, 7 and 9 indices in place of $`\omega_1`$. It found no exception to the list in Proposition 3.2 or to the intersections in Corollary 3.3. This is a test of the case analysis and not a part of the proof.
 
-## The questions
+## The question
 
-The reader compared Problems 2.11 and 2.14 with [the problem list](https://arxiv.org/pdf/2004.01979v5#page=7), Question 1 with [the paper of Protasov and Protasova](https://arxiv.org/abs/1911.10004v3), and Question 2.1 with [a later paper of Protasov](https://arxiv.org/abs/2003.12014v3). It could not open the paper in Matematychni Studii that has the question behind Theorem 5. The author copied that question from the published paper: "Does there exist a non-cellular finitary coarse space $`(X,\mathcal E)`$ such that $`\mathcal E`$ has a countable base and $`\delta_{(X,\mathcal E)}=\delta_{(X,\mathcal E_0)}`$ for some cellular finitary approximation $`\mathcal E_0`$ of $`\mathcal E`$."
+The target is [Problem 6.10](https://arxiv.org/pdf/2004.01979v5#page=17) of Banakh and Protasov, *Set-Theoretical Problems in Asymptology*: "Let $`G`$ be a group of cardinality $`\aleph_1`$ endowed with the finitary coarse group structure. Can every $`n`$-thin subset of $`G`$ be partitioned into $`n`$ thin subsets? This is so if $`G`$ is Abelian."
+
+The abelian case is [Theorem 4.4 of Protasov and Slobodianiuk](https://doi.org/10.4995/agt.2015.3584). Its proof uses that left and right cosets agree, so it does not conflict with the example here, which is not abelian.
 
 ## Earlier work
 
-We found no earlier answer in ZFC. On 27 December 2026 we searched arXiv, the papers that cite the sources in Semantic Scholar, Crossref, DataCite with Zenodo, web search, public GitHub issues and commits, the solution records of topology-by-example, Hexagon, Palomar, the OpenAI manuscript index, open-math-agents, unsolved-science, the Omega repository, Principia Math, the Infinilux and wispiANt repositories and the kiwi collection.
+We found no earlier answer. On 27 December 2026 we searched arXiv, the 17 papers that cite [*Thin subsets of groups*](https://arxiv.org/abs/1308.1497) and the four that cite the problem list in Semantic Scholar, Crossref, DataCite with Zenodo, web search, public GitHub issues and commits, the open problem records of topology-by-example, Hexagon, Palomar, the OpenAI manuscript index, open-math-agents, unsolved-science, the Omega repository, Principia Math and the kiwi collection. The survey [*Partitions of groups*](https://arxiv.org/abs/1409.1597) asks the question for abelian groups only (Question 9.2), which is the case with a positive answer.
 
-**Limits.** GitHub code search and OpenAlex were over their request limits for most of the day and were searched only in part. A bounded search cannot prove that no other solution exists.
+**Limits.** OpenAlex was over its request limit and was not searched. A bounded search cannot prove that no other solution exists.
