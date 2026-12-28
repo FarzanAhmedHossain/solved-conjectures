@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-homomorphism-threshold-positivity",
-      "title": "Formalize the positivity of homomorphism thresholds in Lean",
-      "body_file": ".github/upstream-pr/lean-homomorphism-threshold-positivity.md"
+      "head": "FarzanAhmedHossain:claude/lean-tree-alpha-fragile-independence-degeneracy",
+      "title": "Formalize the independence degeneracy of tree-alpha-fragile classes in Lean",
+      "body_file": ".github/upstream-pr/lean-tree-alpha-fragile-independence-degeneracy.md"
     }
   ]
 }
