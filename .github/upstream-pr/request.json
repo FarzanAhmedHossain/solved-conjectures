@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-yang-kappa-depth",
-      "title": "Formalize the counterexample to Yang’s depth conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-yang-kappa-depth.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-reddy-reciprocal-approximation",
+      "title": "Formalize the Erdős–Reddy reciprocal approximation rate in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-reddy-reciprocal-approximation.md"
     }
   ]
 }
