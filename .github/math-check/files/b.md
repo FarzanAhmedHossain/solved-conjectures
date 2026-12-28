@@ -1,45 +1,37 @@
-# A Gaussian limit for stretched exponential frequencies
+# Unexpected systems of parameters of acyclic complexes
 
-OpenAI Codex and Cinna Davis · 26 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026
 
-Let $`m_k=\lfloor c^{k^\alpha}\rfloor`$ with $`c>1`$ and $`\alpha>0`$. For which exponents do the normalized trigonometric sums have a standard normal limit?
+**Answer.** [Question 7.2](https://arxiv.org/pdf/2510.10884#page=23) of Thiago Holleben asks whether a contractible or acyclic simplicial complex can have an unexpected system of parameters. The answer is yes in every dimension from 2 on, and no in dimensions 0 and 1. From dimension 6 on, the barycentric subdivision of every acyclic Cohen–Macaulay complex has one.
 
-**Every positive exponent works.** If $`x`$ is uniform on $`[0,1)`$, then
+## Background
 
-```math
-\frac{1}{\sqrt N}\sum_{k=1}^N
-\big(\cos(2\pi m_k x)+\sin(2\pi m_k x)\big)
-\ \Longrightarrow\ \mathcal N(0,1).
-```
+A *system of parameters* of a $`d`$-dimensional complex $`\Delta`$ consists of $`d+1`$ polynomials that cut its face ring down to finite length. [Holleben](https://arxiv.org/abs/2510.10884) calls it *unexpected* if the quotient also kills the sum $`L`$ of all variables and a fixed power $`x_i^a`$ of each variable, but still lives in a degree $`t`$ in which the monomial algebra $`K[\Delta]/(x_1^a,\ldots,x_n^a)`$ is not larger than in degree $`t-1`$. Then multiplication by $`L`$ on this monomial algebra does not have full rank. So the algebra fails the *weak Lefschetz property*. The idea comes from the unexpected hypersurfaces of Cook, Harbourne, Migliore and Nagel.
 
-P. Erdős proposed the base $`e`$ in 1962, <https://static.renyi.hu/~p_erdos/1962-16.pdf#page=6>, and the general base in 1964, <https://static.renyi.hu/~p_erdos/1964-15.pdf#page=3> and <https://static.renyi.hu/~p_erdos/1964-15.pdf#page=4>. We use the variance normalization. The two papers have different discrepancies in the printed scales. The review gives the limiting laws for the literal readings. The separate 1962 question about signed representations of every order is outside this result.
+All known examples were spheres. The paper shows that collapsible complexes have no unexpected systems of large total degree, and says that no collapsible example is known.
 
-More generally, let $`m_k`$ be any integers with $`|m_k-c^{k^\alpha}|\le Ck^A`$ for fixed $`A,C\ge0`$. For arbitrary fixed real phases $`\theta_k`$ and normalized Lebesgue measure on any positive-measure Borel subset of $`[0,1)`$,
+## Results
 
-```math
-\sqrt{\frac2N}\sum_{k=1}^N\cos(2\pi m_kx+\theta_k)
-\ \Longrightarrow\ \mathcal N(0,1).
-```
+| Dimension | Acyclic complexes with an unexpected system |
+| --- | --- |
+| 0 and 1 | **none** |
+| 2 | the cone over a square, or over any polygon with an even number of vertices |
+| 3 and more | the join of an edge with the boundary of a cross-polytope |
+| 5 | also the barycentric subdivision of every triangulated ball |
+| 6 and more | also the barycentric subdivision of every acyclic Cohen–Macaulay complex |
 
-The choice $`\theta_k=-\pi/4`$ gives the first display for the integer parts. Zero phases give the cosine sum divided by $`\sqrt{N/2}`$.
+The field is arbitrary. The examples in dimensions 2 and 3 are collapsible balls. The smallest of them is a square with one interior vertex. They also show that the bound on the total degree in [Corollary 5.9](https://arxiv.org/pdf/2510.10884#page=18) of the paper is sharp.
 
-## Why small exponents work
+## Idea of the proof
 
-T. Murai proved a criterion using signed relations among four frequencies. His corollary covers powers near $`1/2`$ and permits polynomial errors, <https://doi.org/10.1017/S0027763000019954>. For the base $`e`$, C. Aistleitner, I. Berkes and R. Tichy credit Murai with the range $`\alpha>4/9`$ and describe the smaller powers as open in their 2024 survey, <https://tugraz.elsevierpure.com/ws/portalfiles/portal/86436101/2301.05561v3.pdf#page=26>.
+**Subdivisions.** Colour each vertex of the barycentric subdivision by the dimension of the face that it represents. The sums of the vertices of each colour are a system of parameters. They kill $`L`$ and all squares $`x_i^2`$. For an acyclic complex the quotient lives up to degree $`d`$. So it only remains to compare the numbers of faces with $`d`$ and with $`d-1`$ vertices. A count of chains shows that for $`d\ge6`$ there are always fewer of the former.
 
-For small exponents, many frequencies can lie between $`T`$ and $`3T`$. The issue is how often pairs in the sequence can have the same sum or difference.
+**Small dimensions.** For the cone over a polygon we take $`L`$ and the squares of the two colour sums on the polygon. The apex is minus the sum of these two colour sums modulo $`L`$, so its cube is killed too.
 
-On the increasing tail, for each $`\varepsilon>0`$ we bound the number of pairs $`\ell\lt k\le N`$ representing any given positive sum or difference by $`O_\varepsilon(N^\varepsilon)`$. We rescale the curves traced by the index pairs and use the determinant method of E. Bombieri and J. Pila, <https://doi.org/10.1215/S0012-7094-89-05915-2>. The pair estimate verifies the four-term condition in Murai's theorem, which gives the Gaussian limit with the stated phases and choice of Borel set.
+**Trees.** On a tree one can solve for all monomials edge by edge, starting from the leaves. So multiplication by $`L`$ is surjective as soon as the dimensions stop growing.
 
-* The proof gives the rescalings, the determinant estimate and the application of Murai's theorem. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-stretched-exponential-frequencies/PROOF.md>
-* The review compares the original statements, earlier results and the scope of the proof. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-stretched-exponential-frequencies/REVIEW.md>
+The complete arguments are in the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/unexpected-parameters-acyclic/PROOF.md).
 
-OpenAI Codex developed the pair estimate, wrote the proof and checked the argument in a separate internal review. The proof has no external referee report.
-**Lean status:** full. The limit theorem and its consequences are [formalized in Lean](FORMALIZATION.md). An earlier [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-stretched-exponential-frequencies) states the theorem with a proof placeholder.
+## Verification
 
-<details>
-<summary>Citation</summary>
-
-If you use this proof, please cite OpenAI Codex and Cinna Davis, *A Gaussian limit for stretched exponential frequencies*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-stretched-exponential-frequencies>. Please credit Erdős for the question, Murai for his criterion and earlier range, and Bombieri and Pila for the determinant method. For author context, Cinna Davis is at <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
-
-</details>
+**Lean status:** full. The three theorems are [formalized in Lean](FORMALIZATION.md). The row for dimension 5 on triangulated balls and the weak Lefschetz consequence are not part of the formalization. A [program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/unexpected-parameters-acyclic/check.py) tests the definition directly for the small examples, tests all trees with at most five vertices, and checks the count of chains. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/unexpected-parameters-acyclic/AUDIT.md) records the sources, the search for earlier answers and the checks.

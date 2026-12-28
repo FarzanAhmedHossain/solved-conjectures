@@ -1,74 +1,56 @@
-# Lean formalization of the Gaussian limit for stretched exponential frequencies
+# Lean formalization of unexpected systems of parameters of acyclic complexes
 
-The Lean development proves the theorem of the [written proof](PROOF.md) in full, together with its consequences for the integer parts and the remarks on the other printed normalizations. No published theorem is assumed. All names below are in the namespace `ErdosStretchedExponentialFrequencies`.
+All three theorems of the [written proof](PROOF.md) are proved in Lean, without assumed results. They answer Question 7.2 of [Holleben's paper](https://arxiv.org/abs/2510.10884). The final statements are in the [main module](../../lean/Conjectures/UnexpectedParametersAcyclic.lean), in the namespace `UnexpectedParametersAcyclic`.
 
-## The limit theorem
+## Results
 
-Let $`c>1`$, $`\alpha>0`$ and $`A,C\ge0`$. Let $`m_k`$ be integers with $`|m_k-c^{k^\alpha}|\le Ck^A`$ for every $`k\ge1`$, let $`\theta_k`$ be arbitrary real phases, and let $`B\subseteq[0,1)`$ be a Borel set of positive Lebesgue measure.
+| Statement | Lean theorem |
+| --- | --- |
+| Theorem 1, for every dimension $`d\ge2`$ | `theorem_one` |
+| Theorem 1 (1), the cone over a polygon with $`2m`$ vertices | `theorem_one_disc` |
+| Theorem 1 (2), the join of an edge with the boundary of a cross-polytope | `theorem_one_join` |
+| Theorem 2, with the homeomorphism to the original complex | `theorem_two` |
+| Theorem 3 | `theorem_three` |
+| Such complexes exist exactly in the dimensions $`d\ge2`$ | `exists_hasUnexpected_iff` |
+| The complexes can be taken with a contractible realization | `exists_contractible_hasUnexpected` |
+| Lemma 4 | `isUnexpected_classSum` |
+| Lemma 5 | `natDegree_hPolynomial_subdivision` |
+| Lemma 6 | `faceCount_subdivision_sub` |
 
-`gaussian_limit` states that, for $`x`$ with normalized Lebesgue measure on $`B`$,
+**Theorem 1.** For every $`d\ge2`$ there is one complex of dimension $`d`$ that works for all fields. It is a ball and a cone, and it is collapsible. Over every field it is acyclic and Cohen–Macaulay and has an $`a`$-unexpected system of parameters of total degree $`d(a-1)`$, for some $`a\ge2`$. The two special theorems name the systems. For the cone over a polygon with $`2m`$ vertices, $`m\ge2`$, they are $`L`$, $`u_1^2`$ and $`u_2^2`$ with $`a=3`$ and total degree 4. For the join with $`d\ge3`$ they are $`L`$, the sums $`x_i+x_i'`$ and $`v^2`$ with $`a=2`$ and total degree $`d`$.
 
-```math
-\sqrt{\frac2N}\sum_{k=1}^N\cos(2\pi m_kx+\theta_k)
-\ \Longrightarrow\ \mathcal N(0,1).
-```
+**Theorem 2.** Let $`\Gamma`$ be Cohen–Macaulay and acyclic over $`K`$ and of dimension $`d`$. Suppose that $`d\ge6`$, or that $`d=5`$ and every face of dimension 4 lies in at most three facets. Then the barycentric subdivision is Cohen–Macaulay and acyclic, has dimension $`d`$, and has a realization homeomorphic to that of $`\Gamma`$. The sums of the vertices of each colour are a 2-unexpected system of parameters of total degree $`d`$.
 
-Convergence is Mathlib's `TendstoInDistribution`, the weak convergence of the laws. The measure on $`B`$ is the conditional measure `volume[|B]`, and the limit is `gaussianReal 0 1`.
+**Theorem 3.** Let $`\Delta`$ be acyclic over $`K`$ and of dimension 0 or 1. Then it has no $`a`$-unexpected system of parameters of any total degree, for any natural number $`a`$.
 
-**Lean excerpt**
+## Definitions
 
-```lean
-theorem gaussian_limit (hc : 1 < c) (hα : 0 < α) (hA : 0 ≤ A) (hC : 0 ≤ C) (m : ℕ → ℤ)
-    (hm : ∀ k : ℕ, 1 ≤ k → |(m k : ℝ) - c ^ ((k : ℝ) ^ α)| ≤ C * (k : ℝ) ^ A) (θ : ℕ → ℝ)
-    (B : Set ℝ) (hB : MeasurableSet B) (hsub : B ⊆ Set.Ico 0 1) (hpos : 0 < volume B) :
-    haveI := isProbabilityMeasure_cond hsub hpos
-    TendstoInDistribution
-      (fun (N : ℕ) (x : ℝ) => √(2 / N) * ∑ k ∈ Icc 1 N, Real.cos (2 * Real.pi * m k * x + θ k))
-      atTop id (fun _ => volume[|B]) (gaussianReal 0 1)
-```
+The [definitions](../../lean/Conjectures/UnexpectedParametersAcyclic/Defs.lean) follow the paper and the written proof.
 
-`gaussian_limit_cdf` gives the same limit through distribution functions. For every real $`s`$, the proportion of $`x\in B`$ at which the normalized sum is at most $`s`$ tends to
+- **Complexes.** They are Mathlib's `PreAbstractSimplicialComplex` on a finite vertex type. Their faces are nonempty, and `IsFace` adds the empty face. A vertex of the type need not be a vertex of the complex. Then its variable is in the Stanley–Reisner ideal.
+- **Homology.** `HomologyVanishes K Δ j` says that every reduced simplicial cycle on the faces with $`j`$ vertices is a boundary. The signs come from an order of the vertices, and the condition is stated for all orders. The theorem `homologyVanishes_iff` shows that one order is enough. `Acyclic` asks for this in all degrees.
+- **Cohen–Macaulay.** `CohenMacaulay` is the definition of the paper. For every face, also the empty one, the reduced homology of the link vanishes below the dimension of the link. The equivalence with depth, which is Reisner's theorem, is not used.
+- **Unexpected systems.** `IsUnexpected Δ d a t δ θ` contains the conditions (U1) to (U5), where $`\theta_i`$ is homogeneous of degree $`\delta_i\gt0`$. Condition (U1) says that the quotient of the face ring by the $`d+1`$ elements has finite dimension over $`K`$. In (U5) the part of degree $`-1`$ is zero. The bound $`t\ge\deg h_\Delta`$ follows from the other conditions, by `IsUnexpected.natDegree_le`.
+- **The $`h`$-polynomial.** `hPolynomial` is defined by the numbers of faces. The theorem `hilbertSeries_mul_one_sub_pow` shows that it is the numerator of the Hilbert series of the face ring.
+- **Balls and collapses.** `IsBall Δ d` says that the geometric realization is homeomorphic to the closed unit ball of the Euclidean space of dimension $`d`$. `Collapsible` asks for a sequence of elementary collapses to a single vertex.
 
-```math
-\frac1{\sqrt{2\pi}}\int_{-\infty}^s e^{-y^2/2}\,dy .
-```
+## Proof
 
-## Integer parts and other normalizations
+The Lean proof differs from the written one in these points.
 
-These statements hold for every $`c>1`$ and $`\alpha>0`$. Except for the norm on the full period, they hold on every Borel set $`B`$ as above.
+- **Subdivisions.** The written proof uses that acyclicity and the Cohen–Macaulay property depend only on the topological space. Lean builds the barycentric subdivision by [stellar subdivisions](../../lean/Conjectures/UnexpectedParametersAcyclic/Stellar.lean) and shows that each step preserves both properties. The [homeomorphism](../../lean/Conjectures/UnexpectedParametersAcyclic/SubdivisionHomeomorph.lean) is proved separately.
+- **Lemma 5.** Lean computes the coefficient of $`q^d`$ up to sign as $`\sum_\sigma(-2)^{\lvert\sigma\rvert}`$, summed over the faces of $`\Gamma`$ with the empty face. It is not zero by the Euler characteristics of the links.
+- **Lemma 6.** Lean counts chains by their largest element. So the formula holds for all complexes of dimension at most $`d`$, for $`d\ge2`$, and purity is not needed.
+- **Theorem 1.** The Cohen–Macaulay property is proved by removing vertices one at a time. The [homeomorphisms with balls](../../lean/Conjectures/UnexpectedParametersAcyclic/Balls.lean) are proved in full.
+- **Theorem 3.** Lemma 7 is replaced by a count. If the ideal contained all forms of degree $`t`$, then the dimension of the face ring in degree $`t`$ would be at most the sum of its dimensions in the degrees $`t-\deg\theta_i`$. This is false. For $`t\ge a`$ the ideal does contain all forms of degree $`t`$, by induction along the rooted tree.
 
-* `floor_cosine_limit`: the cosine sum with frequencies $`\lfloor c^{k^\alpha}\rfloor`$, divided by $`\sqrt{N/2}`$, has limit $`\mathcal N(0,1)`$.
-* `floor_cosine_sine_limit`: the sum of the cosines and sines with these frequencies, divided by $`\sqrt N`$, has limit $`\mathcal N(0,1)`$.
-* `unit_cosine_limit`: for the general frequencies and phases of the main theorem, the cosine sum divided by $`\sqrt N`$ has limit $`\mathcal N(0,1/2)`$, where the second parameter is the variance.
-* `floor_cosine_sine_norm`: the unscaled sum of the cosines and sines has squared norm $`N+O(1)`$ on the full period. The bound may depend on $`c`$ and $`\alpha`$.
-* `floor_cosine_sine_mean_square`: with divisor $`N/\sqrt2`$ this sum tends to zero in mean square.
+## Scope
 
-## The arithmetic estimates
+The formalization covers Theorems 1, 2 and 3 and Lemmas 4, 5 and 6. The following is not formalized.
 
-Put $`b=\min(\alpha,1)`$. The tail starts at an index $`k_0`$ that depends on $`c,\alpha,A,C`$ alone, by `exists_tailGap`. From there on the frequencies are positive and strictly increasing, and consecutive logarithms differ by at least $`c_0k^{b-1}`$.
+- Lemma 7 in general, which is Proposition 3.3 of the paper, and its consequence that the monomial algebra of an unexpected system fails the weak Lefschetz property. The proof of Theorem 3 does not need them.
+- The remark, also the row for dimension 5 in the table of the [result page](README.md), that every triangulated ball of dimension 5 satisfies the condition in Theorem 2, and is acyclic and Cohen–Macaulay. In Lean these are hypotheses on $`\Gamma`$.
+- Corollary 5.9 of the paper, which bounds the total degree by $`d(a-1)`$. Lean proves only that the systems in Theorem 1 have this total degree.
+- The finite computations of `check.py`.
 
-* `pair_bound` is estimate (1) of the written proof. For each $`\varepsilon>0`$ there is a constant $`K`$, depending on $`c,\alpha,A,C,\varepsilon`$, such that at most $`KN^\varepsilon`$ pairs $`k_0\le\ell\lt k\le N`$ satisfy $`m_k=D+\sigma m_\ell`$, for every $`D>0`$, every sign $`\sigma`$ and every $`N\ge1`$.
-* `interval_count` bounds the number of tail frequencies through index $`N`$ in an interval $`[T,3T]`$ by $`1+c_0^{-1}N^{1-b}\log3`$, and `dyadic_growth` deduces Murai's growth condition (3).
-* `relations_count` bounds the signed quadruples with sum zero and distinct magnitudes by $`O(N^{2-b+\varepsilon})`$, and `signed_relations_littleO` deduces Murai's condition (5) at every frequency cutoff.
-
-## How the proof differs from the written one
-
-The pair estimate follows the written argument: the two rescalings, the determinant method of Bombieri and Pila, and the limiting graphs that satisfy no polynomial relation. The required form of the determinant method is proved in the development.
-
-The written proof then applies Murai's central limit theorem. The Lean proof replaces that citation by a direct argument for these frequencies. It cuts the indices into a fixed number of long blocks separated by short gaps. Across a gap the frequencies grow by more than any fixed power of $`N`$, so each block contributes its variance almost independently of the earlier ones. The count of signed relations bounds the fourth moment of a block. Lévy's continuity theorem from Mathlib completes the proof. Murai's theorem for general frequency sets is not formalized.
-
-Erdős's separate question about signed representations of every order is outside the written theorem and is not treated here.
-
-## Source files
-
-* [Main theorems](../../lean/Conjectures/ErdosStretchedExponentialFrequencies.lean)
-* [Determinants on short intervals](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Determinant.lean)
-* [Lattice points close to a graph](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Cell.lean)
-* [Rescaled graphs and their limits](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Curves.lean)
-* [Occupancy of short cells](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Cells.lean)
-* [Pair estimate](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Pairs.lean)
-* [Signed relations and moments](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Moments.lean)
-* [Growth and four-term conditions](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Counts.lean)
-* [One block of the characteristic function](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Blocks.lean)
-* [Limit against smooth weights](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Limit.lean)
-* [Second moment on the full period](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Variance.lean)
+The final theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
