@@ -1,34 +1,54 @@
-# Source, scope and review of the degree bound
+# Review and sources for minimum covers of abelian groups
 
-## What the proof answers
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3503)
 
-[Hao Huang and Rui Rao, *On the $`\ell`$-th largest degree of an intersecting family*, v3, Question 5.1](https://arxiv.org/pdf/2602.01692v3#page=12) ask for a single constant $`M`$ such that $`n\ge 2k+M`$ implies
-```math
- d_{k+2}(\mathcal F)\le\binom{n-2}{k-2}
-```
-for every intersecting family of $`k`$-sets. They also ask whether three suffices.
+## Exact target
 
-* The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/8b54dc303fa087f929eaee9d6abc650119f96fc3/research/intersecting-family-degree/PROOF.md) gives the bound for every sufficiently large $`k`$ and every $`n\ge 2k+2`$. Fix any starting rank $`K`$ for this conclusion. For $`2\le k\lt K`$ apply [Frankl and Wang, Theorem 1.9](https://arxiv.org/pdf/2511.15508v1#page=3) with $`t=1`$. Thus $`M=3K^2`$ suffices, without an effective value of $`K`$.
-* Huang and Rao already give an example at $`n=2k+1`$ for odd $`k\ge3`$ after Example 5.4. The construction in the proof works for both parities for large $`k`$. Their Examples 5.2–5.4 show that the sharp eventual gap of two fails at some small ranks. [The universal gap of three](https://github.com/1337isnot1337/solved-conjectures/issues/3519) remains open here.
-* The [earlier bound of Huang and Rao](https://arxiv.org/pdf/2602.01692v3#page=2) for $`n\gt12k`$ reduces the proof to a bounded ratio $`n/k`$. This is the only input from their degree theorem. The proof also uses the [balanced slice influence inequality of O'Donnell and Wimmer, Corollary 1.2](https://www.cs.cmu.edu/~odonnell/papers/kkl-kk.pdf#page=4) and the [Lovász form of Kruskal–Katona](https://arxiv.org/pdf/1009.2375v2#page=1).
-* The [formalization of the source paper](https://github.com/google-deepmind/formal-papers-2026/blob/f9d1bd914e884d4f49573abc7aa3f2ba82fec413/arxiv/2602.01692/Papers/arxiv_2602_01692/AddTwoDegree.lean) gives $`k\ge54`$ and $`n\gt12k`$. Its [counterexample file](https://github.com/google-deepmind/formal-papers-2026/blob/f9d1bd914e884d4f49573abc7aa3f2ba82fec413/arxiv/2602.01692/Papers/arxiv_2602_01692/Counterexamples.lean) defines the existence question and the gap-three question separately and refutes gaps up to two. It formalizes the authors’ examples. The new theorem has a [Lean proof](FORMALIZATION.md), which was added later.
+[Problem 26, Subproblem 2, on Peter J. Cameron's problem page](https://cameroncounts.github.io/web/problems/oldprob_sta.html):
 
-## Independent mathematical review
+> Is it true that no smaller non-abelian group can contain all abelian groups of order $`p^m`$?
 
-On 27 December 2026 a separate OpenAI Codex session (GPT-6.3 Astra) checked the [first argument](https://github.com/1337isnot1337/solved-conjectures/blob/8cf5f05ba377b561027cd56e6493dfd5aee54f00/research/intersecting-family-degree/PROOF.md) for existence, then read the [stronger proof](https://github.com/1337isnot1337/solved-conjectures/blob/8b54dc303fa087f929eaee9d6abc650119f96fc3/research/intersecting-family-degree/PROOF.md) in full. The stronger proof replaces the stability input from [Das and Tran](https://arxiv.org/pdf/1412.7885#page=3) with a direct spectral argument and a bounded-gap analysis. Its SHA-256 is `129f1aa72250c2258a23e9f33f04ce406975b4319e97877850cbd61c49feab7c`.
+"Smaller" refers to the smallest abelian group with this property, of order $`p^{f(m)}`$ with $`f(m)=\sum_{i=1}^m\lfloor m/i\rfloor`$. That group comes from [Cameron, Craven, Dorbidi, Harper and Sambale, *Minimal cover groups*](https://arxiv.org/pdf/2311.15652v3#page=29), Journal of Algebra 660 (2024) 345–372, Corollary 7.6. [Theorem 2](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/abelian-minimum-covers/PROOF.md) shows that the statement is false for $`p=2`$, $`m=4`$ and for $`p=2`$ and every $`m\ge6`$, and true for $`p=2`$ and $`m\in\{1,2,3,5\}`$. Theorem 3 shows that it is true for $`p\gt m`$, and the remark after it covers odd $`p`$ with $`m\le5`$. The case of odd $`p\le m`$ with $`m\ge6`$ is not settled here.
 
-The reader checked the source quantifiers, the example at $`2k+1`$, the quadratic deletion estimate when only two points can be removed and the disjointness eigenvalue gap. In Section 3 the reader checked both directions of conditioning on the chain, the covariance error, the influence convention and the passage from a transposition to a positive degree excess. This last step rules out a vanishing factor $`3-I`$ at gap two. The two shadow calculations use different top parameters, $`w+t-1`$ and $`N-1-q`$. The reader verified both and checked that the implicit constant in (12) is independent of the final choice of $`q`$. No gap was reported.
+## Correction: Question 7.2 and the abelian case of Question 8.2 were answered earlier
 
-A Claude Opus 5.6 session independently read the same stronger proof from start to finish. The reader recomputed the deletion, projection and chain estimates, the transposition bounds, the entropy argument in both regimes and both incidence counts behind (12). This reading also covered the example, Question 5.1, Theorem 1.4 and Corollary 1.2. The reader reported no gap and suggested spelling out the normalization. In [O'Donnell and Wimmer’s definition](https://www.cs.cmu.edu/~odonnell/papers/kkl-kk.pdf#page=3), the influence of a transposition equals $`J_{ij}/2`$ in Section 3.2, so their average is half the average of our change probabilities. The first reader checked Frankl and Wang’s Theorem 1.9. The second reader did not independently check that input or priority.
+An earlier draft of this page claimed the first answer to [Question 7.2](https://arxiv.org/pdf/2311.15652v3#page=28) of the same paper and to the abelian case of [Question 8.2](https://arxiv.org/pdf/2311.15652v3#page=31). That claim was wrong and has been withdrawn. An independent search found the [`yachi/lean-playground` repository](https://github.com/yachi/lean-playground/commit/7f8fe60817bbf468b6f15fbadc0479735148366a) of 6 November 2026. It answers both questions with the set $`\{C_8,C_4^2,C_2^4\}`$ and a group of order 64, with a Lean proof. Credit for both questions belongs there.
 
-This is internal written review. There is no external referee report. The proof uses no numerical search or computer certificate.
+We read its [Lean source](https://github.com/yachi/lean-playground/blob/7f8fe60817bbf468b6f15fbadc0479735148366a/LeanPlayground/MinimumCover/AbelianCover.lean), its [search script](https://github.com/yachi/lean-playground/blob/7f8fe60817bbf468b6f15fbadc0479735148366a/scripts/minimum-cover/search.g) and its README. They do not mention Subproblem 2 or the set of all abelian groups of order $`p^m`$. The search covers groups of order at most 64, 243 and 625 for $`p=2,3,5`$. We did not rerun the Lean proof or the search.
 
-## Earlier results and searches
+## Proof review
 
-On 27 December 2026 I searched by title, author names, preprint number, degree index, lower degrees, point degrees, additive gap and the threshold $`2k+M`$. I found no earlier resolution of the existence question.
+An OpenAI Codex session that took no part in the work read the whole [proof page](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/abelian-minimum-covers/PROOF.md) in stages and passed it (SHA-256 `54f5f3e2f63b86ed08de8e7cae7c8dcbcac271bd9ac4d4b103ea7148b84c281c`). Theorems 1 and 2 were passed first. The new introduction with the credit to the earlier work, and Theorem 3, were passed afterwards. The review covered these points.
 
-* The [Ore-degree bound, Theorem 1.3](https://arxiv.org/pdf/2603.06415#page=3) applies already at $`2k+2`$, but it bounds a minimum degree **sum** over a missing edge. That edge need not lie among the $`k+2`$ points of highest degree. [Theorem 1.10 on bounded matching number](https://arxiv.org/pdf/2605.21208#page=4) specializes to the index $`k+2`$ when $`s=2`$, with an order threshold depending on $`k`$. [Large point-degrees in families of subspaces](https://arxiv.org/pdf/2606.08709#page=2) concerns vector spaces. The [linear-range problem for larger intersection requirements](https://mathdb.com/p/371571/linear-range-low-degree-conjecture-for-t-intersecting-hyperg) asks for a different dependence on $`k`$ and $`t`$.
-* I checked [Huang’s publication list](https://blog.nus.edu.sg/huanghao/publications/), [DataCite](https://api.datacite.org/dois?query=%22largest%20degree%22%20AND%20intersecting&page%5Bsize%5D=100), full-text and preprint searches, forums and announcements. I inspected the three related papers above directly. The [OpenAlex record](https://openalex.org/W7127364014) reported three citations. OpenAlex and Semantic Scholar rate-limited citation-list requests, so I could not confirm the exact forward list. Some registry queries also timed out.
-* I checked [main](https://github.com/1337isnot1337/solved-conjectures/tree/f6a4880905abccae49ab96ea562cb818a8ea1a21), [research](https://github.com/1337isnot1337/solved-conjectures/tree/ae433050770b9af211491851598f58055f30fd9e), assignments, open and closed issues and pull requests, the shared solution indexes, [Mathlib](https://github.com/leanprover-community/mathlib4/tree/4d6159699a7cdd40c1a007c7d612ed5ddd164847/Mathlib/Combinatorics), [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures), [Omega](https://github.com/the-omega-institute/trureturing), [Principia](https://github.com/PrincipiaMathOrg/math-solutions), [Open Math Agents](https://github.com/lefttosolve2/open-math-agents), [OpenAI manuscripts](https://raw.githubusercontent.com/openai/math/main/CONTENTS.md), [Hexagon](https://hexagonmath.org/api/v1/works?q=largest%20degree%20intersecting&per_page=100), [Palomar](https://data.palomar-registry.org/api/v1/results?q=largest%20degree%20intersecting) and personal solution repositories including [wispiANt](https://github.com/wispiANt/lean-proofs/tree/91a54f8d3c14f63d7c34464c257c2b356fb383a4). The degree-ratio question in these searches concerns a different statistic.
+- The tightest case $`q=3`$ of Lemma 1, where the multipliers are 1, 7, 5 and 3 and both error terms vanish modulo 8.
+- The counting bound for a product of two subgroups and the abelian lower bound for every $`q`$.
+- The four cases in the proof of Theorem 2, including odd $`m`$ with $`n=K`$.
+- The case $`m=5`$, in particular the cancellation that excludes $`a=9`$ and the chain of subgroups in Step 2.
+- Theorem 3, in particular the upper central series and the regular subgroup in Lemma 2 and the passage to the quotient in Lemma 3.
+- The wording of Questions 7.2 and 8.2, Corollary 7.6 and Problem 26 at the source.
 
-[Issue 3494](https://github.com/1337isnot1337/solved-conjectures/issues/3494) records the two proof stages. These searches cannot exclude an unindexed solution.
+This is an internal mathematical review by an AI system. The proof has not been refereed. A [Lean formalization](FORMALIZATION.md) was added later.
+
+## Computer checks
+
+The proof uses no computation. [check_exact.py](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/abelian-minimum-covers/check_exact.py) tests it with exact arithmetic.
+
+- It builds the groups of order 64, 128 and 256 and lists the isomorphism types of all their abelian subgroups.
+- It confirms that the group of order 128 contains all five abelian groups of order 16.
+- It checks the embedding in Theorem 2 for every abelian group of order $`2^m`$ with $`6\le m\le30`$.
+
+The first version of the script used `assert`, so `python3 -O` skipped every check and still reported success. Each check now stops with an error by itself. We changed the expected order of the group, the expected order of the cover and one expected subgroup, one at a time. Each change made the script fail, both normally and under `-O`.
+
+## Earlier work
+
+- [Glauberman (2008)](https://doi.org/10.1016/j.jalgebra.2006.08.037) finds normal subgroups of the same order as a given small subgroup. As its [zbMATH review](https://zbmath.org/1154.20015) states the theorem, it seems to contain Lemma 2. We did not read the paper itself, and the proof page gives a direct argument. The case $`m\le5`$ for odd $`p`$ relies on a theorem of Konvisser and Jonah (1975), which we cite as quoted in [arXiv:2611.34205](https://arxiv.org/abs/2611.34205). That preprint also proves a statement that would add $`p=5`$, $`m=6`$.
+- The source paper finds the smallest abelian cover of any set of abelian $`p`$-groups. It notes that this cover is minimum for all abelian groups of order 4 and for all abelian groups of order 8. It also proves that a set of nilpotent groups has a nilpotent minimum cover, and gives a set of soluble groups without a soluble one.
+- The [`yachi/lean-playground` repository](https://github.com/yachi/lean-playground/commit/7f8fe60817bbf468b6f15fbadc0479735148366a) (November 2026) answers Question 7.2 and the abelian case of Question 8.2, as described above.
+- [arXiv:2602.06220](https://arxiv.org/abs/2602.06220) (February 2026) answers Question 8.2 negatively for supersolvable and for metabelian groups, and says that the abelian case was then unknown.
+- [arXiv:2602.06228](https://arxiv.org/abs/2602.06228) (February 2026) does the same for a class of nilpotent groups that contains the abelian groups. It says that the question was then unanswered for abelian groups.
+
+## Search for earlier resolutions
+
+The author searched on 27 December 2026. This search missed the repository above. The session that reviewed the proof then searched separately and found it. For Subproblem 2 neither search found an earlier answer, and the reviewing session does not know an earlier statement of Theorem 3. It checked the source paper, Cameron's pages, the two papers of February 2026, web searches with the paper and question identifiers, DataCite and Zenodo records, and a public index of recent AI-assisted results. It judged Subproblem 2 to be a question of its own, not settled by the answer to Question 7.2. The author's search covered arXiv, DataCite including Zenodo, the papers that cite the source on Semantic Scholar and Crossref (only the two listed above), Cameron's [blog post on the paper](https://cameroncounts.wordpress.com/2023/11/28/covers-of-groups/) with its comments, his problem page, MathOverflow, Mathematics Stack Exchange, web searches, public collections of recent AI-assisted results, and the issues of this repository.
+
+**Limits.** A bounded search cannot prove that no other solution exists.
