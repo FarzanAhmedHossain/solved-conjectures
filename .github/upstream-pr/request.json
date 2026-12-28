@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-hindman-strauss-density-j",
-      "title": "Formalize the results on images in dense sets and J-sets in Lean",
-      "body_file": ".github/upstream-pr/lean-hindman-strauss-density-j.md"
+      "head": "FarzanAhmedHossain:claude/lean-bugeaud-digit-frequencies",
+      "title": "Formalize the answer to Bugeaud's Problem 10.41 in Lean",
+      "body_file": ".github/upstream-pr/lean-bugeaud-digit-frequencies.md"
     }
   ]
 }
