@@ -1,28 +1,35 @@
-# No compact perfect set has a differentiable map onto its square
+# Nonsquare grids fail the weak Lefschetz property
 
-Claude and Cinna Davis · 27 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026
 
-The Cantor set $`P`$ is homeomorphic to its square $`P\times P`$. So a compact subset of the line without isolated points can be mapped continuously onto its square. Can the map be differentiable at every point? Krzysztof Ciesielski and Jakub Jasinski [asked](https://doi.org/10.14321/realanalexch.39.1.0057) this in 2014, and Ciesielski and Juan Seoane-Sepúlveda repeated the question in their [survey](https://arxiv.org/abs/1806.10994) of 2019 (Problem 6.3). It is less clear than it looks. There are compact perfect sets with a map onto themselves that has derivative 0 at every point. There is also an unbounded closed perfect set with an infinitely differentiable map onto its square.
+**Answer.** [Conjecture 8.1](https://arxiv.org/pdf/2406.09571#page=13) of Favacchio and Migliore is true. For an $`a\times b`$ grid of points with $`b>a\ge2`$ and every $`d\ge a`$, the algebra given by the $`d`$-th powers of the dual linear forms fails the weak Lefschetz property.
 
-**The answer is no.** Let $`P`$ be a compact subset of $`\mathbb R^d`$ with at least two points. No map from $`P`$ to $`\mathbb R^d\times\mathbb R^d`$ that is differentiable at every point of $`P`$ covers $`P\times P`$. It is enough to assume that at each point $`t`$ the quotients $`|h(s)-h(t)|/|s-t|`$ stay bounded as $`s\to t`$. The bound may depend on $`t`$ in any way.
+## Background
 
-If one constant works for all points, the statement follows by counting small cubes. The difficulty is that differentiability at every point gives no such constant, and the set where the constant is large may carry most of the image.
+A smooth quadric surface in $`\mathbb P^3`$ carries two families of lines. Take $`a`$ lines of one family and $`b`$ lines of the other. Their $`ab`$ intersection points form an $`a\times b`$ *grid*. Each point has a dual linear form in four variables. Let $`A_{X,d}`$ be the polynomial ring modulo the $`d`$-th powers of these $`ab`$ forms, in characteristic zero.
 
-## Idea
+A graded algebra has the *weak Lefschetz property* if multiplication by a general linear form has the largest possible rank in every degree. For powers of linear forms this is connected with surfaces that have prescribed multiple points. [Favacchio and Migliore](https://arxiv.org/abs/2406.09571) settled the square grids and stated the conjecture for the others.
 
-1. A fixed point theorem gives a probability measure $`\nu`$ on $`P`$ that $`h`$ maps almost to the product measure $`\nu\otimes\nu`$. It has no atoms.
-2. Outside a set of small $`\nu`$-measure one constant works for all points. So $`h`$ maps a small cube around a typical point $`t`$ into a few cubes around $`h(t)=(z_1,z_2)`$. This gives $`U(t)\le K\,U(z_1)\,U(z_2)`$, where $`U`$ is the measure of the small cube at a point, and $`z_1,z_2`$ are nearly independent and have the same distribution as $`t`$.
-3. When the cubes are small, $`U`$ is small everywhere. The inequality then says that $`U(z_1)`$ and $`U(z_2)`$ are at least $`2U(t)`$. Repeating this shows that $`U`$ is almost never positive, which is absurd.
+## Results
 
-## Other problem from the same survey
+| Grid | Exponent | Weak Lefschetz property |
+| --- | --- | --- |
+| $`a\le b`$ | $`d\le a-1`$ | holds, by Favacchio and Migliore |
+| $`a=b`$ | $`d\ge a`$ | holds exactly when $`a-1`$ divides $`d`$, by Favacchio and Migliore |
+| $`a\lt b`$ | $`d\ge a`$ | **fails**, Conjecture 8.1 |
 
-- [Every differentiable function agrees with a C² function on a perfect set](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ulam-zahorski-d1-d2/README.md)
+So the question is now decided for all grids. The proof also gives a lower bound for the size of the failure. Write $`d=(a-1)q+r`$ with $`1\le r\le a-1`$. Up to degree $`d+q-1`$ the multiplication maps have kernels of total dimension at least $`q\binom{a-r+1}2`$, although none of them is surjective.
 
-## Proof and checks
+## Idea of the proof
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/compact-perfect-set-square/PROOF.md)
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/compact-perfect-set-square/REVIEW.md)
+Favacchio and Migliore computed the cokernels of the multiplication maps. They are not zero up to degree $`t=d+q-1`$. So the weak Lefschetz property would make all maps up to this degree injective, and the dimension of $`A_{X,d}`$ in degree $`t`$ would be a known number $`V`$.
 
-The proof does not depend on any computation. It was read by two independent AI sessions and has not been refereed.
+This dimension also counts the surfaces of degree $`t`$ that have multiplicity $`q`$ at every point of the grid. Restrict such a surface to the quadric, divide by the equation of the quadric if the restriction is zero, and repeat. This bounds the dimension by an explicit number $`U`$.
 
-**Lean status:** full. The theorem is [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3544).
+It remains to compare two sums. For square grids the difference $`V-U`$ is $`q\binom{a-r}2`$. When $`b`$ grows, both sums decrease. A matching between their terms shows that $`U`$ decreases faster, so $`U\lt V`$ for every $`b\gt a`$.
+
+The complete argument is in the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/grid-weak-lefschetz/PROOF.md).
+
+## Verification
+
+**Lean status:** full. The theorems are [proved in Lean](FORMALIZATION.md), including the earlier cases of Favacchio and Migliore. A [program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/grid-weak-lefschetz/check.py) tests the inequality for 3,129 triples $`(a,b,d)`$ and computes the algebras of 18 random grids directly. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/grid-weak-lefschetz/AUDIT.md) records the sources, the search for earlier answers and the checks.
