@@ -1,75 +1,50 @@
-# Lean formalization
+# Lean formalization of the intersecting shadow thresholds
 
-Both theorems of the [written proof](PROOF.md) are formalized without assumptions beyond their hypotheses, and so are the two statements about the characteristic in its Section 4. The answer to Murai's question is `HadamardGapDeficiency.deficiency_eq_zero`. The main file is [HadamardGapDeficiency.lean](../../lean/Conjectures/HadamardGapDeficiency.lean). No published theorem is assumed.
+The [Lean module](../../lean/Conjectures/IntersectingShadowThreshold.lean) proves Theorems 1 and 2 of the written proof, the statement for one constant at all widths, and the example of Section 7. No published theorem is assumed. Mathlib supplies the shifting operation and the Kruskal–Katona theorem. Katona's intersecting shadow theorem is proved in the development.
 
-## Statements
+## Definitions
 
-Throughout, $`q\gt1`$, the exponents are a sequence $`n_0\ge1`$, $`n_{k+1}\ge q\,n_k`$ of natural numbers, and `B q` is one real number that depends only on $`q`$. Indices start at 0.
+All names are in the namespace `IntersectingShadowThreshold`. The ground set $`[n]`$ is `range n`, that is $`\{0,\ldots,n-1\}`$. A family is a finite set of finite sets of naturals, and $`\partial^j`$ is Mathlib's iterated shadow.
 
-**Theorem 1**, `theorem_one`. Let $`0\lt\sum|c_k|\lt\infty`$ and $`g(\theta)=\sum_kc_ke^{in_k\theta}`$. For every complex $`A`$ the function $`A+g`$ is nonzero almost everywhere on a period, the integrand below is integrable, and
+* `TInt t 𝓕` says that any two members of the family, possibly equal, have at least $`t`$ common points.
+* `widthRatio t j w` is the ratio of binomial coefficients in Problem 7.4:
 
 ```math
-\frac1{2\pi}\int_0^{2\pi}\log^+\frac{\|g\|_2}{|A+g(\theta)|}\,d\theta\le B(q),\qquad \|g\|_2^2=\sum_k|c_k|^2 .
+\gamma=\frac{\binom{t+2w}{t+w-j}}{\binom{t+2w}{t+w}}.
 ```
 
-Coefficients may be 0, so finite sums are included: a finite sequence of exponents can always be continued with the same ratio.
+* `maxBad t j w k n` is $`M(n)`$: the largest size of a $`t`$-intersecting family of $`k`$-subsets of $`[n]`$ with $`|\partial^j\mathcal F|\lt\gamma|\mathcal F|`$, or zero if there is none.
+* `Sufficient t j w k c` says that for all sufficiently large $`n`$, every $`t`$-intersecting family of $`k`$-subsets of $`[n]`$ with more than $`c\binom n{k-t-w-1}`$ members satisfies $`|\partial^j\mathcal F|\ge\gamma|\mathcal F|`$.
+* `Pair`, `pairValue` and `candidates` encode formula (3): the pairs of families on $`m=t+2w+2`$ points, their values, and the finite set consisting of these values and $`C=\binom md`$, where $`d=t+w+1`$. `threshold t j w` is the maximum $`K`$ of this set.
+* `Admissible t j w a` encodes the constraints of Section 6 on the integers $`a_X`$, including (14). `colexShadow u v a` is $`L_{u,v}(a)`$. `constantThreshold t j w` is $`K_0`$, the largest admissible total.
 
-**Theorem 2**, `theorem_two`. Let $`f(z)=\sum_ka_kz^{n_k}`$ converge in the unit disc and let $`T(r,f)\to\infty`$ as $`r\to1`$. Then there is $`\rho\lt1`$ with $`m(r,\frac1{f-w})\le B(q)`$ for all $`r`$ in $`(\rho,1)`$ and all complex $`w`$. The number $`\rho`$ does not depend on $`w`$, and `B q` is the same constant as in Theorem 1.
+## Theorems
+
+* `theorem_one`: let $`1\le j\lt t`$ and $`t+w+1\lt k`$. Then $`K`$ is the maximum of the numbers in (3) and $`C`$, the quotient $`M(n)/\binom n{k-t-w-1}`$ tends to $`K`$, and $`M(n)\le K\binom n{k-t-w-1}`$ for all sufficiently large $`n`$. Moreover $`C\le K\lt2C`$, and $`K=C=t+2`$ if $`w=0`$.
+* `isLeast_threshold`: under the same assumptions, $`K`$ is the least nonnegative $`c`$ for which `Sufficient t j w k c` holds.
+* `sufficient_threshold_iff`: under the same assumptions, a constant $`c\ge0`$ is sufficient exactly if $`c\ge K`$.
+* `threshold_rational`: $`K`$ is rational. It does not depend on $`k`$, since `threshold` has no such argument.
+* `theorem_two`: let $`1\le j\lt t`$ and $`k=t+w+1`$. Then $`K_0`$ is the maximum of the admissible totals, $`M(n)=K_0`$ for all sufficiently large $`n`$, and $`C\le K_0\lt2C`$. `isLeast_constantThreshold` states that $`K_0`$ is the least sufficient constant.
+* `isLeast_all_widths`: let $`1\le j\lt t\lt k`$. The least nonnegative constant that is sufficient for every width $`0\le w\le k-t-1`$ is $`K_0`$ at the width $`k-t-1`$.
+* `threshold_lt_constantThreshold`: for $`t+w+1\lt k`$, the constant $`K`$ at the width $`w`$ is strictly smaller than $`K_0`$ at the width $`k-t-1`$.
+* `katona_no_size_condition`: if $`1\le j\le t`$ then $`M(n)=0`$ for every $`n`$ at the width $`k-t`$.
+* `maxBad_self` and `isLeast_self`: if $`j=t\ge1`$ then $`M(n)=0`$ for every $`n`$ at every width, and the least sufficient constant is zero.
+* `threshold_example` and `isLeast_example`: for $`t=2`$, $`j=1`$, $`w=5`$ the threshold is $`3007+1/35`$. For every $`k\ge9`$ this is the least nonnegative $`c`$ such that, for all sufficiently large $`n`$, every 2-intersecting family of $`k`$-subsets of $`[n]`$ with more than $`c\binom n{k-8}`$ members satisfies $`|\partial\mathcal F|\ge\frac76|\mathcal F|`$.
 
 **Lean excerpt**
 
 ```lean
-theorem theorem_two (hq : 1 < q) (hf : IsGapSeries q n a f)
-    (hT : Tendsto (characteristic f) (𝓝[<] 1) atTop) :
-    ∃ ρ < 1, ∀ r ∈ Set.Ioo ρ 1, ∀ w : ℂ, proximity f w r ≤ B q
-
-theorem deficiency_eq_zero (hq : 1 < q) (hf : IsGapSeries q n a f)
-    (hT : Tendsto (characteristic f) (𝓝[<] 1) atTop) (w : ℂ) : deficiency w f = 0
+theorem isLeast_example {k : ℕ} (hk : 9 ≤ k) :
+    IsLeast {c : ℝ | 0 ≤ c ∧ ∀ᶠ n : ℕ in atTop, ∀ 𝓕 ⊆ powersetCard k (range n), TInt 2 𝓕 →
+      c * n.choose (k - 8) < #𝓕 → 7 / 6 * (#𝓕 : ℝ) ≤ #(∂ 𝓕)} (3007 + 1 / 35)
 ```
 
-**Deficiencies**, `deficiency_eq_zero`. Under the hypotheses of Theorem 2, $`\delta(w,f)=0`$ for every finite $`w`$. The stronger `tendsto_proximity_div` says that $`m(r,\frac1{f-w})/T(r,f)`$ tends to 0.
+## Differences from the written argument
 
-**The characteristic**, `characteristic_formula`. There is a constant $`C`$ that depends only on $`q`$ such that for every gap series of ratio $`q`$ in the disc and all $`0\lt r\lt1`$
+The proof follows Sections 2 to 6. The width lemma and the local incidence bound come from one weighted count. In Section 7 the upper bound uses the same reduction to the complements of the missing eight-sets. The Lovász form of Kruskal–Katona and the case distinction are replaced by a double count, the bound from the binomial representation (`cascade_le`) and a finite check evaluated in the Lean kernel.
 
-```math
-\Bigl|T(r,f)-\tfrac12\log^+\sum_k|a_k|^2r^{2n_k}\Bigr|\le C .
-```
+## Scope
 
-It follows that $`T(r,f)\to\infty`$ exactly if $`\sum_k|a_k|^2`$ diverges (`tendsto_characteristic_iff`). The series $`\sum_kz^{2^k}`$ is an example (`exists_example`).
+Theorems 1 and 2 of the written proof, including the assertion about one constant for all widths, are covered in full, together with the cases $`j=t`$ and $`w=k-t`$ and the example of Section 7. The historical remarks on Problem 7.4 and on the misprint in the paper are not mathematical statements of the module. The formulas for $`K`$ and $`K_0`$ are proved as finite maxima. They are evaluated for $`w=0`$ in positive degree and in the example of Section 7.
 
-**The zeros**, `zeroCounting_formula`. If $`T(r,f)\to\infty`$, then for every finite $`w`$ the difference $`N(r,\frac1{f-w})-T(r,f)`$ is bounded for all $`r`$ close to 1. Here the bound may depend on $`f`$ and $`w`$.
-
-## Definitions
-
-* `IsGapSeries q n a f` says that the exponents have ratio at least $`q`$ and that the series converges to `f z` at every point of the open unit disc. The values of `f` outside the disc play no role.
-* $`m(r,f)`$ and $`m(r,\frac1{f-w})`$ are Mathlib's `ValueDistribution.proximity`, the circle averages of $`\log^+|f|`$ and $`\log^+|f-w|^{-1}`$. Lean gives the second integrand the value 0 at a zero of $`f-w`$. This changes it only on a null set, unless $`f`$ is constantly equal to $`w`$. The hypothesis $`T(r,f)\to\infty`$ excludes that case.
-* `characteristic f r` is $`T(r,f)=m(r,f)+N(r,f)`$. Mathlib's characteristic is for functions that are meromorphic in the whole plane, so the pole term is defined here from Mathlib's divisor on the closed disc of radius $`r`$. For a gap series it is 0, as `IsGapSeries.characteristic_eq` proves.
-* `zeroCounting f w r` is $`N(r,\frac1{f-w})`$, from the same divisor.
-* `deficiency w f` is the lower limit of $`m(r,\frac1{f-w})/T(r,f)`$ as $`r\to1`$ from below.
-
-## The proof in Lean
-
-The development follows the written proof, with these changes.
-
-* The recursion is carried out for finite sums, where it is a downward induction on the record. The supremum over all sums and the truncation at $`Q`$ are not needed. Fatou's lemma then gives Theorem 1 for infinite sums.
-* The inequality $`\log|F(z)|\le\mathbb E_z\log|F|`$ is proved for each linear factor of the polynomial $`A+\sum c_kX^{n_k}`$ in $`X=e^{iz}`$.
-* The low frequencies are estimated with the exponent $`\frac34`$ in place of $`\frac12`$ in (4). This replaces the two cases in (3) by one geometric sum.
-* Lemma 3 uses the mean value over a long interval in place of a Schwartz function.
-* The fourth moment is bounded by adding one term at a time.
-* The bound for $`T(r,f)`$ has $`\log(1+C\sum|a_k|^2r^{2n_k})`$ with a constant $`C`$ that depends only on $`q`$, where the written proof has $`C=1`$.
-
-| File | Content |
-| --- | --- |
-| [Poisson](../../lean/Conjectures/HadamardGapDeficiency/Poisson.lean) | Poisson kernel of the half-plane, exponential integrals, semigroup property (1) |
-| [LogIneq](../../lean/Conjectures/HadamardGapDeficiency/LogIneq.lean) | The inequality for the logarithm of the modulus |
-| [Moments](../../lean/Conjectures/HadamardGapDeficiency/Moments.lean) | First, second and fourth moments of lacunary sums |
-| [Interval](../../lean/Conjectures/HadamardGapDeficiency/Interval.lean) | Lemmas 3 and 4 at a record of frequency 1 |
-| [Scale](../../lean/Conjectures/HadamardGapDeficiency/Scale.lean) | Lemma 1 at a record of frequency 1, comparison of kernels |
-| [Recursion](../../lean/Conjectures/HadamardGapDeficiency/Recursion.lean) | Records and Lemmas 1 to 4 for a finite sum |
-| [Bound](../../lean/Conjectures/HadamardGapDeficiency/Bound.lean) | The recursion (6) and Theorem 1 for finite sums |
-| [Limit](../../lean/Conjectures/HadamardGapDeficiency/Limit.lean) | Passage to infinite sums |
-| [Period](../../lean/Conjectures/HadamardGapDeficiency/Period.lean) | Mean values over a period |
-
-## Not covered
-
-The remarks in Section 4 on earlier results and on series with random signs describe the literature and are not formalized. The numerical check in the review record is not part of the proof.
+The proof is split over the files in [the module folder](../../lean/Conjectures/IntersectingShadowThreshold).
