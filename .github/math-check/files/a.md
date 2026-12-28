@@ -1,63 +1,75 @@
-# Lean formalization of optimal tree-decompositions at maximum degree four
+# Lean formalization of the answer to Fremlin's Problem 375Z
 
-The [Lean source](../../lean/Conjectures/OptimalTreeDecompositions.lean) proves the complete written theorem: every finite graph of maximum degree at most four has an optimal tree-decomposition in which every bag induces a subgraph of treewidth at most four, and the constant four is best possible. No published theorem is assumed. The proof uses only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The Lean development proves the theorem of the [written proof](PROOF.md), its lemma, both steps of part (b) and the stated consequences. It has no unproved hypotheses. The final statement is about $`L^0`$ of the regular open algebra of $`\mathbb R`$ in Fremlin's own definition, with the operations that he defines on it.
 
-All names below are in the namespace `OptimalTreeDecompositions`.
-
-## Definitions
-
-Mathlib has no tree-decompositions or treewidth, so the file defines them as in the written proof.
+## Main theorem
 
 **Lean excerpt**
 
 ```lean
-structure TreeDecomposition {V : Type u} (G : SimpleGraph V) where
-  /-- The nodes of the tree. -/
-  Node : Type
-  [fintypeNode : Fintype Node]
-  /-- The tree. -/
-  tree : SimpleGraph Node
-  isTree : tree.IsTree
-  /-- The bag at a node. -/
-  bag : Node → Finset V
-  connected : ∀ v, (tree.induce {x | v ∈ bag x}).Connected
-  edge : ∀ v w, G.Adj v w → ∃ x, v ∈ bag x ∧ w ∈ bag x
+theorem fremlin_375Z :
+    ¬ ∀ T : FremlinL0 (RO ℝ) →ₗ[ℝ] FremlinL0 (RO ℝ),
+      (∀ u, 0 ≤ u → 0 ≤ T u) → OrderClosed (range T)
 ```
 
-- `TreeDecomposition G` consists of a finite tree and a finite bag at each node. For every vertex the nodes whose bags contain it induce a nonempty connected subgraph of the tree. Every edge has both ends in a common bag. Bags may be empty.
-- `TreeDecomposition.width` is the largest size of a bag minus one, as an integer, and `treewidth G` is the smallest width. The graph without vertices has treewidth $`-1`$. The definition is meant for finite graphs only: an infinite graph has no such tree-decomposition, and Lean then returns the meaningless value $`-1`$. `TreeDecomposition.Optimal` says that the width equals the treewidth. For finite graphs, `exists_optimal` shows that the minimum is attained, and `TreeDecomposition.optimal_iff` says that optimal means that no tree-decomposition has smaller width.
-- `TreeDecomposition.sizeVector` is the vector of the numbers of bags of sizes $`|V|,\dots,1`$ with Mathlib's lexicographic order. `TreeDecomposition.Basic` says that this vector is minimal among all tree-decompositions of the graph.
-- `TreeDecomposition.sideUnion x y` is the set $`V_{x,y}`$ of the written proof, the union of the bags in the component of $`T-xy`$ that contains $`x`$.
+In words: it is not true that every positive linear operator from $`L^0(\mathfrak G)`$ to itself has an order-closed range, where $`\mathfrak G`$ is the regular open algebra of $`\mathbb R`$.
 
-## Main theorems
+The theorems `exists_operator_regularOpen` and `exists_operator_real` give an operator $`T`$ on $`L^0(\mathfrak G)`$ and on the space of functions on $`\mathbb R`$ with the Baire property modulo meager sets. In both cases `IsCounterexample T` holds. This is a structure with six properties:
 
-**Lean excerpt**
+- `nonneg`: $`T`$ is positive.
+- `orderContinuous`: $`T`$ preserves the supremum of every upwards-directed set that has one. By `IsCounterexample.isGLB_image` it also preserves the infimum of every downwards-directed set that has one, so it is order-continuous in the sense of 313H(a).
+- `exists_monotone_seq`: every $`g\ge0`$ is the supremum of a nondecreasing sequence in the range of $`T`$.
+- `range_ne_univ`: the range is not the whole space.
+- `not_seqOrderClosed`: the range is not sequentially order-closed. By `IsCounterexample.not_orderClosed` it is not order-closed.
+- `eq_top`: the whole space is the only sequentially order-closed linear subspace that contains the range. An order-closed set is sequentially order-closed, so this also holds for order-closed subspaces.
 
-```lean
-theorem exists_optimal_bags_treewidth_le_four {V : Type u} [Fintype V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] (hd : G.maxDegree ≤ 4) :
-    ∃ D : TreeDecomposition G, D.Optimal ∧
-      ∀ x, treewidth (G.induce (D.bag x : Set V)) ≤ 4
+## The operator on the circle
 
-theorem four_isLeast :
-    IsLeast {c : ℤ | ∀ (V : Type) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj],
-      G.maxDegree ≤ 4 → ∃ D : TreeDecomposition G, D.Optimal ∧
-        ∀ x, treewidth (G.induce (D.bag x : Set V)) ≤ c} 4
+For a real number $`\alpha`$ the operator `rotSum α` is $`Tf=f+f\circ\varphi`$ on the circle $`\mathbb R/\mathbb Z`$, with $`\varphi(x)=x+\alpha`$. The theorem `isCounterexample_rotSum` proves the six properties for every irrational $`\alpha`$. The parts of the written theorem are
+
+- `exists_monotone_seq` for part (a). The lemma in its proof is `exists_two_step`.
+- `range_ne_univ` for part (b). Its two steps are `exists_unbounded_altSum` and `notMem_range_of_unbounded`.
+
+## What the definitions model
+
+- `OrderClosed` and `SeqOrderClosed` are the definitions 313D(a) and (b), for a subset of a partially ordered set.
+- `L0 X` is the space of real functions on $`X`$ with the Baire property, where functions that agree on a comeager set are identified. It is a linear subspace of the germs of functions along the filter `residual X`. The order is $`f\le g`$ on a comeager set.
+- `RO X` is the regular open algebra, as the Boolean algebra of the regular elements of the Heyting algebra of open sets. By `isRegular_iff` these are the open sets that are the interior of their closure.
+- `FremlinL0 𝔄` is definition 364A: the functions $`\alpha\mapsto[\![u\gt\alpha]\!]`$ from $`\mathbb R`$ to $`\mathfrak A`$ that satisfy
+
+```math
+[\![u\gt\alpha]\!]=\sup_{\beta\gt\alpha}[\![u\gt\beta]\!],\qquad \inf_{\alpha}[\![u\gt\alpha]\!]=0,\qquad \sup_{\alpha}[\![u\gt\alpha]\!]=1 .
 ```
 
-The first theorem holds for finite vertex types in every universe. The second one says that four is the least integer $`c`$ with the property in Problem 1 of Hendrey and Wood. It quantifies over all finite vertex types in `Type`, which contains a copy of every finite graph. `four_isLeast_univ` states the same for the finite vertex types of any universe, and `treewidth_congr` shows that isomorphic finite graphs have the same treewidth.
+- The order of `FremlinL0 𝔄` is defined by $`[\![u\gt\alpha]\!]\subseteq[\![v\gt\alpha]\!]`$ for all $`\alpha`$, as in 364D. For the regular open algebra of a Baire space the linear structure is carried over from `L0 X`. The theorems `gt_add` and `gt_smul` prove that it satisfies Fremlin's formulas in 364D, which determine it:
 
-`exists_bag_K5` gives the lower bound: every tree-decomposition of $`K_5`$, optimal or not, has a bag that contains all five vertices and has treewidth four. It follows from `TreeDecomposition.exists_bag_of_clique`, which says that every finite clique lies in a bag. `treewidth_top` shows that the complete graph on $`n`$ vertices has treewidth $`n-1`$.
+```math
+[\![u+v\gt\alpha]\!]=\sup_{q\in\mathbb Q}\,[\![u\gt q]\!]\cap[\![v\gt\alpha-q]\!],\qquad [\![\gamma u\gt\alpha]\!]=[\![u\gt\alpha/\gamma]\!]\quad(\gamma\gt0) .
+```
 
-## Coverage of the written proof
+## Cited facts that are proved here
 
-- **Basic tree-decompositions.** `TreeDecomposition.exists_basic` and `TreeDecomposition.Basic.optimal` show that they exist and are optimal.
-- **Sides of a tree edge.** `TreeDecomposition.sideUnion_cover`, `TreeDecomposition.sideUnion_inter` and `TreeDecomposition.not_adj_across` prove the three facts stated before Lemma 1.
-- **Lemma 1.** `TreeDecomposition.lemma_one_both` gives a neighbour strictly on each side of the tree edge.
-- **Lemma 2.** `TreeDecomposition.lemma_two` is the displayed equality of sets.
-- **The bound.** `TreeDecomposition.Basic.treewidth_bag_le_four` proves the theorem for every bag of every basic tree-decomposition.
-- **Remark 1.** `TreeDecomposition.adhesion_maxDegree` shows that for maximum degree at most $`d`$ the intersection of two adjacent bags of a basic tree-decomposition induces a subgraph of maximum degree at most $`d-2`$. The subtraction is in the natural numbers, so it gives zero for $`d\lt 2`$.
+- `toFremlin` is the identification of 364C for a Baire space $`X`$: an isomorphism of ordered sets from `L0 X` to `FremlinL0 (RO X)`. By `toFremlin_gt` the set $`[\![f\gt\alpha]\!]`$ differs from $`\{x:f(x)\gt\alpha\}`$ by a meager set. `toFremlinLinear` is the same map as a linear isomorphism.
+- `existsUnique_ro`: in a Baire space every set with the Baire property differs from exactly one regular open set by a meager set.
+- `regularOpenEquiv`: the regular open algebras of a space and of a dense open subspace are isomorphic.
+- `isLUB_mk_iSup`: the supremum of a sequence that is bounded above in `L0 X` is represented by the pointwise supremum.
 
-One step differs from the written proof. The written proof excludes a $`K_4`$ minor in order to bound a treewidth by two. The Lean lemma `hasTD_two` instead constructs a tree-decomposition with bags of size at most three for every finite graph with at most three vertices of degree at least three. It removes a vertex with at most two neighbours, joins these neighbours, and later adds a new leaf bag. The same lemma covers the paths and cycles in the written proof.
+The density of the orbits of an irrational rotation, Tietze's extension theorem and Baire's theorem come from Mathlib.
 
-Remark 2 and the comparison of Lemma 2 with potential maximal cliques describe other work and are not formalized. The question for maximum degree five stays open.
+## Differences from the written proof
+
+- The written proof replaces $`\mathbb R`$ by the circle at the level of the regular open algebras. The Lean proof does this for the functions: `restrictEquiv` shows that `L0` does not change if a space is replaced by a dense open subspace. The embedding of the line is $`x\mapsto\arctan(x)/\pi`$, and its image is the circle without the point $`1/2`$. The map `regularOpenEquiv` is not used in the main theorem.
+- In the lemma the sum for $`h+h\circ\varphi`$ is evaluated as a telescoping sum. Only $`V\cap\varphi^n(V)=\emptyset`$ is needed, not the disjointness of all the sets $`\varphi^j(V)`$.
+
+## Scope
+
+The remark on exercise 375Yd and Kwapień’s theorem, which concern measure algebras, is background and is not formalized. The multiplication of $`L^0`$ is not defined, because the problem does not use it.
+
+## Source
+
+- [Main theorem and transfer to the line](../../lean/Conjectures/PositiveOperatorRange.lean)
+- [Order-closed sets, the function space and Baire category](../../lean/Conjectures/PositiveOperatorRange/Basic.lean)
+- [The operator on the circle](../../lean/Conjectures/PositiveOperatorRange/Circle.lean)
+- [Regular open algebras and Fremlin's definition](../../lean/Conjectures/PositiveOperatorRange/RegularOpen.lean)
+
+The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.

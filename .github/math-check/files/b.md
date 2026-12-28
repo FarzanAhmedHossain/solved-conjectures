@@ -1,25 +1,33 @@
-# Optimal tree-decompositions for graphs of maximum degree four
+# Fremlin’s question on the range of a positive operator
 
 Claude and Cinna Davis · 27 December 2026
 
-A tree-decomposition cuts a graph into overlapping parts, called bags, that are arranged along a tree. The treewidth of a graph measures how small the bags can be. A tree-decomposition is *optimal* if its largest bag is as small as possible. [Kevin Hendrey and David Wood](https://arxiv.org/abs/2511.22196) ask when all bags of an optimal tree-decomposition can also have a simple structure, which means that they induce subgraphs of bounded treewidth. They show that this is possible for every class of graphs with an excluded minor, and for graphs of maximum degree at most $`3`$. It is not possible for all graphs that can be drawn in the plane with at most one crossing per edge.
+Section 375 of David Fremlin’s treatise [*Measure Theory*](https://www1.essex.ac.uk/maths/people/fremlin/chap37.pdf) (Volume 3) studies positive linear operators between spaces of measurable functions. It ends with one open problem, 375Z:
 
-> **[Problem 1](https://arxiv.org/pdf/2511.22196#page=23).** Is there a constant $`c`$ such that every graph with maximum degree at most $`4`$ has an optimal tree-decomposition such that every bag has treewidth at most $`c`$?
+> Let $`\mathfrak G`$ be the regular open algebra of $`\mathbb R`$, and $`L^0=L^0(\mathfrak G)`$. If $`T:L^0\to L^0`$ is a positive linear operator, must $`T[L^0]`$ be order-closed?
 
-**The answer is yes, with $`c=4`$.** This is best possible because of the complete graph $`K_5`$. Before, the bound $`15`$ was known for tree-decompositions that need not be optimal, by work of Liu, Norin and Wood.
+Here $`L^0(\mathfrak G)`$ is the space of real functions on the line with the Baire property, where two functions are identified if they agree outside a meager set. *Order-closed* means that the supremum of an upwards-directed subset of the range belongs to the range, if it exists in $`L^0`$, and similarly for infima.
 
-For maximum degree $`5`$ the same question is open as far as we know. For maximum degree $`7`$ the answer is no, even without optimality. This follows from [our result on 3-dimensional grids](https://github.com/1337isnot1337/solved-conjectures/issues/3411).
+**The answer is no.** Replace the line by a circle, which does not change the algebra. Let $`\varphi`$ be the rotation by an irrational angle and
+
+```math
+Tf=f+f\circ\varphi .
+```
+
+Every function $`g\ge0`$ is the supremum of an increasing sequence of functions in the range of $`T`$, but not every $`g`$ is in the range.
 
 ## Idea
 
-1. Take a tree-decomposition with as few large bags as possible, in the lexicographic sense. It is optimal.
-2. If a vertex $`u`$ is in two adjacent bags, then it has a neighbour strictly on each side. Otherwise it could be removed from one side. So in the intersection of two adjacent bags every vertex has at most two neighbours, and the intersection induces paths and cycles.
-3. Let $`u`$ have three neighbours in a bag $`X`$. Then it has only one more neighbour, so it is in at most one adjacent bag $`Y`$. If $`X`$ had another vertex outside $`Y`$ and not next to $`u`$, then $`X`$ could be replaced by two smaller bags.
-4. So $`X`$ is $`X\cap Y`$ and at most three more vertices. A small extra argument gives the bound $`4`$.
+- Take a small open set $`V`$ and an odd number $`n`$ such that $`\varphi^n(V)`$ is close to $`V`$. Give the sets $`\varphi(V),\varphi^2(V),\dots,\varphi^n(V)`$ the values $`1,-1,1,\dots,1`$. For this function $`h`$ everything cancels in $`h+h\circ\varphi`$ except on $`V`$ and $`\varphi^n(V)`$. So the range contains many small nonnegative functions, and one can approximate any $`g\ge0`$ from below by their sums.
+- If $`f+f\circ\varphi=g`$, then the alternating sums $`g(x)-g(\varphi(x))+g(\varphi^2(x))-\cdots`$ of even length $`n`$ are equal to $`f(x)-f(\varphi^n(x))`$. A function $`f`$ with the Baire property is bounded on some open set outside a meager set. So the alternating sums are bounded for all $`n`$ such that $`\varphi^n(x)`$ returns to this set. For a typical continuous function $`g`$ they are unbounded on every open set.
 
-## Proof and review
+The proof is short. Fremlin’s exercise 375Yd gives an operator of this kind for functions modulo Lebesgue null sets. The problem asks for the version with Baire category.
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/optimal-tree-decompositions-degree-four/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/optimal-tree-decompositions-degree-four/REVIEW.md).
+## Proof and checks
 
-**Lean status:** full. The bound and its sharpness are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3419).
+- [Full proof](PROOF.md).
+- [Review and sources](REVIEW.md).
+
+The proof uses no computation.
+
+**Lean status:** full. The operator and the negative answer are [proved in Lean](FORMALIZATION.md) with Fremlin’s own definitions. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3506).
