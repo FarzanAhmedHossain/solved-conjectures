@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-hadamard-gap-deficiency",
-      "title": "Formalize deficient values of Hadamard gap series in Lean",
-      "body_file": ".github/upstream-pr/lean-hadamard-gap-deficiency.md"
+      "head": "FarzanAhmedHossain:claude/lean-intersecting-shadow-threshold",
+      "title": "Formalize sharp size thresholds for intersecting shadows in Lean",
+      "body_file": ".github/upstream-pr/lean-intersecting-shadow-threshold.md"
     }
   ]
 }
