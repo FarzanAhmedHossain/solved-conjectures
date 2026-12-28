@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-intersecting-shadow-threshold",
-      "title": "Formalize sharp size thresholds for intersecting shadows in Lean",
-      "body_file": ".github/upstream-pr/lean-intersecting-shadow-threshold.md"
+      "head": "FarzanAhmedHossain:claude/lean-l1-sums-packing-constant",
+      "title": "Formalize packing constants of sums with l1 in Lean",
+      "body_file": ".github/upstream-pr/lean-l1-sums-packing-constant.md"
     }
   ]
 }
