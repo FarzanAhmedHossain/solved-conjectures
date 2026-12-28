@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-kroo-nonconvex-polytopes",
-      "title": "Formalize Kroó’s question on polytopes that are not convex in Lean",
-      "body_file": ".github/upstream-pr/lean-kroo-nonconvex-polytopes.md"
+      "head": "FarzanAhmedHossain:claude/lean-circuit-systems-unique-union",
+      "title": "Formalize unique unions in circuit systems of matroids in Lean",
+      "body_file": ".github/upstream-pr/lean-circuit-systems-unique-union.md"
     }
   ]
 }
