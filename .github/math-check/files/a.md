@@ -1,48 +1,56 @@
-# Lean formalization
+# Lean formalization of the lower bound at corners
 
-The [Lean module](../../lean/Conjectures/TournamentDominationDichromatic.lean) proves every numbered statement of the written proof: Lemma 2, Lemma 3 and all three parts of Theorem 1. It also proves that both conjectures are false, the consequences for bounds of the form $`a\,\vec\chi_f(T)+b`$, and the two explicit examples of Section 3. No published theorem is assumed. All names below are in the namespace `TournamentDominationDichromatic`.
+The module proves the theorem of the [written proof](PROOF.md) and its two consequences, Problems 3 and 4 of Kroó's survey, without unproved hypotheses. All names below are in the namespace `KrooCornerLowerBound`.
 
-## Definitions
-
-- Digraphs are Mathlib's `Digraph`. `IsSemicomplete` excludes loops and requires at least one arc between two distinct vertices. `IsTournament` requires exactly one.
-- `IsAcyclicSet D S` says that the digraph induced on the finite set `S` has no closed directed walk of positive length. For tournaments, `IsTournament.isAcyclicSet_iff` shows that these are the transitive sets.
-- `fracDichromatic D` is the infimum of the total weight over all nonnegative real weightings of the acyclic sets in which every vertex lies in sets of total weight at least 1. `exists_cover_eq` shows that the infimum is attained for digraphs without loops, which covers all digraphs used here. For example, the value for the directed triangle is $`\frac32`$ (`C₃_fracDichromatic`).
-- `domNum D` is the least size of a dominating set, $`\gamma^+(D)`$. `magicNum D` is the least size of a set such that no vertex has arcs to all of its vertices, $`\gamma^\star(D)`$. `isMagicSet_iff` shows that, without loops, the sets in the second definition are the magic dominating sets of Colinot and Newman. `IsTournament.magicNum_eq` shows that they agree for tournaments.
+[Lean source](../../lean/Conjectures/KrooCornerLowerBound.lean)
 
 ## Theorems
 
-| Lean name | Statement |
-| --- | --- |
-| `lemma_2` | For every finite semicomplete digraph $`D`$ there is a tournament $`T`$ with $`\gamma^+(T)=\gamma^\star(D)`$ and $`\vec\chi_f(T)\le\vec\chi_f(D)`$. |
-| `lemma_3` | For finitely many tournaments $`A_i`$ there is a tournament $`T`$ with $`\gamma^+(T)=\sum_i\gamma^+(A_i)`$ and $`\vec\chi_f(T)\le\sum_i\vec\chi_f(A_i)`$. |
-| `theorem_1_part_1` | There is a tournament with $`\gamma^+=4`$ and $`\vec\chi_f\le3`$. |
-| `theorem_1_part_2` | There is a tournament with $`\gamma^+=5`$ and $`\vec\chi_f\le\frac{23}6`$. |
-| `theorem_1_part_3` | For all integers $`t\ge1`$ and $`m\ge3`$ there is a tournament with $`\gamma^+=3t`$ and $`\vec\chi_f\le t\left(2+\frac1m\right)`$. |
-| `conjecture_4_false` | The bound $`\gamma^+(T)\le\lfloor\vec\chi_f(T)\rfloor+1`$ does not hold for all finite nonempty tournaments. |
-| `conjecture_5_false` | The bound $`\gamma^+(T)\le\lceil\vec\chi_f(T)\rceil`$ does not hold for all finite nonempty tournaments. |
-| `difference_unbounded` | For every real $`c`$ some tournament has $`\gamma^+-\vec\chi_f\gt c`$. |
-| `no_additive_constant` | For every integer $`c`$ some tournament has $`\gamma^+\gt\lfloor\vec\chi_f\rfloor+c`$. |
-| `three_halves_le` | If $`\gamma^+(T)\le a\,\vec\chi_f(T)+b`$ for all finite nonempty tournaments, with real $`a`$ and $`b`$, then $`a\ge\frac32`$. |
-| `residueJoin_spec` | The general construction of Section 3, for a prime $`q\equiv3\pmod4`$ with property $`(\ast)`$ for $`k=\gamma^+(A)+\gamma^+(B)-1`$. |
-| `propertyStar_19`, `propertyStar_67` | Property $`(\ast)`$ holds for $`q=19`$, $`k=3`$ and for $`q=67`$, $`k=4`$. |
-| `explicit_114` | The tournament of Section 3 on 114 vertices has $`\gamma^+=4`$ and $`\vec\chi_f\le3`$. |
-| `explicit_670` | The tournament of Section 3 on 670 vertices has $`\gamma^+=5`$ and $`\vec\chi_f\le\frac{23}6`$. |
+`log_lower_bound` is the main theorem. Let $`K=-K`$ be a compact convex set in $`\mathbb R^d`$ with nonempty interior, and suppose that some boundary point of $`K`$ has more than one supporting hyperplane. Then there is $`c\gt0`$, depending only on $`K`$, such that for all $`n\ge2`$ and all real homogeneous polynomials $`g`$ of degree $`n`$ and $`h`$ of degree $`n+1`$
 
-The statement of the disproof of Conjecture 4 reads as follows.
+```math
+\sup_{x\in\partial K}\lvert 1-g(x)-h(x)\rvert\ge\frac{c}{\log n}.
+```
 
 **Lean excerpt**
 
 ```lean
-theorem conjecture_4_false : ¬ ∀ (V : Type) [Fintype V] [Nonempty V] (T : Digraph V),
-    IsTournament T → (domNum T : ℤ) ≤ ⌊fracDichromatic T⌋ + 1
+theorem log_lower_bound {d : ℕ} (K : Set (Fin d → ℝ)) (hK : Convex ℝ K)
+    (hcomp : IsCompact K) (hint : (interior K).Nonempty) (hsymm : -K = K)
+    (hcorner : HasCorner K) :
+    ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 2 ≤ n → ∀ g h : MvPolynomial (Fin d) ℝ,
+      g.IsHomogeneous n → h.IsHomogeneous (n + 1) →
+        c / Real.log n ≤ uniformError (frontier K) g h
 ```
+
+The written theorem assumes $`d\ge2`$. The Lean theorem omits this assumption, but this adds nothing: for $`d\le1`$ no set has a point with two different supporting hyperplanes. `not_hasCorner_of_dim_one` proves this for $`d=1`$.
+
+`exists_boundary_point_error` is the same bound at a single point: under the hypotheses of the main theorem some $`x\in\partial K`$ satisfies $`\lvert1-g(x)-h(x)\rvert\ge c/\log n`$.
+
+`polytope_hasCorner` shows that the convex hull of a finite set in $`\mathbb R^d`$ with $`d\ge2`$ and nonempty interior has a boundary point with more than one supporting hyperplane. The proof takes an extreme point.
+
+`kroo_problem_four` is the same lower bound for every polytope $`K=-K`$ with nonempty interior in dimension $`d\ge2`$. A polytope is given as the convex hull of a finite set.
+
+`kroo_problem_three` is the lower bound on the set $`\lvert x\rvert+\lvert y\rvert=1`$ in the plane, with one absolute constant.
+
+## Definitions
+
+- `IsSupportingHyperplane K v H` says that $`H=\{x:l(x)=l(v)\}`$ for a nonzero continuous linear functional $`l`$ with $`l\le l(v)`$ on $`K`$.
+- `HasCorner K` says that some point of the boundary of $`K`$ has two different supporting hyperplanes.
+- `uniformError S g h` is the supremum of $`\lvert1-g-h\rvert`$ over the points of $`S`$. In the theorems $`S`$ is compact, so this is the uniform norm.
+- Homogeneous polynomials are Mathlib's `MvPolynomial (Fin d) ℝ` with `IsHomogeneous`. The zero polynomial is homogeneous of every degree, as in the written proof.
+
+The boundary is `frontier K` for the usual topology on `Fin d → ℝ`.
 
 ## Differences from the written proof
 
-- **Lemma 2 without random choices.** The written proof orients the arcs between copies at random and uses a union bound. The Lean proof uses an explicit rule (`exists_copies`). Let $`k=\gamma^\star(D)`$. A copy of a vertex is a pair $`(p,Q)`$ of a point $`p\in\{0,\dots,k^2\}`$ and a set $`Q`$ of at most $`k`$ such points. Order the vertices of $`D`$. If $`u`$ comes before $`v`$ and they are joined in both directions, then $`(u,p,Q)\to(v,p',Q')`$ if $`p\notin Q'`$, and the arc is reversed otherwise. Given at most $`k`$ copies $`(p_j,Q_j)`$, choose $`p`$ outside all $`Q_j`$ and let $`Q`$ be the set of all $`p_j`$. For every vertex $`u`$ joined in both directions to the vertices of these copies, $`(u,p,Q)`$ beats all of them.
-- **Lemma 3** is proved for two tournaments and then by induction, instead of joining all of them at once.
-- **Property** $`(\ast)`$. Multiplication by a nonzero square and translation reduce the check to sets that contain 0 and 1. The remaining 19 and $`67^2`$ cases are evaluated by the Lean kernel, without `native_decide`.
+The reduction to one variable and the comparison of second differences follow the written proof, with other constants. Two steps are different.
+
+- Section 2 of the written proof bounds the polynomial near the corner with Jensen's inequality in a half-plane, formula (5), and an estimate of a logarithmic integral. The Lean proof divides by an explicit function without zeros in a half-disc and uses the maximum principle. On the half-circle it uses a crude bound from the Phragmén–Lindelöf principle in Mathlib. Formula (5) is not formalized.
+- The Lean estimate has $`1+\log N`$ in place of $`\log N`$ and holds for every $`N\ge1`$. The compactness argument for small degrees is not needed.
 
 ## Scope
 
-The upper bounds for $`\vec\chi_f`$ are not claimed to be exact, as in the written proof. The theorem of Colinot and Newman, the bounds of Kim and Oum and the open questions of Section 4 are not formalized. The Lean proof does not use the program `check.py`.
+Every theorem of the written result is covered. The remark at the end of the written proof, which explains where the logarithm comes from, is not a separate theorem in Lean. As in the written result, nothing is proved about whether the order $`1/\log n`$ is attained.
+
+The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
