@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-zanello-level-first-half",
-      "title": "Formalize the first half of level Hilbert functions in Lean",
-      "body_file": ".github/upstream-pr/lean-zanello-level-first-half.md"
+      "head": "FarzanAhmedHossain:claude/lean-unavoidable-equations-j-sets",
+      "title": "Formalize the criterion for unavoidable equations in J-sets in Lean",
+      "body_file": ".github/upstream-pr/lean-unavoidable-equations-j-sets.md"
     }
   ]
 }
