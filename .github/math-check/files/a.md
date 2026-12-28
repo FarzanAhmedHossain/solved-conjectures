@@ -1,68 +1,55 @@
-# Lean formalization of the matrix criterion
+# Lean formalization of the answers to three questions of Holleben
 
-All theorems of the written proof are verified in Lean 4, with no published theorem left as a hypothesis. The main file is [EssentialCrMatrixPreimages.lean](../../lean/Conjectures/EssentialCrMatrixPreimages.lean) and all names below are in the namespace `EssentialCrMatrixPreimages`.
+All three theorems of the written proof are proved in Lean, without assumed results. The questions are 8.1, 8.3 and 8.4 of [Holleben's paper](https://arxiv.org/abs/2404.12471). The final statements are in the [main module](../../lean/Conjectures/HollebenSkeletonQuestions.lean), in the namespace `HollebenSkeletonQuestions`.
+
+## Results
+
+| Statement | Lean theorem |
+| --- | --- |
+| Theorem 1, for every finite graph and every field | `theorem_one` |
+| The formula for the second symbolic defect polynomial of a bipartite graph | `symbolicDefectPolynomial_of_isBipartite` |
+| Question 8.1, for forests | `question_8_1` |
+| Theorem 2, for every field | `theorem_two` |
+| The complex in Theorem 2 is a triangulation of the sphere of dimension five | `twoTetrahedra_sphere` |
+| Question 8.3 has the answer no, over every field | `question_8_3` |
+| Theorem 3, in characteristic zero | `theorem_three` |
+| The remark after Theorem 3, in characteristic $`p\gt N`$ | `theorem_three_of_charP` |
+| Question 8.4, for pure simplicial forests in characteristic zero | `question_8_4` |
+
+**Theorem 1.** Let $`\Delta`$ be the independence complex of a finite graph $`G`$ and let $`k\ge2`$. Then $`\mathrm{sdefect}(J_k,2)\ge f_k`$. Equality holds if and only if every induced subgraph with independence number $`k`$ is split at the core. Equality always holds if $`G`$ is bipartite. The written theorem also assumes $`k\lt\alpha(G)`$, which the Lean proof does not need. The theorem `dim_independenceComplex` shows that the dimension of $`\Delta`$ is $`\alpha(G)-1`$.
+
+**Theorem 2.** Let $`\Delta`$ be the join of the boundaries of two tetrahedra. There is an $`M`$ such that for all $`m\ge M`$
+```math
+\mathrm{sdefect}(J_2,m)\gt\mathrm{sdefect}(J_3,m)\lt\mathrm{sdefect}(J_4,m).
+```
+The theorem `theorem_two_uniform` shows that one number $`M`$ works for all fields. The bounds behind it are `le_sdefect_two`, `sdefect_three_le` and `le_sdefect_four`. If $`n\ge1`$ and $`12n\le m`$, then the first and the third number are at least $`n^6-1`$ and $`n^6`$. For $`m\ge1`$ the second number is at most $`56(m+1)^5`$.
+
+**Theorem 3.** Let $`\Delta`$ be a quasi-forest whose facets all have $`N`$ elements, and let $`L`$ be the sum of all variables. Then multiplication by $`L^j`$ from degree $`i`$ to degree $`i+j`$ of $`A(\Delta)`$ is injective for $`2i+j\le N`$ and surjective for $`2i+j\ge N+1`$. So $`A(\Delta)`$ has the strong Lefschetz property. The theorem `IsSimplicialForest.isQuasiForest` shows that simplicial forests are quasi-forests.
 
 ## Definitions
 
-* `IsCR` is the array definition of combinatorially rich sets in any commutative additive semigroup, reused from [SplittingRichSets/Rich.lean](../../lean/Conjectures/SplittingRichSets/Rich.lean). `RowBound B k R` says that `R` rows are enough for all arrays with `k` columns, and `shiftSum a f H` is the element $`a+\sum_{t\in H}f(t)`$.
-* `IsEssentialCR B` says that `B` belongs to an additive idempotent ultrafilter all of whose members are CR. The addition of ultrafilters is the one of Mathlib's file on Hindman's theorem. `IsJSet` and `IsCSet` are the analogous definitions with infinitely many rows.
-* `solPNat A C` and `solInt A C` are the sets of vectors $`x`$ over the positive integers and over the integers such that every entry of $`Ax`$ belongs to $`C`$. The matrix has rational entries and finite index types for rows and columns. The positive integers are the type `ℕ+`.
-* `ImagePartitionRegular A` says that every coloring of the positive integers with finitely many colors has a color class $`C`$ for which `solPNat A C` is nonempty.
+The [definitions](../../lean/Conjectures/HollebenSkeletonQuestions/Defs.lean) follow the written proof.
 
-These are in [Defs.lean](../../lean/Conjectures/EssentialCrMatrixPreimages/Defs.lean).
+- **Complexes.** They are Mathlib's `PreAbstractSimplicialComplex` on a finite vertex set. Their faces are nonempty. `IsFace` adds the empty face, and `IsFacet` uses it.
+- **Symbolic powers.** `symbolicPower I m` is an ideal in any commutative ring. It consists of the elements that lie in $`I^m`$ after localization at each minimal prime of $`I`$. For the squarefree monomial ideals used here, `symbolicPower_eq_iInf` proves that it is the intersection of the $`m`$-th powers of the minimal primes. For a radical ideal in a Noetherian ring, `symbolicPower_eq_iInf_associatedPrimes` gives the usual description with associated primes, and `facetIdeal_isRadical` shows that the ideals used here are radical.
+- **Symbolic defect.** `sdefect I m` is the minimal number of generators of the module $`I^{(m)}/I^m`$ over the polynomial ring. Lean proves in `sdefect_eq_ncard` that it is the number of minimal monomial generators of $`I^{(m)}`$ outside $`I^m`$. As a check of the definitions, `sdefect_simplex` gives $`\mathrm{sdefect}(J_k,2)=\binom n{k+1}`$ for the full simplex on $`n`$ vertices and $`k\ge2`$. The description of $`I^{(m)}`$ by covers is `hasExponents_symbolicPower`.
+- **Graphs.** Independence numbers, maximum independent sets, induced subgraphs, bipartite graphs and forests are Mathlib's.
+- **Quasi-unimodality.** `AsymptoticallyQuasiUnimodal K Δ` says that there are a $`p\ge1`$ and an $`M`$ such that the coefficients of $`\mu_m(\Delta,t)`$ are unimodal for all multiples $`m\ge M`$ of $`p`$.
+- **Squarefree algebra.** $`A(\Delta)`$ is the quotient of the polynomial ring by the Stanley–Reisner ideal and the squares of the variables. Lean proves in `exists_basis_squarefreeAlgebra` that the monomials of the faces, with the empty face, are a basis.
+- **Lefschetz maps.** `mulPow` is the multiplication map between the graded pieces of the quotient. The strong Lefschetz property asks for a linear form $`l`$ such that every map $`\times l^j`$ from degree $`i`$ to degree $`i+j`$ is injective or surjective.
+- **Sphere.** `realization` is the geometric realization in barycentric coordinates. The sphere is the unit sphere of the Euclidean space of dimension six.
 
-## Main theorems
+## Proof
 
-In the first three theorems the matrix has at least one row. It may have no columns, so they contain the written cases with at least one row and one column.
+The Lean proof follows the written one, with these differences.
 
-**Lean excerpt**
+- The written proof cites the theorem of Stanley and Watanabe on $`K[x_1,\ldots,x_N]/(x_1^2,\ldots,x_N^2)`$. Lean proves it by induction on the number of variables, in `boolean_injective` and `boolean_surjective`. Only the numbers $`1,\ldots,N`$ must be invertible in $`K`$.
+- For bipartite graphs the two extreme maximum independent sets are found by maximizing the part in one vertex class, instead of repeated exchanges.
+- The bound for $`J_3`$ is $`56(m+1)^5`$. It counts the three positions of the largest entry and the five other entries.
+- The homeomorphism with the sphere is explicit. The written proof states this fact without a proof.
 
-```lean
-theorem tfae_pnat [Nonempty ι] (A : Matrix ι κ ℚ) : List.TFAE
-    [∀ C : Set ℕ+, IsEssentialCR C → IsCR (solPNat A C),
-     ∀ C : Set ℕ+, IsEssentialCR C → IsEssentialCR (solPNat A C),
-     (∃ z : κ → ℚ, A *ᵥ z = 1) ∧ ImagePartitionRegular A]
+The other modules are [symbolic powers](../../lean/Conjectures/HollebenSkeletonQuestions/Symbolic.lean), [graphs](../../lean/Conjectures/HollebenSkeletonQuestions/Graphs.lean), [the bounds for the sphere](../../lean/Conjectures/HollebenSkeletonQuestions/Sphere.lean), [its topology](../../lean/Conjectures/HollebenSkeletonQuestions/Topology.lean), [the Lefschetz maps](../../lean/Conjectures/HollebenSkeletonQuestions/Lefschetz.lean) and [the squarefree algebra](../../lean/Conjectures/HollebenSkeletonQuestions/Algebra.lean).
 
-theorem tfae_int [Nonempty ι] (A : Matrix ι κ ℚ) : List.TFAE
-    [∀ C : Set ℤ, IsEssentialCR C → IsCR (solInt A C),
-     ∀ C : Set ℤ, IsEssentialCR C → IsEssentialCR (solInt A C),
-     ∃ z : κ → ℚ, A *ᵥ z = 1]
+## Scope
 
-theorem isCR_solInt_iff [Nonempty ι] (A : Matrix ι κ ℚ) :
-    (∀ C : Set ℤ, IsCR C → IsCR (solInt A C)) ↔
-      ∃ z : κ → ℤ, (A *ᵥ fun j => (z j : ℚ)) = 1
-
-theorem schur_counterexample : ∃ C : Set ℕ+, IsEssentialCR C ∧ IsCSet (solPNat schur C) ∧
-    (∀ R, ¬ RowBound (solPNat schur C) 2 R) ∧ ¬ IsCR (solPNat schur C)
-
-theorem debnath_question : ∃ A : Matrix (Fin 3) (Fin 3) ℚ, ImagePartitionRegular A ∧
-    (∃ C : Set ℕ+, IsCR C ∧ solPNat A C = ∅ ∧ ¬ IsCR (solPNat A C)) ∧
-    ∃ C : Set ℕ+, IsEssentialCR C ∧ ¬ IsCR (solPNat A C)
-```
-
-`tfae_pnat` and `tfae_int` are the equivalence of the three conditions over the positive integers and over the integers. `isCR_solInt_iff` is the integral criterion for all CR targets over the integers.
-
-`schur` is the matrix of the forms $`x`$, $`y`$, $`x+y`$. In `schur_counterexample` the pairs form a C-set, but no number of rows is enough for all arrays with two columns. `debnath_question` answers Question 1.9 of Debnath in the negative for both readings, with the same three forms on three variables. The CR target there is the set of odd numbers.
-
-## Other statements
-
-* `exists_two_column_failure_pnat` and `exists_two_column_failure_int` give, for every matrix without a rational solution $`z`$ of $`Az=\mathbf1`$, one essential CR target for which no number of rows is enough with two columns.
-* `exists_localized` is the lemma of Section 3. It holds for every real $`\theta`$ and every $`\eta\gt0`$. The function `distInt` is the distance to the nearest integer.
-* `isCSet_solPNat` is the theorem of Hindman and Strauss that an image partition regular matrix pulls C-sets of positive integers back to C-sets.
-* `imagePartitionRegular_schur` is Schur's theorem. `isCR_odd` and `solPNat_schur_odd` are the example with odd numbers.
-* `double_example` and `solPNat_double_odd` are the example of doubling from the landing page.
-* `regular_isCR`, `Regular.exists_ultrafilter_mem`, `isClosed_family` and `Regular.add` contain the facts from Section 1 about the ultrafilters all of whose members are CR, in every nonempty commutative semigroup.
-* `isCR_incl` and `isEssentialCR_incl` pass from the positive integers to the integers. `isCR_image` says that surjective additive maps preserve CR sets.
-
-## Differences from the written proof
-
-The written proof cites the partition regularity of CR sets, the theorem of Hindman and Strauss, and the finite unions theorem. The formalization proves them.
-
-* CR sets and J-sets are shown to be partition regular with the Hales–Jewett theorem from Mathlib.
-* For the theorem of Hindman and Strauss, colorings by the logarithm order the rows of $`A`$ by the size of their outputs. Farkas' lemma over the rational numbers then gives, for each rank, a nonnegative input with output one on the rows of this rank and zero on the rows of larger rank. The inputs are combined with one J-set test for each rank.
-* The finite unions theorem comes from an idempotent ultrafilter on finite sets in the module for [J-sets with prescribed differences](../../lean/Conjectures/JSetsPrescribedDifferences/Ultra.lean) and a compactness argument.
-* The patterns in Section 3 are not limited to a number of elements depending on their weight. This limit is not needed.
-
-The remark that the correction in Section 2 costs no extra rows has no separate Lean statement. The comments on the wording of the preprint and the literature search are outside the formalization.
-
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The formalization covers Theorems 1, 2 and 3 of the [written proof](PROOF.md) and the remark after Theorem 3. Questions 8.2 and 8.5 are not treated there or here. The finite computations of `check.py` are not part of the Lean proof. The final theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
