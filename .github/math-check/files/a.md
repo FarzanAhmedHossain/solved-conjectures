@@ -1,72 +1,49 @@
-# Lean formalization of the just infinite group with a proper dense normal subgroup
+# Lean formalization of the degree bound for intersecting families
 
-The target is Problem 3.2 of the [problem list of Caprace and Monod](https://arxiv.org/pdf/1801.05187#page=2) and the theorem in the [written proof](PROOF.md). The Lean proof covers the whole theorem. It assumes no published theorem.
-
-## Main theorem
-
-The theorem is `JustInfiniteDenseNormalSubgroup.exists_hereditarilyJustInfinite_dense_normal`.
-
-**Lean excerpt**
-
-```lean
-theorem exists_hereditarilyJustInfinite_dense_normal :
-    ∃ G : ProfiniteGrp.{0}, HereditarilyJustInfinite G ∧ ¬ VirtuallyAbelian G ∧
-      Prosoluble G ∧ SecondCountableTopology G ∧
-      ∃ N : Subgroup G, N.Normal ∧ Dense (N : Set G) ∧ N ≠ ⊤ ∧
-        ∃ E : Set G, E.Finite ∧ N = Subgroup.normalClosure E
-```
-
-In words: there is a hereditarily just infinite profinite group $`G`$ that is not virtually abelian and has a proper dense normal subgroup $`N`$. The group $`G`$ is prosoluble and countably based, and $`N`$ is the normal closure of a finite set.
+The theorem of the [written proof](PROOF.md), the example at $`n=2k+1`$ and the absolute constant for all ranks are proved in Lean, with no unproved hypothesis. The [main module](../../lean/Conjectures/IntersectingFamilyDegree.lean) contains the definitions of the degree sequence and the final theorems. The steps of the proof are in the submodules listed below. All declarations are in the namespace `IntersectingFamilyDegree`.
 
 ## Definitions
 
-* `ProfiniteGrp` is the type of profinite groups in Mathlib: compact, totally disconnected topological groups.
-* `JustInfinite G`: the group is infinite, and every nontrivial closed normal subgroup is open.
-* `HereditarilyJustInfinite G`: every open subgroup of $`G`$, with the subspace topology, is just infinite. This includes $`G`$ itself.
-* `VirtuallyAbelian G`: there is an abelian subgroup of finite index. The subgroup need not be closed or open, so the theorem excludes all abelian subgroups of finite index.
-* `Prosoluble G`: every quotient by an open normal subgroup is soluble.
-* `Subgroup.normalClosure E` is the normal closure in the abstract group, without topological closure.
+- `degree F i` is the number of members of the finite family `F` that contain the point `i`.
+- `degreeSeq F` is the list of the degrees of all points of `Fin n`, sorted in decreasing order with ties. `nthDegree F j` is its $`j`$-th entry, counted from one. It is zero if $`j`$ exceeds $`n`$, which does not happen in the range of the theorem.
+- `lt_nthDegree_iff` confirms the meaning. For $`j\ge1`$, the $`j`$-th largest degree exceeds $`B`$ exactly if at least $`j`$ points have degree above $`B`$.
+- A family of $`k`$-sets is a subset of Mathlib's `Finset.powersetCard k univ`. Intersecting is Mathlib's `Set.Intersecting`, which says that no two members are disjoint.
+- `fullStar k z` consists of all $`k`$-sets that contain `z`. `gapFamily k z A` consists of all $`k`$-subsets of `A` and all $`k`$-sets through `z` that meet each of these subsets.
 
-## Other theorems
+## Theorems
 
-* `exists_hereditarilyJustInfinite_strong` gives a group with the same properties for which more is true. Every $`g\ne1`$ lies in a finite set whose normal closure is dense and proper. The normal closure of every finite set is proper. No finite set generates a dense subgroup, so $`G`$ is not finitely generated as a profinite group.
-* `JustInfinite.exists_finite_dense`: in a compact just infinite group every $`g\ne1`$ lies in a finite set with a dense normal closure. This is the first paragraph of Section 4.
-* `JustInfinite.eq_bot_of_le_dense`: a proper dense subgroup of a just infinite group contains no nontrivial closed normal subgroup. This is the first remark of Section 5. `exists_hereditarilyJustInfinite_dense_normal_core` applies it to the example.
-* `padicInt_example`: for every prime $`p`$ the group $`\mathbb Z_p`$ is hereditarily just infinite, and $`\mathbb Z`$ is a proper dense normal subgroup. This is the trivial example from the introduction.
+- `degree_bound`: there is a $`k_0`$ such that for all $`k\ge k_0`$ and all $`n\ge2k+2`$, every intersecting family of $`k`$-subsets of an $`n`$-set satisfies
 
-## Correspondence with the written proof
+```math
+d_{k+2}\le\binom{n-2}{k-2}.
+```
 
-| Written proof | Lean |
-| --- | --- |
-| Monomial modules, equation (1) | `mono`, `inl_mem_of_normalized` |
-| Conditions (a) and (b) | fields `lam_ne` and `faithful` of `Stage` |
-| One step of the construction | `Par`, `Par.next`, `Par.lamV_ne`, `Par.faithfulV` |
-| Lemma 1 | `Par.exists_invariants`, `Stage.exists_par`, `Stage.par_invariants` |
-| The groups $`G_n`$ and the limit $`G`$ | `stage`, `down`, `Lim` |
-| Section 3, Steps 1 and 2 | `exists_inl_mem`, `Par.ker_down_le`, `exists_K_le` |
-| Section 4 | `ncard_conj_pow_mul_le`, `normalClosure_ne_top` |
+- `nthDegree_fullStar`: for $`k\ge2`$ and $`n\ge2k+2`$ a full star is an intersecting family of $`k`$-sets and attains equality.
+- `bound_fails`: let $`k\ge4`$ and $`n=2k+1`$. If `A` has $`k+1`$ points and does not contain `z`, then `gapFamily k z A` is intersecting and its $`(k+2)`$-nd largest degree is greater than the bound. `bound_fails_of_three_le` includes $`k=3`$. The exact degrees are in `degree_gapFamily` and `degree_gapFamily_center`. A point of `A` has degree $`\binom{2k-1}{k-2}+1`$ and `z` has degree $`\binom{2k}{k-1}-k^2`$.
+- `bound_fails_eventually`: for every sufficiently large $`k`$ some intersecting family with $`n=2k+1`$ violates the bound. The proof takes four as the threshold.
+- `exists_absolute_constant`: there is an $`M`$ such that the bound holds for all $`k\ge1`$ and all $`n\ge2k+M`$. For $`k=1`$ the right side is zero by convention.
+- `designFamily_exceeds`: the example of Huang and Rao with $`k=4`$ and $`n=10`$ is an intersecting family whose sixth largest degree is 30, above the bound 28. `three_le_of_absolute_constant` deduces that every $`M`$ as above is at least three.
 
-## Differences from the written construction
+## Differences from the written proof
 
-The Lean group is a variant of the written one. The three layers $`U`$, $`W`$, $`V`$ and their roles are the same, but two index sets are simpler.
+The written proof cites several published theorems. The Lean proof uses the Kruskal–Katona and Erdős–Ko–Rado theorems from Mathlib and proves substitutes for the others.
 
-* The layer $`W`$ consists of the functions on $`G_n\times\{1,\dots,\kappa\}`$, with the functional $`g\,e_{1,j}`$ at the index $`(g,j)`$. The written proof uses the set of these functionals.
-* The layer $`V`$ consists of the functions on $`\Xi\times U`$, where $`\Xi`$ is the set of nonzero elements of $`W^*`$ and $`U\rtimes G_n`$ acts on $`U`$ by affine maps. The written proof uses the pairs $`(x,y)`$ with $`y\in Ux`$. The functional $`\lambda`$ is now $`v\mapsto\sum_xv(x,0)`$, and no choice of orbit representatives is needed.
+- Huang and Rao's bound for $`n\gt12k`$ is replaced by `large_range`, which treats $`n\ge300k`$. It exchanges points outside the set `T` of $`k+2`$ points of large degree for points of `T`, and then applies the theorem for rank $`\lfloor k/2\rfloor`$ on `T`.
+- `linear_range` treats $`2k+2\le n\le ck`$ for any fixed $`c`$, following the written proof.
+- The theorem of O'Donnell and Wimmer on influences is replaced by `third_component`. This is a bound for the component of degree three, and it rests on a fourth moment estimate for harmonic polynomials.
+- The entropy estimate in Section 5 is replaced by a generating function bound.
+- Frankl and Wang's bound for small ranks is replaced by `Counterexample.absurd_of_cube`, which excludes counterexamples with $`k\ge2`$ and $`n\ge k^3+2`$.
 
-With these index sets the proof of Lemma 1 is shorter. It needs one nonzero functional in $`W^*`$ that vanishes on a given small subspace, and it does not need the division into blocks. The bound for the group generated by few elements of $`U\rtimes G_n`$ comes from a small invariant subspace of $`U`$ instead of Schreier's formula. The inequality of Lemma 1 has a different form: for at most $`n`$ elements of $`Q_n`$ there is a quotient of $`V_n`$ with more than $`(n\lvert Q_n\rvert)^n`$ elements on which they act trivially. The written lemma has the factor $`\lvert Q_n\rvert^{2n}`$ instead. The Lean form is enough for Section 4, and it also makes the case $`n=0`$ uniform.
+The proof does not compute $`k_0`$ or $`M`$. The question whether $`M=3`$ is enough for all ranks, which the written note leaves open, is not covered. The counterexamples of Huang and Rao with $`k=5`$ and $`k=7`$, which the note only quotes, are not formalized either.
 
-## Scope
+## Submodules
 
-The results of Nikolov and Segal on finitely generated profinite groups are background in the written proof. They are not formalized and not used. The written proof uses them to show that $`G`$ is not finitely generated. The Lean proof derives this from Lemma 1 and the equation $`[V_n,W]=V_n`$. The general statement that every example for the problem that is not virtually abelian must be infinitely generated is not covered.
-
-## Sources
-
-The main file is [JustInfiniteDenseNormalSubgroup.lean](../../lean/Conjectures/JustInfiniteDenseNormalSubgroup.lean). It imports these modules:
-
-* [Monomial.lean](../../lean/Conjectures/JustInfiniteDenseNormalSubgroup/Monomial.lean): semidirect products and monomial modules
-* [Layers.lean](../../lean/Conjectures/JustInfiniteDenseNormalSubgroup/Layers.lean): one step of the construction
-* [Count.lean](../../lean/Conjectures/JustInfiniteDenseNormalSubgroup/Count.lean): Lemma 1 and the count of products of conjugates
-* [Step.lean](../../lean/Conjectures/JustInfiniteDenseNormalSubgroup/Step.lean): the choice of the primes and of $`\kappa`$, and the sequence of groups
-* [Limit.lean](../../lean/Conjectures/JustInfiniteDenseNormalSubgroup/Limit.lean): the inverse limit and Sections 3 and 4
-
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+- [Shadow](../../lean/Conjectures/IntersectingFamilyDegree/Shadow.lean), [Numeric](../../lean/Conjectures/IntersectingFamilyDegree/Numeric.lean) and [Upper](../../lean/Conjectures/IntersectingFamilyDegree/Upper.lean): shadows and binomial coefficients.
+- [Deficit](../../lean/Conjectures/IntersectingFamilyDegree/Deficit.lean): the size of a counterexample, Section 1.
+- [Slice](../../lean/Conjectures/IntersectingFamilyDegree/Slice.lean) and [Spectral](../../lean/Conjectures/IntersectingFamilyDegree/Spectral.lean): the disjointness operator, Section 2.
+- [Layers](../../lean/Conjectures/IntersectingFamilyDegree/Layers.lean), [Hyper](../../lean/Conjectures/IntersectingFamilyDegree/Hyper.lean) and [Influence](../../lean/Conjectures/IntersectingFamilyDegree/Influence.lean): the estimates for a bounded gap, Section 3.
+- [Profile](../../lean/Conjectures/IntersectingFamilyDegree/Profile.lean), [Limits](../../lean/Conjectures/IntersectingFamilyDegree/Limits.lean) and [Stability](../../lean/Conjectures/IntersectingFamilyDegree/Stability.lean): the limit argument that finds the point contained in almost all members.
+- [ExceptionCounts](../../lean/Conjectures/IntersectingFamilyDegree/ExceptionCounts.lean), [Exceptions](../../lean/Conjectures/IntersectingFamilyDegree/Exceptions.lean) and [Linear](../../lean/Conjectures/IntersectingFamilyDegree/Linear.lean): the exceptions, Sections 4 to 6, and the linear range.
+- [Shift](../../lean/Conjectures/IntersectingFamilyDegree/Shift.lean) and [Large](../../lean/Conjectures/IntersectingFamilyDegree/Large.lean): the range $`n\ge300k`$.
+- [FixedRank](../../lean/Conjectures/IntersectingFamilyDegree/FixedRank.lean): the small ranks.
+- [Examples](../../lean/Conjectures/IntersectingFamilyDegree/Examples.lean): the full star and the example with $`n=2k+1`$.
