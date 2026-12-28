@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-list-colour-universal",
-      "title": "Formalize universal graphs for list colouring in Lean",
-      "body_file": ".github/upstream-pr/lean-list-colour-universal.md"
+      "head": "FarzanAhmedHossain:claude/lean-zanello-level-unimodality",
+      "title": "Formalize Zanello's question on unimodal level Hilbert functions in Lean",
+      "body_file": ".github/upstream-pr/lean-zanello-level-unimodality.md"
     }
   ]
 }
