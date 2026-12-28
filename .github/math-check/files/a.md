@@ -1,55 +1,72 @@
-# Lean formalization of the answers to three questions of Holleben
+# Lean formalization
 
-All three theorems of the written proof are proved in Lean, without assumed results. The questions are 8.1, 8.3 and 8.4 of [Holleben's paper](https://arxiv.org/abs/2404.12471). The final statements are in the [main module](../../lean/Conjectures/HollebenSkeletonQuestions.lean), in the namespace `HollebenSkeletonQuestions`.
-
-## Results
-
-| Statement | Lean theorem |
-| --- | --- |
-| Theorem 1, for every finite graph and every field | `theorem_one` |
-| The formula for the second symbolic defect polynomial of a bipartite graph | `symbolicDefectPolynomial_of_isBipartite` |
-| Question 8.1, for forests | `question_8_1` |
-| Theorem 2, for every field | `theorem_two` |
-| The complex in Theorem 2 is a triangulation of the sphere of dimension five | `twoTetrahedra_sphere` |
-| Question 8.3 has the answer no, over every field | `question_8_3` |
-| Theorem 3, in characteristic zero | `theorem_three` |
-| The remark after Theorem 3, in characteristic $`p\gt N`$ | `theorem_three_of_charP` |
-| Question 8.4, for pure simplicial forests in characteristic zero | `question_8_4` |
-
-**Theorem 1.** Let $`\Delta`$ be the independence complex of a finite graph $`G`$ and let $`k\ge2`$. Then $`\mathrm{sdefect}(J_k,2)\ge f_k`$. Equality holds if and only if every induced subgraph with independence number $`k`$ is split at the core. Equality always holds if $`G`$ is bipartite. The written theorem also assumes $`k\lt\alpha(G)`$, which the Lean proof does not need. The theorem `dim_independenceComplex` shows that the dimension of $`\Delta`$ is $`\alpha(G)-1`$.
-
-**Theorem 2.** Let $`\Delta`$ be the join of the boundaries of two tetrahedra. There is an $`M`$ such that for all $`m\ge M`$
-```math
-\mathrm{sdefect}(J_2,m)\gt\mathrm{sdefect}(J_3,m)\lt\mathrm{sdefect}(J_4,m).
-```
-The theorem `theorem_two_uniform` shows that one number $`M`$ works for all fields. The bounds behind it are `le_sdefect_two`, `sdefect_three_le` and `le_sdefect_four`. If $`n\ge1`$ and $`12n\le m`$, then the first and the third number are at least $`n^6-1`$ and $`n^6`$. For $`m\ge1`$ the second number is at most $`56(m+1)^5`$.
-
-**Theorem 3.** Let $`\Delta`$ be a quasi-forest whose facets all have $`N`$ elements, and let $`L`$ be the sum of all variables. Then multiplication by $`L^j`$ from degree $`i`$ to degree $`i+j`$ of $`A(\Delta)`$ is injective for $`2i+j\le N`$ and surjective for $`2i+j\ge N+1`$. So $`A(\Delta)`$ has the strong Lefschetz property. The theorem `IsSimplicialForest.isQuasiForest` shows that simplicial forests are quasi-forests.
+Both results of the [written proof](PROOF.md) are proved in Lean 4 without assumed theorems. The main file is [PureOTypeFive.lean](../../lean/Conjectures/PureOTypeFive.lean), with supporting files in [PureOTypeFive](../../lean/Conjectures/PureOTypeFive).
 
 ## Definitions
 
-The [definitions](../../lean/Conjectures/HollebenSkeletonQuestions/Defs.lean) follow the written proof.
+A monomial in $`n`$ variables is its exponent function `Fin n → ℕ`, and divisibility is the componentwise order. The file [Sequence.lean](../../lean/Conjectures/PureOTypeFive/Sequence.lean) defines:
 
-- **Complexes.** They are Mathlib's `PreAbstractSimplicialComplex` on a finite vertex set. Their faces are nonempty. `IsFace` adds the empty face, and `IsFacet` uses it.
-- **Symbolic powers.** `symbolicPower I m` is an ideal in any commutative ring. It consists of the elements that lie in $`I^m`$ after localization at each minimal prime of $`I`$. For the squarefree monomial ideals used here, `symbolicPower_eq_iInf` proves that it is the intersection of the $`m`$-th powers of the minimal primes. For a radical ideal in a Noetherian ring, `symbolicPower_eq_iInf_associatedPrimes` gives the usual description with associated primes, and `facetIdeal_isRadical` shows that the ideals used here are radical.
-- **Symbolic defect.** `sdefect I m` is the minimal number of generators of the module $`I^{(m)}/I^m`$ over the polynomial ring. Lean proves in `sdefect_eq_ncard` that it is the number of minimal monomial generators of $`I^{(m)}`$ outside $`I^m`$. As a check of the definitions, `sdefect_simplex` gives $`\mathrm{sdefect}(J_k,2)=\binom n{k+1}`$ for the full simplex on $`n`$ vertices and $`k\ge2`$. The description of $`I^{(m)}`$ by covers is `hasExponents_symbolicPower`.
-- **Graphs.** Independence numbers, maximum independent sets, induced subgraphs, bipartite graphs and forests are Mathlib's.
-- **Quasi-unimodality.** `AsymptoticallyQuasiUnimodal K Δ` says that there are a $`p\ge1`$ and an $`M`$ such that the coefficients of $`\mu_m(\Delta,t)`$ are unimodal for all multiples $`m\ge M`$ of $`p`$.
-- **Squarefree algebra.** $`A(\Delta)`$ is the quotient of the polynomial ring by the Stanley–Reisner ideal and the squares of the variables. Lean proves in `exists_basis_squarefreeAlgebra` that the monomials of the faces, with the empty face, are a basis.
-- **Lefschetz maps.** `mulPow` is the multiplication map between the graded pieces of the quotient. The strong Lefschetz property asks for a linear form $`l`$ such that every map $`\times l^j`$ from degree $`i`$ to degree $`i+j`$ is injective or surjective.
-- **Sphere.** `realization` is the geometric realization in barycentric coordinates. The sphere is the unit sphere of the Euclidean space of dimension six.
+* `IsPureOrderIdeal Γ t e`: the finite set `Γ` is closed under divisors, all its maximal members have degree $`e`$, and there are exactly $`t`$ of them.
+* `count Γ l`: the number of members of degree $`l`$.
+* `IsPureOSequence n t h`: the sequence `h` equals `count Γ` for a pure order ideal of type $`t`$ in $`n`$ variables.
+* `Unimodal h`: for some index $`k`$ the sequence does not decrease up to $`k`$ and does not increase from $`k`$ on.
 
-## Proof
+Level algebras and their Hilbert functions are those of [ZanelloLevelInterval](../../lean/Conjectures/ZanelloLevelInterval/Defs.lean): quotients of a polynomial ring by a homogeneous ideal that have finite dimension and whose socle is exactly the graded piece of degree $`e`$, which is not zero. Codimension three means three variables and $`h_1=3`$. The type is $`h_e`$.
 
-The Lean proof follows the written one, with these differences.
+## Theorem 1
 
-- The written proof cites the theorem of Stanley and Watanabe on $`K[x_1,\ldots,x_N]/(x_1^2,\ldots,x_N^2)`$. Lean proves it by induction on the number of variables, in `boolean_injective` and `boolean_surjective`. Only the numbers $`1,\ldots,N`$ must be invertible in $`K`$.
-- For bipartite graphs the two extreme maximum independent sets are found by maximizing the part in one vertex class, instead of repeated exchanges.
-- The bound for $`J_3`$ is $`56(m+1)^5`$. It counts the three positions of the largest entry and the five other entries.
-- The homeomorphism with the sphere is explicit. The written proof states this fact without a proof.
+**Lean excerpt**
 
-The other modules are [symbolic powers](../../lean/Conjectures/HollebenSkeletonQuestions/Symbolic.lean), [graphs](../../lean/Conjectures/HollebenSkeletonQuestions/Graphs.lean), [the bounds for the sphere](../../lean/Conjectures/HollebenSkeletonQuestions/Sphere.lean), [its topology](../../lean/Conjectures/HollebenSkeletonQuestions/Topology.lean), [the Lefschetz maps](../../lean/Conjectures/HollebenSkeletonQuestions/Lefschetz.lean) and [the squarefree algebra](../../lean/Conjectures/HollebenSkeletonQuestions/Algebra.lean).
+```lean
+theorem type_five_unimodal {n : ℕ} (hn : n ≤ 3) {h : ℕ → ℕ} (hh : IsPureOSequence n 5 h) :
+    Unimodal h
 
-## Scope
+theorem type_le_five_unimodal {n t : ℕ} (hn : n ≤ 3) (ht : t ≤ 5) {h : ℕ → ℕ}
+    (hh : IsPureOSequence n t h) : Unimodal h
+```
 
-The formalization covers Theorems 1, 2 and 3 of the [written proof](PROOF.md) and the remark after Theorem 3. Questions 8.2 and 8.5 are not treated there or here. The finite computations of `check.py` are not part of the Lean proof. The final theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+Every pure O-sequence of type five in at most three variables is unimodal. The second theorem includes the smaller types.
+
+## Corollary 2
+
+**Lean excerpt**
+
+```lean
+def PureForces (t : ℕ) : Prop :=
+  ∀ h : ℕ → ℕ, IsPureOSequence 3 t h → h 1 = 3 → Unimodal h
+
+def LevelForces (K : Type*) [Field K] (t : ℕ) : Prop :=
+  ∀ (I : Ideal (MvPolynomial (Fin 3) K)) (e : ℕ), IsLevelAlgebra I e → hilbertFunction I 1 = 3 →
+    hilbertFunction I e = t → Unimodal (hilbertFunction I)
+
+theorem not_levelForces (K : Type*) [Field K] [Infinite K] {t : ℕ} (ht : 5 ≤ t) :
+    ¬ LevelForces K t
+
+theorem question_9_1_b (K : Type*) [Field K] [Infinite K] :
+    ¬ ∃ t, IsGreatest {t | PureForces t} t ∧ IsGreatest {t | LevelForces K t} t
+
+theorem question_9_1_b_initial (K : Type*) [Field K] [Infinite K] :
+    ¬ ∃ t, IsGreatest {t | ∀ u ≤ t, PureForces u} t ∧
+      IsGreatest {t | ∀ u ≤ t, LevelForces K u} t
+```
+
+Over an infinite field no type $`t\ge5`$ forces unimodality for level algebras of codimension three, while `pureForces_of_le` shows that each type up to five does so for pure O-sequences. So no number is the largest type for both classes. `exists_greatest_levelForces` shows that the largest type for level algebras exists and is at most four. The last theorem reads "largest type" as the end of the initial range of types that force unimodality.
+
+The written proof cites Weiss for the level algebras. The theorem `exists_level` in [Weiss.lean](../../lean/Conjectures/PureOTypeFive/Weiss.lean) constructs them over every infinite field, in every characteristic. Its algebras have socle degree $`3c`$ with $`c=t+30`$, and their Hilbert functions satisfy $`h_{2c}\gt h_{2c+1}\lt h_{2c+3}`$.
+
+## The steps of the proof
+
+* **Section 2.** The written proof quotes three inequalities from the theorem on level algebras. The theorem `fall_rise_bound` in [Bound.lean](../../lean/Conjectures/PureOTypeFive/Bound.lean) proves them for order ideals of monomials whose maximal members have the same degree, which is the case that is used. The argument works directly with functions on monomials. In place of Green's restriction theorem it uses `phi_le_card` in [Restriction.lean](../../lean/Conjectures/PureOTypeFive/Restriction.lean), which bounds the support of a space of functions that satisfy one linear relation. The statement for general level algebras is not formalized here.
+* **Lemma 3** is `Gen.rise_le`, and the count (2) is `Gen.card_add_bad` as an inequality, both in [Five.lean](../../lean/Conjectures/PureOTypeFive/Five.lean).
+* **Lemma 4** is `bad_bound`. For $`j\ge2`$ it follows from `triangle_bound` in [Triangle.lean](../../lean/Conjectures/PureOTypeFive/Triangle.lean). That proof counts row by row, using that each row of a union of $`k`$ corners has at most $`k`$ points fewer than the row above, instead of splitting the top row into disjoint intervals.
+* **Section 5** is `Gen.no_fall`.
+* The remark that a pure O-sequence is the Hilbert function of the quotient by the monomials outside the order ideal is `outsideIdeal_isLevelAlgebra` in [MonomialAlgebra.lean](../../lean/Conjectures/PureOTypeFive/MonomialAlgebra.lean). The order ideal has to be nonempty.
+
+## Not covered
+
+The written page also mentions two results from other sources that its proofs do not need. These are not formalized here:
+
+* Types up to four force unimodality for all level algebras of codimension three, so that the largest type there is exactly four.
+* Some pure O-sequences of type thirteen in three variables are not unimodal, which gives the upper bound twelve.
+
+The theorems `exists_level`, `not_levelForces`, `question_9_1_b`, `question_9_1_b_initial` and `exists_greatest_levelForces` assume that the field is infinite, as the source paper does. `outsideIdeal_isLevelAlgebra` holds over every field. All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
