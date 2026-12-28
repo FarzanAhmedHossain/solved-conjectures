@@ -1,75 +1,78 @@
-# Lean formalization of the answer to Fremlin's Problem 375Z
+# Lean formalization of the quadratic weak diameter bound
 
-The Lean development proves the theorem of the [written proof](PROOF.md), its lemma, both steps of part (b) and the stated consequences. It has no unproved hypotheses. The final statement is about $`L^0`$ of the regular open algebra of $`\mathbb R`$ in Fremlin's own definition, with the operations that he defines on it.
+The module [TreewidthWeakDiameter.lean](../../lean/Conjectures/TreewidthWeakDiameter.lean) proves Theorems 1, 2 and 3 of the [written proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/treewidth-weak-diameter/PROOF.md), and Remarks 1 and 2 of its last section. No published theorem is assumed. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`. All names below are in the namespace `TreewidthWeakDiameter`.
 
-## Main theorem
+## Definitions
+
+- `TreeDecomposition G ι` is a tree-decomposition of the graph $`G`$ with node set `ι`: a tree with a finite bag of vertices at each node. The nodes whose bags contain a given vertex induce a nonempty connected subgraph of the tree, and both ends of every edge lie in a common bag.
+- For a finite graph, `treewidth G` is the least $`k`$ such that $`G`$ has a tree-decomposition with a finite tree and at most $`k+1`$ vertices in every bag. The lemma `treewidth_le_iff` shows that this minimum is attained. It is used only for finite graphs. The infinite version (Remark 2) takes the tree-decomposition itself as hypothesis.
+- `Dominated D k` says that every bag of `D` contains a set of at most $`k`$ vertices such that every vertex of the bag is in the set or adjacent to a vertex of it.
+- Distances in graphs are Mathlib's `SimpleGraph.edist`, which is infinite if the vertices are in different components.
+- `weightedDist G len` is the distance in a graph whose edges have real lengths `len`: the infimum of the lengths of the walks between two vertices, and infinite if there is no walk.
+
+## Theorems
+
+**Theorem 1.** Let $`k\ge1`$. The vertices of every finite graph of treewidth at most $`k`$ can be colored with two colors such that any two vertices joined by a walk of one color are at distance at most $`4k^2+3k-2`$ in the whole graph. Walks include paths, so this is the written statement.
 
 **Lean excerpt**
 
 ```lean
-theorem fremlin_375Z :
-    ¬ ∀ T : FremlinL0 (RO ℝ) →ₗ[ℝ] FremlinL0 (RO ℝ),
-      (∀ u, 0 ≤ u → 0 ≤ T u) → OrderClosed (range T)
+theorem two_coloring_of_treewidth_le {V : Type u} [Finite V] (G : SimpleGraph V) {k : ℕ}
+    (hk : 1 ≤ k) (hG : treewidth G ≤ k) :
+    ∃ c : V → Bool, ∀ u v (p : G.Walk u v), (∀ x ∈ p.support, c x = c u) →
+      G.edist u v ≤ ((4 * k ^ 2 + 3 * k - 2 : ℕ) : ℕ∞)
 ```
 
-In words: it is not true that every positive linear operator from $`L^0(\mathfrak G)`$ to itself has an order-closed range, where $`\mathfrak G`$ is the regular open algebra of $`\mathbb R`$.
+**Theorem 2.** Let $`k\ge1`$. Every finite graph with a $`k`$-dominated tree-decomposition has such a coloring with the bound $`8k^2+k-1`$. The tree may be infinite.
 
-The theorems `exists_operator_regularOpen` and `exists_operator_real` give an operator $`T`$ on $`L^0(\mathfrak G)`$ and on the space of functions on $`\mathbb R`$ with the Baire property modulo meager sets. In both cases `IsCounterexample T` holds. This is a structure with six properties:
+**Lean excerpt**
 
-- `nonneg`: $`T`$ is positive.
-- `orderContinuous`: $`T`$ preserves the supremum of every upwards-directed set that has one. By `IsCounterexample.isGLB_image` it also preserves the infimum of every downwards-directed set that has one, so it is order-continuous in the sense of 313H(a).
-- `exists_monotone_seq`: every $`g\ge0`$ is the supremum of a nondecreasing sequence in the range of $`T`$.
-- `range_ne_univ`: the range is not the whole space.
-- `not_seqOrderClosed`: the range is not sequentially order-closed. By `IsCounterexample.not_orderClosed` it is not order-closed.
-- `eq_top`: the whole space is the only sequentially order-closed linear subspace that contains the range. An order-closed set is sequentially order-closed, so this also holds for order-closed subspaces.
-
-## The operator on the circle
-
-For a real number $`\alpha`$ the operator `rotSum α` is $`Tf=f+f\circ\varphi`$ on the circle $`\mathbb R/\mathbb Z`$, with $`\varphi(x)=x+\alpha`$. The theorem `isCounterexample_rotSum` proves the six properties for every irrational $`\alpha`$. The parts of the written theorem are
-
-- `exists_monotone_seq` for part (a). The lemma in its proof is `exists_two_step`.
-- `range_ne_univ` for part (b). Its two steps are `exists_unbounded_altSum` and `notMem_range_of_unbounded`.
-
-## What the definitions model
-
-- `OrderClosed` and `SeqOrderClosed` are the definitions 313D(a) and (b), for a subset of a partially ordered set.
-- `L0 X` is the space of real functions on $`X`$ with the Baire property, where functions that agree on a comeager set are identified. It is a linear subspace of the germs of functions along the filter `residual X`. The order is $`f\le g`$ on a comeager set.
-- `RO X` is the regular open algebra, as the Boolean algebra of the regular elements of the Heyting algebra of open sets. By `isRegular_iff` these are the open sets that are the interior of their closure.
-- `FremlinL0 𝔄` is definition 364A: the functions $`\alpha\mapsto[\![u\gt\alpha]\!]`$ from $`\mathbb R`$ to $`\mathfrak A`$ that satisfy
-
-```math
-[\![u\gt\alpha]\!]=\sup_{\beta\gt\alpha}[\![u\gt\beta]\!],\qquad \inf_{\alpha}[\![u\gt\alpha]\!]=0,\qquad \sup_{\alpha}[\![u\gt\alpha]\!]=1 .
+```lean
+theorem two_coloring_of_dominated {V : Type*} [Finite V] {G : SimpleGraph V} {ι : Type*}
+    (D : TreeDecomposition G ι) {k : ℕ} (hk : 1 ≤ k) (hD : Dominated D k) :
+    ∃ c : V → Bool, ∀ u v (p : G.Walk u v), (∀ x ∈ p.support, c x = c u) →
+      G.edist u v ≤ ((8 * k ^ 2 + k - 1 : ℕ) : ℕ∞)
 ```
 
-- The order of `FremlinL0 𝔄` is defined by $`[\![u\gt\alpha]\!]\subseteq[\![v\gt\alpha]\!]`$ for all $`\alpha`$, as in 364D. For the regular open algebra of a Baire space the linear structure is carried over from `L0 X`. The theorems `gt_add` and `gt_smul` prove that it satisfies Fremlin's formulas in 364D, which determine it:
+**Theorem 3.** Let $`k\ge1`$, let $`G`$ be a finite graph of treewidth at most $`k`$ whose edges have positive lengths, and let $`r\gt0`$. There is a 2-coloring such that $`d(x_0,x_m)\le(14k^2+13k)r`$ for all vertices $`x_0,\dots,x_m`$ of one color with $`d(x_i,x_{i+1})\le r`$ for all $`i\lt m`$. The coloring may depend on $`r`$, as in the written theorem.
 
-```math
-[\![u+v\gt\alpha]\!]=\sup_{q\in\mathbb Q}\,[\![u\gt q]\!]\cap[\![v\gt\alpha-q]\!],\qquad [\![\gamma u\gt\alpha]\!]=[\![u\gt\alpha/\gamma]\!]\quad(\gamma\gt0) .
+**Lean excerpt**
+
+```lean
+theorem weighted_two_coloring {V : Type u} [Finite V] (G : SimpleGraph V) {k : ℕ} (hk : 1 ≤ k)
+    (hG : treewidth G ≤ k) (len : Sym2 V → ℝ) (hlen : ∀ e ∈ G.edgeSet, 0 < len e) {r : ℝ}
+    (hr : 0 < r) :
+    ∃ c : V → Bool, ∀ (m : ℕ) (x : ℕ → V), (∀ i ≤ m, c (x i) = c (x 0)) →
+      (∀ i < m, weightedDist G len (x i) (x (i + 1)) ≤ ENNReal.ofReal r) →
+      weightedDist G len (x 0) (x m) ≤ ENNReal.ofReal ((14 * k ^ 2 + 13 * k) * r)
 ```
 
-## Cited facts that are proved here
+The theorem `weighted_cover` restates this in the form that is used for the Assouad–Nagata dimension: at every scale $`r`$ there are two families of sets that together cover the graph, every set has diameter at most $`(14k^2+13k)r`$, and different sets of one family are more than $`r`$ apart. If all edges have length 1, then by `weightedDist_one_le_iff` the weighted distance and the usual distance have the same integer bounds.
 
-- `toFremlin` is the identification of 364C for a Baire space $`X`$: an isomorphism of ordered sets from `L0 X` to `FremlinL0 (RO X)`. By `toFremlin_gt` the set $`[\![f\gt\alpha]\!]`$ differs from $`\{x:f(x)\gt\alpha\}`$ by a meager set. `toFremlinLinear` is the same map as a linear isomorphism.
-- `existsUnique_ro`: in a Baire space every set with the Baire property differs from exactly one regular open set by a meager set.
-- `regularOpenEquiv`: the regular open algebras of a space and of a dense open subspace are isomorphic.
-- `isLUB_mk_iSup`: the supremum of a sequence that is bounded above in `L0 X` is represented by the pointwise supremum.
+**Remark 2.** `two_coloring_of_treeDecomposition` is Theorem 1 for graphs that may be infinite. The hypothesis is a tree-decomposition, possibly with an infinite tree, in which every bag has at most $`k+1`$ vertices.
 
-The density of the orbits of an irrational rotation, Tietze's extension theorem and Baire's theorem come from Mathlib.
+**Remark 1.** `lower_bound` treats the triangulated $`k\times k`$ grid for $`k\ge1`$. Its treewidth is at most $`k`$, and every 2-coloring of it has a path of one color whose ends are at distance at least $`k-1`$. The written remark uses a grid with $`k-1`$ rows and gets $`k-2`$. The improvement by one comes from a better tree-decomposition of the grid: in the row by row order of the vertices, the ends of an edge are at most $`k`$ places apart, so sets of $`k+1`$ consecutive vertices can serve as bags. The form of the Hex theorem that is needed is proved in the module, as `hex`.
+
+**Lean excerpt**
+
+```lean
+theorem lower_bound {k : ℕ} (hk : 1 ≤ k) :
+    treewidth (triGrid k) ≤ k ∧ ∀ c : Fin k × Fin k → Bool,
+      ∃ (u v : Fin k × Fin k) (p : (triGrid k).Walk u v),
+        p.IsPath ∧ (∀ x ∈ p.support, c x = c u) ∧ ((k - 1 : ℕ) : ℕ∞) ≤ (triGrid k).edist u v
+```
+
+For the least number $`f(k)`$ that works in Theorem 1, `optimalBound_bounds` states $`k-1\le f(k)\le 4k^2+3k-2`$ for $`k\ge1`$.
 
 ## Differences from the written proof
 
-- The written proof replaces $`\mathbb R`$ by the circle at the level of the regular open algebras. The Lean proof does this for the functions: `restrictEquiv` shows that `L0` does not change if a space is replaced by a dense open subspace. The embedding of the line is $`x\mapsto\arctan(x)/\pi`$, and its image is the circle without the point $`1/2`$. The map `regularOpenEquiv` is not used in the main theorem.
-- In the lemma the sum for $`h+h\circ\varphi`$ is evaluated as a telescoping sum. Only $`V\cap\varphi^n(V)=\emptyset`$ is needed, not the disjointness of all the sets $`\varphi^j(V)`$.
+- The rooted forest of Section 1 is given by its ancestor order (`Rooted`). Consequence (A) of condition (D1) is part of the definition. Lemma 1 is `exists_rooted`.
+- Lemmas 3 and 3′, and Lemmas 4 and 4′, are proved together for labels in an ordered ring: `label_sub_const` and `exists_near_top`. Lemma 5 is `diam_le`.
+- Distances are cut off at a number above the claimed bound, so that the labels are finite when the graph is not connected.
+- In Theorem 3 no edges are subdivided. The proof only uses edges whose ends are at distance at most $`r`$, and the estimates still hold for these.
 
-## Scope
+## Not covered
 
-The remark on exercise 375Yd and Kwapień’s theorem, which concern measure algebras, is background and is not formalized. The multiplication of $`L^0`$ is not defined, because the problem does not use it.
-
-## Source
-
-- [Main theorem and transfer to the line](../../lean/Conjectures/PositiveOperatorRange.lean)
-- [Order-closed sets, the function space and Baire category](../../lean/Conjectures/PositiveOperatorRange/Basic.lean)
-- [The operator on the circle](../../lean/Conjectures/PositiveOperatorRange/Circle.lean)
-- [Regular open algebras and Fremlin's definition](../../lean/Conjectures/PositiveOperatorRange/RegularOpen.lean)
-
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+- Remark 3 on tree covers, which uses a theorem from another paper, and Remark 4 on computing the coloring in one pass.
+- A definition of Assouad–Nagata dimension. Only the colorings and covers of Theorem 3 are stated.
+- The earlier bounds and the history quoted in the written proof.

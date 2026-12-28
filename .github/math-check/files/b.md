@@ -1,33 +1,39 @@
-# Fremlin’s question on the range of a positive operator
+# Two-colorings of graphs of bounded treewidth with quadratic weak diameter
 
 Claude and Cinna Davis · 27 December 2026
 
-Section 375 of David Fremlin’s treatise [*Measure Theory*](https://www1.essex.ac.uk/maths/people/fremlin/chap37.pdf) (Volume 3) studies positive linear operators between spaces of measurable functions. It ends with one open problem, 375Z:
+Color the vertices of a graph with two colors, not necessarily properly. How close together can we keep the vertices of each connected piece of one color, measured in the whole graph? For a triangulated grid some piece must stretch from one side to the other. For graphs of bounded treewidth there is always a good coloring. [Dvořák and Norin](https://arxiv.org/pdf/2202.07293) proved that there is a function $`f`$ such that every graph $`G`$ of treewidth at most $`k`$ has a 2-coloring in which any two vertices joined by a path of one color are at distance at most $`f(k)`$ in $`G`$. Their proof gives $`f(k)\le k^{O(k)}`$. Michał Pilipczuk asked in [Problem 28 of the 2026 Barbados Graph Theory Workshop](https://web.math.princeton.edu/~pds/barbados26/problems2.pdf):
 
-> Let $`\mathfrak G`$ be the regular open algebra of $`\mathbb R`$, and $`L^0=L^0(\mathfrak G)`$. If $`T:L^0\to L^0`$ is a positive linear operator, must $`T[L^0]`$ be order-closed?
+> Can we prove a better upper bound, ideally polynomial in $`k`$?
 
-Here $`L^0(\mathfrak G)`$ is the space of real functions on the line with the Baire property, where two functions are identified if they agree outside a meager set. *Order-closed* means that the supremum of an upwards-directed subset of the range belongs to the range, if it exists in $`L^0`$, and similarly for infima.
-
-**The answer is no.** Replace the line by a circle, which does not change the algebra. Let $`\varphi`$ be the rotation by an irrational angle and
+**The answer is yes.** For every $`k\ge1`$,
 
 ```math
-Tf=f+f\circ\varphi .
+f(k)\le4k^2+3k-2 .
 ```
 
-Every function $`g\ge0`$ is the supremum of an increasing sequence of functions in the range of $`T`$, but not every $`g`$ is in the range.
+Triangulated grids give $`f(k)\ge k-2`$, so the growth is between linear and quadratic.
 
 ## Idea
 
-- Take a small open set $`V`$ and an odd number $`n`$ such that $`\varphi^n(V)`$ is close to $`V`$. Give the sets $`\varphi(V),\varphi^2(V),\dots,\varphi^n(V)`$ the values $`1,-1,1,\dots,1`$. For this function $`h`$ everything cancels in $`h+h\circ\varphi`$ except on $`V`$ and $`\varphi^n(V)`$. So the range contains many small nonnegative functions, and one can approximate any $`g\ge0`$ from below by their sums.
-- If $`f+f\circ\varphi=g`$, then the alternating sums $`g(x)-g(\varphi(x))+g(\varphi^2(x))-\cdots`$ of even length $`n`$ are equal to $`f(x)-f(\varphi^n(x))`$. A function $`f`$ with the Baire property is bounded on some open set outside a meager set. So the alternating sums are bounded for all $`n`$ such that $`\varphi^n(x)`$ returns to this set. For a typical continuous function $`g`$ they are unbounded on every open set.
+1. Go through a tree decomposition from the root and add one vertex at a time. Each vertex gets an integer label, and its color is the parity of the label.
+2. Labels of two vertices in a bag differ by at most their distance in $`G`$. In particular, adjacent vertices of the same color have the same label. So a piece of one color carries a single label.
+3. A new vertex gets the largest label that this rule allows, but at most one more than the largest label in its bag. Then new pieces start far from the old ones, and old pieces are closed off by rings of vertices with labels in between.
+4. The rings around an old vertex are as wide as the gap between its label and the newest labels. At every step, large gaps between the labels in the bag are closed without changing parities. A bag has at most $`k`$ old vertices, so its labels span fewer than $`2k`$ integers.
+5. It follows that a piece of one color stays within distance $`2k-1`$ of the bag in which it starts. That bag has at most $`k+1`$ vertices, which gives the quadratic bound.
 
-The proof is short. Fremlin’s exercise 375Yd gives an operator of this kind for functions modulo Lebesgue null sets. The problem asks for the version with Baire category.
+## Further results
+
+- The lemma of Dvořák and Norin is stated for tree decompositions in which each bag is dominated by $`k`$ of its vertices. There the bound is $`8k^2+k-1`$.
+- For weighted graphs of treewidth at most $`k`$ and any scale $`r`$ there is a 2-coloring such that sequences of vertices of one color with steps of length at most $`r`$ stay within distance $`(14k^2+13k)\,r`$. So the Assouad–Nagata dimension is at most 1 with a quadratic constant. [Liu](https://arxiv.org/abs/2308.12273) and [Distel](https://arxiv.org/abs/2308.10377) had proved this with an unspecified constant depending on $`k`$.
+
+## What remains open
+
+We do not know whether $`f(k)`$ is linear.
 
 ## Proof and checks
 
-- [Full proof](PROOF.md).
-- [Review and sources](REVIEW.md).
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/treewidth-weak-diameter/PROOF.md). It uses no computation.
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/treewidth-weak-diameter/REVIEW.md).
 
-The proof uses no computation.
-
-**Lean status:** full. The operator and the negative answer are [proved in Lean](FORMALIZATION.md) with Fremlin’s own definitions. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3506).
+**Lean status:** full. The three theorems and a lower bound of $`k-1`$ are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3323).
