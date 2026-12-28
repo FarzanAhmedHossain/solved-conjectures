@@ -1,56 +1,54 @@
-# Lean formalization of the girth theorems
+# Lean formalization: homogeneous approximation on spheres with an irrational exponent
 
-The main module is [GirthCliqueFreeTargets.lean](../../lean/Conjectures/GirthCliqueFreeTargets.lean). It proves Theorems 1, 2 and 3 of [the proof](PROOF.md), the answer to Problem 10.1, and the remark on the clique condition. The published theorems that the written proof cites are either proved in Lean or not needed, so no hypothesis is left.
+The theorem and all numbered statements of the [written proof](PROOF.md) are proved in Lean 4 with Mathlib, without assumed results. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Definitions
 
-* Graphs are Mathlib's `SimpleGraph` on a vertex type in an arbitrary universe, so they may have any cardinality.
-* The girth is `SimpleGraph.egirth`. It is infinite for forests.
-* `(⊤ : SimpleGraph ℕ).Free H` says that $`H`$ does not contain the countably infinite complete graph.
-* `G →g H` is the type of homomorphisms. `Nonempty` and `IsEmpty` of it stand for $`G\to H`$ and $`G\not\to H`$.
-* `IsHenson R` says that $`R`$ is countable, triangle-free and has the extension property: for disjoint finite vertex sets $`A`$ and $`B`$ with $`A`$ independent, some vertex outside both is adjacent to all of $`A`$ and to nothing in $`B`$. This is the usual characterization of Henson's graph. `hensonGraph` is an explicit such graph on the natural numbers. The uniqueness of such a graph up to isomorphism is not formalized and not used.
+All declarations are in the namespace `KrooLAlphaSpheres`.
 
-## Main theorems
+- `lpSphere d α` is the set $`S_\alpha`$ of points of $`\mathbb R^d`$ with $`|x_1|^\alpha+\dots+|x_d|^\alpha=1`$.
+- `limitClass K` is the set $`\mathcal A`$ of functions on $`K`$ that are uniform limits, as $`n\to\infty`$, of sums $`g_n+h_n`$. Here $`g_n`$ and $`h_n`$ are real homogeneous polynomials (`MvPolynomial.IsHomogeneous`) in $`d`$ variables of degrees $`n`$ and $`n+1`$. The sequence runs over all natural numbers $`n`$.
+- `commonZeros K` is the set of points of $`K`$ at which every function in `limitClass K` is zero. For $`K=S_\alpha`$ it is $`Z(S_\alpha)`$. Kroó introduces $`Z(K)`$ by the property that the limits are exactly the continuous functions that vanish on it. The theorem `eq_commonZeros_of_forall_iff` shows that `commonZeros K` is the only closed subset of $`K`$ with this property.
+- `openSimplex d` is the set of points with positive coordinates of sum 1, and `pullback α g` is the function $`x\mapsto g(|x_1|^\alpha,\dots,|x_d|^\alpha)`$ on $`S_\alpha`$, set equal to zero when some coordinate is zero.
+
+## Main theorem
+
+For every real $`\alpha`$ with $`0\lt\alpha\lt1`$ the common zeros are exactly the points of $`S_\alpha`$ whose coordinates have product zero. The Lean statement holds for every $`d`$, so it contains the written theorem for $`d\ge2`$.
 
 **Lean excerpt**
 
 ```lean
-theorem problem_10_1 (l : ℕ) :
-    (∀ (W : Type u) (H : SimpleGraph W), ¬ H.IsBipartite → (⊤ : SimpleGraph ℕ).Free H →
-      ∃ (V : Type u) (G : SimpleGraph V), (l : ℕ∞) < G.egirth ∧ IsEmpty (G →g H)) ↔ l ≤ 5
-
-theorem theorem_1 : Countable Label ∧ (⊤ : SimpleGraph ℕ).Free target ∧
-    ∀ (V : Type u) (G : SimpleGraph V), 7 ≤ G.egirth → Nonempty (G →g target)
-
-theorem theorem_2 {W : Type u} (H : SimpleGraph W) (hH : (⊤ : SimpleGraph ℕ).Free H) :
-    ∃ (V : Type u) (G : SimpleGraph V), 6 ≤ G.egirth ∧ IsEmpty (G →g H)
-
-theorem theorem_3 : IsHenson hensonGraph ∧
-    (∀ (V : Type u) (G : SimpleGraph V), 13 ≤ G.egirth → Nonempty (G →g hensonGraph)) ∧
-    ∀ (W : Type v) (H : SimpleGraph W), H.CliqueFree 3 →
-      ∃ (V : Type v) (G : SimpleGraph V), G.egirth = 12 ∧ IsEmpty (G →g H)
+theorem commonZeros_lpSphere (d : ℕ) {α : ℝ} (hα : 0 < α) (hα1 : α < 1) :
+    commonZeros (lpSphere d α) = {x | x ∈ lpSphere d α ∧ ∏ i, x i = 0}
 ```
 
-The graph `target` is the graph $`H_0`$ of Theorem 1. It is one explicit graph on a countable type and does not depend on the universe of $`G`$. `target_not_isBipartite` states that it is not bipartite. `target_counterexample` collects these properties and concludes that this single graph refutes the statement of the problem for every $`l\ge6`$, with $`G`$ in any universe. `exists_girth_eq_six` is Theorem 2 with girth exactly 6.
+`kroo_problem_five` is the same statement with the additional hypotheses $`d\gt2`$ and `Irrational α`, as in Kroó's Problem 5.
 
-`nonempty_hom_of_clique` states that a graph containing the infinite complete graph receives every graph without a four-cycle. `clique_condition_necessary` draws the consequence for $`l\ge4`$ in Section 5 of the proof.
+## The other statements
 
-## Supporting results
+| Written statement | Lean theorem | Remarks |
+| --- | --- | --- |
+| Proposition 1 | `pullback_mem_limitClass` | For every $`\alpha\gt0`$ and every continuous function with compact support on the open simplex. |
+| Lemma 2 | `log_norm_eval_le_poisson` | For every nonzero complex polynomial. It also states that the integrand is integrable. The inequality has the hypothesis that the polynomial is not zero at the point $`x+iy`$, because Lean defines the logarithm of 0 as 0. The theorem `norm_eval_le_exp_poisson` is the exponential form. It holds for every complex polynomial and every point with nonzero imaginary part. |
+| Proposition 3 | `mem_commonZeros_of_coord_eq_zero` | For $`0\lt\alpha\lt1`$. |
+| Kroó's description of the limits | `mem_limitClass_iff_of_isCompact` | For every compact set $`K`$: the limits are the continuous functions on $`K`$ that are zero on `commonZeros K`. The written proof quotes this result. |
 
-* [Filtration.lean](../../lean/Conjectures/GirthCliqueFreeTargets/Filtration.lean) contains the filtrations of Section 1 (`exists_filtration`), stated for sets closed under any operation with countable values. It bounds the size of the pieces $`A_{\alpha+1}\setminus A_\alpha`$, which is all the proofs use, and does not state the bound on $`\lvert A_\alpha\rvert`$.
-* [Henson.lean](../../lean/Conjectures/GirthCliqueFreeTargets/Henson.lean) constructs Henson's graph and shows that every countable triangle-free graph is an induced subgraph of any graph with `IsHenson` (`IsHenson.nonempty_embedding`).
-* [LargeGirth.lean](../../lean/Conjectures/GirthCliqueFreeTargets/LargeGirth.lean) proves Theorem 1. It also proves the theorem of Erdős and Hajnal that a graph without a four-cycle has a proper colouring with countably many colours (`exists_nat_coloring`).
-* [GirthSix.lean](../../lean/Conjectures/GirthCliqueFreeTargets/GirthSix.lean) proves Theorem 2.
-* [TriangleFree.lean](../../lean/Conjectures/GirthCliqueFreeTargets/TriangleFree.lean) proves Theorem 3. The first part holds for every graph with `IsHenson` (`nonempty_hom_henson`), and `exists_order_reach` is the Lemma of Section 4.
+Further theorems go slightly beyond the text.
+
+- `mem_limitClass_lpSphere_iff`: for $`0\lt\alpha\lt1`$ the limits on $`S_\alpha`$ are exactly the continuous functions that are zero at all points with a zero coordinate.
+- `pair_limit_eq_zero_of_coord_eq_zero`: the conclusion of Proposition 3 also holds for limits along any family of degrees that tends to infinity, for example a subsequence. By `mem_limitClass_of_tendstoUniformly` such a limit already belongs to `limitClass`.
+- `commonZeros_lpSphere_two`: for $`d=2`$ the common zeros are the four points $`(\pm1,0)`$ and $`(0,\pm1)`$, as Kroó and Totik proved.
 
 ## Differences from the written proof
 
-* The written proof makes two labels adjacent in $`H_0`$ if some graph realizes them. The Lean graph uses the properties of such labels that the clique argument needs, including (2.2), as the definition. The clique argument uses an ultrafilter on the natural numbers in place of Ramsey's theorem and successive subsequences.
-* The nested cells are built by induction on the cardinality of the graph, with levels numbered from $`0`$. The colouring $`\rho`$ comes from the Erdős–Hajnal theorem and not from the order of the cells.
-* Theorem 2 is proved by recursion along the common neighbourhoods of the finite cliques of $`H`$. The ordinal rank, the graphs $`G_\xi`$ and statement (3.1) are not formalized. The step that attaches copies along all injections is the same.
-* That $`H_0`$ is not bipartite follows from Theorem 3 applied to an edge, and not from the seven-cycle.
-* The second part of Theorem 3 uses the shift graph on pairs from a large linear order. It is triangle-free, has large chromatic number and contains an explicit four-cycle, so the cited theorems of Erdős and Rado and of Erdős and Hajnal are not needed there.
+- **Proposition 1.** The written proof shows that one explicit sequence of polynomials converges to the given function, by a Riemann sum in $`d-1`$ variables. That convergence statement is not formalized. The Lean proof constructs, by induction on $`d`$, one limit that is positive at all points without zero coordinate. Each step uses sums over one index, written as integrals of step functions, and dominated convergence. The limits form a closed ideal in the algebra of continuous functions, by the theorem of Stone and Weierstrass. This gives all other functions in the proposition.
+- **Proposition 3.** The Lean proof uses the bound from Lemma 2 and then the Schwarz lemma in place of Montel's theorem. The rescaled polynomials satisfy a Lipschitz condition at 0 with a constant that does not depend on the degree, and the limit satisfies it only if it is zero.
 
-## Scope
+## Source files
 
-The formalization covers the mathematical statements, not the literature claims. The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+- [Main file: Proposition 1, Proposition 3 and the theorem](../../lean/Conjectures/KrooLAlphaSpheres.lean)
+- [Definitions and the ideal of limits](../../lean/Conjectures/KrooLAlphaSpheres/Basic.lean)
+- [Sums of peaks on the unit interval](../../lean/Conjectures/KrooLAlphaSpheres/Peaks.lean)
+- [Construction of a positive limit](../../lean/Conjectures/KrooLAlphaSpheres/Construction.lean)
+- [Jensen's inequality in a half-plane](../../lean/Conjectures/KrooLAlphaSpheres/HalfPlane.lean)
+- [Limits are zero at points with a zero coordinate](../../lean/Conjectures/KrooLAlphaSpheres/Vanishing.lean)

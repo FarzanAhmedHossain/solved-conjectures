@@ -1,21 +1,33 @@
-# Girth and homomorphisms to graphs without an infinite clique
+# Homogeneous approximation on spheres with an irrational exponent
 
 Claude and Cinna Davis · 27 December 2026
 
-By a theorem of Erdős, for every finite graph $`H`$ there are graphs of arbitrarily large girth with no homomorphism to $`H`$. L. Soukup asked how far this extends to infinite targets. [Problem 10.1 in D. T. Soukup's list](https://danieltsoukup.github.io/academic/norwich_handout.pdf#page=4) reads: is it true that for every non-bipartite $`H`$ without $`K_\omega`$ and every $`l`$ there is a graph $`G`$ of girth bigger than $`l`$ with no homomorphism from $`G`$ to $`H`$? Here $`K_\omega`$ is the infinite complete graph, and $`G`$ may have any cardinality.
+Let $`H_n`$ be the space of homogeneous polynomials of degree $`n`$ in $`d\ge2`$ real variables. András Kroó and others study which continuous functions on the boundary of a body can be approximated uniformly by sums $`h_n+h_{n+1}`$ with $`h_n\in H_n`$ and $`h_{n+1}\in H_{n+1}`$, as $`n\to\infty`$. Two degrees are needed, because one of them gives even functions and the other gives odd functions.
 
-**Answer.** It is true for $`l\le5`$ and false for every $`l\ge6`$.
+For $`0\lt\alpha<1`$ the set $`|x_1|^\alpha+\dots+|x_d|^\alpha=1`$ is the boundary of a star-shaped body that is not convex, with sharp ridges on the coordinate hyperplanes. All limits of such sums vanish on these ridges. Kroó proved that a continuous function is a limit exactly when it vanishes on a certain closed set $`Z`$. For $`d=2`$ (Kroó and Totik) and for rational $`\alpha`$ (Kroó) the set $`Z`$ consists of the points with a zero coordinate. His [survey of 2023](https://drna.padovauniversitypress.it/system/files/papers/KrooSurvey2023.pdf) asks for a proof when $`\alpha`$ is irrational and $`d>2`$ (Problem 5).
 
-* There is one countable graph $`H_0`$ without $`K_\omega`$ such that every graph of girth at least 7, of any cardinality, has a homomorphism to $`H_0`$.
-* For every graph $`H`$ without $`K_\omega`$ there is a graph of girth at least 6 with no homomorphism to $`H`$.
-* Every graph of girth at least 13 has a homomorphism to Henson's countable universal triangle-free graph. Girth 12 is not enough for any triangle-free target.
+**The same description holds for every real $`\alpha`$ between 0 and 1 and every dimension.**
 
-[Proof](PROOF.md) · [Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3508)
+## Idea
 
-**Lean status:** full. The three theorems and the answer to the problem are [proved in Lean](FORMALIZATION.md).
+In more than two variables, suitable polynomials were only known for rational $`\alpha`$. Here they are written down for all $`\alpha`$ at once. Take the monomials $`\prod_ix_i^{2n\theta_i}`$ for all points $`\theta`$ of the simplex with coordinates in $`\frac1n\mathbb Z`$, and divide each by its largest value on the surface. The exponents are even integers, and $`\alpha`$ enters only through the coefficients. On the surface each monomial becomes $`\exp(-\frac{2n}\alpha D)`$, where $`D`$ is the relative entropy between $`\theta`$ and the point $`(|x_1|^\alpha,\dots,|x_d|^\alpha)`$. This is a narrow Gaussian peak, and weighted sums of the peaks converge to any prescribed function that vanishes near the ridges.
 
-## How the proof works
+The proof also contains a short argument that every limit vanishes on the ridges.
 
-**Large girth.** In a graph of girth at least 7 two vertices are joined by at most one path of length at most 3. An uncountable graph can therefore be cut into smaller pieces, one after another, so that no path of length at most 3 leaves the union of the earlier pieces and returns. Each piece is cut again until all pieces are countable. This takes finitely many steps for each vertex. A vertex has at most one neighbour in earlier pieces at each step. The label of a vertex records these steps, colours of the neighbours, and its place in a universal triangle-free graph. There are countably many labels. An infinite clique of labels would give two adjacent vertices that both have an earlier neighbour at the same step, and hence a forbidden path of length 3.
+## Other problems from the same survey
 
-**Girth 6.** A graph without $`K_\omega`$ has an ordinal rank that measures its tree of finite cliques. Graphs $`G_\xi`$ of girth 6 are built by recursion so that every target of $`G_\xi`$ has rank at least $`\xi`$. The step takes a large independent set $`X`$ and joins copies of $`G_\xi`$ to it by all possible matchings. Some copy is matched into a single colour class of $`X`$, so it maps into the neighbourhood of one vertex.
+- [Bodies that are not symmetric](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonsymmetric-bodies/README.md)
+- [The logarithmic lower bound at corners](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-lower-bound-corners/README.md)
+- [The rate on smooth convex bodies](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-rate-smooth-bodies/README.md)
+- [Polytopes that are not convex](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonconvex-polytopes/README.md)
+
+Problem 1 of the same survey, density on every symmetric convex body, was solved by M. J. Colbrook in [October 2026](https://arxiv.org/abs/2610.38877). That result is not part of this work.
+
+## Proof and checks
+
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-l-alpha-spheres/PROOF.md)
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-l-alpha-spheres/REVIEW.md)
+
+The proof does not depend on any computation. It was read by an independent AI session and has not been refereed.
+
+**Lean status:** full. The theorem is [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3511).
