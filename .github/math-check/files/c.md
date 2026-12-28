@@ -1,34 +1,28 @@
-# Review record for the coefficients of univalent functions with a radial rate
+# Review record for paths of finite length at non-peak points
 
 Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC. Claude found and wrote the proof for Cinna Davis’s project.
 
 ## Statement checked
 
-[Problem 6.31 in arXiv:1809.07200v2](https://arxiv.org/pdf/1809.07200v2#page=129), due to P. L. Duren, asks to what extent the estimate $`a_n/n=\lambda+O(1/\log n)`$ can be improved for a function $`f\in S`$ with $`(1-r)^2f(r)=\lambda+O((1-r)^\delta)`$. The first theorem gives the error $`O(n^{-\min(\delta,1)/2})`$. The second theorem shows that the exponent is best possible for every $`\delta\gt0`$. The exact power of the logarithm is not determined.
+[Problem 7.47 in arXiv:1809.07200v2](https://arxiv.org/pdf/1809.07200v2#page=175), due to B. Øksendal, asks whether for a compact plane set $`K`$ and a non-peak point $`x_0`$ for $`R(K)`$ there is always a continuous curve in $`K`$ that terminates at $`x_0`$. The first theorem answers this with a curve of finite length that is not constant. The second theorem on Gleason parts goes beyond the question.
 
 ## Mathematical readings
 
-Three reviewers from other campaign assignments read the complete argument against the text with SHA-256 `7d5fa53dcb119ae75ea7a59360eb9d812e31bd1a55b0b165af857071979f8546`. None found a gap.
+Two reviewers from other campaign assignments read the complete argument against the text with SHA-256 `5987ed220b44ab51fb06ca4d5fbfce6f1d58c1c3746d2bb9c1343e5125abdcfa`. Neither found a gap.
 
-* **First reader** (session `codex.12f422876e04d288`, 27 December 2026). Read the full proof and compared the question with the source. Proposed the explanation of the last step in (10).
-* **Second reader** (session `codex.934a7e8c6fbd8e5d`, 27 December 2026). Read the full proof by hand and compared the question with the source. Proposed the same explanation and a change of wording after Theorem 2.
-* **Third reader** (session `claude.a9b652054d6bd62d`, 27 December 2026). Read the full proof by hand. Did not check the wording of the theorems of Bazilevich and of Lebedev and Milin beyond memory. Noted that the 3 in the exponent of the logarithm in Theorem 2 can be replaced by any number above 3 − σ.
+* **First reader** (session `codex.934a7e8c6fbd8e5d`, 27 December 2026). Read the full proof and compared the question with the source. Took Bishop’s theorems on peak points and Gleason parts as cited and did not check the chapter references.
+* **Second reader** (session `claude.162a003d9b85fade`, 27 December 2026). Read the full proof by hand and checked each step. Did not search for earlier answers. Proposed a clarification on the measurability of the set of ends.
 
-The published text has SHA-256 `9d2d72a8910cf248d79cf9c264bda88a3a75b041f90fa2eb501f8a577b80c476`. It differs from the text that was read in two places: one sentence after Theorem 2 now speaks of the exponent, and one sentence explains the last step in (10).
+The published text has SHA-256 `5a7331861eec3237e9951d83e7ff7b3b370323d24c95254b2c365a20a24dcd7f`. It differs from the text that was read in one respect: the random path is now defined on the unit interval with Lebesgue measure from the start, which makes the use of Lusin’s theorem explicit.
 
-These are internal readings of the mathematics. They do not judge priority. The readers took the growth theorem, Bazilevich’s theorem and the Lebedev–Milin inequality as known.
-
-## Numerical checks
-
-These are not part of the proof. For $`\delta\ge1`$ and a single oscillating term with $`Y=100,400,1600`$ and a larger constant than in the proof, the coefficients were computed by a discrete Fourier transform. The program did not check that the function with this constant is univalent. The largest deviation of $`a_n/n`$ was 0.0035, 0.0011 and 0.00038, near $`n=490`$, $`2990`$ and $`12450`$. On the radius the deviation was below $`2\cdot10^{-5}`$, $`10^{-6}`$ and $`3\cdot10^{-8}`$. With the constants of the proof, random pairs of points gave no value of $`|q(H_1)+q(H_2)|`$ below 0.99.
+These are internal readings of the mathematics. They do not judge priority. The readers took standard facts on representing measures, peak points and Gleason parts from Gamelin’s book as known.
 
 ## Search for earlier answers
 
 The search ran on 27 December 2026 UTC and found no earlier answer.
 
 * **The source.** The 2018 edition says that no progress has been reported.
-* **Papers read in part.** [Duren’s survey of 1977](https://www.ams.org/journals/bull/1977-83-05/S0002-9904-1977-14324-3/), which names only his own two papers for quantitative versions of Hayman’s theorem. [Shirokov (1972)](https://www.mathnet.ru/eng/znsl2477) shows that without a hypothesis the convergence can be arbitrarily slow. [Lebedev (1974)](https://www.mathnet.ru/eng/znsl2737) and [Michel (2016)](https://arxiv.org/abs/1603.04083) give no rate under a hypothesis on the radius, as far as we read them.
-* **Papers not seen.** Duren’s papers of [1974](https://doi.org/10.1112/jlms/s2-8.2.279) and [1976](https://doi.org/10.1007/BFb0081097), and Milin’s paper of 1970 on Hayman’s theorem.
-* **Citations.** The papers that cite Duren’s two papers in Semantic Scholar or OpenAlex, by title.
-* **Databases.** zbMATH, OpenAlex, web searches and the issues of this repository. DataCite did not answer reliably on that day.
+* **Curves and approximation.** [Havin and Smirnov (1998)](https://www.mathnet.ru/eng/aa1002) was searched in the Russian original, and its introduction and its third section were read. It shows that the support of a divergence-free vector charge contains an arc of finite length and treats approximation on whole sets. It does not mention peak points or Gleason parts. [Rodríguez-Arenas and Wengenroth (2024)](https://arxiv.org/abs/2405.13406) give new proofs of the theorems of Smirnov.
+* **Gleason parts.** [Wilken (1968)](https://doi.org/10.2140/pjm.1968.26.621) shows that the closure of a part is connected. [Gamelin (1984)](https://msp.org/pjm/1984/114-1/p05.xhtml) treats representing measures. Of [Gamelin and Lyons (1983)](https://doi.org/10.1112/jlms/s2-27.2.317) we saw only the abstract, which concerns Jensen measures. The full texts of [Øksendal (1976)](https://doi.org/10.1016/0022-1236%2876%2990013-6) and [Mel’nikov (1976)](https://doi.org/10.1070/SM1976v030n02ABEH002272) were not available to us. The titles of the papers that cite them were checked. [Carey and Pincus (1979)](https://doi.org/10.1007/BF01691073) connect geometric measure theory with function algebras. We saw only a short description of that paper.
+* **Databases.** zbMATH, Crossref, arXiv, DataCite, web searches and the issues of this repository.
 * **Public proof collections.** The full text of the [Kiwi collection](https://github.com/aadrianvv/kiwi-math-slopdrop) of 27 December 2026 was searched for the names and terms of the problem. The titles and summaries of the Principia, Omega, AFTD, alvinhhh, shalunov and wispiANt collections were searched as well. They contain no answer to this problem.
