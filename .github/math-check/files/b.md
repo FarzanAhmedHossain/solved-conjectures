@@ -1,38 +1,29 @@
-# Kalai's generalized upper bound conjecture fails for Eulerian lattices
+# Full stars with a bounded matching number
 
-Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
+OpenAI Codex and Cinna Davis · 27 December 2026
 
-Kalai proved that a simplicial $`d`$-polytope with at least as many facets as the cyclic polytope $`C(d,n)`$ has at least as many faces of every dimension. He conjectured the same for all Eulerian lattices of rank $`d+1`$, a class that contains the face lattices of all convex polytopes. [Hinman's paper on shellable spheres](https://arxiv.org/pdf/2409.08427) lists this as open Conjecture 4.3.
+How many triples can we take on $`n`$ points if there are no $`s+1`$ disjoint triples and no full star on $`t`$ leaves? A full star consists of a point together with every pair of leaves. Equivalently, the graph of pairs completing each point to a triple must be $`K_t`$-free.
 
-**The conjecture for Eulerian lattices is false.** There is an Eulerian lattice of rank 6 with
-
+[Chen, Liu, Qi and Yang](https://arxiv.org/pdf/2511.17000v1#page=3) found the leading term and [asked for the exact number](https://arxiv.org/pdf/2511.17000v1#page=14). Put $`m=n-s`$ and $`q=t-1`$. For each fixed $`s\ge1`$ and $`q\ge2`$ the answer for all sufficiently large $`m`$ is
 ```math
-(f_0,f_1,f_2,f_3,f_4)=(784,\ 5880,\ 27440,\ 35280,\ 12938).
+ \boxed{\frac{s(q-1)}{2q}m^2+\rho m+\gamma_{m\bmod p}.}
 ```
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/full-star-matching/PROOF.md) gives a finite calculation of the coefficients from $`s,q`$ alone. It also gives a list of quadratic formulas with their ranges, congruences and realizing constructions for **every** $`m\ge0`$. This list takes at most $`2^{\mathrm{poly}(sq)}`$ bit operations to produce. It can be very large.
 
-The cyclic polytope $`C(5,117)`$ has fewer facets, $`12882`$, but more edges, $`6786`$.
+## A case where the linear term changes
 
-The conjecture fails for $`d=5`$, $`d=7`$ and all $`d\ge9`$, there by an arbitrarily large factor. It is true for $`d\le4`$. The cases $`d=6`$ and $`d=8`$ remain open.
-
-## The example
-
-There is a 16-vertex triangulation of a closed 4-dimensional complex with $`f=(16,120,560,720,288)`$ and Euler characteristic 24, the numbers of the well-known K3 surface of [Casella and Kühnel](https://doi.org/10.1016/S0040-9383(99)00082-8). An Eulerian lattice of rank 6 needs Euler characteristic 2.
-
-Take 49 disjoint copies. For 1174 of the 1176 pairs of copies, choose a facet in each of the two that has not been used before, and merge these two facets into one. Every merger lowers the Euler characteristic by one, from $`49\cdot24=1176`$ to 2. Two merged facets share at most one copy, so intersections of faces are still faces and the result is a lattice. No edges are added, and most facets survive.
-
-## What it does not show
-
-The same conjecture for convex polytopes is Conjecture 4.2 in Hinman's paper. His Conjecture 4.4 is for shellable spheres. Both remain open. The lattices here are not face lattices of spheres, because a merged facet has a boundary with two components.
-
-## Verification
-
-The [written proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/eulerian-lattice-upper-bound/PROOF.md) is complete except for one finite check of the 16-vertex complex. A [short program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/eulerian-lattice-upper-bound/check_lattice.py) does that check. It also builds the whole lattice with 784 atoms and verifies all of its intervals from the definition. It needs Python 3.8 or later and no other packages, and takes a few seconds.
-
-```sh
-cd results/eulerian-lattice-upper-bound
-python3 -I -B check_lattice.py
+Write $`t(m,q)`$ for the number of edges of the balanced complete $`q`$-partite graph on $`m`$ vertices. For $`s=t=4`$, the answer is
+```math
+ 4\,t(m,3)+4m+4
 ```
+for large $`m`$. [Construction 4 in the original paper](https://arxiv.org/pdf/2511.17000v1#page=14) gives $`4\,t(m,3)+4(m-\lfloor m/3\rfloor)`$. To get the extra triples, put the four centers at the points of a square. Assign the three pairings of these points to the three parts of the other vertices. For a vertex in a given part, use all pairs of centers except its assigned pairing. Also use each center with every pair from distinct parts, and all four triples of centers.
 
-**Lean status:** full. The theorems, the case $`d\le4`$ and the finite check of the complex are [proved in Lean](FORMALIZATION.md).
+More generally put $`r=t-2\ge2`$. For $`s=r^2`$ or $`r^2-1`$, the sharpness of the upper bound $`\rho\le r\binom{s}{2}/(r+1)`$ is equivalent to the existence of an affine plane of order $`r`$. When the plane exists, (10) gives the entire answer for large orders. Removing one point creates a correction that depends on $`m\bmod q`$.
 
-Nothing here is externally refereed. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/eulerian-lattice-upper-bound/AUDIT.md) records the readings and the search for earlier work.
+For $`t=3`$ the linear term vanishes. Once $`m\ge100s^3`$, the difference from $`s\lfloor m^2/4\rfloor`$ depends only on parity. Two finite extremal problems specify the constants.
+
+[Sources and independent readings](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/full-star-matching/REVIEW.md) · [Research issue](https://github.com/1337isnot1337/solved-conjectures/issues/3329)
+
+The proof has internal mathematical review. There is no external referee report.
+
+**Lean status:** partial. Theorems 1 to 4 and the quantitative statements of Theorem 5 are [proved in Lean](FORMALIZATION.md). The bound for the number of bit operations is not formalized.

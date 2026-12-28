@@ -1,69 +1,57 @@
-# Lean formalization of the counterexample to the upper bound conjecture for Eulerian lattices
+# Lean formalization
 
-The Lean files prove Theorem 1, Theorem 2, Proposition 3 and Lemmas 4 to 8 of the written proof. No published theorem is assumed. Two intermediate steps use a different construction or constant, as described below.
-
-Sources: [main file](../../lean/Conjectures/EulerianLatticeUpperBound.lean) and its [submodules](../../lean/Conjectures/EulerianLatticeUpperBound). All names below are in the namespace `EulerianLatticeUpperBound`.
+The module [FullStarMatching.lean](../../lean/Conjectures/FullStarMatching.lean) proves Theorems 1 to 4 of the [written proof](PROOF.md) and all of Theorem 5 except the bound for the number of bit operations. No published theorem is assumed as a hypothesis. The supporting files are in [the FullStarMatching folder](../../lean/Conjectures/FullStarMatching).
 
 ## Definitions
 
-- `EulerianLattice` is a finite lattice with bottom and top and a rank function. The bottom has rank 0, the rank goes up by one along every covering, and every interval with more than one element has as many elements of even rank as of odd rank. `L.topRank` is the rank of the lattice, and `L.f k` is the number of elements of rank $`k+1`$.
-- `cyclicPolytope d n` is the convex hull in $`\mathbb R^d`$ of the points $`(t,t^2,\dots,t^d)`$ of the moment curve for $`t=0,1,\dots,n-1`$. The parameters are fixed in this way. That other parameters give the same face numbers is well known and is not proved.
-- `cyclicF d n k` is the number of $`k`$-dimensional faces of this polytope. A face is a nonempty exposed subset (Mathlib's `IsExposed`), and its dimension is that of its affine span.
-- `GUB d` is the property (GUB): for every Eulerian lattice $`L`$ of rank $`d+1`$ and every $`n\ge d+1`$, if $`L`$ has at least as many facets as $`C(d,n)`$, then $`f_k(L)\ge f_k(C(d,n))`$ for $`0\le k\le d-1`$.
+[Defs.lean](../../lean/Conjectures/FullStarMatching/Defs.lean) states the extremal problem for finite sets of three-element sets.
 
-## Main theorems
+* `fullStar v L` consists of the triples $`\{v,x,y\}`$ with $`x\ne y`$ in $`L`$.
+* `Admissible s q H` says that all members of `H` have three elements, that `H` contains no full star with $`q+1`$ leaves, and that any pairwise disjoint members of `H` number at most $`s`$.
+* `E s q m` is the largest size of an admissible system on $`m+s`$ points. It is defined by enumeration.
+* `Covered s q l T` describes the templates: triple systems on $`s`$ centers and $`l`$ other points in which every triple contains a center and no full star with $`q+1`$ leaves occurs.
 
-- `theorem_1`: there is an Eulerian lattice of rank 6 with the face numbers displayed below, and $`C(5,117)`$ has $`f_4=12882`$ and $`f_1=6786`$. The consequence `not_GUB_five` says that (GUB) fails for $`d=5`$.
+[Templates.lean](../../lean/Conjectures/FullStarMatching/Templates.lean) defines `blowUp T x`, which replaces each noncenter by twins, and proves formula (2) as `card_blowUp_eq`. An `Entry` is a rational quadratic polynomial with a progression of arguments; step zero means a single argument. The finite set `entries s q` contains the values found by direct enumeration for $`m\le`$ `threshold s q`, and all affine families of blow-ups of templates with at most $`36s^5q^4`$ noncenters which start at a size of at most `threshold s q` and whose step is $`qg`$ with $`1\le g\le s^{1+s(q-1)}`$.
 
-```math
-(f_0,f_1,f_2,f_3,f_4)=(784,\ 5880,\ 27440,\ 35280,\ 12938)
-```
+The functions `entries`, `threshold`, `period`, `slope` and `gam` are computable Lean definitions. They are finite procedures, not practical programs.
 
-- `theorem_2`: let $`d=5`$, $`d=7`$ or $`d\ge9`$, and $`s=\lfloor d/2\rfloor`$. For every real $`\varepsilon\gt0`$ there are an Eulerian lattice $`L`$ of rank $`d+1`$ and an $`n\ge d+1`$ that satisfy the two inequalities below. The consequence `not_GUB` says that (GUB) fails for these $`d`$. These lattices are in universe 0; `not_GUB_universe` gives the failure in every universe.
+## Theorems
 
-```math
-f_{d-1}(L)\ge f_{d-1}(C(d,n))\qquad\text{and}\qquad f_{s-1}(L)\le\varepsilon\, f_{s-1}(C(d,n))
-```
+Throughout $`s\ge1`$ and $`q\ge2`$. Write $`t(m,q)`$ for Mathlib's `SimpleGraph.turanNumber m q`.
 
-- `proposition_3`: (GUB) holds for $`d\le4`$, for lattices in every universe.
-- `no_linear_bound`: for every $`c\gt0`$ some Eulerian lattice of rank 6 has $`f_1\lt c\,f_4`$. This is a remark in Section 7 of the written proof, and so is `hinman_inequality_fails`: some Eulerian lattice of rank 6 has $`2f_1\lt f_4`$.
-- `isLeast_not_GUB`: the smallest $`d`$ for which (GUB) fails is 5.
+**Theorem 1.** `theorem_one_list` says that for every $`m\ge0`$ the number `E s q m` is the largest value of the entries that apply at $`m`$. By `entries_attained` every entry is the size of an admissible system at every argument where it applies. `theorem_one_formula` is formula (1), above the explicit threshold.
 
 **Lean excerpt**
 
 ```lean
-def GUB (d : ℕ) : Prop :=
-  ∀ L : EulerianLattice.{u}, L.topRank = d + 1 → ∀ n : ℕ, d + 1 ≤ n →
-    cyclicF d n (d - 1) ≤ L.f (d - 1) → ∀ k < d, cyclicF d n k ≤ L.f k
-
-theorem theorem_2 (d : ℕ) (hd : d = 5 ∨ d = 7 ∨ 9 ≤ d) (ε : ℝ) (hε : 0 < ε) :
-    ∃ (L : EulerianLattice.{0}) (n : ℕ), L.topRank = d + 1 ∧ d + 1 ≤ n ∧
-      cyclicF d n (d - 1) ≤ L.f (d - 1) ∧
-      (L.f (d / 2 - 1) : ℝ) ≤ ε * cyclicF d n (d / 2 - 1)
-
-theorem proposition_3 (d : ℕ) (hd : d ≤ 4) : GUB.{u} d
+theorem theorem_one_formula (hs : 1 ≤ s) (hq : 2 ≤ q) (hm : threshold s q < m) :
+    (E s q m : ℚ) = s * (q - 1) / (2 * q) * m ^ 2 + slope s q * m + gam s q (m % period s q)
 ```
 
-## Lemmas
+**Theorem 2.** `theorem_two_slope` says that `slope s q` is the maximum in (4) over all letters and all distributions. `theorem_two_bounds` gives both upper bounds in (5). The definition of `period s q` is the number in (6).
 
-- `lemma_4` (merging facets) has the face numbers of the written lemma. It is stated for the face poset of a closed Eulerian 4-complex, `EulerianComplex 4`. The conditions are that the poset is finite and graded by dimension plus one, that two cells have a meet, that the intervals below a cell are Eulerian, that every cell lies in a cell of dimension 4, and condition (1) of the written proof. For a complex of convex polytopes the condition on the intervals is a known property of face lattices of polytopes. That fact is not proved here, and the proofs do not need it.
-- `K3.K` is the 16-vertex complex. `K3.facets_eq_orbits` shows that its 288 facets are the two orbits under the affine maps of the field with 16 elements. `K3.K_f` and `K3.K_chi` give its face numbers and Euler characteristic 24. The kernel evaluates condition (1) and the counts, without `native_decide`.
-- `lemma_5` has the bounds of the written lemma but uses a different surface. Its vertices are three copies of the integers modulo $`n`$, and its triangles are the triples $`i,j,l`$, one from each copy, with $`i+j+l`$ equal to 0 or 1. It has $`3n`$ vertices, $`3n^2`$ edges and $`2n^2`$ triangles. The written proof uses a surface in the $`m`$-cube.
-- `EulerianLattice.lemma_6` (free sums) gives the rank of the free sum and the product formula for the polynomials $`F_L`$.
-- `lemma_7` has the constant $`4\delta`$ in place of $`2\delta/\kappa_d`$.
-- `EulerianLattice.lemma_8`: an Eulerian lattice of rank $`r\ge1`$ has at least $`r`$ elements of rank $`r-1`$.
+**Theorem 3.** Let $`r\ge2`$, $`q=r+1`$, and $`s=r^2`$ or $`s=r^2-1`$. `theorem_three_bounds` shows that the bounds in (5) coincide, and `theorem_three_iff` is the equivalence (9). `IsAffinePlane r L` says that there are $`r^2`$ points, that the members of `L` have $`r`$ points, that two points lie on a unique member, and that there is a unique parallel through each point off a line. Given such a plane, `theorem_three_plane` and `theorem_three_punctured` prove (10) for every $`m`$ above the explicit threshold; the second allows any point to be removed. The constant is the number of noncollinear triples, evaluated in `theorem_three_constant` and `theorem_three_constant_punctured`. An affine plane of every prime power order exists by `exists_plane_of_isPrimePow`, so `slope_of_isPrimePow` gives equality in (5) for prime powers $`r`$ with no hypothesis on planes. The remarks on other sizes are `other_sizes_subset` and `other_sizes_multiple`. For $`s=t=4`$ the theorem `four_four` gives
 
-## Cyclic polytopes
+```math
+E_{4,3}(m)=4\,t(m,3)+4m+4
+```
 
-- `cyclicF_eq` describes the faces of dimension $`k\lt d`$ by sets of $`k+1`$ parameters. Such a set is a face if some polynomial of degree at most $`d`$ is nonnegative at all parameters and vanishes exactly on the set.
-- `cyclicF_small`: $`f_k(C(d,n))=\binom n{k+1}`$ for $`2(k+1)\le d`$.
-- `cyclicF_facets_le`: $`f_{d-1}(C(d,n))\le2\binom n{\lfloor d/2\rfloor}`$ for $`d\ge1`$. It is derived from Gale's evenness condition.
-- `facets5`: $`f_4(C(5,n))=(n-3)(n-4)`$ for $`n\ge6`$.
-- For $`d\le4`$ the files prove the one-sided estimates that Proposition 3 needs.
+above the threshold.
+
+**Theorem 4.** `theorem_four` is (15) for $`m\ge100s^3`$. The constant `excess s i` is defined by the finite extremal problem on $`s`$ centers and $`100s^3+i`$ other points. `theorem_four_bounds` gives $`\lfloor s/3\rfloor^3\le C_{s,i}\le3s^3`$.
+
+**Theorem 5.** Assume $`m\ge400s^3q^4`$ in the first three items.
+
+* `theorem_five_estimate` is (17).
+* `theorem_five_links` treats every extremal system and every cover of it by $`s`$ points. The links of the centers off the cover are $`q`$-partite, and for every choice of the parts at most $`16s^5q^4`$ cross pairs are missing in all links together. Lean counts ordered pairs, which gives the factor two in the statement.
+* `theorem_five_template` gives an extremal system that is a blow-up of a template with at most $`36s^5q^4`$ noncenters.
+* `theorem_five_sizes_partial` bounds the threshold by $`2^{13(sq)^2}`$ and the number of entries by $`2^{51641(sq)^{15}}`$.
+
+## Differences from the written proof
+
+The list for Theorem 1 comes from the bounded templates of Section 5, not from the Ramsey bound and the recursion of Section 1. It covers every $`m\ge0`$ and uses separate congruences for its entries. The denominators in (6) are bounded with a Gram determinant and the inequality between arithmetic and geometric means, since Mathlib does not contain the needed form of Hadamard's inequality.
 
 ## Not covered
 
-- The exact formula for the number of facets of $`C(d,n)`$ for general $`d`$, and the constant $`\kappa_d`$. The bound above replaces them.
-- The surface in the $`m`$-cube from the written proof of Lemma 5.
-- The remarks in Section 7 on spheres and on the shape of the examples.
-- The cases $`d=6`$ and $`d=8`$, which the written proof leaves open.
+* The bound $`2^{\mathrm{poly}(sq)}`$ for the number of bit operations in Theorem 5. Lean bounds the threshold and the number of entries, but there is no model of computation, no running-time bound, and no bound for the bit lengths of the coefficients. The written bound does not apply to `entries` as defined. This list enumerates all triple systems for every $`m\le`$ `threshold s q`, while the written procedure does so only for $`m\lt400s^3q^4`$.
+* The values $`C_{3,0}=2`$ and $`C_{3,1}=3`$ quoted from Qi and Ding.
