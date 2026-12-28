@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-kroo-lower-bound-corners",
-      "title": "Formalize Kroó’s logarithmic lower bound at corners in Lean",
-      "body_file": ".github/upstream-pr/lean-kroo-lower-bound-corners.md"
+      "head": "FarzanAhmedHossain:claude/lean-ulam-zahorski-d1-d2",
+      "title": "Formalize the last case of the Ulam–Zahorski problem in Lean",
+      "body_file": ".github/upstream-pr/lean-ulam-zahorski-d1-d2.md"
     }
   ]
 }
