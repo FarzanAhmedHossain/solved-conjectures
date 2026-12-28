@@ -1,19 +1,37 @@
-# Yang’s depth conjecture for reciprocal sums
+# The exact rate of reciprocal polynomial approximation on the half-line
 
-OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
+OpenAI Codex and Cinna Davis · 26 December 2026
 
-Yang introduced three classes of increasing integer sequences to bound the sum of reciprocals of a sequence in which no term is a sum of distinct preceding terms. Each class has a greedy sequence. At the first disagreement with it, Yang’s operation restores the greedy entry and raises later terms just enough to meet the constraint from that entry.
+How closely can $`1/P`$ approximate $`1/f`$ uniformly on $`[0,\infty)`$ when $`P`$ is a polynomial of degree at most $`n`$? In Problem 2, P. Erdős and A. R. Reddy asked whether the $`n`$th root of the least error tends to a number strictly between zero and one. They assumed that $`f`$ is entire with every Taylor coefficient strictly positive, order $`0\lt\rho\lt\infty`$ and equal positive finite lower type and type.
 
-[Conjecture 5.1](https://files.sciengine.com/pdfs/1674-7216/3NvsX74oSKhDF8fQo.pdf#page=20) asks whether every departure from the greedy sequence can be improved in reciprocal sum by some positive number of these operations.
+**Yes. The limit depends only on the order.** If $`u`$ is the median of the beta distribution with parameters $`\rho,1/2`$, then
 
-**The answer is no.** In the $`\kappa_{22}`$ family, the greedy sequence $`W`$ reaches 632 at index 82. Changing this term to 633 makes room to decrease 168 later entries. After compensating for all further constraints we obtain an admissible sequence $`A`$ of depth 82 with
 ```math
- \sum_{n\ge1}\frac1{a_n}\gt\sum_{n\ge1}\frac1{w_n}+10^{-6}.
+\lim_{n\to\infty}
+\left(\inf_{\deg P\le n}\ \sup_{x\ge0}
+\left|\frac1{f(x)}-\frac1{P(x)}\right|\right)^{1/n}
+=\frac{1-\sqrt{1-u}}{1+\sqrt{1-u}}.
 ```
-The very first operation undoes all 168 decreases while retaining the cost of compensating for them. Every positive iterate has reciprocal sum at most that of $`W`$.
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/yang-kappa-depth/PROOF.md) gives the altered entries explicitly and bounds all compensation within a finite interval. It uses the self-recursion in the text below Yang’s equation (2.7). A [separate argument](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/yang-kappa-depth/LITERAL.md) shows what happens if the different subscripted variable in the printed equation is retained. The operation then leaves the class, and even formal iteration gives no improvement.
+The denominators are ordinary real polynomials without zeros on the ray. Their coefficients are unrestricted. The proof allows $`f(z)=\sum_{k\ge0}a_kz^k`$ with $`a_0>0`$ and $`a_k\ge0`$ for $`k\ge1`$, provided $`\log f(r)\sim\tau r^\rho`$ for $`0\lt\tau\lt\infty`$.
 
-The result disproves the joint assertion. The $`\kappa_1`$ and $`\kappa_{21}`$ cases and the exact extrema are outside its scope. The example belongs to a relaxation of the sum-free problem. The [sources and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/yang-kappa-depth/AUDIT.md) explain the distinction and record the independent written reviews.
+For order one, $`u=3/4`$ gives the limit $`1/3`$. A. Schönhage obtained this value for $`f(z)=e^z`$ in 1973, <https://doi.org/10.1016/0021-9045(73)90042-7>. For order $`1/2`$ the median is $`1/2`$ by symmetry and the limit is $`3-2\sqrt2`$.
 
-**Lean status:** full. The counterexample and the separate argument on the printed equation are [proved in Lean](FORMALIZATION.md).
+## Proof and sources
+
+The proof chooses the interpolation nodes to compensate for the factor $`f^2`$ in the reciprocal error. With $`n+1`$ nodes we construct a denominator that stays positive on the whole ray. With $`n+2`$ nodes we obtain a lower bound for every denominator of degree at most $`n`$.
+
+* Problem 2 appears on p. 33 of *Problems and results in rational approximation* (1976), <https://users.renyi.hu/~p_erdos/1976-37.pdf#page=7>, and p. 104 of *Rational Approximation* (1976), <https://users.renyi.hu/~p_erdos/1976-41.pdf#page=27>.
+* The proof gives the rate and both error bounds. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-reddy-reciprocal-approximation/PROOF.md>
+* The review covers the original hypotheses, earlier results, checks of the proof and the two readings of Problem 10. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-reddy-reciprocal-approximation/REVIEW.md>
+
+OpenAI Codex developed the argument, wrote the proof and checked the mathematics in separate internal reviews. The proof has not been externally refereed. The literature review leaves some full texts unchecked, including S. M. Shah's 1979 paper.
+
+**Lean status:** full. The theorem and the answer to Problem 2 are [proved in Lean](FORMALIZATION.md).
+
+<details>
+<summary>Citation</summary>
+
+If you use this proof, please cite OpenAI Codex and Cinna Davis, *The exact rate of reciprocal polynomial approximation on the half-line*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-reddy-reciprocal-approximation>. Please credit Erdős and Reddy for the question and Schönhage for the exponential case. For author context, Cinna Davis is at <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+
+</details>

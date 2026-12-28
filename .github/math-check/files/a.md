@@ -1,54 +1,73 @@
-# Lean formalization of the counterexample to Yang’s depth conjecture
+# Lean formalization of the exact reciprocal approximation rate
 
-The main module is [YangKappaDepth.lean](../../lean/Conjectures/YangKappaDepth.lean). It proves the results of [the proof](PROOF.md) and of [the supplement on the printed recurrence](LITERAL.md) in full, without assuming any published theorem. The target is [Conjecture 5.1 of Yang (2015)](https://files.sciengine.com/pdfs/1674-7216/3NvsX74oSKhDF8fQo.pdf#page=20).
+The Lean development proves the theorem of [PROOF.md](PROOF.md) in full, without unproved hypotheses. It also proves the answer to Problem 2 of Erdős and Reddy, the cases of order one and one half, and the two statements on Problem 10 in [REVIEW.md](REVIEW.md).
 
 ## Definitions
 
-The definitions are in [Basic.lean](../../lean/Conjectures/YangKappaDepth/Basic.lean) and follow Yang’s Definitions 2.1–2.6 and equations (2.5)–(2.7). Sequences are functions from the natural numbers to the integers, read at the indices $`1,2,3,\ldots`$. The value at zero has no meaning.
+All names are in the namespace `ErdosReddyReciprocal`.
 
-* `kappa1`, `kappa21` and `kappa22` hold the constants of the three families.
-* `IsKappa F a` says that `a` is a positive, strictly increasing sequence with the prescribed first terms, the lower bound on the next term ($`a_2\ge3`$, $`a_3\ge5`$ or $`a_4\ge8`$) and the required gaps, that satisfies the constraint for every $`k\ge s+1`$, where $`s`$ is the number of prescribed terms. This includes $`k\ge n`$.
-* `greedy F` is the greedy sequence of the family. It uses its own earlier terms. For $`\kappa_{22}`$ this is the recursion in Yang’s argument below (2.7).
-* `depth r a` is the first index at which `a` differs from the reference sequence `r`, or infinity.
-* `T F r a` is Yang’s operation. At infinite depth, where Yang leaves it undefined, it returns `a`. This adds no iterate with a larger reciprocal sum.
-* `rho a` is the sum of $`1/a_n`$ over $`n\ge1`$ as an extended nonnegative real, so `NonEnlargeable` needs no convergence assumption. `rhoReal a` is the corresponding real sum, and the theorems below state convergence wherever they use it.
-* `YangConjecture` is the conjunction, over the three families, of the statement that every non-enlargeable sequence has infinite depth.
+* `error f n` is the infimum over real polynomials $`P`$ of degree at most $`n`$ without zeros on $`[0,\infty)`$ of the supremum over $`x\ge0`$ of $`\lvert 1/f(x)-1/P(x)\rvert`$. Its value is an extended nonnegative real, so no finiteness is assumed. The function $`f`$ is defined on the complex plane and has real values on the ray.
+* `complexError f n` is the same infimum over polynomials with complex coefficients.
+* `IsBetaMedian ρ u` says that $`0\lt u\lt1`$ and that the integral of $`t^{\rho-1}(1-t)^{-1/2}`$ over $`[0,u]`$ is half of its integral over $`[0,1]`$. The theorem `existsUnique_isBetaMedian` proves that there is exactly one such $`u`$ for each $`\rho>0`$.
+* `rate u` is $`(1-\sqrt{1-u})/(1+\sqrt{1-u})`$, and `rate_mem` proves that it lies strictly between zero and one.
+* `maxModulus f r` is the supremum of $`\lvert f\rvert`$ on the circle of radius $`r`$.
+* `PerfectlyRegular f ρ τ` says that $`f`$ has order $`\rho`$ and that its lower type and type are both $`\tau`$. These are upper and lower limits of the maximum modulus in the extended reals.
 
-## Main theorems
-
-`kappa22_counterexample` concerns the explicit sequence `A` of equation (5) in the proof, which is defined in [Counterexample.lean](../../lean/Conjectures/YangKappaDepth/Counterexample.lean). It states that
-
-* `A` belongs to $`\kappa_{22}`$ and has depth 82;
-* the reciprocal sums of `A` and of the greedy sequence $`W`$ converge, and $`\rho(A)\gt\rho(W)+10^{-6}`$;
-* every positive iterate belongs to $`\kappa_{22}`$, is termwise at least $`W`$, and has a convergent reciprocal sum of at most $`\rho(W)`$;
-* all sufficiently late iterates equal $`W`$;
-* `A` is non-enlargeable.
-
-`not_depthConjecture_kappa22` and `not_yangConjecture` are the resulting disproofs:
+## The main theorem
 
 **Lean excerpt**
 
 ```lean
-theorem not_depthConjecture_kappa22 : ¬ DepthConjecture kappa22
-theorem not_yangConjecture : ¬ YangConjecture
+theorem error_root_limit (hρ : 0 < ρ) (hτ : 0 < τ) (h0 : 0 < a 0) (ha : ∀ k, 0 ≤ a k)
+    (hf : ∀ z, HasSum (fun k => (a k : ℂ) * z ^ k) (f z))
+    (hg : Tendsto (fun r : ℝ => log (f r).re / r ^ ρ) atTop (𝓝 τ)) (hu : IsBetaMedian ρ u) :
+    Tendsto (fun n : ℕ => error f n ^ (1 / (n : ℝ))) atTop (𝓝 (ENNReal.ofReal (rate u)))
 ```
 
-`greedy_not_maximal` states that the greedy sequence belongs to $`\kappa_{22}`$ and that some member of the class has a larger reciprocal sum. `A_six` records that $`a_6=a_4+a_5`$, so `A` is not sum-free.
+Here `a : ℕ → ℝ`, `f : ℂ → ℂ`, and `hf` says that the power series converges to $`f`$ on the whole plane. The coefficients after the constant term may vanish. The theorem `complexError_root_limit` has the same hypotheses and the same limit for complex denominators. `sInf_error_root_limit` states the main theorem for the infimum taken as a real number.
 
-`literal_reading` treats the printed form of (2.7), in which the reference sequence $`V`$ is computed from the greedy $`\kappa_{21}`$ sequence. Relative to $`V`$ the sequence `A` has depth 26, and one application of the operation gives a sequence outside $`\kappa_{22}`$. Every positive formal iterate has positive terms and a convergent reciprocal sum of at most $`\rho(A)-10^{-4}`$. The same bound holds for $`V`$. The written supplement states only that the difference is positive. `not_depthConjecture_literal` concludes that the $`\kappa_{22}`$ part of the conjecture also fails in this reading.
+## Problem 2
 
-## Supporting statements
+**Lean excerpt**
 
-* `W_le_sq` and `W_ge_sqrt` give $`w_n\le n^2`$ for $`n\ge4`$ and $`w_n\ge\frac38n^{3/2}`$ for $`n\ge144`$.
-* `W_mid` identifies $`w_n=83n-28683`$ for $`714\le n\le883`$.
-* `A_eq_b` and `A_sub_b` give the location and size of the repairs, and `A_mid` gives the 168 lowered entries.
-* `T_A` describes the first iterate. `T_above` shows that each later step that changes the sequence only resets the first excess entry.
-* `V_ge_16`, `V_ge_22` and `V_ge_sqrt` are the bounds (6) and (7) of the supplement, and `partial_pos` is (8) with the uniform lower bound $`10^{-4}`$.
+```lean
+theorem erdos_reddy_problem_two (hρ : 0 < ρ) :
+    ∃ δ : ℝ, 1 < δ ∧ ∀ (τ : ℝ) (a : ℕ → ℝ) (f : ℂ → ℂ), 0 < τ → (∀ k, 0 < a k) →
+      (∀ z, HasSum (fun k => (a k : ℂ) * z ^ k) (f z)) → PerfectlyRegular f ρ τ →
+      Tendsto (fun n : ℕ => error f n ^ (1 / (n : ℝ))) atTop (𝓝 (ENNReal.ofReal (1 / δ)))
+```
+
+The number $`\delta`$ depends only on the order. For nonnegative coefficients and $`\tau>0`$, `perfectlyRegular_iff` proves that `PerfectlyRegular f ρ τ` is equivalent to $`r^{-\rho}\log f(r)\to\tau`$. The equality of the maximum modulus with $`f(r)`$ is `maxModulus_eq`.
+
+## Orders one and one half
+
+The theorems `isBetaMedian_one` and `rate_three_quarters` give the median $`3/4`$ and the limit $`1/3`$ for order one. The theorem `error_exp_root_limit` is the case of the exponential function, first proved by A. Schönhage. The theorems `isBetaMedian_half` and `rate_half` give the median $`1/2`$ and the limit $`3-2\sqrt2`$ for order one half.
+
+## Problem 10
+
+The theorem `error_lt_of_order_lt` treats two entire functions with nonnegative Taylor coefficients and positive constant terms. If both have perfectly regular growth, with positive types, and the order of $`g`$ is larger than that of $`f`$, then `error f n < error g n` for all sufficiently large $`n`$. The types may differ.
+
+The theorem `problem_ten_fails_without_signs` treats $`2+z+\tfrac12\sin z`$ and $`e^{z^2+z}`$. It proves that both are entire and positive on the ray, that they have orders one and two with both types equal to one, and that the second has the smaller error for all sufficiently large $`n`$. The lower bound for the first error is `le_error_oscillating`. The theorems `strictMono_oscillating` and `strictMonoOn_expSquare` prove that both functions are strictly increasing on the ray.
 
 ## Differences from the written proof
 
-The estimates of the lowered entries use the tangent line of $`x^{-2}`$ at $`37592.5`$, where the text cites convexity. The two logarithmic lower bounds in the supplement are replaced by exact rational sums of 56 and 41 terms, and its tail integrals by telescoping inequalities. These rational sums and the two integer sums over the lowered entries are evaluated by the Lean kernel.
+* The interpolation error and the signs of the Newton coefficients come from complete homogeneous sums and their generating function. The Lean proof uses neither the contour integral nor the mean value theorem for divided differences.
+* The averaged potential is evaluated by one primitive in the mixing parameter. This gives the constant value on the support, the comparison to its right and the exponent $`A`$.
+* The nodes are the quantiles at the levels $`j/d`$ for $`0\le j\le d`$. With them the lower bound for the products of differences of nodes has no error term. The uniform upper bound for the node products uses Dini's theorem in place of an estimate for the measure of short intervals.
+* In the lower bound the Taylor coefficient is chosen at a point slightly to the right of $`s`$. Its index then exceeds the required one, and only the inequality $`h_{m+1}\ge y_{\max}h_m`$ is needed. Both concentration steps use the exponential Markov inequality.
 
 ## Scope
 
-The $`\kappa_1`$ and $`\kappa_{21}`$ parts of the conjecture remain separate questions. The formalization does not cover the literature claims or the exact extrema. The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The formalization covers the rate, the statements above and the lemmas they need. It does not cover the literature comparisons in the review, the counterexample to Problem 1, or the review's remark that the coefficient of $`z^3`$ in the first function of Problem 10 is negative.
+
+## Source files
+
+* [Main statements](../../lean/Conjectures/ErdosReddyReciprocal.lean)
+* [Homogeneous sums and interpolation](../../lean/Conjectures/ErdosReddyReciprocal/Homogeneous.lean)
+* [The potential in closed form](../../lean/Conjectures/ErdosReddyReciprocal/Potential.lean)
+* [The arcsine mixture](../../lean/Conjectures/ErdosReddyReciprocal/Mixture.lean)
+* [Node products](../../lean/Conjectures/ErdosReddyReciprocal/Nodes.lean)
+* [Scaling and large terms](../../lean/Conjectures/ErdosReddyReciprocal/Growth.lean)
+* [Upper bound](../../lean/Conjectures/ErdosReddyReciprocal/Upper.lean)
+* [Lower bound](../../lean/Conjectures/ErdosReddyReciprocal/Lower.lean)
+* [Lemmas for Problem 10](../../lean/Conjectures/ErdosReddyReciprocal/Comparison.lean)
