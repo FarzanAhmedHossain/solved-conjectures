@@ -1,56 +1,50 @@
-# Lean formalization of unexpected systems of parameters of acyclic complexes
+# Lean formalization: a small fractional chromatic number does not make a χ-bounded class polynomially χ-bounded
 
-All three theorems of the [written proof](PROOF.md) are proved in Lean, without assumed results. They answer Question 7.2 of [Holleben's paper](https://arxiv.org/abs/2510.10884). The final statements are in the [main module](../../lean/Conjectures/UnexpectedParametersAcyclic.lean), in the namespace `UnexpectedParametersAcyclic`.
+Theorem 1, Corollaries 2 and 3 and the claims of the remark "All χ-bounding functions" of the written proof are proved in Lean without assumptions. So are the negative answers to both questions of Nguyen. The proof in Lean uses other graphs than the written proof and needs no topology.
 
-## Results
-
-| Statement | Lean theorem |
-| --- | --- |
-| Theorem 1, for every dimension $`d\ge2`$ | `theorem_one` |
-| Theorem 1 (1), the cone over a polygon with $`2m`$ vertices | `theorem_one_disc` |
-| Theorem 1 (2), the join of an edge with the boundary of a cross-polytope | `theorem_one_join` |
-| Theorem 2, with the homeomorphism to the original complex | `theorem_two` |
-| Theorem 3 | `theorem_three` |
-| Such complexes exist exactly in the dimensions $`d\ge2`$ | `exists_hasUnexpected_iff` |
-| The complexes can be taken with a contractible realization | `exists_contractible_hasUnexpected` |
-| Lemma 4 | `isUnexpected_classSum` |
-| Lemma 5 | `natDegree_hPolynomial_subdivision` |
-| Lemma 6 | `faceCount_subdivision_sub` |
-
-**Theorem 1.** For every $`d\ge2`$ there is one complex of dimension $`d`$ that works for all fields. It is a ball and a cone, and it is collapsible. Over every field it is acyclic and Cohen–Macaulay and has an $`a`$-unexpected system of parameters of total degree $`d(a-1)`$, for some $`a\ge2`$. The two special theorems name the systems. For the cone over a polygon with $`2m`$ vertices, $`m\ge2`$, they are $`L`$, $`u_1^2`$ and $`u_2^2`$ with $`a=3`$ and total degree 4. For the join with $`d\ge3`$ they are $`L`$, the sums $`x_i+x_i'`$ and $`v^2`$ with $`a=2`$ and total degree $`d`$.
-
-**Theorem 2.** Let $`\Gamma`$ be Cohen–Macaulay and acyclic over $`K`$ and of dimension $`d`$. Suppose that $`d\ge6`$, or that $`d=5`$ and every face of dimension 4 lies in at most three facets. Then the barycentric subdivision is Cohen–Macaulay and acyclic, has dimension $`d`$, and has a realization homeomorphic to that of $`\Gamma`$. The sums of the vertices of each colour are a 2-unexpected system of parameters of total degree $`d`$.
-
-**Theorem 3.** Let $`\Delta`$ be acyclic over $`K`$ and of dimension 0 or 1. Then it has no $`a`$-unexpected system of parameters of any total degree, for any natural number $`a`$.
+Sources: [main file](../../lean/Conjectures/FractionalChiBoundedness.lean), [definitions](../../lean/Conjectures/FractionalChiBoundedness/Basic.lean), [graded orders and their graphs](../../lean/Conjectures/FractionalChiBoundedness/Graded.lean), [shift graphs with levels](../../lean/Conjectures/FractionalChiBoundedness/Shift.lean), [primes](../../lean/Conjectures/FractionalChiBoundedness/Primes.lean).
 
 ## Definitions
 
-The [definitions](../../lean/Conjectures/UnexpectedParametersAcyclic/Defs.lean) follow the paper and the written proof.
+- `FinGraph` is a finite simple graph. `omega`, `chi` and `chif` are its clique number, chromatic number and fractional chromatic number. The first two are those of Mathlib. The third is `FractionalErdosHajnal.fracChromaticNumber`, the infimum of the total weight of nonnegative weights on independent sets that give every vertex weight at least one.
+- `G.Induced H` says that $`G`$ is isomorphic to an induced subgraph of $`H`$.
+- `IsHereditary`, `IsChiBounded`, `IsPolyChiBounded`, `IsFracChiBounded` and `IsPolyFracChiBounded` are the properties of a class of finite graphs in the written proof. A polynomial bound may use any real polynomial.
+- `inducedClosure` is the class of all induced subgraphs of the graphs of a family.
+- `Question1`, `Question2` and `Question2Poly` are the two questions of Nguyen, the second in its plain and its polynomial form.
 
-- **Complexes.** They are Mathlib's `PreAbstractSimplicialComplex` on a finite vertex type. Their faces are nonempty, and `IsFace` adds the empty face. A vertex of the type need not be a vertex of the complex. Then its variable is in the Stanley–Reisner ideal.
-- **Homology.** `HomologyVanishes K Δ j` says that every reduced simplicial cycle on the faces with $`j`$ vertices is a boundary. The signs come from an order of the vertices, and the condition is stated for all orders. The theorem `homologyVanishes_iff` shows that one order is enough. `Acyclic` asks for this in all degrees.
-- **Cohen–Macaulay.** `CohenMacaulay` is the definition of the paper. For every face, also the empty one, the reduced homology of the link vanishes below the dimension of the link. The equivalence with depth, which is Reisner's theorem, is not used.
-- **Unexpected systems.** `IsUnexpected Δ d a t δ θ` contains the conditions (U1) to (U5), where $`\theta_i`$ is homogeneous of degree $`\delta_i\gt0`$. Condition (U1) says that the quotient of the face ring by the $`d+1`$ elements has finite dimension over $`K`$. In (U5) the part of degree $`-1`$ is zero. The bound $`t\ge\deg h_\Delta`$ follows from the other conditions, by `IsUnexpected.natDegree_le`.
-- **The $`h`$-polynomial.** `hPolynomial` is defined by the numbers of faces. The theorem `hilbertSeries_mul_one_sub_pow` shows that it is the numerator of the Hilbert series of the face ring.
-- **Balls and collapses.** `IsBall Δ d` says that the geometric realization is homeomorphic to the closed unit ball of the Euclidean space of dimension $`d`$. `Collapsible` asks for a sequence of elementary collapses to a single vertex.
+## Theorems
 
-## Proof
+- `theorem_1` is Theorem 1. For a prime $`p`$, an integer $`k\ge p`$ and a real $`\varepsilon\gt0`$ there is a finite graph $`H`$ with $`\omega(H)=p`$, $`\chi(H)\gt k`$ and $`\chi_f(H)\le p+\varepsilon`$, and $`\chi(G)\le\binom{m+2}3`$ for every induced subgraph $`G`$ with clique number $`m\lt p`$.
+- `corollary_2` is Corollary 2, for any choice of the graphs $`H_p`$ from Theorem 1 with $`k=2^p`$ and $`\varepsilon=1`$. `exists_class_question1` states that such a class exists, and `not_question1` that the answer to question 1 is no.
+- `corollary_3` is Corollary 3, for any choice of the graphs $`H_{3,k}`$. `exists_class_question2` states that such a class exists. `not_question2` and `not_question2_poly` state that the answer to both forms of question 2 is no.
+- `exists_graph` says that for $`k\ge n\ge2`$ there is a finite graph with clique number $`n`$, chromatic number $`k`$ and $`\chi_f\le3n`$ in which every induced subgraph with clique number $`m\lt n`$ has chromatic number at most $`\binom{3m+1}3`$.
+- `exists_class_with_bounding_function` is the claim of the first remark. Let $`f`$ take values in the natural numbers and infinity, with $`f(1)=1`$ and $`f(n)\ge\binom{3n+1}3`$ for $`n\ge2`$. Then there is a hereditary class with $`\chi_f(G)\le\binom{3\omega(G)+1}3`$ for all its graphs in which, for every $`n\ge1`$, the supremum of $`\chi(G)`$ over the graphs with $`\omega(G)=n`$ is $`f(n)`$.
+- `Theorem1Graph.le_chif`: the graphs of Theorem 1 have $`\chi_f(H)\ge p`$, so the bound $`p+\varepsilon`$ is sharp up to $`\varepsilon`$. It follows from `FinGraph.omega_le_chif`, which says that $`\omega\le\chi_f`$ for every finite graph.
 
-The Lean proof differs from the written one in these points.
+**Lean excerpt**
 
-- **Subdivisions.** The written proof uses that acyclicity and the Cohen–Macaulay property depend only on the topological space. Lean builds the barycentric subdivision by [stellar subdivisions](../../lean/Conjectures/UnexpectedParametersAcyclic/Stellar.lean) and shows that each step preserves both properties. The [homeomorphism](../../lean/Conjectures/UnexpectedParametersAcyclic/SubdivisionHomeomorph.lean) is proved separately.
-- **Lemma 5.** Lean computes the coefficient of $`q^d`$ up to sign as $`\sum_\sigma(-2)^{\lvert\sigma\rvert}`$, summed over the faces of $`\Gamma`$ with the empty face. It is not zero by the Euler characteristics of the links.
-- **Lemma 6.** Lean counts chains by their largest element. So the formula holds for all complexes of dimension at most $`d`$, for $`d\ge2`$, and purity is not needed.
-- **Theorem 1.** The Cohen–Macaulay property is proved by removing vertices one at a time. The [homeomorphisms with balls](../../lean/Conjectures/UnexpectedParametersAcyclic/Balls.lean) are proved in full.
-- **Theorem 3.** Lemma 7 is replaced by a count. If the ideal contained all forms of degree $`t`$, then the dimension of the face ring in degree $`t`$ would be at most the sum of its dimensions in the degrees $`t-\deg\theta_i`$. This is false. For $`t\ge a`$ the ideal does contain all forms of degree $`t`$, by induction along the rooted tree.
+```lean
+theorem theorem_1 {p k : ℕ} (hp : p.Prime) (hk : p ≤ k) {ε : ℝ} (hε : 0 < ε) :
+    ∃ H : FinGraph, H.omega = p ∧ k < H.chi ∧ H.chif ≤ p + ε ∧
+      ∀ G : FinGraph, G.Induced H → G.omega < p → G.chi ≤ (G.omega + 2).choose 3
+```
 
-## Scope
+The inequalities $`\chi_f(G)\le\omega(G)^3`$ and $`\chi_f(G)\le\omega(G)^2`$ of the corollaries hold in Lean for the empty graph as well.
 
-The formalization covers Theorems 1, 2 and 3 and Lemmas 4, 5 and 6. The following is not formalized.
+## The proof in Lean
 
-- Lemma 7 in general, which is Proposition 3.3 of the paper, and its consequence that the monomial algebra of an unexpected system fails the weak Lefschetz property. The proof of Theorem 3 does not need them.
-- The remark, also the row for dimension 5 in the table of the [result page](README.md), that every triangulated ball of dimension 5 satisfies the condition in Theorem 2, and is acyclic and Cohen–Macaulay. In Lean these are hypotheses on $`\Gamma`$.
-- Corollary 5.9 of the paper, which bounds the total degree by $`d(a-1)`$. Lean proves only that the systems in Theorem 1 have this total degree.
-- The finite computations of `check.py`.
+Lemma 1 of the written proof uses only that the lengths of directed paths are additive. `Graded` is a strict order with such a length function, and `Graded.cliqueNum_le` and `Graded.colorable` are Lemma 1 for finite graded orders. `Graded.cliqueNum_near_le` and `Graded.colorable_near` are the corresponding statements for clique numbers that need not be prime. They follow Lemmas 7 to 9 of [Briański, Davies and Walczak](https://arxiv.org/abs/2201.08814).
 
-The final theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The vertices of the new digraph are the pairs $`(A,s)`$ of an increasing $`r`$-tuple $`A`$ of numbers below $`N`$ and a level $`s\in\{0,\dots,k\}`$, where $`k\lt r`$. An arc goes from $`(A,s)`$ to $`(B,t)`$ if $`s\lt t`$ and $`B`$ arises from $`A`$ by deleting the first entry and adding a new last entry.
+
+1. All directed paths between two given vertices have the same length, since this length is the position in $`A`$ of the first entry of $`B`$. So the order is graded, and the partite construction of Lemma 6 is not needed.
+2. For large $`N`$ the chromatic number is larger than $`k`$. This is the argument of Lemma 3, with Ramsey's theorem for increasing tuples in place of Dold's theorem. Ramsey's theorem is reused from `HomomorphismThresholdPositivity`.
+3. Let $`r=2k+qp`$ and order the numbers below $`N`$ at random. Take the pairs $`(A,s)`$ in which the position of the entry of $`A`$ that is largest in the random order, counted from $`0`$, is one of $`k,k+p,\dots,k+(q-1)p`$. If a directed path joins two such pairs, both tuples have the same largest entry in this order, so $`p`$ divides the length of the path. The set is independent and contains each vertex with probability $`q/r`$. So $`\chi_f\le r/q=p+2k/q`$, which is at most $`p+\varepsilon`$ for large $`q`$.
+
+The remark also needs a prime between $`2n`$ and $`3n`$ for every $`n\ge2`$. This is proved in `exists_prime_two_mul_three_mul`.
+
+## What is not covered
+
+The digraph on the sphere and Lemmas 2 to 6 of the written proof are not formalized. The theorems above do not depend on them. The remark on classes defined by excluding a forest has no formal counterpart. The graphs of the remark on $`p=2`$ are the case $`p=2`$ of `theorem_1`.
+
+All theorems use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
