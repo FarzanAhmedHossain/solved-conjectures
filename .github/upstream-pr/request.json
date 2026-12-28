@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-closeness-coarse-structures",
-      "title": "Formalize closeness and metrizability of coarse structures in Lean",
-      "body_file": ".github/upstream-pr/lean-closeness-coarse-structures.md"
+      "head": "FarzanAhmedHossain:claude/lean-thin-subsets-aleph-one",
+      "title": "Formalize thin subsets of groups of cardinality ℵ₁ in Lean",
+      "body_file": ".github/upstream-pr/lean-thin-subsets-aleph-one.md"
     }
   ]
 }
