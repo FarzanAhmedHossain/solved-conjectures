@@ -1,41 +1,31 @@
-# Review and sources for Farkas–Révész on periodic decomposition for one-parameter semigroups
+# Review and sources: the rate of homogeneous approximation on smooth convex bodies
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3621)
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3513)
 
 ## Exact target
 
-B. Farkas and Sz. Gy. Révész, [The periodic decomposition problem](https://arxiv.org/abs/1312.3798) (2013), in Theory and Applications of Difference Equations and Discrete Dynamical Systems, [Springer 2014](https://doi.org/10.1007/978-3-662-44140-4_8), Problem 3.33, parts 1 and 2:
+A. Kroó, [*Homogeneous polynomial approximation on convex and star like domains*](https://drna.padovauniversitypress.it/system/files/papers/KrooSurvey2023.pdf), Dolomites Research Notes on Approximation 16 (2023), Section 5:
 
-> 1. Is the Kadets–Shumyatskiy theorem true for every $`n`$? That is can one drop the geometric assumptions on $`E`$ from Theorem 3.30?
-> 2. What about the case of $`C_0`$-semigroups? Can one get rid of the eventual norm-continuity in Theorem 3.32?
+> **Problem 2.** Show that for any $`C^2`$ 0-symmetric convex body $`K\subset\mathbb R^d`$ and every $`f\in\mathrm{Lip}\,1`$ on $`\partial K`$ there exist homogeneous polynomials $`h_n,h_{n+1}\in H_n^d,H_{n+1}^d`$, $`n\in\mathbb N`$ so that $`\|f-h_n-h_{n+1}\|_{C(\partial K)}=O\left(\frac1n\right)`$.
 
-The theorems named there are for bounded groups and semigroups. We keep this assumption, and it is needed (Remark 2 of the proof).
-
-**What is answered.** Both parts, with yes, for all $`n`$ and all real or complex Banach spaces.
-
-**What is not answered.** Part 3 asks what can be said for semigroups that are continuous only in a weaker sense. Remark 3 of the proof gives one example where the statement fails, and no general answer.
+The theorem proves this with a constant that is uniform in $`f`$, and for boundaries of class $`C^{1,1}`$.
 
 ## Proof review
 
-Two Claude sessions that took no part in the work each read the whole argument on 27 December 2026 and found no gap. They read the version with Git blob [`75af06439a22970aaab881beb34cf64ff6abf947`](https://github.com/1337isnot1337/solved-conjectures/blob/c4ce610431d180fd6c10b7c045587c9d182e2de9/research/periodic-decomposition-semigroups/PROOF.md). The published version (blob `40557720765f488d6f42b9efdae6e738bce2d291`) differs from it in two places that the readers suggested. Lemma 2 now says that the Banach limit is extended to complex scalars, and Remark 3 now says that the supports of the functions $`\varphi_k`$ do not contain $`0`$. The readers checked these points.
+Claude wrote the proof. An OpenAI Codex session (gpt-6.3-astra) and a Claude session (Claude Opus 5.6) that did not develop it each read the complete [text](https://github.com/1337isnot1337/solved-conjectures/blob/a3591b04730a5c90628bb36730b1b28c0f0d3c77/research/kroo-homogeneous-approximation/RATE.md) with SHA-256 `b5945d60bd0032cd88323f9e316783a384dbdbbaceed06ab2c5ed9d2880d88dd` and found no gap. The readers checked the bounds for the kernel and its derivative, the moments up to order three, the uniform tangent graphs, the normalisation, the separation of the two near regions, the far region including $`a=0`$, and the reduction by parity. The Codex session also compared the theorem with Problem 2 in the source.
 
-- Lemma 2: the averaging operators need not commute with each other, and equal periods are allowed.
-- Lemma 3: uniform convergence of the averages for irrational quotients, and the three bounds.
-- Step 1: the modulus of continuity does not depend on the functional, the set of functions is compact, and this gives a totally bounded orbit.
-- Step 2: every vector in the closed span of the orbit has a relatively compact orbit, the mean ergodic projections exist there, and the induction stays inside this space.
-- The reductions for zero and negative $`t_j`$, and the three remarks.
+Between that version and the published [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-rate-smooth-bodies/PROOF.md) with SHA-256 `d4f927dd4e4e538fe2790429a5e4d5f19a8c5bcc61c914243fcc3aae41774382`, a byline and the source line were added, and the name Lip is written with a command that GitHub displays. Two passages follow suggestions of the Codex session. The introduction now says that the integral operator is for even functions, and the last paragraph explains the reduction to Bernstein’s theorem of 1914. The proof itself is unchanged.
 
-One reader compared the quoted problem with the text of the survey on arXiv. Neither checked the theorems of the survey that we only cite.
+This is an internal mathematical review by AI systems. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later. The readers did not search for earlier work.
 
-These are internal mathematical reviews by AI systems. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later.
+## Numerical checks
+
+The proof uses no computation. Small tests looked for mistakes in the statements. For the unit ball of $`\ell_4^2`$, a $`C^2`$ body with points of zero curvature, the error of the integral operator times $`n`$ is 195, 313, 372, 391 and 396 for $`n=1000,4000,16000,64000,256000`$. The scripts are [checks.py](https://github.com/1337isnot1337/solved-conjectures/blob/a3591b04730a5c90628bb36730b1b28c0f0d3c77/research/kroo-homogeneous-approximation/checks.py) and [checks2.py](https://github.com/1337isnot1337/solved-conjectures/blob/a3591b04730a5c90628bb36730b1b28c0f0d3c77/research/kroo-homogeneous-approximation/checks2.py).
 
 ## Earlier work
 
-We looked for earlier answers on 27 December 2026 in these places.
+A. Kroó and J. Szabados, *On the density of homogeneous polynomials on regular convex surfaces*, Acta Sci. Math. 75 (2009), 143–159, have the bound with an extra factor of order $`\log^{d+2}n`$, according to the survey. Colbrook’s paper of 2026 proves density and contains no rates.
 
-- Works that cite the survey, Farkas’s note [arXiv:1401.1226](https://arxiv.org/abs/1401.1226) or the paper of Kadets and Shumyatskiy, as listed by Semantic Scholar, Crossref and OpenCitations. Of the 2023 paper “Sums and products of periodic functions” we saw only the title.
-- arXiv, DataCite with Zenodo, and web searches.
-- Hexagon, the public Kiwi collection with all its branches, the Left to Solve index and this collection.
-- GitHub code search for “Kadets Shumyatskiy”, “periodic decomposition problem” and “Farkas Révész periodic decomposition” (no hits), and issues and pull requests on GitHub.
+## Search for earlier resolutions
 
-None gave an answer. This is a bounded search and does not rule out unindexed work. We did not see the full text of the paper of Kadets and Shumyatskiy (2001) and quote its theorem from the survey.
+No earlier answer was found on 27 December 2026. The search covered arXiv, DataCite (which includes Zenodo and figshare), Crossref, the Hexagon and Palomar registries, the Omega problem records, the Open Math Agents list, the formal-conjectures and mathdb-lean repositories, openai/math, the Kiwi collection by file names, the campaign’s local indexes of other proof collections, GitHub code search, general web search, and both branches and the issues of this repository. OpenAlex was not available because of its daily limit, and Semantic Scholar refused the search by topic. The mathdb-lean repository states Problem 1 only.
