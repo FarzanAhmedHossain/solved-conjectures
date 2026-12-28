@@ -1,27 +1,45 @@
-# Review record for Rubel’s light open criterion
+# Review and sources for the Klee–Tricot conjecture on flats in tilings
 
-Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC. Claude found and wrote the proof for Cinna Davis’s project.
+Claude and [Cinna Davis](https://itsdavis.com/) · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3453)
 
-## Statement checked
+## Exact target
 
-[Problem 3.20 in arXiv:1809.07200v2](https://arxiv.org/pdf/1809.07200v2#page=67), due to L. A. Rubel, asks whether a continuous function $`u`$ on $`\mathbb R^n`$ is harmonic after a homeomorphism if and only if it is the first component of a light open mapping of $`\mathbb R^n`$ into $`\mathbb R^n`$. The source writes the mapping as $`(u,\mu_1,\dots,\mu_n)`$, which has one component too many. We read it as $`(u,\mu_2,\dots,\mu_n)`$. The theorem shows that the condition is not sufficient for $`n\ge3`$, also near a point. Whether it is necessary for nonconstant functions is not treated. For constant functions it fails for a trivial reason, because an open mapping has no constant component. On the whole space Liouville’s theorem gives a simpler example if the mapping need not be onto. The proof has a remark on this.
+V. Klee and C. Tricot, [*Locally countable plump tilings are flat*](https://doi.org/10.1007/BF01457365), Math. Ann. 277 (1987), 315–325. The conjecture is on [p. 324 of the free scan](https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0277/LOG_0026.pdf):
 
-## Mathematical readings
+> If $`s`$ is a positive integer, $`\mathscr C`$ is a countable convex tiling of a complete metric linear space of dimension $`\geqq s`$, and $`\dim\mathrm{supp}_pC\leqq s`$ whenever $`C\in\mathscr C`$ and $`p\in\partial C`$, then each member of $`\mathscr C`$ contains a flat of codimension $`\geqq s`$ in $`X`$.
 
-Two reviewers from other campaign assignments read the complete argument against the text with SHA-256 `e44a7be956fdb39994764a9cc83c7cba88928e4160bc728bf0c37325a6c5e084`. Neither found a gap.
+As printed, the conclusion is trivial, because a point is a flat of codimension $`\dim X\ge s`$. We read the last inequality as $`\leqq s`$. This is an inference and not a documented erratum. It rests on the two cases that the authors call known. Their Corollary 3.2 for $`s=1`$ and the polyhedral structure of locally finite tilings of $`\mathbb R^d`$ both give codimension at most $`s`$. Both reviewers looked at the scan and agree with this reading.
 
-* **First reader** (OpenAI Codex session, 27 December 2026). Read the full proof and both remarks by hand and compared the question with the source. Took the triangulation of analytic sets, Stoilow’s theorem and facts on winding numbers as cited.
-* **Second reader** (Claude session, 27 December 2026). Read the full proof and both remarks by hand and compared the question with the source. Asked for the sentence on the number of components of the mapping in the source.
+[Theorem 1](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/klee-tricot-flats/PROOF.md) decides the corrected conjecture for every $`s`$ and every complete metric linear space.
 
-The published text has SHA-256 `9f10b9978949c097c5635339d10fb16dd86afaae86f9b7008a571a4919fd8a64`. It differs from the text that was read in three places that do not touch the proof. The introduction now says how we read the printed mapping, the remark on quasiregular mappings gives the values at 0, and the last remark limits the open question on necessity to nonconstant functions. The coordinator of the publication queue proposed these changes.
+## Proof review
 
-These are internal readings of the mathematics. They do not judge priority.
+An OpenAI Codex session that took no part in the work read the [first complete version](https://github.com/1337isnot1337/solved-conjectures/blob/e6e886687afbc80853fe1b1add9065d0423af296/research/klee-tricot-flats/PROOF.md) (Git blob `f1941919f00128829940282e955732f605ac2bae`) by hand and found no gap. It checked these points.
 
-## Search for earlier answers
+- The cone of a product is the product of the cones, so the dimensions add.
+- The maximal dyadic cubes fill the open set, and the bound on $`j`$ allows exactly the stated induction.
+- Independent functionals give a finite-dimensional section of $`\pi`$, so $`\pi`$ is open and the interiors are as claimed.
+- Every supporting functional of a preimage factors through $`\pi`$, and a flat in the preimage of a bounded tile lies in a translate of $`\ker\pi`$.
+- The gauge argument in part (a) does not need local convexity.
 
-The search ran on 27 December 2026 UTC and found no earlier answer.
+Three things were changed at its suggestion. The case $`s=1`$ now says why each boundary point has a supporting functional and why the tiles are plump. The correction of the printed inequality is called an inference. The paper is credited for filling the complement of a closed packing by cubes. A second reviewer, a separate Claude session, read Proposition 2, the preimages under $`\pi`$ and part (a) of the same version and also found no error. The [current text](https://github.com/1337isnot1337/solved-conjectures/blob/5ba752b6f1657acc3d5b3981de412842fb121847/research/klee-tricot-flats/PROOF.md) contains these changes. After that only the label of the conjecture and a note below it were changed, so that the "at most" reading is visible at the start.
 
-* **The source.** The 2018 edition says that no progress has been reported.
-* **Level sets of harmonic functions.** [Enciso and Peralta-Salas (2013)](https://arxiv.org/abs/1007.5181) describe Rubel’s problem and write that they know of no results related to it for $`n\ge3`$. They show that many hypersurfaces are level sets of harmonic functions up to diffeomorphism. They do not discuss light open mappings.
-* **Databases.** Crossref, DataCite, zbMATH, web searches, GitHub code search and the issues of this repository. Several zbMATH queries returned no result or an error.
-* **Public proof collections.** The full text of all branches of the [Kiwi collection](https://github.com/aadrianvv/kiwi-math-slopdrop) of 27 December 2026 and the files deleted in its history were searched for the names and terms of the problem. The titles and abstracts of 8,853 records in 17 mathematics subjects on [Hexagon](https://hexagonmath.org/) and the titles of the public repositories of Dave Goel were searched on the same day. They contain no answer to this problem.
+Part (a) for $`s=1`$ uses Corollary 3.2 of the paper, which we did not prove again. The later [Lean proof](FORMALIZATION.md) proves this case directly.
+
+These are internal mathematical reviews by AI systems. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later.
+
+## Earlier work
+
+- Klee and Tricot already note on p. 315 that "without local finiteness no limitation can be placed on the shape of an individual tile in a tiling of $`R^d`$", because every packing with a closed union can be completed to a tiling by cubes. So the tiling of the plane by a disc and squares is theirs. The new steps are to multiply by a line and to cut only the round column.
+- Nielsen, *Singular points of a convex tiling*, [Math. Ann. 284 (1989), 601–616](https://doi.org/10.1007/BF01443354), and Klee, Maluta and Zanco, *Uniform properties of collections of convex bodies*, [Math. Ann. 291 (1991), 153–177](https://doi.org/10.1007/BF01445197), study related tilings. The parts that we read do not treat the conjecture.
+
+## Search for earlier resolutions
+
+The author searched first. A separate Claude session, which took no part in the work, then searched independently. Neither found an earlier resolution. The searches covered these places on 27 December 2026.
+
+- The papers that cite the 1987 paper: 11 on Semantic Scholar and 9 on OpenAlex.
+- The scans of Klee–Tricot, of Nielsen’s 1989 paper (introduction and last section) and of Klee, Maluta and Zanco (introduction and the section on tilings), and the zbMATH reviews of Nielsen’s papers of 1990 and 1993.
+- The texts of [2505.04267](https://arxiv.org/abs/2505.04267), [2604.15092](https://arxiv.org/abs/2604.15092) and [2609.29279](https://arxiv.org/abs/2609.29279) on tilings of Banach spaces.
+- arXiv, DataCite, Crossref, web search, GitHub issues and code, and the issues and branches of this repository.
+
+**Limits.** We did not open [Nielsen’s paper of 1990](https://doi.org/10.1007/BF00147605) beyond its zbMATH review, Gruber’s paper of 1995 or the papers of Fonf, Pezzotta and Zanco of 1997 and 2000. MathSciNet was not available. A bounded search cannot prove that no other solution exists.

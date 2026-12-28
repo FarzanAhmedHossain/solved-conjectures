@@ -1,57 +1,94 @@
-# Lean formalization of the counterexample to Rubel’s light open criterion
+# Lean formalization: flats in convex tilings
 
-The [Lean module](../../lean/Conjectures/RubelLightOpenCriterion.lean) proves the complete theorem of the written proof for every $`n\ge3`$, together with its consequences for harmonic functions. It assumes no unproved theorem. The proof of the second part is different from the written one and does not use triangulations of analytic sets.
+Every numbered result of the [written proof](PROOF.md) is proved in Lean 4, including the case of order one, which the written proof takes from the paper of Klee and Tricot. No published theorem is assumed.
+
+**Which statement this is.** The 1987 paper prints that each tile contains a flat of codimension at least $`s`$. That sentence is trivially true, because a point of a tile is such a flat (`printed_version_trivial`). The formalized conjecture is the "at most" version. Reading the printed inequality as a misprint is our inference, and we know of no published erratum.
+
+Sources, all in the namespace `KleeTricotFlats`:
+
+- [Definitions](../../lean/Conjectures/KleeTricotFlats/Basic.lean)
+- [Order one](../../lean/Conjectures/KleeTricotFlats/Smooth.lean)
+- [Products, balls, cubes and bounded tiles](../../lean/Conjectures/KleeTricotFlats/Products.lean)
+- [Theorem 1 and its consequences](../../lean/Conjectures/KleeTricotFlats.lean)
 
 ## Definitions
 
-Points are elements of `EuclideanSpace ℝ (Fin n)`. The coordinates are numbered from 0 in Lean, so the written $`x_1,x_2,x_3`$ are `x 0`, `x 1`, `x 2`.
+The space `X` is a real topological vector space. Where completeness is needed, the hypothesis is `IsCompletelyMetrizableSpace X`, which every complete metric linear space satisfies.
 
-* `phi` is the function $`\phi(s)=e^{-1/s^2}\sin\frac1s`$ for $`s\ne0`$ with $`\phi(0)=0`$.
-* `rubelMap hn` is the mapping $`U(x)=(x_1^2-x_2^2+\phi(x_3),2x_1x_2,x_3,\dots,x_n)`$, and `rubelFun hn` is its first component $`u`$. The argument `hn` is a proof of `3 ≤ n`.
-* `IsLight f` says that every fibre of `f` is totally disconnected.
-* Smooth, open and analytic mappings, homeomorphisms and harmonic functions are those of Mathlib (`ContDiff ℝ ∞`, `IsOpenMap`, `AnalyticOnNhd`, `≃ₜ`, `HarmonicOnNhd`).
+- `IsBody C`: `C` is closed and convex and has nonempty interior.
+- `IsTiling 𝒯`: the members of `𝒯` are bodies, they cover `X`, and different members have disjoint interiors.
+- `suppCone C p`: all linear functionals (continuity is not required) whose maximum on `C` is attained at `p`. `suppDim C p` is the dimension of its linear span.
+- `HasOrderAtMost 𝒯 s`: `suppDim C p ≤ s` for each tile `C` and each `p ∈ C`. At interior points the cone is zero (`suppCone_of_mem_interior`), so this is a condition on boundary points only (`hasOrderAtMost_iff_frontier`).
+- `codim M`: the dimension of `X ⧸ M`. `ContainsTranslate C M`: some translate of the linear subspace `M` lies in `C`.
+- `functionalDim X`: the dimension of the space of continuous linear functionals, called $`m`$ in the written proof.
 
-## Main theorem
-
-The theorem `RubelLightOpenCriterion.rubel_light_open_theorem` contains both parts of the written theorem.
+All dimensions are cardinal numbers, so an infinite dimension is never read as zero.
 
 **Lean excerpt**
 
 ```lean
-theorem rubel_light_open_theorem {n : ℕ} (hn : 3 ≤ n) :
-    (ContDiff ℝ ∞ (rubelMap hn) ∧ IsOpenMap (rubelMap hn) ∧ Function.Surjective (rubelMap hn) ∧
-      (∀ y, (rubelMap hn ⁻¹' {y}).encard ≤ 2) ∧ IsLight (rubelMap hn) ∧
-      ∀ x, rubelMap hn x ⟨0, by omega⟩ = rubelFun hn x) ∧
-    ∀ W ∈ 𝓝 (0 : EuclideanSpace ℝ (Fin n)),
-      ¬ ∃ (W' : Set (EuclideanSpace ℝ (Fin n))) (h : W ≃ₜ W') (v : EuclideanSpace ℝ (Fin n) → ℝ),
-        IsOpen W' ∧ AnalyticOnNhd ℝ v W' ∧ ∀ x : W, rubelFun hn x = v (h x)
+def AtMostConjecture (s : ℕ) : Prop :=
+  ∀ 𝒯 : Set (Set X), 𝒯.Countable → IsTiling 𝒯 → HasOrderAtMost 𝒯 s →
+    ∀ C ∈ 𝒯, ∃ M : Submodule ℝ X, codim M ≤ s ∧ ContainsTranslate C M
 ```
 
-1. The mapping $`U`$ is $`C^\infty`$, open and onto. Every point has at most two preimages, $`U`$ is light, and its first component is $`u`$.
-2. For every neighbourhood $`W`$ of the origin there are no homeomorphism $`h`$ from $`W`$ onto an open set $`W'`$ and real analytic function $`v`$ on $`W'`$ with $`u=v\circ h`$ on $`W`$.
+## Theorem 1
 
-## Consequences for harmonic functions
+`atMostConjecture_iff` decides the "at most" version for every $`s\ge1`$ and every completely metrizable `X`. It holds exactly if $`s=1`$ or `X` has at most $`s`$ linearly independent continuous linear functionals. The assumption $`\dim X\ge s`$ of the paper is not needed.
 
-All of these theorems hold for every $`n\ge3`$.
+**Lean excerpt**
 
-* `not_harmonic_after_local_homeomorph`: the second part with a harmonic function $`v`$ on $`W'`$.
-* `not_harmonic_from_domain`: there is no homeomorphism $`\psi`$ from an open set $`\Omega\subset\mathbb R^n`$ onto $`\mathbb R^n`$ for which $`u\circ\psi`$ is harmonic in $`\Omega`$.
-* `not_harmonic_after_homeomorph`: there is no homeomorphism $`\psi`$ of $`\mathbb R^n`$ for which $`u\circ\psi`$ is harmonic.
-* `rubel_criterion_not_sufficient`: not every continuous function that is the first component of a continuous light open mapping of $`\mathbb R^n`$ into $`\mathbb R^n`$ is harmonic after a homeomorphism of $`\mathbb R^n`$.
+```lean
+theorem atMostConjecture_iff [IsCompletelyMetrizableSpace X] {s : ℕ} (hs : 1 ≤ s) :
+    AtMostConjecture X s ↔ s = 1 ∨ functionalDim X ≤ s
+```
 
-The comment on constant functions is also proved. A constant function is harmonic, but it is not the first component of any open mapping of $`\mathbb R^n`$ into $`\mathbb R^n`$ (`criterion_not_necessary_for_const`).
+`exists_counterexample` gives the bound in part (b). It holds in every real topological vector space.
 
-## The proof of the second part
+**Lean excerpt**
 
-The written proof compares small loops in the zero set of $`u`$ with the local contractibility of analytic sets, which follows from a theorem of Łojasiewicz. The Lean proof compares critical values.
+```lean
+theorem exists_counterexample (X : Type u) [AddCommGroup X] [Module ℝ X] [TopologicalSpace X]
+    [IsTopologicalAddGroup X] [ContinuousSMul ℝ X] {s : ℕ} (hs : 1 ≤ s) :
+    ∃ 𝒯 : Set (Set X), 𝒯.Countable ∧ IsTiling 𝒯 ∧ HasOrderAtMost 𝒯 s ∧
+      ∃ C ∈ 𝒯, ∀ M : Submodule ℝ X, ContainsTranslate C M →
+        min (functionalDim X) ((s * (s + 1) / 2 : ℕ) : Cardinal) ≤ codim M
+```
 
-* **Critical values of analytic functions** (`eventually_eq_of_fderiv_eq_zero`). Let $`v`$ be real analytic at $`q`$. Then $`v(p)=v(q)`$ for all critical points $`p`$ of $`v`$ close to $`q`$. This is proved from the beginning. The [Weierstrass division theorem](../../lean/Conjectures/RubelLightOpenCriterion/Weierstrass.lean) for real analytic functions gives an [induction on the dimension](../../lean/Conjectures/RubelLightOpenCriterion/Critical.lean), which uses derivations on an ultrapower of the real numbers.
-* **Topological obstruction** ([`not_analytic_after_homeomorph`](../../lean/Conjectures/RubelLightOpenCriterion/Obstruction.lean)). The function $`\phi`$ has local maxima $`s\gt0`$ with $`\phi(s)\gt0`$ arbitrarily close to $`0`$. Let $`p=(0,0,s,0,\dots,0)`$. Close to $`p`$ the set $`u\gt\phi(s)`$ does not meet the hyperplane $`x_1=0`$, but it has points on both sides in every neighbourhood of $`p`$. Close to a regular point $`q`$ of $`v`$ the set $`v\gt v(q)`$ is connected in arbitrarily small neighbourhoods. So $`h(p)`$ is a critical point of $`v`$ with the value $`\phi(s)\ne0`$. As $`s\to0`$, these points tend to $`h(0)`$, where $`v=0`$. This contradicts the first item.
+For $`s\ge2`$ and $`m\gt s`$ the minimum is at least $`s+1`$ (`succ_le_min`), so the conjecture fails (`not_atMostConjecture`). `theorem_one_b` states part (b) in one theorem.
 
-The consequences also need that harmonic functions are real analytic. The theorem [`analyticAt_of_harmonicAt`](../../lean/Conjectures/RubelLightOpenCriterion/HarmonicAnalytic.lean) proves this in every Euclidean space of dimension at least three, by a representation with the Newtonian kernel.
+The two consequences stated after Theorem 1 are `not_atMostConjecture_euclidean` ($`\mathbb R^d`$ with $`d\gt s\ge2`$) and `not_atMostConjecture_banach` (every infinite-dimensional Banach space and every $`s\ge2`$).
 
-## Scope
+## The other written statements
 
-Not formalized are the lemma of the written proof that the curves $`c_k`$ are not null-homotopic in the zero set, which the Lean proof does not need, and the remarks after the proof (the example with Liouville’s theorem and the quasiregular version). As in the written proof, the necessity of the criterion for nonconstant functions is not treated.
+| Written proof | Lean theorem |
+| --- | --- |
+| Section 1, disc, squares and pieces of the round column | `simplest_example`, `codim_of_containsTranslate_disc_piece` |
+| Section 2, formula (1) for products | `suppDim_prod`, `suppDim_univ` |
+| Section 2, balls and cubes | `suppDim_closedBall`, `suppDim_closedBall_radius`, `suppDim_le_finrank` |
+| Section 2, open sets are unions of dyadic cubes | `exists_cubes` |
+| Proposition 2, bounded tiles | `exists_tiling_bounded_tile` |
+| Section 4, preimages of tilings | `IsTiling.preimage`, `HasOrderAtMost.preimage` |
+| Part (a), few functionals | `atMostConjecture_of_functionalDim_le` |
+| Part (a), invariance under the common kernel, and its codimension | `IsBody.add_mem_of_mem_commonKernel`, `codim_commonKernel` |
+| Part (a), order one | `atMostConjecture_one` |
+| Remark 3, the lower bound for $`c(s)`$ and $`c(1)=1`$ | `triangular_mem_lineFreeDims`, `isGreatest_lineFreeDims_one` |
 
-The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+## Order one
+
+The written proof shows that the tiles are plump and then cites Corollary 3.2 of the paper. The Lean proof does not use that corollary. It is a direct argument with the Baire category theorem.
+
+1. If the supporting cones of a body have dimension at most one, then every direction that points strictly to the inner side of a supporting hyperplane enters the interior of the body (`smooth_of_suppDim_le_one`).
+2. Call a point good if it has a neighbourhood in which every tile contains each of its supporting hyperplanes. The bad points form a closed set. If it is not empty, then by Baire there are a bad point and a neighbourhood of it in which all bad points lie in one tile $`A`$.
+3. All other tiles then contain their supporting hyperplanes near that point, also across $`A`$ (`flatOn_of_flat_off`).
+4. If $`A`$ itself did not, there would be two other tiles whose supporting hyperplanes cross close to a boundary point of $`A`$. Their interiors would meet (`flat_at_of_others`, `no_crossing`). So there are no bad points.
+5. Hence every tile other than the whole space contains a closed hyperplane.
+
+## Not covered
+
+- The full conclusion of Corollary 3.2, that all tiles are preimages of intervals under one functional. Only the hyperplane in each tile is proved, which is what the conjecture asks for.
+- Remark 2 and the known case of locally finite tilings of $`\mathbb R^d`$.
+- The explicit form of the bounded tile as a product of balls, mentioned after Proposition 2.
+- The open question whether $`c(2)`$ is finite.
+
+The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
