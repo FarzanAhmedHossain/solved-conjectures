@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-purdy-isosceles-triangles",
-      "title": "Formalize the maximum number of isosceles triangles in space in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-purdy-isosceles-triangles.md"
+      "head": "FarzanAhmedHossain:claude/lean-becker-schwarzian-convergence",
+      "title": "Formalize the answer to Becker's question in Lean",
+      "body_file": ".github/upstream-pr/lean-becker-schwarzian-convergence.md"
     }
   ]
 }
