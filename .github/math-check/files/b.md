@@ -1,30 +1,24 @@
-# Partitions of polynomial J-sets
+# Ramani’s optimal cost problem for graph-constrained port arrays
 
-OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
+OpenAI Codex and Cinna Davis · 27 December 2026
 
-A polynomial J-set contains a common translate of each prescribed family of polynomial patterns along finite sums. **We construct one that can be colored red and blue so that neither color is a polynomial J-set.** In our example both colors still satisfy the ordinary J-set condition.
+Suppose a graph $`J`$ tells us which pairs of columns in an array must distinguish all $`N`$ rows. A column with $`a_i`$ symbols costs $`a_i`$. [Ramani, Problem 10.4](https://arxiv.org/pdf/2608.16035v1#page=16) asks for the minimum total cost. In his construction it counts the shared vertices needed to glue many copies of a hypergraph.
 
-This answers [Question 17 of Goswami, Luperi Baglini and Patra](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v30i4p36/pdf#page=10) negatively. We also answer [Zhang's Question 5.10](https://arxiv.org/pdf/2501.11334#page=16), which asks about choosing partitions and almost disjoint families as well as testing arbitrary colorings.
+For every fixed graph and all sufficiently large $`N`$, the exact answer is
 
-## What the coloring avoids
-
-In the positive integers, a $`J_p`$-set passes the following test. Give it finitely many sequences $`f_i`$ and finitely many univariate polynomials $`P`$ with nonnegative integer coefficients and zero constant term. It must contain
 ```math
- a+P\left(\sum_{h\in H} f_i(h)\right)
+ \boxed{\min\left\{\sum_i a_i:
+     a_i\in\mathbb Z_{\ge1},\quad a_i a_j\ge N\ \text{on every edge}\right\}.}
 ```
-simultaneously for all $`P,i`$, for some positive integer $`a`$ and one nonempty finite index set $`H`$. The ordinary J-set test uses only $`P(X)=X`$.
 
-In the [two-color construction](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/polynomial-j-sets/PROOF.md), take the sequence $`M_j=2^{(j+1)!}`$ for $`j\ge1`$. If $`t`$ is any of its nonempty finite subsums, neither color contains three numbers $`b,b+t,b+t^2`$. Thus the same sequence and three polynomials $`X,2X,X+X^2`$ witness failure for both colors.
+The edge inequalities are necessary by counting pairs. For sufficiency, build a graph between the symbol sets with exactly $`N`$ edges on each required pair. By controlling its degrees and common neighborhoods we can decompose it into the $`N`$ rows. Neighborhood ratios of independent sets then give the minimum, including the integer rounding terms. A star with $`d`$ leaves has leading cost $`2\sqrt{dN}`$. A cycle on $`m`$ vertices has leading cost $`m\sqrt N`$.
 
-To build the set, list the finite patterns that admit this coloring and place copies very far apart. The key step proves this list suffices for every $`J_p`$ test. A persistent obstruction would give identities between polynomials of linear forms. The identities force each triple to use a single direction. The large gaps between the $`M_j`$ then force all triples in that direction to share one step, so a path coloring works.
+The general threshold is unspecified. For **every graph and row count**, equation (4) gives an exact independent set formula on a larger graph, exponential in $`N`$. For graphs with bipartite 3-core the simpler formula above always works. For a regular graph it works at every order exactly when the graph is 3-colorable. Four rows suffice to detect failure.
 
-## What can be achieved by choosing the partition
+The proof allows positive costs per symbol and computes the second-order term for a fixed [crown-free construction](https://arxiv.org/pdf/2608.16035v1#page=4). The unrestricted Turán problem remains separate.
 
-The [splitting theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/polynomial-j-sets/SPLITTING.md) concerns the commutative cancellative semigroups in Zhang's paper, with zero excluded and an integral domain as difference group. The polynomial coefficients can belong to that domain.
+[Proof and formulas](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ramani-port-cost/PROOF.md) · [Sources and review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ramani-port-cost/REVIEW.md) · [Research issue](https://github.com/1337isnot1337/solved-conjectures/issues/3275)
 
-* In every countably infinite such semigroup each $`J_p`$-set splits into countably many disjoint $`J_p`$-sets and contains $`2^{\aleph_0}`$ almost disjoint ones. This holds under the original positive integer convention as well.
-* In an example of size $`\aleph_2`$ a $`J_p`$-set has no uncountable family of $`J_p`$-subsets with pairwise intersections smaller than $`\aleph_2`$. Every $`J_p`$-subset there must meet each of $`\aleph_2`$ disjoint countable sets.
+Two independent internal readers checked the written proof. There is no external referee report.
 
-The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/polynomial-j-sets/AUDIT.md) gives the precise conventions, sources, independent internal readings and limits of the search for earlier solutions. 
-
-**Lean status:** full. The theorems of both written proofs are [proved in Lean](FORMALIZATION.md), with no published theorem assumed.
+**Lean status:** partial. The [Lean proof](FORMALIZATION.md) covers the statements for all row counts. The statements for large row counts of arbitrary graphs assume a published theorem on decompositions of partite graphs.
