@@ -1,39 +1,54 @@
-# Review and sources for Beringer’s Conjecture B
+# Review and sources for domination and the fractional dichromatic number of tournaments
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3497)
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3466)
 
 ## Exact target
 
-Timo Beringer, *Reference patterns of semantic paradoxes and the problem of their graph-theoretic characterization*, dissertation, LMU München, 2025, [https://edoc.ub.uni-muenchen.de/35655/](https://edoc.ub.uni-muenchen.de/35655/), page 94.
+Paul Colinot and Alantha Newman, *Elections, Fractional Dichromatic Number and Domination in Tournaments and Digraphs*, [arXiv 2609.35186v2](https://arxiv.org/abs/2609.35186v2), 16 November 2026, [Section 5.1](https://arxiv.org/pdf/2609.35186v2#page=14).
 
-> Conjecture 2.8.8 (Conjecture B). If every subdivision of a digraph G is strongly kernel-perfect, then G is safe.
+> Conjecture 4. Every tournament T satisfies γ⁺(T) ≤ ⌊χ_f(T)⌋ + 1.
 
-The definitions of safe digraphs, of subdivisions and of strongly kernel-perfect digraphs (Definition 2.7.1) in the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/beringer-conjecture-b/PROOF.md) agree with those of the dissertation. The same statement is Question (2) in Section 9 of Qianli Zeng, *A Note on Dangerous Acyclic Digraphs without Finitary Yablo Minors*, [arXiv 2612.14981](https://arxiv.org/abs/2612.14981), 9 December 2026.
+> Conjecture 5. γ⁺(T) ≤ ⌈χ_f(T)⌉.
 
-## What is due to Zeng
-
-The digraph and the system without a consistent assignment on it are Zeng’s (his Theorem 4.2). He used them against Beringer’s Conjectures A and D and wrote that Conjecture B stays open. New here is the proof that every subdigraph of every subdivision of this digraph has a kernel. The proof page repeats his argument so that the counterexample can be checked without the paper.
+Here γ⁺ is the size of a smallest dominating set and χ_f is the fractional dichromatic number. The authors call Conjecture 5 the stronger one. Theorem 1 of the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tournament-domination-fractional-dichromatic/PROOF.md) contradicts both. It does not address Conjecture 3, which is about all digraphs.
 
 ## Proof review
 
-Claude wrote the proof. Two sessions that did not take part in developing it, one of OpenAI Codex and one of Claude, read all of it on 27 December 2026, and neither found a gap. The Codex session also compared the definitions and the conjecture with the dissertation and checked Zeng’s theorem in the paper. The Claude session compared the statement with Zeng’s Question (2). They checked these points.
+Claude wrote the proof. Two OpenAI Codex sessions that did not take part in developing it read it in full on 27 December 2026 and compared the two conjectures with the source. Both approved [research commit e1c30052](https://github.com/1337isnot1337/solved-conjectures/blob/e1c30052b8cbcfb8b22dfd2166f2a3757a44b17e/research/tournament-domination-fractional-dichromatic/PROOF.md), Git blob `f72dfae09c81cc98bea9ddb522f4aea5eb4aaf60`. Neither found a gap. They checked these points.
 
-- Both parity cases of Lemma 1, paths cut short by a deletion, deleted original vertices and vertices without out-arcs.
-- In Lemma 2, that the sets decrease and become stationary, the choice of the vertex with the least ordinal, the successor and limit cases, that only finitely many vertices look at each child, and that the final point does not depend on the stage.
-- Zeng’s system, in particular that coordinate $`k`$ uses only children $`i\ge\lfloor k/2\rfloor`$.
+- In Lemma 2, why the random choices for different copies of the vertex $`u`$ are independent, also when several chosen vertices are copies of one vertex, and why the case $`\gamma^\star(D)=1`$ is covered.
+- Both inequalities for the domination number in Lemma 3.
+- The arithmetic for the tournaments $`A_m`$, including the difference $`d=m-1`$ and the case $`m=3`$.
+- The directions of the arcs and the role of $`-1`$ in the explicit examples of Section 3.
+- The logic of the program. They read it and did not run it.
 
-The Codex session read the text with SHA-256 `d4944bf266e8fb23b9935ce96673501548b66c521cc1cb17f723c1e4fb1e3f2a`, which is on the [research branch](https://github.com/1337isnot1337/solved-conjectures/blob/ee6df91912e77fe0bfc1045e2bb29c9c18b98048/research/beringer-conjecture-b/README.md). It asked for a more precise remark on the converse of the conjecture. The Claude session read the text with that change, SHA-256 `1b31015598467933b92c42a0ad163d177cf5df43b97f18ad29c5f7eb2eeb2c5b`. The version here adds only the line with authors and date.
+The text here differs from that version in six places. The line with authors and date is new, the address of the program is a full link, and the titles in the reference list are in quotation marks instead of italics so that GitHub renders the formulas. Three additions follow remarks of the readers. They are the sentence on $`a\gt0`$ after Theorem 1, the wording on the bounds of Kim and Oum, and the explanation in Section 3 of why testing sets of $`k`$ different residues is enough.
+
+The program here also differs from the version the readers saw, blob `10c3e79952712edd1c438c956a817a98789af08c`. The construction and the search are the same. Every check now stops with an error on a wrong value, also under `python3 -O`, and eight controls with wrong data must be rejected. The readers did not see this change.
 
 There is no external refereeing. A [Lean proof](FORMALIZATION.md) was added later.
 
 ## Computation
 
-The proof does not depend on computation. The [program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/beringer-conjecture-b/check_reduction.py) tests Lemma 1 on finite digraphs. It deletes random vertices and arcs from random subdivisions and compares the kernels with the fixed points of the reduced system, by trying all assignments. In 4,000 cases there was no mismatch, and in 420 of them the number of kernels was not 1. `python3 check_reduction.py` takes about one second. The infinite part, Lemma 2, is not tested.
+Theorem 1 does not depend on computation. The [program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tournament-domination-fractional-dichromatic/check.py) ran in about 20 seconds with these results, with and without `python3 -O`.
+
+- The property $`(\ast)`$ holds for $`q=19`$, $`k=3`$ and for $`q=67`$, $`k=4`$. The lower bounds for the two explicit examples use this.
+- The tournament on 114 vertices has a cover by transitive sets of weight 3. An exhaustive search found no dominating set of size 3 and one of size 4.
+- The tournament on 670 vertices has a cover by transitive sets of weight $`\frac{23}6`$ and a dominating set of size 5. The program does not search for one of size 4. That none exists follows from $`(\ast)`$ and the proof in Section 3.
+- Eight controls were rejected, as they should be. They use a modulus without $`(\ast)`$, a wrong number of vertices, a wrong or too small weight, a set that is not transitive, and three wrong statements on dominating sets.
+
+A separate search with a SAT solver looked at tournaments with a cyclic symmetry and up to about 20 vertices. It found none with $`\vec\chi_f\lt3`$ and $`\gamma^+\ge4`$, and two cases stayed undecided. This is not a proof that none exists.
+
+## Results used
+
+- The operation that joins two digraphs by arcs in both directions, the magic domination number and the tournaments $`A_m`$ are due to [Colinot and Newman](https://arxiv.org/abs/2609.35186v2). The facts needed about them are proved again.
+- [Kim and Oum](https://arxiv.org/abs/2610.29043) used random arcs between large transitive tournaments in their Proposition 4.4. They construct tournaments with $`\gamma^+=k`$ and $`\vec\chi_f\le k`$ and do not discuss the two conjectures.
 
 ## Earlier work
 
-Searches on 27 December 2026 covered arXiv, DataCite, the citations of Zeng’s paper in Semantic Scholar, OpenAlex, general web search, GitHub code, repository and issue search, the Hexagon and Palomar registries, a local index of public collections of claimed solutions, and both branches and the issues of this repository. No answer to Conjecture B was found.
+Searches on 27 December 2026 covered arXiv, DataCite, general web search, the papers that Semantic Scholar lists as citing the source, and both branches and the issues of this repository. One reader searched separately. No answer to either conjecture was found.
 
-- Zeng proves the conjecture for digraphs with at most countably many ends.
-- Sjur Dyrkolbotn, Claude Fable 5.2 and Michał Walicki, [arXiv 2611.29786](https://arxiv.org/abs/2611.29786), prove that parity-safe digraphs with at most countably many ends are kernel-perfect. The digraph here has uncountably many ends.
-- Landon Rabern, Brian Rabern and Matthew Macauley introduced dangerous reference graphs in [2013](https://doi.org/10.1007/s10992-012-9246-2) and asked for a characterization.
+- Colinot and Newman prove $`\gamma^+\le\lceil4.9109\,\vec\chi_f\rceil`$. They show that $`\vec\chi_f\lt\frac74`$ implies $`\gamma^+\le2`$.
+- Kim and Oum prove $`\gamma^+\le5\,\vec\chi_f-1`$. Their paper was the only one listed as citing the source.
+
+A result that uses other words for the same questions could have been missed.

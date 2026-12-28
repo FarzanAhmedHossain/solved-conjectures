@@ -1,32 +1,38 @@
-# Beringer’s Conjecture B on subdivisions and paradoxical reference graphs
+# Tournaments can need many more dominating vertices than their fractional dichromatic number
 
 Claude and Cinna Davis · 27 December 2026
 
-A **kernel** of a digraph is a set of vertices with no arc inside it such that every other vertex has an arc into it. Read each vertex as a sentence that says “everything I point to is false”. Then a kernel is a consistent choice of the true sentences. In general the sentences may be arbitrary Boolean functions of the sentences they refer to. A digraph is **safe** if every such system on it has a consistent assignment, and **dangerous** otherwise. Yablo’s paradox shows that an infinite digraph without cycles can be dangerous.
+A tournament is a complete graph in which every edge has a direction. A set $`X`$ of vertices dominates a tournament $`T`$ if every vertex outside $`X`$ has an arc from some vertex of $`X`$. The least size of such a set is $`\gamma^+(T)`$. The fractional dichromatic number $`\vec\chi_f(T)`$ is the least total weight on transitive (acyclic) sets of vertices that covers every vertex with weight at least 1. Paul Colinot and Alantha Newman proved that $`\gamma^+(T)`$ is at most about $`4.91\,\vec\chi_f(T)`$, with a method from the theory of elections. They suspected that tournaments satisfy much stronger bounds and made two conjectures in [Section 5.1 of their paper](https://arxiv.org/pdf/2609.35186v2#page=14).
 
-A **subdivision** replaces arcs by directed paths of finite length, and a digraph is **strongly kernel-perfect** if each of its subdigraphs has a kernel. Timo Beringer asked in his [2025 dissertation](https://edoc.ub.uni-muenchen.de/35655/) whether kernels are enough to detect danger.
+> **Conjecture 4.** Every tournament $`T`$ satisfies $`\gamma^+(T)\le\lfloor\vec\chi_f(T)\rfloor+1`$.
+>
+> **Conjecture 5.** $`\gamma^+(T)\le\lceil\vec\chi_f(T)\rceil`$.
 
-> **Conjecture B (Conjecture 2.8.8).** If every subdivision of a digraph $`G`$ is strongly kernel-perfect, then $`G`$ is safe.
+**Both are false.**
 
-Qianli Zeng repeated the question in [December 2026](https://arxiv.org/abs/2612.14981) and proved the conjecture for digraphs with at most countably many ends.
+- There is a tournament on 114 vertices with $`\gamma^+=4`$ and $`\vec\chi_f\le3`$. It contradicts Conjecture 5.
+- There is a tournament on 670 vertices with $`\gamma^+=5`$ and $`\vec\chi_f\le\frac{23}6`$. It contradicts Conjecture 4.
+- For all integers $`t\ge1`$ and $`m\ge3`$ there is a tournament with $`\gamma^+=3t`$ and $`\vec\chi_f\le t\left(2+\frac1m\right)`$.
 
-**The conjecture is false.** There is a countable digraph without directed cycles that is dangerous although every subdigraph of every subdivision of it has a kernel. The digraph is the one that Zeng used against Beringer’s Conjectures A and D. The proof uses the axiom of choice and no further assumption.
+So no fixed number can replace the 1 in Conjecture 4. If $`\gamma^+\le a\,\vec\chi_f+b`$ holds for all tournaments, then $`a\ge\frac32`$.
 
 ## Idea
 
-1. The vertices of Zeng’s digraph form groups that are arranged along an infinitely branching tree. For each child group, only finitely many vertices of the parent group point into it.
-2. The kernel equations of a subdivided subdigraph reduce to a system on the original digraph in which every vertex is constant or a conjunction of literals. Such a vertex needs only one yes-or-no answer from each child group.
-3. Suppose that such a system has no solution. Count by ordinals how far partial solutions can be extended upwards in the tree, and take a group where this fails first. The failure happens at a limit ordinal. An ultrafilter on that ordinal fixes all answers of the children, and since only finitely many vertices look at each child, one assignment of the group survives all earlier stages. This is a contradiction.
-4. In Zeng’s paradox a vertex reads a natural number from each child group. This is more than finitely many answers, and step 3 does not apply.
+1. Colinot and Newman combine two digraphs by joining every vertex of one to every vertex of the other in both directions. Both parameters add up. The result is not a tournament, because it has pairs of opposite arcs.
+2. Replace every vertex by $`N`$ copies in a transitive order, and every pair of opposite arcs by random arcs between the copies. This gives a tournament. A transitive set lifts to all copies of its vertices, so $`\vec\chi_f`$ does not grow.
+3. A set of vertices that is too small to dominate the combined digraph misses some vertex $`u`$. With $`N`$ copies of $`u`$ and random arcs, some copy is very likely missed too. For large $`N`$ this works for all small sets at once, so the domination number stays the same.
+4. Two directed triangles give the first example, and a directed triangle with a tournament on seven vertices gives the second. Squares modulo 19 and modulo 67 replace the random arcs there.
+
+Seokbeom Kim and Sang-il Oum used random arcs between transitive tournaments in the same way in [Proposition 4.4 of their paper](https://arxiv.org/pdf/2610.29043#page=6).
 
 ## What remains open
 
-Zeng’s Question (1) asks whether every countable digraph without directed cycles and without a kernel contains Yablo’s digraph as a finitary minor. This result does not answer it.
+The best factor $`a`$ lies between $`\frac32`$ and $`4.91`$. We do not know whether the conjectures hold for tournaments with $`\vec\chi_f\lt3`$. Conjecture 3 of the same paper, about all digraphs, is not affected.
 
 ## Proof and checks
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/beringer-conjecture-b/PROOF.md)
-- [Program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/beringer-conjecture-b/check_reduction.py) that compares kernels with solutions of the reduced system (step 2) on 4,000 random finite cases. It does not test step 3.
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/beringer-conjecture-b/REVIEW.md)
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tournament-domination-fractional-dichromatic/PROOF.md). It shows without computation that such tournaments exist. Only the sizes 114 and 670 rely on the program or on the Lean proof.
+- [Program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tournament-domination-fractional-dichromatic/check.py) that builds the two explicit examples. `python3 check.py` takes about 20 seconds.
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tournament-domination-fractional-dichromatic/REVIEW.md).
 
-**Lean status:** full. The counterexample and Zeng’s theorem are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3497).
+**Lean status:** full. The theorem, the failure of both conjectures and the examples on 114 and 670 vertices are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3466).
