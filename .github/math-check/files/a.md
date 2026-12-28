@@ -1,77 +1,69 @@
-# Lean formalization of the result on polytopes that are not convex
+# Lean formalization
 
-The module proves both theorems and both lemmas of the [written proof](PROOF.md), and the two remarks about reentrant points, without unproved hypotheses. All names below are in the namespace `KrooNonconvexPolytopes`.
+The Lean development proves both theorems of the [written proof](PROOF.md) and its Remarks 1, 2 and 3. It assumes no published theorem.
 
-Lean source: [main file](../../lean/Conjectures/KrooNonconvexPolytopes.lean), [definitions and gauge](../../lean/Conjectures/KrooNonconvexPolytopes/Basic.lean), [Lemma 4](../../lean/Conjectures/KrooNonconvexPolytopes/Jensen.lean), [Theorem 2](../../lean/Conjectures/KrooNonconvexPolytopes/Reentrant.lean), [the box with a dent](../../lean/Conjectures/KrooNonconvexPolytopes/Dent.lean), [Lemma 3 and Theorem 1](../../lean/Conjectures/KrooNonconvexPolytopes/Example.lean), [existence of reentrant points](../../lean/Conjectures/KrooNonconvexPolytopes/Existence.lean)
-
-## Theorems
-
-`exists_innerFacet_point_notMem_zeroSet` is Theorem 1. For every $`d\ge2`$ there is a star-like polytope $`K=-K`$ in $`\mathbb R^d`$ that is not convex and has a facet in the interior of its convex hull with a relative interior point outside $`Z(K)`$.
-
-**Lean excerpt**
-
-```lean
-theorem exists_innerFacet_point_notMem_zeroSet (d : ℕ) (hd : 2 ≤ d) :
-    ∃ K F : Set (Fin d → ℝ), IsStarLike K ∧ IsPolytope K ∧ ¬ Convex ℝ K ∧ IsInteriorFacet K F ∧
-      ∃ x ∈ intrinsicInterior ℝ F, x ∉ zeroSet K
-```
-
-`kroo_problem_six` is the negative answer to Problem 6 in every dimension $`d\ge2`$: it is not true that $`Z(K)`$ is the union of the inner facets for every star-like polytope $`K=-K`$ that is not convex. By `not_forall_sUnion_innerFacet_subset` this union is not even contained in $`Z(K)`$ in general. Here an inner facet is any facet that is not contained in the boundary of the convex hull, as in the source.
-
-`zeroSet_mem_nhdsWithin` is Theorem 2. Let $`K=-K`$ be star-like, and let $`v`$ be a boundary point near which the gauge of $`K`$ is $`\min(l_1,l_2)`$ for two different linear functionals with $`l_1(v)=l_2(v)=1`$. Then $`Z(K)`$ contains a neighbourhood of $`v`$ in $`\partial K`$.
-
-**Lean excerpt**
-
-```lean
-theorem zeroSet_mem_nhdsWithin {d : ℕ} {K : Set (Fin d → ℝ)} (hK : IsStarLike K)
-    {v : Fin d → ℝ} (hv : v ∈ frontier K) (l₁ l₂ : (Fin d → ℝ) →L[ℝ] ℝ) (hne : l₁ ≠ l₂)
-    (h1 : l₁ v = 1) (h2 : l₂ v = 1) (hp : ∀ᶠ x in 𝓝 v, gauge K x = min (l₁ x) (l₂ x)) :
-    zeroSet K ∈ 𝓝[frontier K] v
-```
-
-The written theorem assumes that $`K`$ is a polytope. The Lean theorem does not need this.
-
-`subseqZeroSet_mem_nhdsWithin` is the same statement for the larger class of limits along any sequence of degrees that tends to infinity. The zero set of that class is contained in $`Z(K)`$, so this statement is stronger. `exponential_decay` is the estimate behind both: there are $`s\gt0`$ and a neighbourhood of $`v`$ in $`\partial K`$ on which every homogeneous polynomial of degree $`N`$ with $`\lvert h\rvert\le C`$ on $`\partial K`$ satisfies $`\lvert h\rvert\le Ce^{-sN}`$. Here $`s`$ and the neighbourhood do not depend on $`N`$, $`h`$ or $`C`$.
-
-`quad_zero_lt_one` is Lemma 3, for the boundary of the box with a dent.
-
-`log_abs_eval_zero_le` and `mean_log_eq_integral` are the inequality and the equality in Lemma 4, for a real polynomial $`P`$ and $`s\gt0`$. The equality holds for every $`P\ne0`$. The inequality has the hypothesis $`P(0)\ne0`$, because Lean defines $`\log 0`$ as $`0`$; in the written lemma the left side is then $`-\infty`$.
-
-`exists_reentrant_point` shows that points as in Theorem 2 exist on every star-like polytope $`K=-K`$ that is not convex.
-
-**Lean excerpt**
-
-```lean
-theorem exists_reentrant_point {K : Set (Fin d → ℝ)} (hK : IsStarLike K) (hP : IsPolytope K)
-    (hconv : ¬ Convex ℝ K) :
-    ∃ v ∈ frontier K, ∃ l₁ l₂ : (Fin d → ℝ) →L[ℝ] ℝ, l₁ ≠ l₂ ∧ l₁ v = 1 ∧ l₂ v = 1 ∧
-      ∀ᶠ x in 𝓝 v, gauge K x = min (l₁ x) (l₂ x)
-```
-
-`zeroSet_not_subset_codim_two` deduces that for such $`K`$ the set $`Z(K)`$ is not contained in any finite union of affine subspaces of dimension at most $`d-2`$. So it is not the union of the inner faces of dimension $`d-2`$.
-
-`planar_example` is the last remark of the written proof. In the plane the points $`(1,1)`$ and $`(1,-1)`$ satisfy the hypothesis of Theorem 2 and lie on the inner facet $`\{1\}\times[-1,1]`$, and this facet is not contained in $`Z(K)`$.
+Source: [main module](../../lean/Conjectures/ClosenessCoarseStructures.lean), [definitions](../../lean/Conjectures/ClosenessCoarseStructures/Basic.lean), [structures from ultrafilters](../../lean/Conjectures/ClosenessCoarseStructures/Cuts.lean), [cellular structures](../../lean/Conjectures/ClosenessCoarseStructures/Cellular.lean). All names below are in the namespace `ClosenessCoarseStructures`.
 
 ## Definitions
 
-- `IsStarLike K` says that $`K`$ is compact, $`K=-K`$, and $`tx`$ is an interior point of $`K`$ for $`x\in K`$ and $`0\le t\lt1`$.
-- `IsPolytope K` says that $`K`$ is bounded and a finite union of finite intersections of closed half-spaces. By the theorem of Minkowski and Weyl these are the finite unions of convex hulls of finite sets. This equivalence is not used or proved in Lean.
-- `IsFacet K F` says that $`F`$ is the closure of a connected component of the flat part of $`\partial K`$ in some hyperplane. The flat part (`flatPart`) consists of the points of the hyperplane that have a neighbourhood in the hyperplane contained in $`\partial K`$.
-- `IsInnerFacet K F` says in addition that $`F`$ is not contained in the boundary of the convex hull of $`K`$. This is the notion of the source, and such a facet may touch that boundary. `IsInteriorFacet K F` is stronger and says that $`F`$ lies in the interior of the convex hull.
-- `limitFunctions K` is the class $`\mathcal A(K)`$: functions $`f`$ for which there are homogeneous polynomials $`h_n`$ of degree $`n`$ and $`g_n`$ of degree $`n+1`$, for every $`n`$, such that $`h_n+g_n\to f`$ uniformly on $`\partial K`$. Only the values of $`f`$ on $`\partial K`$ matter.
-- `zeroSet K` is $`Z(K)`$, the set of boundary points at which every function in this class vanishes.
-- The gauge is Mathlib's `gauge K`. `IsStarLike.isLeast_gauge` shows that it is $`\min\{t\ge0:x\in tK\}`$, `IsStarLike.continuous_gauge` that it is continuous, and `IsStarLike.mem_frontier_iff` that $`\partial K`$ is the set where it equals $`1`$.
+Mathlib has no coarse structures, so the development defines them as in Section 1 of the proof. Relations are Mathlib's `SetRel`.
 
-Homogeneous polynomials are Mathlib's `MvPolynomial (Fin d) ℝ` with `IsHomogeneous`. The relative interior is Mathlib's `intrinsicInterior`.
+| Lean name | Meaning |
+| --- | --- |
+| `CoarseStructure X` | A family of relations on `X` that contain the diagonal. It covers all pairs and is closed under composition, inverses and smaller relations that contain the diagonal. |
+| `CoarseStructure.IsFinitary` | For each entourage one integer bounds the sizes of all sets $`E(x)`$ and $`E^{-1}(x)`$. |
+| `CoarseStructure.ofMetric X` | The relations that contain the diagonal and on which the distance is bounded. |
+| `CoarseStructure.IsMetrizable` | The structure is `ofMetric` for some metric on `X`. |
+| `CoarseStructure.HasCountableBase` | There is a countable base. |
+| `CoarseStructure.IsCellular` | There is a base of equivalence relations. |
+| `CoarseStructure.Close` | $`A\subseteq E[B]`$ and $`B\subseteq E[A]`$ for some entourage $`E`$. |
+| `CoarseStructure.DeltaEquiv` | The two structures have the same close pairs. |
+| `usual` | The structure $`\mathcal M`$ of the usual metric on the natural numbers. |
+| `cuts E` | The set $`D(E)`$ of cuts that $`E`$ crosses. |
+| `cutStructure p hp` | The structure $`\mathcal E_p`$ for a nonprincipal ultrafilter $`p`$. |
+| `Returning p` | The property of the ultrafilter in Lemma 3. |
+
+The proof cites the theorem that metrizable means countable base. Here it is proved for nonempty sets, as `CoarseStructure.isMetrizable_iff_hasCountableBase`.
+
+## Theorems
+
+| Lean name | Statement |
+| --- | --- |
+| `exists_nonmetrizable_deltaEquiv_usual` | Theorem 1: a finitary structure strictly smaller than $`\mathcal M`$ has the same close pairs and is not metrizable. |
+| `problem_2_14` | The answer to Problem 2.14 is no. |
+| `problem_2_11` | The answer to Problem 2.11 is no. |
+| `metrizable_not_deltaRigid` | The answer to Question 1 of Protasov and Protasova is no, already on the natural numbers. |
+| `cutStructure_not_hasCountableBase` | Lemma 2, for every nonprincipal ultrafilter. |
+| `exists_nonprincipal_returning` | Lemma 3. |
+| `cutStructure_deltaEquiv` | Section 4: if $`p`$ is as in Lemma 3, then $`\mathcal E_p`$ and $`\mathcal M`$ have the same close pairs. |
+| `isCellular_of_deltaEquiv` | Theorem 5, for structures on an arbitrary set. |
+| `no_noncellular_example` | The answer to the question behind Theorem 5 is no. |
+| `mk_smaller` | There are exactly $`2^{\mathfrak c}`$ finitary structures that are strictly smaller than $`\mathcal M`$, have the same close pairs and are not metrizable. |
+| `mk_finitary_deltaEquiv_usual` | Remark 1: there are exactly $`2^{\mathfrak c}`$ finitary structures with the same close pairs as $`\mathcal M`$. |
+| `not_close_of_sparse` | Remark 2: if $`p`$ contains a sequence of positive integers with gaps that tend to infinity, then the sequence and its shift by one are $`\mathcal M`$-close and not $`\mathcal E_p`$-close. |
+| `exists_nonprincipal_not_deltaEquiv` | Some nonprincipal ultrafilter does not work. |
+| `subset_of_deltaEquiv_of_isMetrizable` | Remark 3: a metrizable coarse structure on any set contains every coarse structure with the same close pairs. |
+| `eq_of_deltaEquiv_of_isMetrizable` | Remark 3: two metrizable coarse structures with the same close pairs are equal. |
+
+**Lean excerpt**
+
+```lean
+theorem problem_2_14 : ¬ ∀ 𝓔 𝓔' : CoarseStructure ℕ, 𝓔.IsFinitary → 𝓔'.IsFinitary →
+    𝓔.DeltaEquiv 𝓔' → 𝓔'.IsMetrizable → 𝓔.IsMetrizable
+
+theorem isCellular_of_deltaEquiv {𝓔 𝓔₀ : CoarseStructure X} (hfin : 𝓔.IsFinitary)
+    (hbase : 𝓔.HasCountableBase) (hsub : 𝓔₀.entourages ⊆ 𝓔.entourages) (hcell : 𝓔₀.IsCellular)
+    (hδ : 𝓔₀.DeltaEquiv 𝓔) : 𝓔.IsCellular
+```
 
 ## Differences from the written proof
 
-- In Theorem 1 the approximation is shown on the whole facets $`x_1=\pm1`$, and an explicit bound for the quadratic forms on the part of $`K`$ with $`\lVert x'\rVert\ge1`$ replaces the compactness argument.
-- In Theorem 2 the integral in Lemma 4 is estimated in the variable $`\theta`$, with other constants.
-- The written argument for the existence of reentrant points shows that the gauge would otherwise be convex along every line that avoids the cones of codimension two. The Lean proof takes a generic segment on which the gauge is not convex and finds the point directly, at the first maximum of the difference between the gauge and its chord.
+- The upper bounds in the two counts are not in the written proof. They hold because a coarse structure is a set of subsets of a countable set. The number of ultrafilters on a countable set comes from Mathlib.
+- For statement (5.1) the Lean proof does not use components of a graph. If all finite connected sets outside a finite set $`F`$ had bounded size, then an equivalence relation in $`\mathcal E`$ would contain all pairs of $`E_s`$ outside $`F`$. The points of $`F`$ can then be added one at a time.
+- The Lean proof of Theorem 5 colours ordered pairs, so no order of the two points of an edge has to be chosen.
 
-## Scope
+## Not covered
 
-The facts that the written text cites from Kroó are not formalized, and no Lean theorem depends on them: that $`\mathcal A(K)`$ consists of all continuous functions that vanish on $`Z(K)`$, that $`Z(K)`$ contains the inner faces of dimension $`d-2`$, and that it is contained in the union of the inner facets. The list of the eight vertices of the octagon is not a Lean statement either; the planar set is given by its inequalities. As in the written result, $`Z(K)`$ is not determined for a general polytope.
+The earlier answer to Problem 2.11 under $`\mathfrak b=\mathfrak c`$ is not formalized. It is not used in the proofs.
 
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.

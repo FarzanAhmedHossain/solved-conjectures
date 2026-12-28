@@ -1,39 +1,30 @@
-# Homogeneous approximation on polytopes that are not convex
+# A metrizable coarse structure that is not determined by closeness
 
 Claude and Cinna Davis · 27 December 2026
 
-Let $`H_n`$ be the space of homogeneous polynomials of degree $`n`$ in $`d\ge2`$ real variables. András Kroó and others study which continuous functions on the boundary of a body can be approximated uniformly by sums $`h_n+h_{n+1}`$ with $`h_n\in H_n`$ and $`h_{n+1}\in H_{n+1}`$, as $`n\to\infty`$. Two degrees are needed, because one of them gives even functions and the other gives odd functions.
+A *coarse structure* on $`\omega`$ is a family of relations, closed under composition, inverses and smaller relations, that says which sets of pairs count as uniformly close. It is *finitary* if in each relation the number of neighbours of a point is bounded. Two sets are *close* if one relation in the family moves each of them over the other. In the usual metric structure on $`\omega`$ this means that the sets have finite Hausdorff distance.
 
-For a star-shaped polytope $`K`$ that is symmetric but not convex, not every continuous function is such a limit. Kroó proved that the limits are exactly the continuous functions that vanish on a certain closed set $`Z(K)`$. An *inner* face is one inside the convex hull of $`K`$. The set $`Z(K)`$ contains all inner faces of dimension $`d-2`$, and it lies in the union of the inner facets, the faces of dimension $`d-1`$. In his [survey of 2023](https://drna.padovauniversitypress.it/system/files/papers/KrooSurvey2023.pdf) Kroó found it plausible that $`Z(K)`$ is this whole union, and asked whether that is always true (Problem 6).
+**Questions.** Do the close pairs of sets determine a coarse structure? T. Banakh and I. Protasov ask this in [*Set-Theoretical Problems in Asymptology*](https://arxiv.org/pdf/2004.01979v5#page=7) in two forms, for finitary structures on $`\omega`$ with the same close pairs.
 
-**The answer is no, in every dimension $`d\ge2`$.** There is a box with a shallow dent in two opposite faces such that the centre of the flat bottom of the dent does not belong to $`Z(K)`$. In the plane this is the octagon with vertices $`(\pm1,\pm1)`$ and $`(\pm\frac98,\pm\frac32)`$.
+| Problem | Question | Answer in ZFC |
+| --- | --- | --- |
+| 2.11 | Are the two structures equal? | No. |
+| 2.14 | If one of them is metrizable, is the other one metrizable too? | No. |
 
-On the other hand, $`Z(K)`$ is always larger than the union of the inner faces of dimension $`d-2`$. It contains a neighbourhood of every point where exactly two facets meet at an inward angle.
+Both are from I. Protasov and K. Protasova, [*Closeness and linkness in balleans*](https://arxiv.org/abs/1911.10004v3). There Question 1 asks whether every metrizable structure is determined by its close pairs. The answer is no.
 
-## Idea
+**Theorem.** The usual metric structure on $`\omega`$ has the same close pairs as $`2^{\mathfrak c}`$ smaller finitary coarse structures. None of these is metrizable.
 
-There is a quadratic form that equals 1 at the centres of the two dents and has absolute value below 1 everywhere else on the boundary. Its high powers concentrate at these two points. Tilting the form slightly moves the peak, and an average over the tilts gives a limit function that is positive at the centre of the dent.
+**What was known.** The answer to Problem 2.11 was no if $`\mathfrak b=\mathfrak c`$. Two metrizable structures with the same close pairs are equal.
 
-The second statement uses Jensen’s formula on a line through the inward angle. There a bounded homogeneous polynomial of degree $`N`$ is at most $`Ce^{-sN}`$ for some $`s>0`$.
+**A related question.** I. Protasov asks in [*Finitary approximations of coarse structures*](https://doi.org/10.30970/ms.55.1.33-36) whether a finitary structure with a countable base can have the same close pairs as a smaller cellular one without being cellular. We show that it cannot.
 
-## What is not decided
+[Proof](PROOF.md) · [Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3611)
 
-The result does not describe $`Z(K)`$ exactly for a general polytope.
+**Lean status:** full. The theorem and the answers to all these questions are [proved in Lean](FORMALIZATION.md).
 
-## Other problems from the same survey
+## How the proof works
 
-- [Bodies that are not symmetric](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonsymmetric-bodies/README.md)
-- [The logarithmic lower bound at corners](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-lower-bound-corners/README.md)
-- [The rate on smooth convex bodies](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-rate-smooth-bodies/README.md)
-- [Spheres with an irrational exponent](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-l-alpha-spheres/README.md)
+Cut $`\omega`$ between $`c-1`$ and $`c`$, for each $`c\ge1`$. A relation of bounded distance is allowed if the set of cuts that it crosses is not in a fixed ultrafilter $`p`$. The allowed relations form a finitary coarse structure without a countable base.
 
-Problem 1 of the same survey, density on every symmetric convex body, was solved by M. J. Colbrook in [October 2026](https://arxiv.org/abs/2610.38877). That result is not part of this work.
-
-## Proof and checks
-
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonconvex-polytopes/PROOF.md)
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonconvex-polytopes/REVIEW.md)
-
-The proof does not depend on any computation. It was read by an independent AI session and has not been refereed.
-
-**Lean status:** full. Both theorems are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3510).
+If $`p`$ is in a minimal closed shift-invariant set of ultrafilters, then every set in $`p`$ has translates in $`p`$ in both directions. So if two sets have finite Hausdorff distance, then near almost every cut, in the sense of $`p`$, both sets have points on the same sides. The pairs of points that show closeness can then be chosen so that they do not cross these cuts.
