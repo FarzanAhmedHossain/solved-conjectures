@@ -1,27 +1,24 @@
-# Fremlin’s question on permutation-invariant lower densities
+# Four strictly different conclusions of the central sets theorem
 
-Claude and Cinna Davis · 27 December 2026
+OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
 
-A measurable set is often considered only up to null sets. A *lower density* chooses one representative $`\varphi(E)`$ of every measurable set $`E`$, such that sets that differ by a null set have the same representative, the empty set represents itself, and $`\varphi(E\cap F)=\varphi(E)\cap\varphi(F)`$. On the real line, the set of all points at which $`E`$ has Lebesgue density 1 is such a choice. It is invariant under translations. In his treatise [*Measure Theory*](https://www1.essex.ac.uk/maths/people/fremlin/chap34.pdf) (Volume 3, 346Z(b)) and in his [list of problems](https://www1.essex.ac.uk/maths/people/fremlin/problems.pdf) (Problem EV) David Fremlin asks for the same kind of symmetry in the space of infinite sequences of coin tosses:
+The central sets theorem gives a way of finding many related sums inside one set. Several versions of the theorem differ in how much freedom we have to change the input sequence from one term to the next. **The four conclusions below are strictly increasing in strength, even on the positive integers.**
 
-> Is there a lower density φ for the usual measure on $`\{0,1\}^{\mathbb N}`$ which is invariant under all permutations of coordinates?
+Think of the sequences as the columns of an array. Choose successive nonempty finite sets of row indices $`H_1,H_2,\ldots`$ and shifts $`b_1,b_2,\ldots`$. At step $`n`$ use the entries in rows $`H_n`$ of one column $`j_n`$. The target set must contain
+```math
+ \sum_{n\in I} b_n + P\left(\sum_{n\in I}\sum_{t\in H_n} f_{j_n}(t)\right)
+```
+for every nonempty finite choice $`I`$ of steps. In the original linear question $`P(X)=X`$. In the polynomial question we must do this for every $`P`$ in a prescribed finite family, with the same shifts and row sets.
 
-**The answer is no.** The same holds for sequences of independent points of any probability space that has an event of probability strictly between 0 and 1. By an exercise in the treatise, a lower density can be invariant under all permutations that move only finitely many coordinates.
+1. For any finite list of columns, take the same column at every step. The choices must work for each constant column choice.
+2. For any finite list, allow the column to change at every step.
+3. For any countable list, allow any of its first $`n`$ columns at step $`n`$.
+4. Choose a shift and row set for every nonempty finite set of sequences at once. They must work along every strictly increasing chain of such sets, with a free choice of sequence from each set.
 
-## Idea
+The [first two examples](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/central-sets-strict-hierarchy/PROOF.md) separate 1 from 2 and 2 from 3. They limit arithmetic progressions in different parts of the set. In the [third example](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/central-sets-strict-hierarchy/BRANCHES.md) each countable array has a path through a tree. Every path misses some prescribed differences. A simultaneous choice would force a set realizing all the required differences onto a single path.
 
-1. Give the coordinates the weights $`2^{-n}`$ and $`-2^{-n}`$, each of them $`K3^n`$ times, where $`K`$ is a large constant. For a sequence $`x`$ of coin tosses $`\pm1`$ the series $`W(x)=\sum w_ix_i`$ converges, because the sum of the squares of the weights is finite.
-2. Let $`y`$ be a typical sequence with $`W(y)>0`$. Its coordinates can be divided into groups of three on which $`y`$ is constant, such that the weights in every group are $`\pm(2^{-n},-2^{-n-1},-2^{-n-1})`$. There are enough partners because $`3>2`$.
-3. Let $`g`$ rotate every group. Then $`g`$ does not change $`y`$. But for almost every sequence $`x`$ the sum of $`W(x)`$, $`W(gx)`$ and $`W(g^2x)`$ is 0, since the weights in every group cancel.
-4. So the set $`E=\{W>0\}`$ and its images under $`g`$ and $`g^2`$ have no common points outside a null set. If $`\varphi`$ were invariant, the point $`y`$ would lie in the representatives of all three sets, and so in the representative of the empty set.
+Each of the three examples passes the weaker test even for integer inputs and all finite families of integer polynomials vanishing at zero. It fails the next test already for positive inputs and the identity polynomial. Thus the same three sets give all the separations on $`\mathbb Z`$ as well.
 
-The series for $`W(y)`$ converges only conditionally. This is why the sum over the groups can be 0 although $`W(y)`$ is positive.
+This answers [Question 2.9](https://www.impan.pl/shop/publication/transaction/download/product/88518#page=11) and [Question 4.5](https://www.impan.pl/shop/publication/transaction/download/product/88518#page=20) of De, Hindman and Strauss, and [Question 23](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v30i4p36/pdf#page=12) of Goswami, Luperi Baglini and Patra. The [source comparison and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/central-sets-strict-hierarchy/AUDIT.md) give the scope, review record and limits of the literature search. 
 
-## Proof and checks
-
-- [Full proof](PROOF.md).
-- [Review and sources](REVIEW.md).
-
-The proof uses no computation.
-
-**Lean status:** full. The theorem is [proved in Lean](FORMALIZATION.md) for the product measure and for its completion. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3428).
+**Lean status:** full. The implications and all three separations are [proved in Lean](FORMALIZATION.md).
