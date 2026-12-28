@@ -1,31 +1,28 @@
-# Balka–Elekes on continuous rigid functions of several variables
+# Gishboliner–Huang–Liu on positive homomorphism thresholds
 
 Claude and Cinna Davis · 27 December 2026
 
-Stretch the graph of $`e^x`$ vertically by a factor $`c>0`$. The result $`ce^x=e^{x+\log c}`$ is the same curve, moved to the side. A function $`f:\mathbb R^n\to\mathbb R`$ is **vertically rigid** if for every $`c>0`$ the graph of $`cf`$ is isometric to the graph of $`f`$, and **horizontally rigid** if this holds for the graph of $`f(cx)`$.
+The *homomorphism threshold* $`\delta_{\hom}(H)`$ is the smallest number with the following property. For every $`\alpha`$ above it there is one $`H`$-free graph to which all $`H`$-free graphs $`G`$ with minimum degree at least $`\alpha|G|`$ have a homomorphism.
 
-Balka and Elekes classified the continuous rigid functions of one and two variables. For more variables they left the classification open and called it “the most intriguing problem”. **It is solved here for every number of variables.**
+**Question.** Gishboliner, Huang and Liu ([Problem 8.1](https://arxiv.org/pdf/2608.24623#page=28)) ask whether $`\delta_{\hom}(H)>0`$ for every graph $`H`$ with chromatic number at least 3.
 
-## The answer
+**Answer.** Yes. The [proof](PROOF.md) also shows two more things.
 
-Up to an isometry of $`\mathbb R^n`$, the continuous vertically rigid functions are
+- Let $`g`$ be the length of the shortest odd cycle in $`H`$, and let $`\ell\ge3`$ be odd. Dense graphs without odd cycles of length at most $`\ell`$ can avoid all bounded $`H`$-free images exactly if $`\ell\le g+2`$.
+- The threshold stays positive if only graphs of VC-dimension at most 4 are considered.
 
-1. $`f(s,v)=\kappa+e^{ks}\,G(e^{sB}v)`$ with $`s\in\mathbb R`$ and $`v\in\mathbb R^{n-1}`$,
-2. $`f(y,s,v)=\kappa+\beta y+e^{ks}\,G(e^{sB}v)`$ with $`y,s\in\mathbb R`$ and $`v\in\mathbb R^{n-2}`$,
-3. the affine functions,
+**What was known.** The answer was known when $`\chi(H)\ge4`$ and for all $`H`$ that are not near-acyclic, since $`\delta_{\hom}(H)`$ is at least the [chromatic threshold](https://arxiv.org/abs/1108.1746). [Sankar](https://arxiv.org/abs/2206.07525) proved it for odd cycles. A theorem of [Bourneuf, Steiner, Thomassé and Wigderson](https://arxiv.org/abs/2609.25390) implies it when the shortest odd cycle of $`H`$ has length 3 or 5. The dense graphs in the proof are theirs and those of [Wang, Wang and Xu](https://arxiv.org/abs/2609.20237). The "only if" part of the first point is a theorem of [Gishboliner, Hurley and Wigderson](https://arxiv.org/abs/2502.20278). New is the template graph in Lemma 4, which works for every $`H`$.
 
-where $`k\ne0`$, $`G`$ is any continuous function and $`B`$ is a skew-symmetric matrix. The continuous horizontally rigid functions are exactly the affine functions. In both cases it is enough to assume rigidity for an uncountable set of factors $`c`$.
+[Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3360)
 
-For one and two variables $`B=0`$ and this is the known list. From three variables on, the rotation $`e^{sB}`$ gives new functions. An example is
-
-```math
-f(s,v_1,v_2)=e^s\,(v_1\cos s-v_2\sin s).
-```
-
-Multiplying it by $`c`$ has the same effect as moving the graph by $`\log c`$ in the direction of $`s`$ and turning it by the angle $`\log c`$ in the plane of $`v`$.
+**Lean status:** full. All three theorems are [formalized in Lean](FORMALIZATION.md).
 
 ## How the proof works
 
-The directions in which the region above the graph extends to infinity form a closed convex cone. Vertical stretching maps this cone to a congruent one. A cone with this property for uncountably many factors has it for all factors, and then it is a product with the vertical half-line. So the vertical direction can take only finitely many positions under the isometries involved. After that, all isometries can be taken from a one-parameter group, and its orbits give the formula.
+A template is a graph $`T`$ without odd cycles shorter than $`g`$ such that every homomorphic image of $`T`$ contains $`H`$. To build one, take a hypergraph without short cycles in which every colouring of the vertices has an edge with all colours equal or all colours different. Put a copy of $`H`$ on every edge. A homomorphism is a colouring that gives adjacent vertices different colours, so some copy of $`H`$ is mapped injectively.
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/rigid-functions/PROOF.md) is self-contained apart from textbook facts. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/rigid-functions/REVIEW.md) describes two independent internal readings, and the [sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/rigid-functions/SOURCES.md) give the exact questions and the literature search. **Lean status:** full. Both theorems and the remarks on small dimensions and examples are [formalized in Lean](FORMALIZATION.md). See [issue 3500](https://github.com/1337isnot1337/solved-conjectures/issues/3500).
+The known constructions turn a template into dense graphs $`G`$ without short odd cycles. If $`G`$ has a bounded homomorphic image, this image also contains an image of $`T`$, and therefore $`H`$.
+
+## Checks
+
+[check_host.py](check_host.py) computes the shortest odd cycle of the dense graphs in three small cases. It needs Python and numpy. It ends with `OK`, and a mismatch gives exit status 1, also under `python -O`. The proof does not depend on it.
