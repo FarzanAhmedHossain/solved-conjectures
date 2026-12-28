@@ -1,70 +1,84 @@
-# Lean formalization
+# Lean formalization of the adjacent gcd counterexample
 
-The Lean development proves every statement of [PROOF.md](PROOF.md), without unproved hypotheses. This includes Theorem 1, the lemmas and propositions behind it, and the closing remark about three thin subsets.
+The formalization proves the main theorem, the universal upper bound of Appendix A and the finite approximation and attainment results of Appendix B. No published theorem is assumed. The namespace is `ErdosAdjacentGcdPermutations`.
 
-- [Main theorems and Section 4](../../lean/Conjectures/ThinSubsetsAlephOne.lean)
-- [Definitions and basic facts on thin subsets](../../lean/Conjectures/ThinSubsetsAlephOne/Thin.lean)
-- [The group](../../lean/Conjectures/ThinSubsetsAlephOne/Group.lean)
-- [The set and Proposition 3.2](../../lean/Conjectures/ThinSubsetsAlephOne/Set.lean)
-- [The exact form of (3.1)](../../lean/Conjectures/ThinSubsetsAlephOne/Words.lean)
+## Definitions
 
-All names below are in the namespace `ThinSubsetsAlephOne`.
+A permutation is an `Equiv.Perm ℕ+`, a bijection of the positive integers. For a permutation $`a`$ the Lean definitions `g`, `L` and `gam` are
 
-## Main theorems
+```math
+g_i(a)=\gcd(a_i,a_{i+1}),\qquad L(a)=\liminf_{i\to\infty}\frac{g_i(a)}{i},\qquad \gamma=\sup_a L(a).
+```
+
+`L` and `gam` take values in `ℝ≥0∞`, the extended nonnegative reals. The upper bound below shows that they are finite.
+
+## Main theorem
+
+- `counterexamples`: there are permutations $`a`$ and $`b`$ with $`L(a)=108/215`$ and $`L(b)=125/248`$, where $`1/2\lt 108/215\lt 125/248`$. Both have $`g_{18}=8`$, so neither satisfies $`g_i\gt i/2`$ at every index.
+- `exact_liminf`: the value $`125/248`$ with the liminf written out in full.
+- `eventually_gcd_gt`: one permutation $`b`$, fixed before $`c`$, has $`g_i(b)\gt ci`$ for all large $`i`$, for every real $`c\lt 125/248`$.
+- `not_forall_le_half`: the bound $`L(a)\le 1/2`$ fails for some permutation.
+- `gam_bounds`: $`125/248\le\gamma\le 13/24`$. `half_lt_gam` states $`\gamma\gt1/2`$.
 
 **Lean excerpt**
 
 ```lean
-theorem thin_subsets_aleph_one : ∃ (G : Type) (_ : Group G), #G = ℵ₁ ∧
-    (∀ n ≥ 2, ∃ X : Set (G × Multiplicative ℤ), IsNThin n X ∧ ¬ IsUnionOfThin n X) ∧
-    ∃ X : Set G, IsNThin 2 X ∧ ¬ IsUnionOfThin 2 X ∧ IsUnionOfThin 3 X
-
-theorem banakh_protasov_problem_6_10 (n : ℕ) (hn : 2 ≤ n) :
-    ¬ ∀ (Γ : Type) [Group Γ], #Γ = ℵ₁ → ∀ X : Set Γ, IsNThin n X →
-      ∃ P : Fin n → Set Γ, (∀ i, IsNThin 1 (P i)) ∧ X = ⋃ i, P i ∧
-        Pairwise fun i j => Disjoint (P i) (P j)
+theorem counterexamples : ∃ a b : Equiv.Perm ℕ+,
+    L a = 108 / 215 ∧ L b = 125 / 248 ∧ (1 / 2 : ℝ≥0∞) < 108 / 215 ∧
+      (108 / 215 : ℝ≥0∞) < 125 / 248 ∧ g a 18 = 8 ∧ g b 18 = 8
 ```
 
-`thin_subsets_aleph_one` is Theorem 1. One group $`G`$ of cardinality $`\aleph_1`$ works for all $`n\ge2`$: the group $`G\times\mathbb Z`$ has an $`n`$-thin subset that is not a union of $`n`$ thin subsets. The group $`G`$ itself has a 2-thin subset that is not a union of two thin subsets but is a union of three.
+## Appendix A
 
-`banakh_protasov_problem_6_10` is the negative answer to Problem 6.10 for each $`n\ge2`$, in the words of the question: not every $`n`$-thin subset of every group of cardinality $`\aleph_1`$ can be partitioned into $`n`$ thin subsets.
+- `finite_inequality` (A.1): for a nonempty list of $`\ell`$ distinct positive integers $`b_1,\ldots,b_\ell`$ with smallest adjacent gcd $`d`$, or $`d=b_1`$ when $`\ell=1`$,
 
-## Definitions
+```math
+\sum_{i=1}^{\ell}\frac d{b_i}\le\frac{13}{24}(\ell+1).
+```
 
-- `IsNThin n X` is the definition of the written proof. For every finite $`F`$, all but finitely many $`x\in X`$ satisfy $`|(\{x\}\cup Fx)\cap X|\le n`$. A thin set is a 1-thin set. The source defines $`n`$-thin sets through the entourages of the finitary coarse structure. `isNThin_iff_coarse` proves that its definition is equivalent to `IsNThin`.
-- `IsUnionOfThin n X` says that $`X`$ is the union of $`n`$ thin subsets. They may overlap or be empty. `isUnionOfThin_iff_partition` shows that disjoint subsets give the same notion.
-- `Multiplicative ℤ` is the group $`\mathbb Z`$ in multiplicative notation.
-- `Omega1` is the well-ordered type of the countable ordinals.
+- `L_le_upper`: every permutation satisfies $`L(a)\le 13/24`$.
 
-## The parts of the proof
+## Appendix B
 
-| Written proof | Lean |
-|---|---|
-| (1.1) | `isNThin_one_iff`, `isNThin_two_iff` |
-| The variant with $`xF`$ in place of $`Fx`$ | `isNThinRight_inv_iff` |
-| Lemma 2.1 | `exists_phi` |
-| The group and its cardinality | `G`, `b_rel`, `G_universal`, `mk_G` |
-| Britton's lemma for `G` | `britton` |
-| (2.2) | `b_mul_notMem`, `b_mul_inj`, `b_conj_mem`, `b_conj_inj` |
-| The words $`\pi_\xi(i)`$ are reduced and positive, of length $`i+1`$ | `pw_toWord` |
-| (3.1) | `claim_3_1`, `claim_3_1_a`, `claim_3_1_h` |
-| Proposition 3.2 | `prop_3_2_finite`, `prop_3_2_a`, `prop_3_2_a_inv`, `prop_3_2_h`, `prop_3_2_h_inv`, `prop_3_2_s`, `prop_3_2_s_inv`, `prop_3_2_b`, `prop_3_2_b_inv` |
-| Corollary 3.3 | `T_two_thin` |
-| Lemma 4.1 | `Tn_thin` |
-| Proposition 4.2 | `Tn_not_union` |
-| Remark on three thin subsets | `T_union_three` |
+The level $`L`$ of the written proof is called `j` in Lean. `sset j M` is the set $`S`$ of integers from 1 to $`M`$ without prime factors greater than $`j`$. `delta j` is $`\delta`$, `minCost (sset j M)` is $`F`$, and `tauB j M`, `QB j M`, `CB j M` are $`\tau`$, $`Q`$, $`C`$. A partition of $`S`$ is a list of nonempty lists whose concatenation lists every element of $`S`$ exactly once. `minCost` is an infimum, and `exists_minCost` shows that some partition attains it.
 
-`IsUnionOfThin.isNThin` proves the remark of the landing page that a union of $`n`$ thin sets is $`n`$-thin.
+- `lower_bound` and `upper_bound` (B.1): for $`M\ge1`$, and $`j\ge1`$ in the upper bound,
+
+```math
+\frac1C\le\gamma\le\frac{1+2/j}{Q}.
+```
+
+- `le_QB` and `QB_le`: $`1-\tau\le Q\le2(1-\tau)`$.
+- `tauB_tendsto`: $`\tau\to0`$ as $`M\to\infty`$ for fixed $`j`$.
+- `interval_width`: for $`j\ge2`$, $`M\ge1`$ and $`\tau\le1/j`$ the difference of the two bounds equals the left side and is at most the right side of
+
+```math
+\frac{2}{jQ}+\frac{2\tau}{QC}\le\frac{2}{j(1-1/j)}+\frac{2}{j(1-1/j)^2}.
+```
+
+- `finite_approximation` collects these statements for $`j\ge2`$ and includes the existence of some $`M\ge1`$ with $`\tau\le1/j`$. `width_tendsto` shows that the last bound tends to zero as $`j\to\infty`$.
+- `Part.realize` (B.2): if a labelled partition of the positive integers has $`\limsup H(u)/u\le D`$ with $`D\gt0`$, some permutation has $`L\ge1/D`$. `realize_lists` is the same statement for blocks given as lists `B i` with labels `t i ≤ blockGcd (B i)`.
+- `exists_L_eq_gam` (B.4): some permutation $`a`$ has $`L(a)=\gamma`$.
+
+In `Part.realize` the partition is stored by a structure `Part`. It gives each integer its successor in its block (0 at the end), the label of its block and a rank that increases by one along the block. Labels are constant on blocks and at most every adjacent gcd and every entry, and each cutoff has only finitely many integers with a label up to it. `Part.H u` is the sum of $`|B|+1`$ over the blocks with label at most $`u`$, counted entry by entry with weight 2 for the last entry of a block. The limsup condition says that for every $`D'\gt D`$ the inequality $`H(u)\le D'u`$ holds for all large $`u`$.
 
 ## Differences from the written proof
 
-- Mathlib has HNN extensions with one stable letter. The group `G` is the amalgamated product over the free group $`\mathbb F`$ of the HNN extensions with the single stable letters $`b_\eta`$. `G_universal` proves that it has the universal property of the presentation in the written proof, so it is the same group up to isomorphism.
-- The main argument uses (3.1) only up to finitely many points, in the form `quotient_finite`. That form is proved with exponent sums. The exact statement (3.1) is proved separately and is not used in the main theorems. For the letters $`a_\xi`$ and $`h_k`$ it is stated for the letter itself; the inverse is the same statement with the two points exchanged.
+- Connectors come from the reserved set of factorials $`n!`$ with $`n\ge10`$. In `Part.realize` the blocks are cut at these factorials before the blocks are joined, which adds at most $`2\sqrt u`$ to $`H(u)`$. The written proof takes the connectors out of later blocks, and out of multiples of 16 or 25 in the two examples.
+- The excess weights in Appendix A are bookkept by a potential at the peaks of the list.
+- The stages of B.4 start at level 0 instead of level 2.
 
-## What is not covered
+## Scope
 
-The results that the landing page quotes from other papers are not formalized and not used. These are the positive answers for countable groups and for abelian groups of cardinality $`\aleph_1`$, the bound $`n^2`$ at $`\aleph_1`$, and the example of G. Bergman at $`\aleph_2`$.
+The formalization does not cover historical statements about earlier work, namely the theorems of Erdős, Freud and Hegyvári with $`g_i\gt i/2`$ and $`61/90`$ and the bound $`13/20`$ of Ji. No closed form for $`\gamma`$ is claimed.
 
-## Checks
+## Source
 
-The files contain no `sorry` and no added axioms. The two main theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
+The main file is [ErdosAdjacentGcdPermutations.lean](../../lean/Conjectures/ErdosAdjacentGcdPermutations.lean). Its submodules are
+
+- [Join](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Join.lean) and [Basic](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Basic.lean) for the joining construction,
+- [Density](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Density.lean) and [Scale](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Scale.lean) for limits of costs,
+- [Family](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Family.lean) and [Examples](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Examples.lean) for the two permutations,
+- [Weights](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Weights.lean), [ListIneq](../../lean/Conjectures/ErdosAdjacentGcdPermutations/ListIneq.lean) and [Upper](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Upper.lean) for Appendix A,
+- [Finite](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Finite.lean), [Lower](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Lower.lean) and [UpperFinite](../../lean/Conjectures/ErdosAdjacentGcdPermutations/UpperFinite.lean) for B.1 and B.3,
+- [Glue](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Glue.lean) and [Attain](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Attain.lean) for B.4.
