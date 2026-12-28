@@ -1,84 +1,65 @@
-# Lean formalization of the orbit counts and the cycle index
+# Lean formalization
 
-Theorems 1 and 2, Lemma 1 and the Corollary of the [written proof](PROOF.md) are proved in Lean 4 with Mathlib, for every finite partially ordered set and without assumed theorems. The two known cases of Theorem 1 and the formula for Parker vectors are proved as well. The main file is [WreathCycleIndex.lean](../../lean/Conjectures/WreathCycleIndex.lean), and all names below are in the namespace `WreathCycleIndex`.
+The Lean development proves Theorem 1 of the [written proof](PROOF.md), the statements about close sets and δ-equivalence in its Section 1, the answers to Problems 6.16 and 2.11, and the final remark. It assumes no published theorem and no set-theoretic hypothesis beyond Lean's standard axioms.
 
-## What the definitions model
+Source: [main module](../../lean/Conjectures/LargeCoarseStructures.lean), [coarse structures](../../lean/Conjectures/LargeCoarseStructures/Coarse.lean), [germs](../../lean/Conjectures/LargeCoarseStructures/Germs.lean), [distributivity](../../lean/Conjectures/LargeCoarseStructures/Scale.lean), [one step of the recursion](../../lean/Conjectures/LargeCoarseStructures/Step.lean), [recursion](../../lean/Conjectures/LargeCoarseStructures/Tower.lean), [first level](../../lean/Conjectures/LargeCoarseStructures/Family.lean), [orbits of ultrafilters](../../lean/Conjectures/LargeCoarseStructures/Orbits.lean). All names below are in the namespace `LargeCoarseStructures`.
 
-- `I` is a finite partially ordered set. `G i` is a subgroup of `Equiv.Perm (X i)`, and `X i` is an arbitrary nonempty type, which may be infinite.
-- `genWreath G` is the group of all permutations of `∀ i, X i` that are given by a family of arbitrary functions `f i : (∀ j : Set.Ioi i, X j) → G i`. The Lean proof shows that every family gives a permutation, that these permutations form a group, and that different families give different permutations (`familyEquiv`). Permutations act on the left in Lean and on the right in the written proof. `mem_genWreath_of_antichain` and `mem_genWreath_fin_two` show that `genWreath G` is the direct product if no two elements of `I` are comparable, and the wreath product in its imprimitive action for the chain with two elements.
-- Partitions of `N` are terms of `Setoid N`, ordered by refinement. The order-preserving maps are the terms of `I →o Setoid N`. `above φ i` is the coarsest common refinement of all `φ j` with `j > i`, and `Blocks φ i B` is the set of blocks of `φ i` inside the block `B` of `above φ i`.
-- `Orb G Y` is the set of orbits of `G` on `Y`. Tuples are functions from `N`, and tuples of distinct points are embeddings `N ↪ ∀ i, X i`.
-- `tupleOrbits G n` is $`F_n(G)`$ and `fixedOrbits G τ` is $`M_\tau(G)`$, both as cardinals. `tupleCount` and `fixedCount` are the same numbers as natural numbers; they are used for groups that satisfy `IsOligomorphic`, that is, have finitely many orbits on $`X^n`$ for every $`n`$.
-- `cyc σ` is the sequence of cycle numbers $`(c_1,c_2,\dots)`$ of a permutation, a finitely supported function on the positive integers. `size m` is $`|m|`$, `z m` is $`z_m`$ and `numFixed G m` is $`M_m(G)`$.
-- `cycleIndex H` is the cycle index of a permutation group on a finite set, as a polynomial over the rational numbers. `modifiedCycleIndex G` is the modified cycle index, as a formal power series. It is a sum over orbits of `G` on finite subsets, taken coefficient by coefficient. For an oligomorphic group each coefficient is a finite sum (`finite_support_coeff`), and the choice of representatives does not matter (`cycleIndex_induced_smul`).
+## Definitions
 
-## Theorem 1
+Mathlib has no coarse structures, so the development defines them as in Section 1 of the proof. Relations are Mathlib's `SetRel`.
 
-`card_orbits_tuples` counts the orbits on all tuples and `card_orbits_distinct` those on tuples of distinct points. Both are equations of cardinals and need no condition on the groups. `natCard_orbits_tuples` and `tupleCount_genWreath` are the versions with natural numbers for oligomorphic factors.
+| Lean name | Meaning |
+| --- | --- |
+| `CoarseStructure X` | A family of relations on `X` that contain the diagonal. It covers all pairs, is closed under smaller relations that contain the diagonal, and for members $`E`$ and $`F`$ some member contains $`EF^{-1}`$. |
+| `CoarseStructure.IsFinitary` | For each entourage one integer bounds the sizes of all sets $`E(x)`$ and $`E^{-1}(x)`$. |
+| `CoarseStructure.IsLarge` | For every infinite set $`A`$ some entourage $`E`$ has $`E[A]=X`$. |
+| `CoarseStructure.Close` | $`A\subseteq E[B]`$ and $`B\subseteq E[A]`$ for some entourage $`E`$. |
+| `CoarseStructure.DeltaEquiv` | The two structures have the same close pairs. |
+| `CoarseStructure.Asymorphic` | A bijection carries one structure to the other one. |
+| `generated F` | The structure $`\mathcal E(F)`$ of Section 7 for a set `F` of partial injections. |
+| `allFinitary X` | The structure of all finitary entourages. |
+| `Germ` | The monoid of strictly increasing functions, where functions that agree at almost all points are identified. |
+| `Compat a b` | The germs have a common right multiple; equivalently, their ranges have infinite intersection (`compat_mk`). |
+| `swap S` | The involution $`f_S`$ of Section 8. |
 
-**Lean excerpt**
+## Theorems
 
-```lean
-theorem card_orbits_tuples :
-    #(Orb (genWreath G) (N → ∀ i, X i)) =
-      lift.{max u v} (∑ φ : I →o Setoid N, ∏ i, ∏ B : Quotient (above φ i),
-        tupleOrbits (G i) (Nat.card (Blocks φ i B)))
-```
-
-The two known cases are `card_orbits_of_transitive`, where all factors are $`n`$-transitive, and `card_orbits_pairs`, a sum over the antichains of `I` for transitive factors and $`n=2`$.
-
-## Theorem 2
-
-`card_fixed_orbits` counts the orbits on tuples of distinct points that a permutation `τ` of the positions fixes.
-
-**Lean excerpt**
-
-```lean
-theorem card_fixed_orbits (τ : Perm N)
-    (rep : ∀ (φ : InvariantMaps I τ) (i : I), Cyc (blockPerm φ.2.1 i) → Quotient (above φ.1 i))
-    (hrep : ∀ φ i O, Quotient.mk _ (rep φ i O) = O) :
-    fixedOrbits (genWreath G) τ =
-      lift.{u} (∑ φ : InvariantMaps I τ, ∏ i, ∏ O : Cyc (blockPerm φ.2.1 i),
-        fixedOrbits (G i) (inducedPerm φ.2.1 i (rep φ i O)))
-```
-
-`InvariantMaps I τ` consists of the order-preserving maps to `τ`-invariant partitions whose coarsest common refinement is the partition into single points. `O` runs over the cycles of `τ` on the blocks of `above φ i`, and `rep` is an arbitrary choice of one block on each cycle. `inducedPerm` is the permutation of the blocks of `φ i` inside this block that is induced by the power of `τ` whose exponent is the length of `O` (`inducedPerm_mk`). `cyc_inducedPerm_eq` shows that another block on the same cycle gives the same cycle numbers. `fixedOrbits_one` is the case of the identity, and `fixedCount_genWreath` is the version with natural numbers for oligomorphic factors.
-
-## Lemma 1 and the Corollary
-
-- `coeff_modifiedCycleIndex` is formula (2): for an oligomorphic group the coefficient of $`s^m`$ in the modified cycle index is $`M_m(G)/z_m`$.
-- `cycleIndex_expansion` and `numFixed_eq_deriv` are the two formulas in (3) for a group on a finite set. In the second one, `mixedDeriv m` applies $`\partial/\partial s_k`$ exactly $`m_k`$ times for every $`k`$.
-- `modifiedCycleIndex_eq` adds that, for a group on a finite set, the modified cycle index is the cycle index with $`s_k+1`$ in place of $`s_k`$.
-- `isOligomorphic_genWreath` shows that a generalised wreath product of oligomorphic groups is oligomorphic, and `coeff_modifiedCycleIndex_genWreath` gives every coefficient of its modified cycle index as a finite sum of products of coefficients for the factors, up to the numbers $`z_m`$.
-- `cycleIndex_genWreath_congr` and `modifiedCycleIndex_genWreath_congr` are the Corollary: if the factors `G i` and `H i` have the same (modified) cycle indices for all `i`, then so do the two generalised wreath products over `I`. In the first theorem the sets are finite, and in the second the groups are oligomorphic.
+| Lean name | Statement |
+| --- | --- |
+| `exists_nonasymorphic` | Theorem 1: there is a set of exactly $`2^{\mathfrak c}`$ pairwise non-asymorphic large finitary coarse structures on the natural numbers. |
+| `mk_nonasymorphic_le` | No set of coarse structures on the natural numbers has more than $`2^{\mathfrak c}`$ members. |
+| `problem_6_16` | There are continuum many, hence infinitely many, pairwise non-asymorphic large coarse structures. |
+| `problem_2_11` | The answer to Problem 2.11 is no. |
+| `CoarseStructure.close_iff` | In a large finitary structure on a nonempty set, two sets are close if and only if they are equal, both infinite, or both finite and nonempty. |
+| `CoarseStructure.deltaEquiv_of_isLarge` | Any two large finitary structures on a nonempty set have the same close pairs. |
+| `exists_independent_involutions` | Proposition 8.4 with (7.1): large finitary structures $`\mathcal E_I`$ and involutions $`f_\xi`$ such that the graph of $`f_\xi`$ is contained in an entourage of $`\mathcal E_I`$ if and only if $`\xi\in I`$. |
+| `exists_family_monoid` | There is a monoid $`M`$ with the tree property (3.2), the first level of Section 3, and the property that every germ divides a member of $`M`$. |
+| `exists_range_almost_subset` | Proposition 6.1: if every germ divides a member of the monoid $`M`$, as for the monoid of `exists_family_monoid`, then every infinite set almost contains the range of a member of $`M`$ different from the identity. |
+| `allFinitary_isLarge`, `generated_empty_not_isLarge` | Checks of the definitions: the structure of all finitary entourages is large, and the finitary structure generated by the empty set is not large. |
+| `exists_large_not_allFinitary` | The final remark: a large finitary structure in which no entourage contains the graph of the involution that exchanges $`2n`$ and $`2n+1`$. It has the same close pairs as `allFinitary ℕ` and is different from it. |
 
 **Lean excerpt**
 
 ```lean
-theorem cycleIndex_genWreath_congr [∀ i, Finite (X i)] [∀ i, Finite (Y i)]
-    {G : ∀ i, Subgroup (Perm (X i))} {H : ∀ i, Subgroup (Perm (Y i))}
-    (h : ∀ i, cycleIndex (G i) = cycleIndex (H i)) :
-    cycleIndex (genWreath G) = cycleIndex (genWreath H)
+theorem exists_nonasymorphic : ∃ 𝓢 : Set (CoarseStructure ℕ), #𝓢 = 2 ^ 𝔠 ∧
+    (∀ 𝓔 ∈ 𝓢, 𝓔.IsFinitary ∧ 𝓔.IsLarge) ∧ 𝓢.Pairwise fun 𝓔 𝓕 => ¬ 𝓔.Asymorphic 𝓕
+
+theorem problem_2_11 : ¬ ∀ 𝓔 𝓕 : CoarseStructure ℕ, 𝓔.IsFinitary → 𝓕.IsFinitary →
+    𝓔.DeltaEquiv 𝓕 → 𝓔 = 𝓕
 ```
 
-## Parker vectors
+## Differences from the written proof
 
-`parker G k` is defined as the average over $`g\in G`$ of the number of points on $`k`$-cycles of $`g`$, for a group on a finite set. `parker_eq_deriv` shows that it is $`k\,\partial Z(G)/\partial s_k`$ at $`s=(1,1,\dots)`$, and `parker_eq_fixedCount` that it is $`M_\tau(G)`$ for a cycle $`\tau`$ of length $`k`$. `parker_genWreath` is the formula in the last remark of the written proof, a sum over families of divisors of $`k`$, for every $`k\ge1`$. `parker_eq_card_cycles` is Parker's lemma: the average is the number of orbits of `G`, acting by conjugation, on the $`k`$-cycles of its elements, which is the usual definition.
+- The Lean proof works with divisibility in the monoid of germs in place of almost inclusion of sets. Its germs may have cofinite range; the written proof excludes this except for the identity.
+- The number $`\mathfrak h`$ is replaced by the least number of dense right ideals of germs whose intersection is not dense. The proof does not compare this number with the usual definition of $`\mathfrak h`$. It proves the properties that it needs (`exists_isScale`).
+- There is no grading by ordinals. For each index $`\delta`$ the recursion chooses one level over the monoid generated by the earlier levels. This replaces the graded systems and Lemma 3.3.
+- One maximal independent family for all branches replaces the choice of a root and a family for each class of branches in Section 5.
+- A short argument with a countable sequence of indices replaces Fodor's lemma in Section 6.
+
+Because of these changes, the intermediate statements of Sections 2 to 5 do not appear in Lean in their written form.
 
 ## Not covered
 
-- The remark on partially ordered sets without the suborder N, where the known formulas for direct and wreath products can be applied repeatedly, is not formalized. It only places the result among earlier work.
+The earlier results under $`\mathfrak b=\mathfrak c`$ and $`\mathfrak b=\mathfrak d`$ that the proof mentions are not formalized. They are not used in the proofs.
 
-## Files
-
-- [Wreath.lean](../../lean/Conjectures/WreathCycleIndex/Wreath.lean) defines the generalised wreath product.
-- [Orbits.lean](../../lean/Conjectures/WreathCycleIndex/Orbits.lean) describes the orbits of tuples of a given type.
-- [Cycles.lean](../../lean/Conjectures/WreathCycleIndex/Cycles.lean) contains the counting step for one cycle of blocks.
-- [Counting.lean](../../lean/Conjectures/WreathCycleIndex/Counting.lean) proves Theorems 1 and 2.
-- [SpecialCases.lean](../../lean/Conjectures/WreathCycleIndex/SpecialCases.lean) proves the two known cases.
-- [CycleType.lean](../../lean/Conjectures/WreathCycleIndex/CycleType.lean) contains cycle numbers and conjugate permutations.
-- [Induced.lean](../../lean/Conjectures/WreathCycleIndex/Induced.lean) proves formula (2).
-- [Expansion.lean](../../lean/Conjectures/WreathCycleIndex/Expansion.lean) proves formula (3).
-- [Parker.lean](../../lean/Conjectures/WreathCycleIndex/Parker.lean) treats Parker vectors.
-
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.

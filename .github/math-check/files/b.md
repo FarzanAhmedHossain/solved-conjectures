@@ -1,35 +1,23 @@
-# Orbits on tuples and the cycle index of a generalised wreath product
+# Large coarse structures on the natural numbers
 
 Claude and Cinna Davis · 27 December 2026
 
-A generalised wreath product glues permutation groups $`(G_i,X_i)`$ together along a finite partially ordered set $`I`$. If $`I`$ has no relations it is the direct product acting on the product set, and if $`I`$ is a chain it is the iterated wreath product. In their paper [*Product action*](https://doi.org/10.1016/j.disc.2006.11.054) (Discrete Mathematics, 2008) Cameron, Gewurz and Merola recall that the number of orbits on $`n`$-tuples was known in two cases: for pairs when all factors are transitive, and for all $`n`$ when the factors are $`n`$-transitive. [They write](https://webspace.maths.qmul.ac.uk/p.j.cameron/preprints/product.pdf#page=16):
+A *finitary coarse structure* on $`\omega`$ is a family of relations closed under composition, inverses and smaller relations. In each relation every point has at most a fixed number of neighbours. The structure is *large* if every infinite set $`A`$ has a relation in the family for which each point of $`\omega`$ is a neighbour of a point of $`A`$. Two structures are *asymorphic* if a bijection of $`\omega`$ carries one to the other.
 
-> The main problem we wish to pose is to find a common generalisation of these two results to count orbits on $`n`$-tuples of an arbitrary generalised wreath product, or (better) to calculate its cycle index.
+**Question.** T. Banakh asks in [*Small uncountable cardinals in large-scale topology*](https://arxiv.org/abs/2002.08800v7), Problem 6.16: "Are there infinitely (continuum) many pairwise non-asymorphic large coarse structures on $`\omega`$?"
 
-**We do both, for every finite partially ordered set.** The factors can be arbitrary finite permutation groups, or infinite ones with finitely many orbits on $`n`$-tuples for every $`n`$ (*oligomorphic* groups), for which the paper uses the *modified cycle index*. The number of orbits is a sum over order-preserving maps from $`I`$ to the lattice of partitions of an $`n`$-set. The cycle index is given by a similar sum.
+**Answer.** Yes, in ZFC. There are $`2^{\mathfrak c}`$ pairwise non-asymorphic large finitary coarse structures on $`\omega`$. This is the largest possible number.
 
-> **Theorem 1.** Let $`F_m(G)`$ be the number of orbits of $`G`$ on $`m`$-tuples of distinct points. The number of orbits of the generalised wreath product on all $`n`$-tuples is
->
-> $`\sum_{\varphi}\ \prod_{i\in I}\ \prod_{B}F_{|B/\pi_i|}(G_i).`$
->
-> The sum runs over the order-preserving maps $`\varphi:i\mapsto\pi_i`$ from $`I`$ to the partitions of an $`n`$-set. The last product runs over the blocks $`B`$ of the common refinement of all $`\pi_j`$ with $`j\gt i`$, and $`|B/\pi_i|`$ is the number of blocks of $`\pi_i`$ inside $`B`$.
+**What was known.** Banakh found continuum many different ones if $`\mathfrak b=\mathfrak c`$, and two non-asymorphic ones if $`\mathfrak b=\mathfrak d`$.
 
-If all factors are $`n`$-transitive, every term is 1. This is the theorem of Praeger, Rowley and Speed. The case $`n=2`$ is the count of Bailey, Praeger, Rowley and Speed.
+**A consequence.** Any two large finitary structures have the same close pairs of sets. So the theorem also gives a negative answer to [Problem 2.11](https://arxiv.org/pdf/2004.01979v5#page=7) of Banakh and Protasov. A [separate result](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/closeness-coarse-structures/README.md) has a much shorter proof of that answer.
 
-**Theorem 2** is the version for the cycle index. It counts the orbits on tuples of distinct points that a fixed permutation $`\tau`$ of the $`n`$ positions maps to themselves, and only partitions that are invariant under $`\tau`$ occur. Up to simple factors these counts are the coefficients of the cycle index of a finite group, expanded around $`s_1=s_2=\dots=1`$, and of the modified cycle index of an oligomorphic group. So the cycle index of the generalised wreath product is determined by the partially ordered set and the cycle indices of the factors, and each coefficient is an explicit finite sum.
+[Proof](PROOF.md) · [Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3527)
 
-## Idea
+**Lean status:** full. The theorem is [proved in Lean](FORMALIZATION.md).
 
-- For a tuple $`x^1,\dots,x^n`$ let $`\pi_i`$ record which entries agree in all coordinates $`j\ge i`$. These partitions form an order-preserving map, and the group preserves it.
-- At level $`i`$ the group can act independently on the entries that already differ in a coordinate above $`i`$. So the orbits of a given type are counted by a product.
-- For the cycle index we ask which of these orbits $`\tau`$ fixes. If $`\tau`$ moves $`r`$ blocks in a cycle, the local orbit on one block determines the others, and the only condition left is that $`\tau^r`$ fixes it.
+## How the proof works
 
-The sum can have many terms, and we do not study how fast it can be computed. The Parker vector is the special case of a single cycle. We use it to answer [Problem 28 on Cameron's page](https://github.com/1337isnot1337/solved-conjectures/issues/3559).
-
-## Proof and checks
-
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/wreath-cycle-index/PROOF.md). It uses no computation.
-- [Review, sources and search for earlier work](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/wreath-cycle-index/REVIEW.md).
-- [Exact checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/wreath-cycle-index/check_exact.py) against a list of all group elements for small cases, including the smallest partially ordered set that direct and wreath products do not reach.
-
-**Lean status:** full. The theorems are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3575).
+- A recursion along the distributivity number $`\mathfrak h`$ gives a monoid of injections of $`\omega`$. Their ranges form a tree under almost inclusion, and every infinite set contains one of the ranges. So the structure generated by the monoid is large.
+- Products in the monoid have unique factors. This allows us to compute the orbits of ultrafilters under it.
+- The involution that exchanges $`2n`$ and $`2n+1`$, restricted to suitable almost disjoint sets, gives $`\mathfrak c`$ further maps. The orbits show that none of them is generated by the others and the monoid. So each set of these maps gives a different structure.

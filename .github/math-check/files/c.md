@@ -1,51 +1,27 @@
-# Review and sources for the cycle index of generalised wreath products
+# Review of the proof
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3575)
+27 December 2026. This record covers [PROOF.md](PROOF.md). All checks were internal to the project and done by reading. There is no external referee report. A [Lean proof](FORMALIZATION.md) was added later.
 
-## Exact target
+## Who checked what
 
-Peter J. Cameron, Daniele A. Gewurz and Francesca Merola, [*Product action*](https://doi.org/10.1016/j.disc.2006.11.054), Discrete Mathematics 308 (2008), 386–394. We read the [preprint of 30 January 2004](https://webspace.maths.qmul.ac.uk/p.j.cameron/preprints/product.pdf#page=16), not the journal version. Section 5 first asks:
+Claude wrote the proof. Another Claude session, which had not worked on it, read the whole text with SHA-256 `489877e73988e563190386b8c45417d205f8c056c649793ba68ad9d3dd5d80ce` ([research copy](https://github.com/1337isnot1337/solved-conjectures/blob/65f8aea0f8cc88782bd17ae58509d651ddfa5d27/research/large-coarse-structures/PROOF.md)) and found no gap. It checked these points step by step.
 
-> The obvious question now is to calculate, if possible, the cycle index, or at least the orbit-counting series, for a generalised wreath product.
+- Sections 2 and 3: the decreasing dense open families, Lemma 3.3, the unions at limit steps and the choice of $`M_1`$.
+- Section 4: tails of branches and both cases of Lemma 4.1.
+- Section 5: there are fewer than $`\mathfrak h`$ dense open conditions, and all parts of Lemma 5.3.
+- Proposition 6.1, including the case that the continuum is singular.
+- Sections 7 and 8: the base property, the orbit computation and the final count.
 
-After the two known orbit counts it continues:
+The text published here (SHA-256 `32e04935fdb00e4846ec731c604febf96569a63c6e6ac344d3fb59bf1b7aba48`) differs in two sentences. In the choice of $`M_1`$, "We may assume that no" is now "Then no", as the reader suggested. After Theorem 1 there is a pointer to a shorter proof of the consequence for Problem 2.11.
 
-> The main problem we wish to pose is to find a common generalisation of these two results to count orbits on $`n`$-tuples of an arbitrary generalised wreath product, or (better) to calculate its cycle index.
+The reader did not check the standard facts on $`\mathfrak h`$ beyond the short arguments in the text.
 
-[Theorem 1](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/wreath-cycle-index/PROOF.md) counts the orbits on $`n`$-tuples for arbitrary factors and contains both earlier counts as special cases. Theorem 2 and Lemma 1 calculate the cycle index of a finite generalised wreath product and the modified cycle index of an oligomorphic one.
+## The question
 
-**What "calculate" means here.** The answer is an explicit finite sum over order-preserving maps into a partition lattice, not a closed formula. The number of terms grows quickly, and we make no claim about efficient computation.
-
-## Proof review
-
-- An OpenAI Codex session that took no part in the work passed the first version (SHA-256 `e0859316f15fc69846996451b0285ed37f06d2d7e58a6a3a822e14d8fe47d34f`), which proved Theorem 2 for finite groups. It then suggested a proof of Theorem 2 that counts fixed orbits and also covers oligomorphic groups. The page now uses that proof.
-- Since the first reviewer had contributed, a second Codex session read the whole new version and passed it (SHA-256 `5cba082ac5fbba9f08decc94a1101c768bf8704c45f80a2c347a03cc24906132`). It checked the bijection between tuples and families of local maps, the independence of the group elements at different levels, the reduction of a cycle of blocks to a power of $`\tau`$, both parts of Lemma 1, and the special case of Parker vectors.
-- After that reading the author changed only the notation for the least common multiple in two formulas, from `\operatorname{lcm}` to `\mathrm{lcm}`, because GitHub does not display the first form. No other byte changed. The published file has SHA-256 `3aeb1df7ee2e5d07d29d6671a09b25a00a551d4c7c7cc4960fce3cf9dfcfddbd`.
-
-These are internal mathematical reviews by AI systems. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later.
-
-## Computer checks
-
-The proof uses no computation. [check_exact.py](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/wreath-cycle-index/check_exact.py) tests the formulas for finite groups. It lists all elements of the generalised wreath product and compares the result with the sums over order-preserving maps.
-
-- The whole cycle index agrees for four pairs of small groups on all partial orders on two labelled points, and for three groups of order 2 on all five partial orders on three points up to isomorphism.
-- For the four-element partially ordered set N the numbers $`M_\tau`$ agree for all $`\tau`$ on at most 6 points with four groups of order 2, and on at most 5 points with orders 2, 3, 2 and 2.
-- Theorem 1 agrees for $`n\le3`$ in all these cases.
-
-We planted four errors, one at a time: ignoring the action of $`\tau`$ on blocks, dropping one relation from the refinement above a point, a wrong sign in the expansion, and a wrong group action. Each made the script fail, both normally and under `python3 -O`. The script does not test the oligomorphic case, and the reviewing sessions did not run it.
+The target is Problem 6.16 of T. Banakh, [*Small uncountable cardinals in large-scale topology*](https://arxiv.org/abs/2002.08800v7). The reader compared the definitions, the problem, and Corollaries 6.13 and 6.15 with this source, and Problem 2.11 and Remark 2.12 with [the problem list of Banakh and Protasov](https://arxiv.org/pdf/2004.01979v5#page=7).
 
 ## Earlier work
 
-- [Bailey, Praeger, Rowley and Speed (1983)](https://doi.org/10.1112/plms/s3-47.1.69) introduced generalised wreath products of permutation groups and counted the orbits on pairs. [Praeger, Rowley and Speed (1985)](https://doi.org/10.1017/S1446788700026173) counted the orbits on $`n`$-tuples for $`n`$-transitive factors.
-- The formulas for the cycle index of a direct product in its product action and of a wreath product in its imprimitive action are classical. Cameron, Gewurz and Merola explain how they give the cycle index for partially ordered sets that do not contain N.
-- [Gewurz and Merola](https://cs.uwaterloo.ca/journals/JIS/VOL6/Gewurz/gewurz5.pdf) give the formulas for Parker vectors of direct and wreath products, which are special cases.
+We found no earlier answer. On 27 December 2026 we searched arXiv, the papers that cite the sources in Semantic Scholar, Crossref, DataCite with Zenodo, web search, public GitHub issues and commits, the solution records of topology-by-example, Hexagon, Palomar, the OpenAI manuscript index, open-math-agents, unsolved-science, the Omega repository, Principia Math, the Infinilux and wispiANt repositories and the kiwi collection.
 
-## Relation to Cameron's Problem 28
-
-Our answer to [Problem 28 on Cameron's page](https://github.com/1337isnot1337/solved-conjectures/issues/3559) concerns one coefficient of the cycle index and uses the same idea. It is a separate published question with its own short proof, but the two results are not independent of each other.
-
-## Search for earlier resolutions
-
-The author searched on 27 December 2026. The search covered the titles of the papers that cite *Product action* or the 1983 paper on Semantic Scholar, web searches with several phrasings, DataCite including Zenodo, Crossref, GitHub code search, public collections of recent AI-assisted results, and the issues of this repository. We also looked at a [paper of September 2026](https://arxiv.org/abs/2609.34067) on the same groups, which does not count orbits. The first reviewing session searched the web separately. Neither search found an earlier answer for arbitrary partially ordered sets.
-
-**Limits.** We did not read all citing papers. A bounded search cannot prove that no other solution exists.
+**Limits.** GitHub code search and OpenAlex were over their request limits for most of the day and were searched only in part. A bounded search cannot prove that no other solution exists.
