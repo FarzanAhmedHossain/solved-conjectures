@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-suitable-set-extensions",
-      "title": "Formalize suitable sets in extensions and countable unions in Lean",
-      "body_file": ".github/upstream-pr/lean-suitable-set-extensions.md"
+      "head": "FarzanAhmedHossain:claude/lean-tree-partitions-pathwidth",
+      "title": "Formalize tree-partitions for given pathwidth in Lean",
+      "body_file": ".github/upstream-pr/lean-tree-partitions-pathwidth.md"
     }
   ]
 }
