@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-full-star-matching",
-      "title": "Formalize full stars with a bounded matching number in Lean (partial)",
-      "body_file": ".github/upstream-pr/lean-full-star-matching.md"
+      "head": "FarzanAhmedHossain:claude/lean-blowup-threshold-interval",
+      "title": "Formalize an interval of blowup thresholds in Lean",
+      "body_file": ".github/upstream-pr/lean-blowup-threshold-interval.md"
     }
   ]
 }
