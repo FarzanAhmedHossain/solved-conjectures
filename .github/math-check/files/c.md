@@ -1,45 +1,37 @@
-# Review and sources for the Klee–Tricot conjecture on flats in tilings
+# Review and sources for Swanepoel’s conjecture on infinite midpoint sets
 
-Claude and [Cinna Davis](https://itsdavis.com/) · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3453)
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3526)
 
 ## Exact target
 
-V. Klee and C. Tricot, [*Locally countable plump tilings are flat*](https://doi.org/10.1007/BF01457365), Math. Ann. 277 (1987), 315–325. The conjecture is on [p. 324 of the free scan](https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0277/LOG_0026.pdf):
-
-> If $`s`$ is a positive integer, $`\mathscr C`$ is a countable convex tiling of a complete metric linear space of dimension $`\geqq s`$, and $`\dim\mathrm{supp}_pC\leqq s`$ whenever $`C\in\mathscr C`$ and $`p\in\partial C`$, then each member of $`\mathscr C`$ contains a flat of codimension $`\geqq s`$ in $`X`$.
-
-As printed, the conclusion is trivial, because a point is a flat of codimension $`\dim X\ge s`$. We read the last inequality as $`\leqq s`$. This is an inference and not a documented erratum. It rests on the two cases that the authors call known. Their Corollary 3.2 for $`s=1`$ and the polyhedral structure of locally finite tilings of $`\mathbb R^d`$ both give codimension at most $`s`$. Both reviewers looked at the scan and agree with this reading.
-
-[Theorem 1](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/klee-tricot-flats/PROOF.md) decides the corrected conjecture for every $`s`$ and every complete metric linear space.
+[K. J. Swanepoel, *Midpoint sets contained in the unit sphere of a normed space*](https://arxiv.org/abs/1006.1049), Studia Scientiarum Mathematicarum Hungarica 48 (2011), 180–192, [doi 10.1556/sscmath.48.2011.2.1165](https://doi.org/10.1556/sscmath.48.2011.2.1165). Conjecture 1 on page 2 of the preprint: "There exists a strictly convex, smooth 4-dimensional Minkowski space admitting an infinite M-set." Theorem 1 of that paper covers dimension $`2`$, Theorem 4 covers dimension $`3`$, and Theorem 5 gives finite M-sets of every size in dimension $`4`$. Conjecture 2 of the paper is a different question and is not treated here. We read the preprint and did not compare its wording with the journal version.
 
 ## Proof review
 
-An OpenAI Codex session that took no part in the work read the [first complete version](https://github.com/1337isnot1337/solved-conjectures/blob/e6e886687afbc80853fe1b1add9065d0423af296/research/klee-tricot-flats/PROOF.md) (Git blob `f1941919f00128829940282e955732f605ac2bae`) by hand and found no gap. It checked these points.
+One Claude Opus 5.6 session wrote the proof. Three sessions that took no part in writing it read it in full on 27 December 2026, one OpenAI Codex session and two Claude Opus 5.6 sessions. All read [this version](https://github.com/1337isnot1337/solved-conjectures/blob/58817db66abd05f136d53ed012a9686dccd27aba/research/infinite-midpoint-sets/PROOF.md), Git blob `b8c567d08481be7b4d76d4e90ef6477a238a14a5`. All passed the theorem and Proposition 2 and asked for no change. The published version differs only in notation: one sign in a display and one title in the references are typed differently, so that GitHub shows them. The readers checked these points.
 
-- The cone of a product is the product of the cones, so the dimensions add.
-- The maximal dyadic cubes fill the open set, and the bound on $`j`$ allows exactly the stated induction.
-- Independent functionals give a finite-dimensional section of $`\pi`$, so $`\pi`$ is open and the interiors are as claimed.
-- Every supporting functional of a preimage factors through $`\pi`$, and a flat in the preimage of a bounded tile lies in a translate of $`\ker\pi`$.
-- The gauge argument in part (a) does not need local convexity.
+- The signs in Lemma 4, and the terms with an index above both elements of $`I`$ in Lemma 5.
+- Compactness and continuity in Lemma 6 when one or both indices go to infinity.
+- The constants in Lemma 7 and the strict inequality needed for the extension theorem.
+- Smoothness and strict convexity of the unit ball, and that the points of the M-set lie outside it.
+- The Gram matrix argument in Proposition 2.
 
-Three things were changed at its suggestion. The case $`s=1`$ now says why each boundary point has a supporting functional and why the tiles are plump. The correction of the printed inequality is called an inference. The paper is credited for filling the complement of a closed packing by cubes. A second reviewer, a separate Claude session, read Proposition 2, the preimages under $`\pi`$ and part (a) of the same version and also found no error. The [current text](https://github.com/1337isnot1337/solved-conjectures/blob/5ba752b6f1657acc3d5b3981de412842fb121847/research/klee-tricot-flats/PROOF.md) contains these changes. After that only the label of the conjecture and a note below it were changed, so that the "at most" reading is visible at the start.
+Two of the readers compared Theorem 3 with Theorem 1.10 of the preprint of Azagra and Mudarra and the target with Swanepoel's Conjecture 1. The third took the extension theorem as quoted. None of them searched for earlier work. There is no external refereeing. A [Lean proof](FORMALIZATION.md) was added later.
 
-Part (a) for $`s=1`$ uses Corollary 3.2 of the paper, which we did not prove again. The later [Lean proof](FORMALIZATION.md) proves this case directly.
+## Numerical test
 
-These are internal mathematical reviews by AI systems. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later.
+The proof does not depend on computation. A [small program](https://github.com/1337isnot1337/solved-conjectures/blob/58817db66abd05f136d53ed012a9686dccd27aba/research/infinite-midpoint-sets/check.py) tests Lemma 5 in exact arithmetic for the first seven indices. All 812 ordered pairs passed.
+
+## Result used
+
+- D. Azagra, C. Mudarra, *Whitney extension theorems for convex functions of the classes* $`C^1`$ *and* $`C^{1,\omega}`$ ([arXiv 1507.03931](https://arxiv.org/abs/1507.03931)), Proceedings of the London Mathematical Society (3) 114 (2017), 133–158, Theorem 1.10.
 
 ## Earlier work
 
-- Klee and Tricot already note on p. 315 that "without local finiteness no limitation can be placed on the shape of an individual tile in a tiling of $`R^d`$", because every packing with a closed union can be completed to a tiling by cubes. So the tiling of the plane by a disc and squares is theirs. The new steps are to multiply by a line and to cut only the round column.
-- Nielsen, *Singular points of a convex tiling*, [Math. Ann. 284 (1989), 601–616](https://doi.org/10.1007/BF01443354), and Klee, Maluta and Zanco, *Uniform properties of collections of convex bodies*, [Math. Ann. 291 (1991), 153–177](https://doi.org/10.1007/BF01445197), study related tilings. The parts that we read do not treat the conjecture.
+Searches on 27 December 2026 found no proof, no disproof and no competing claim. They covered these places.
 
-## Search for earlier resolutions
+- Crossref, which lists no citation of Swanepoel's paper, and OpenAlex.
+- DataCite with Zenodo and arXiv records, and general web search for the title, the conjecture and the terms M-set and midpoint set.
+- The full text of the Kiwi collection with its archive and branches, the Yachi branches, the indexed catalogues of `wispiANt/lean-proofs`, `alvinhhh/solved-conjectures`, Principia, Omega, AFTD and Shalunov, and both branches, the issues and the pull requests of this repository.
 
-The author searched first. A separate Claude session, which took no part in the work, then searched independently. Neither found an earlier resolution. The searches covered these places on 27 December 2026.
-
-- The papers that cite the 1987 paper: 11 on Semantic Scholar and 9 on OpenAlex.
-- The scans of Klee–Tricot, of Nielsen’s 1989 paper (introduction and last section) and of Klee, Maluta and Zanco (introduction and the section on tilings), and the zbMATH reviews of Nielsen’s papers of 1990 and 1993.
-- The texts of [2505.04267](https://arxiv.org/abs/2505.04267), [2604.15092](https://arxiv.org/abs/2604.15092) and [2609.29279](https://arxiv.org/abs/2609.29279) on tilings of Banach spaces.
-- arXiv, DataCite, Crossref, web search, GitHub issues and code, and the issues and branches of this repository.
-
-**Limits.** We did not open [Nielsen’s paper of 1990](https://doi.org/10.1007/BF00147605) beyond its zbMATH review, Gruber’s paper of 1995 or the papers of Fonf, Pezzotta and Zanco of 1997 and 2000. MathSciNet was not available. A bounded search cannot prove that no other solution exists.
+Semantic Scholar refused the request for the list of citing papers. A result that uses other words for the same question could have been missed.
