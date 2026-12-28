@@ -1,33 +1,39 @@
-# Uniform distribution in a Pisot Cantor set
+# Zanello’s Interval Conjecture for level algebras
 
-OpenAI Codex and Cinna Davis · 27 December 2026
+OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
 
-A Pisot number is a real algebraic integer greater than one whose other conjugates all have modulus less than one. For a Pisot number $`\alpha>2`$, keep just the left and right pieces of relative length $`1/\alpha`$ at each step of a Cantor construction. Its points are
-
+**Disproof.** [Zanello’s Interval Conjecture, Conjecture 1.1(i)](https://arxiv.org/pdf/0705.0806#page=3), says that if two level Hilbert functions differ in a single entry, every integer between the two values also occurs there. It is false. Over every field
 ```math
- \xi=(\alpha-1)\sum_{j\ge1}\varepsilon_j\alpha^{-j},
- \qquad \varepsilon_j\in\{0,1\}.
+ (1,15,16,12,2)\quad\text{and}\quad(1,15,18,12,2)
 ```
+are level Hilbert functions and $`(1,15,17,12,2)`$ is not.
 
-[Mendès France’s question](https://doi.org/10.1007/BF02786669), as stated in [Bugeaud, Problem 10.61, p. 222](https://staff.dc.uba.ar/becher/aa/Bugeaud2012.pdf#page=240), asks whether membership in this set always prevents $`(\xi\alpha^n)_{n\ge1}`$ from being uniformly distributed modulo one.
+An algebra with the last vector would be given by two quartic forms. The entries $`15`$ and $`12`$ force the first derivatives of the two quartics to share a six-dimensional space of cubics in three variables. If the derivatives of these cubics span $`s`$ quadrics, the middle entry lies between $`3s`$ and $`2s+6`$. As $`s\le6`$, it is $`18`$ or at most $`16`$.
 
-**No.** For infinitely many cubic Pisot numbers $`\alpha`$ there is a point in this Cantor set whose fractional parts $`\{\xi\alpha^n\}`$ visit every interval in $`[0,1)`$ with limiting frequency equal to its length. The bases can be arbitrarily large.
+## Where the conjecture holds
 
-## Why the two digits leave room for uniform distribution
+The socle degree of a level algebra is the degree of its last nonzero entry. Restricted to one socle degree at a time, the conjecture has the following answer in characteristic zero.
 
-For an integer base, multiplying by the base just shifts the digits. The orbit stays in the Cantor set and misses the middle interval. For a cubic Pisot number, the trace identity leaves a contribution from the two other conjugates. This contribution depends on the past digits and evolves as a contracting rotation of a two-dimensional state, with a binary input at each step.
+| Socle degree | Interval Conjecture | Proof |
+| --- | --- | --- |
+| at most $`3`$ | true | [Cubic theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-interval/CUBIC.md) |
+| $`4`$ | false, with gaps of any length | [First counterexamples](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-interval/PROOF.md), [longer gaps](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-interval/GAPS.md) |
+| each $`e\ge5`$ | false, with gaps of any length | [All higher degrees](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-interval/SOCLE.md) |
 
-We choose the roots so that the rotation is close to a quarter turn and the contraction is weak. That makes room for a stationary binary process with a smooth state density. Its contribution from the past is exactly uniform modulo one. The future digits introduce a small error.
+The three negative results hold over every field. The [quartic gap theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-interval/GAPS.md) finds a family in which the middle entry takes exactly three values, two of them adjacent and the third as far away as desired. Zanello proved the conjecture in socle degree two and for [part of socle degree three](https://arxiv.org/pdf/0705.0806#page=11). His [2022 paper on log-concavity](https://arxiv.org/pdf/2210.09447#page=8) still says that both parts of the conjecture “have so far resisted all attempts of a proof (or a counterexample)”.
 
-We correct the error by shifting probability among four paths with matched boundary data. Each exchange targets one Fourier coefficient. The angle between different iterates keeps the changes to all the other coefficients small enough to sum. A convex mixture cancels the full sequence of errors. This gives an invariant law of digits. A concatenation argument then supplies a single point with the required orbit.
+## Related questions
 
-## Proof and sources
+* The [Gorenstein Interval Conjecture](https://arxiv.org/pdf/0705.0806#page=3), part (ii) of the same statement, varies two symmetric entries of a Hilbert function of type one. These examples have type at least two and do not address it.
+* The corresponding property for pure O-sequences, which are the level Hilbert functions of monomial algebras, was already known to fail. The [first example](https://www.matteovarbaro.com/hvectorsmatroids.pdf#page=6) is not a counterexample here, because [its missing vector is level](https://arxiv.org/pdf/1204.5247#page=8).
+* [Work of Iarrobino](https://arxiv.org/pdf/math/0412361#page=7), [Zanello](https://arxiv.org/pdf/math/0411228#page=12) and [others](https://github.com/ascendnoosphere/Stuff/blob/f8bd392a4bd99d0fc15418303176c80aa6d9dd51/Dec20/ContractionRanks.tex) describes the possible next-to-last entries when the earlier ones may vary. Here all other entries are fixed.
 
-1. The [stationary law](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/mendes-france-pisot-cantor/STATE.md) gives the reduction to a binary process, following [Stephan, Theorem A(i)](https://www.researchgate.net/doi/10.13140/RG.2.2.13923.52001), and constructs the reference density.
-2. The [cubic family and angle estimates](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/mendes-france-pisot-cantor/ANGLES.md) supply uniform bounds for the phases.
-3. The [four-path exchange](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/mendes-france-pisot-cantor/CYCLES.md) makes the targeted Fourier change and controls the high frequencies.
-4. The [precise theorem and final estimates](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/mendes-france-pisot-cantor/PROOF.md) prove convergence of the corrections.
+## Verification
 
-**Earlier refutation manuscript.** The three manuscripts [released by ltlittlekk](https://github.com/ltlittlekk/goldbach-book-10-61-evidence/blob/2e2f71b229980e3a561afce926bfb8ff20dd172d/manuscripts/README.md) match the [digests posted on 27 December 2026](https://github.com/ltlittlekk/goldbach-book-10-61-evidence/blob/01baf67f97d6fab96a307727235969e17954a547/EVIDENCE-v1.json) before our draft. Their construction uses quadratic Pisot bases. OpenAI Codex and Cinna Davis developed the cubic family here independently, before those texts were public. We make no priority claim for the disproof. The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/mendes-france-pisot-cantor/SOURCES.md) gives the dates and hashes.
+**Lean status:** full. Every theorem of the four written proofs is [formalized in Lean](FORMALIZATION.md). There has been no external refereeing. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-interval/AUDIT.md) records the independent internal reviews and the search for earlier work.
 
-**Lean status:** partial. [Lean proves](FORMALIZATION.md) that the cubic bases are Pisot numbers and reduces the theorem to the uniform distribution of one explicit sequence. It does not prove that some choice of letters makes this sequence uniformly distributed. [Goldbach verified the separate refutation](https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/54162174da76d7c8eb5545c8cae47d3e819a8598). The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/mendes-france-pisot-cantor/REVIEW.md) describes the internal mathematical checks. The proof uses no numerical search. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3153).
+A [short program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-interval/check_level_gaps.py) builds the forms, contracts them by all monomials and confirms the Hilbert functions that occur, through socle degree six. It needs Python 3.10 or later. The proofs exclude the missing values without computation.
+
+```sh
+python3 -I -B -O results/zanello-level-interval/check_level_gaps.py
+```
