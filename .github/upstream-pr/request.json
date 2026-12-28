@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-splitting-rich-sets",
-      "title": "Formalize the splitting of rich sets in Lean",
-      "body_file": ".github/upstream-pr/lean-splitting-rich-sets.md"
+      "head": "FarzanAhmedHossain:claude/lean-rotund-smooth-ball-tilings",
+      "title": "Formalize tilings by rotund and smooth balls in Lean",
+      "body_file": ".github/upstream-pr/lean-rotund-smooth-ball-tilings.md"
     }
   ]
 }
