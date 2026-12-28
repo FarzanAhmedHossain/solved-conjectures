@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-rotund-smooth-ball-tilings",
-      "title": "Formalize tilings by rotund and smooth balls in Lean",
-      "body_file": ".github/upstream-pr/lean-rotund-smooth-ball-tilings.md"
+      "head": "FarzanAhmedHossain:claude/lean-mendes-france-pisot-cantor",
+      "title": "Formalize part of the Pisot Cantor set counterexample in Lean",
+      "body_file": ".github/upstream-pr/lean-mendes-france-pisot-cantor.md"
     }
   ]
 }
