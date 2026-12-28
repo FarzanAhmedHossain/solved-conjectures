@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-ulam-zahorski-d1-d2",
-      "title": "Formalize the last case of the Ulam–Zahorski problem in Lean",
-      "body_file": ".github/upstream-pr/lean-ulam-zahorski-d1-d2.md"
+      "head": "FarzanAhmedHossain:claude/lean-inverse-cliques",
+      "title": "Formalize the counterexamples on inverses of cliques in Lean",
+      "body_file": ".github/upstream-pr/lean-inverse-cliques.md"
     }
   ]
 }
