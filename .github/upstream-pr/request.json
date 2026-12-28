@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-bukh-primitive-relations",
-      "title": "Formalize quadratic growth from primitive linear relations in Lean",
-      "body_file": ".github/upstream-pr/lean-bukh-primitive-relations.md"
+      "head": "FarzanAhmedHossain:claude/lean-periodic-decomposition-semigroups",
+      "title": "Formalize periodic decomposition for one-parameter semigroups in Lean",
+      "body_file": ".github/upstream-pr/lean-periodic-decomposition-semigroups.md"
     }
   ]
 }
