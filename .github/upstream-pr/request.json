@@ -1,14 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-polynomial-j-sets",
-      "title": "Formalize the partitions of polynomial J-sets in Lean",
-      "body_file": ".github/upstream-pr/lean-polynomial-j-sets.md"
-    },
-    {
-      "head": "FarzanAhmedHossain:claude/lean-ramani-port-cost",
-      "title": "Formalize Ramani’s port array cost problem in Lean (partial)",
-      "body_file": ".github/upstream-pr/lean-ramani-port-cost.md"
+      "head": "FarzanAhmedHossain:claude/lean-griffiths-restricted-sums",
+      "title": "Formalize Griffiths’s question on consecutive restricted sumsets in Lean",
+      "body_file": ".github/upstream-pr/lean-griffiths-restricted-sums.md"
     }
   ]
 }
