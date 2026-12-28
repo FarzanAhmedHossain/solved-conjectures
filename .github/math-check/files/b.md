@@ -1,35 +1,19 @@
-# Inverses of cliques in Cayley graphs of primitive groups
+# Yang’s depth conjecture for reciprocal sums
 
-Claude and Cinna Davis · 27 December 2026
+OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
 
-Let $`G`$ be a primitive permutation group with a regular subgroup $`H`$. Identify the points with $`H`$, so that $`H`$ acts on itself by right multiplication. Then every $`G`$-invariant graph $`\Gamma`$ is a Cayley graph of $`H`$. Suppose that $`\Gamma`$ is not complete or null, and that it has a clique $`A`$ and an independent set $`B`$ with $`|A|\cdot|B|=|H|`$. In [Problem 20 on his problem page](https://cameroncounts.github.io/web/problems/oldprob_sta.html) Peter Cameron asks:
+Yang introduced three classes of increasing integer sequences to bound the sum of reciprocals of a sequence in which no term is a sum of distinct preceding terms. Each class has a greedy sequence. At the first disagreement with it, Yang’s operation restores the greedy entry and raises later terms just enough to meet the constraint from that entry.
 
-> Is it true that $`A^{-1}`$ is also a clique?
+[Conjecture 5.1](https://files.sciengine.com/pdfs/1674-7216/3NvsX74oSKhDF8fQo.pdf#page=20) asks whether every departure from the greedy sequence can be improved in reciprocal sum by some positive number of these operations.
 
-**No.** The smallest of our examples has 16 points. It is the graph on the cells of a $`4\times4`$ grid in which two cells are adjacent when they share a row or a column.
+**The answer is no.** In the $`\kappa_{22}`$ family, the greedy sequence $`W`$ reaches 632 at index 82. Changing this term to 633 makes room to decrease 168 later entries. After compensating for all further constraints we obtain an admissible sequence $`A`$ of depth 82 with
+```math
+ \sum_{n\ge1}\frac1{a_n}\gt\sum_{n\ge1}\frac1{w_n}+10^{-6}.
+```
+The very first operation undoes all 168 decreases while retaining the cost of compensating for them. Every positive iterate has reciprocal sum at most that of $`W`$.
 
-> **Theorem.** There are counterexamples with
->
-> 1. $`G=S_n\wr S_2`$ acting on an $`n\times n`$ grid, for every even $`n\ge4`$,
-> 2. an affine group $`G`$ on the $`2\times2`$ matrices over $`\mathbb F_q`$, for every $`q=2^k\ge4`$. Two matrices are adjacent when their difference has rank 1. This group is basic, so it preserves no Cartesian structure on the points.
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/yang-kappa-depth/PROOF.md) gives the altered entries explicitly and bounds all compensation within a finite interval. It uses the self-recursion in the text below Yang’s equation (2.7). A [separate argument](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/yang-kappa-depth/LITERAL.md) shows what happens if the different subscripted variable in the printed equation is retained. The operation then leaves the class, and even formal iteration gives no improvement.
 
-## Why the question was asked
+The result disproves the joint assertion. The $`\kappa_1`$ and $`\kappa_{21}`$ cases and the exact extrema are outside its scope. The example belongs to a relaxation of the sum-free problem. The [sources and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/yang-kappa-depth/AUDIT.md) explain the distinction and record the independent written reviews.
 
-Cameron notes that the statement holds if $`G`$ also contains the left multiplications by $`H`$, for example if $`H`$ is abelian. He adds that its truth in general would resolve a problem in synchronization theory. [Bray, Cai, Cameron, Spiga and Zhang](https://arxiv.org/pdf/1811.12671#page=12) state that problem: is a permutation group with a regular subgroup synchronizing if and only if it is separating? **We do not answer it.** The groups above also contain an abelian regular subgroup, and for such groups the two properties are known to be equivalent. The examples show that this route to a general proof fails.
-
-## Idea
-
-- Start with an abelian group $`V`$, an automorphism $`\tau`$ with $`\tau^2=1`$, and a homomorphism $`\chi:V\to\mathbb Z/2`$ that $`\tau`$ preserves.
-- The maps $`x\mapsto x+u`$ for $`\chi(u)=0`$ and $`x\mapsto\tau(x)+u`$ for $`\chi(u)=1`$ form a regular group $`H`$. In $`H`$ the inverse of $`u`$ is $`-u`$ or $`-\tau(u)`$, depending on $`\chi(u)`$.
-- In the grid $`\tau`$ exchanges the two coordinates. Then half of a column stays in a column under inversion, and the other half moves to a row. The result is not a clique.
-- For matrices $`\tau`$ is the transposition, and the same happens to the matrices whose second row is zero.
-
-In the grid example one can also choose $`B`$ so that the products $`ab`$ with $`a\in A`$ and $`b\in B`$ do not cover $`H`$.
-
-## Proof and checks
-
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/inverse-cliques/PROOF.md). It uses no computation.
-- [Review, sources and search for earlier work](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/inverse-cliques/REVIEW.md).
-- [Exact checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/inverse-cliques/check_exact.py) of the grids with $`n=4,6,8`$ and of the matrices over $`\mathbb F_4`$.
-
-**Lean status:** full. Both families of counterexamples are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3553).
+**Lean status:** full. The counterexample and the separate argument on the printed equation are [proved in Lean](FORMALIZATION.md).
