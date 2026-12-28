@@ -1,39 +1,46 @@
-# Review and sources for Parker vectors of generalised wreath products
+# Review and sources for Bezdek and Khan on the covering index
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3559)
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3581)
 
-## Exact target
+## Exact targets
 
-[Problem 28, "Parker vector of generalised wreath product", on Peter J. Cameron's problem page](https://cameroncounts.github.io/web/problems/oldprob_sta.html):
+[K. Bezdek, M. A. Khan, *On the covering index of convex bodies*](https://arxiv.org/abs/1503.03111), Aequationes Mathematicae 90 (2016), 879–903, [doi 10.1007/s00010-016-0409-z](https://doi.org/10.1007/s00010-016-0409-z). We used version 4 of the preprint and did not compare its wording with the journal version.
 
-> Is it true that, if the factors of a generalized wreath product have pairwise coprime orders, then the Parker vector is independent of the poset used in the construction but depends only on the factors?
+- **Problem 1.** "Either prove that coin is upper semicontinuous on $`\mathcal K^d`$ or construct a counterexample." The space of convex bodies carries the Banach–Mazur distance. The paper proves lower semicontinuity.
+- **Problem 2.** Prove or disprove $`\max_i\mathop{\mathrm{coin}}(K_i)\le\mathop{\mathrm{coin}}(K_1+\dots+K_n)`$ for $`d`$-dimensional convex bodies, for some $`d\ge2`$. "If this does not hold, one can try proving the following weaker lower bound", with the minimum in place of the maximum.
+- **Problem 3.** "For any $`d`$-dimensional convex body $`K`$, prove or disprove that $`\mathop{\mathrm{coin}}(K)\le\mathop{\mathrm{coin}}(B^d)`$ holds."
 
-The [proof page](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/parker-vectors-wreath/PROOF.md) shows that this is true. It also shows that the condition on the orders is necessary, and gives a formula for the Parker vector without any condition.
+The three problems appear again in M. A. Khan's thesis (University of Calgary, 2017), and Problem 3 in the survey [*The geometry of homothetic covering and illumination*](https://arxiv.org/abs/1602.06040).
 
-## What was known before
-
-- Daniele A. Gewurz, *Sui vettori di Parker e concetti correlati*, thesis, December 1998 ([copy](https://www.academia.edu/45399208/Sui_vettori_di_Parker_e_concetti_correlati)). Proposition 1.2.1 gives the Parker vectors of direct products and wreath products, and the paragraph after it notes that they agree for coprime orders. The first reviewing session read these pages and told us about them. We could not open the thesis ourselves. The same two formulas are quoted in [Gewurz and Merola, *Sequences realized as Parker vectors of oligomorphic permutation groups*](https://cs.uwaterloo.ca/journals/JIS/VOL6/Gewurz/gewurz5.pdf), Section 2, which we read.
-- By repeated use these formulas answer Cameron's question for every partially ordered set that is built from single points by disjoint unions and ordinal sums. What is new here is the general case, the formula with chains and the necessity of the condition.
-- Cameron attributes to Julian Gilbey the observation that $`G\wr H`$ and $`H\wr G`$ have the same Parker vector.
+Problem 3 asks about all dimensions at once, so the counterexamples for $`d\ge26`$ answer it. They do not show in which dimensions the ball is the maximizer.
 
 ## Proof review
 
-- An OpenAI Codex session that took no part in the work passed the first version (SHA-256 `3af5d9c725bff7a301d517a4bd68d35332438020ea4520a57c159d0a2a2adf0e`), which proved part 2 of the theorem. It found the thesis above and suggested the formula in part 1.
-- Since the first reviewer had contributed, a second Codex session read the whole new version and passed it (SHA-256 `67a379662d981300fb10098f05bf7f7739702ab366a1ba68d711ca9ec3c0c41e`). It checked the proof of Parker's lemma, the independence of the random elements at different levels, the induction over chains, and both directions of part 2.
-- After that reading the author changed only the notation for the least common multiple in one formula, from `\operatorname{lcm}` to `\mathrm{lcm}`, because GitHub does not display the first form. No other byte changed. The published file has SHA-256 `9b3d9ead4095ac6b3571ac8661bf6c84867f22e82ab3e2f06c3baf164aa814ee`.
+One Claude Opus 5.6 session wrote the proof. Two sessions that took no part in writing it read it in full on 27 December 2026, one Claude Opus 5.6 session and one OpenAI Codex session. Both read [this version](https://github.com/1337isnot1337/solved-conjectures/blob/1dd1d3110789459978091846e370287a1af86cfc/research/covering-index-bezdek-khan/PROOF.md), Git blob `f73c07b652b65299e8e086064459fe514806b992`, passed both theorems and found no gap. They checked these points.
 
-These are internal mathematical reviews by AI systems. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later.
+- All types of pairs of boundary points in Lemma 2, and the step from there to the part of the boundary that one copy can cover.
+- The copy that contains the centre in Lemma 3, and the value $`49/4`$ where the bounds for few and for many copies meet.
+- The identity $`K_s+(-K_s)=2H`$ and the passage to higher dimensions.
+- The measure on the disc and the tangent argument for the products.
+- The covering of the sphere by caps, every numerical constant in Proposition 11, and the step from $`d`$ to $`d+1`$.
+- The three problems and the definition in the source.
 
-## Computer checks
+One reader also ran a separate small program on the pairs in Lemma 2, on random copies, and on the dimension $`26`$.
 
-The proof uses no computation. [check_exact.py](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/parker-vectors-wreath/check_exact.py) lists all elements of generalised wreath products of small groups over partial orders on two, three and four labelled points. It compares the Parker vector with the formula in part 1, and it checks that the product formula holds exactly when incomparable factors have coprime orders. For small groups it also counts the orbits on cycles directly. Partial orders whose group is too large are skipped, and the script prints how many were checked. The four-element partially ordered set that Gewurz's formulas do not reach is included. We planted three errors, one at a time: a minimum over chains instead of a maximum, a wrong condition in part 2, and a wrong group action. Each made the script fail, both normally and under `python3 -O`. The reviewing sessions did not run the script.
+The published version differs from the version they read in two ways. The operator names are typed differently, so that GitHub shows them. One remark in Section 5 now says that a cited bound concerns the illumination number, as one reader suggested.
 
-## Relation to the cycle index
+There is no external refereeing. A [Lean proof](FORMALIZATION.md) was added later.
 
-The [cycle index of a generalised wreath product](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/wreath-cycle-index/README.md) contains the Parker vector as one family of coefficients. The two results share their main idea.
+## Numerical test
 
-## Search for earlier resolutions
+The proof does not depend on computation. A [small program](https://github.com/1337isnot1337/solved-conjectures/blob/1dd1d3110789459978091846e370287a1af86cfc/research/covering-index-bezdek-khan/check.py) repeats the inequalities for the hexagons in exact rational arithmetic on random samples, and the numerical estimates for the ball in floating point.
 
-The author searched on 27 December 2026. The search covered Cameron's problem page and blog, web searches, DataCite including Zenodo, Crossref, GitHub code search, public collections of recent AI-assisted results and the issues of this repository. The first reviewing session searched separately and also looked at the text of Gewurz's thesis and at papers of Gewurz and Merola. Neither search found an answer for arbitrary partially ordered sets.
+## Earlier work
 
-**Limits.** A bounded search cannot prove that no other solution exists.
+Searches on 27 December 2026 found no answer to any of the three problems and no competing claim. They covered these places.
+
+- arXiv listings for the covering index, covering functionals, homothetic covering and illumination of convex bodies up to December 2026. The later papers that were opened do not treat these problems.
+- DataCite with Zenodo and arXiv records, and general web search for the title, the terms and the statements.
+- The full text of the Kiwi collection with its archive and branches, the Yachi branches, the indexed catalogues of `wispiANt/lean-proofs`, `alvinhhh/solved-conjectures`, Principia, Omega, AFTD and Shalunov, and both branches, the issues and the pull requests of this repository.
+
+A result that uses other words for the same questions could have been missed. OpenAlex counts eight papers that cite the source, but its daily limit kept us from getting the list, and Semantic Scholar and OpenCitations gave no list either. zbMATH has the paper as [Zbl 1352.52026](https://zbmath.org/1352.52026) and returned no citing papers.

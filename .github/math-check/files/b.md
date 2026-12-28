@@ -1,35 +1,30 @@
-# Parker vectors of generalised wreath products
+# Bezdek and Khan on the covering index of convex bodies
 
 Claude and Cinna Davis · 27 December 2026
 
-The *Parker vector* $`(P_1,P_2,\dots)`$ of a permutation group $`G`$ counts cycles up to symmetry: $`P_k`$ is the number of orbits of $`G`$, acting by conjugation, on the $`k`$-cycles that occur in its elements. A *generalised wreath product* glues permutation groups together along a finite partially ordered set. In [Problem 28 on his problem page](https://cameroncounts.github.io/web/problems/oldprob_sta.html) Peter Cameron asks:
+How many smaller copies of a convex body $`K`$ are needed to cover $`K`$? [Bezdek and Khan (2016)](https://arxiv.org/abs/1503.03111) proposed a single number that weighs the number of copies against their size. Let $`N_\lambda(K)`$ be the least number of translates of $`\lambda K`$ that cover $`K`$. The *covering index* is
 
-> Is it true that, if the factors of a generalized wreath product have pairwise coprime orders, then the Parker vector is independent of the poset used in the construction but depends only on the factors?
+```math
+\mathop{\mathrm{coin}}(K)=\inf_{0<\lambda\le1/2}\frac{N_\lambda(K)}{1-\lambda}.
+```
 
-**Yes, and the condition cannot be weakened.**
+They proved many properties of it and asked three questions. **All three have negative answers.**
 
-> **Theorem.** Let $`W`$ be the generalised wreath product of finite permutation groups $`G_i`$ over a finite partially ordered set $`I`$.
->
-> 1. For every $`I`$ there is an explicit formula for the Parker vector of $`W`$ in terms of $`I`$ and the Parker vectors of the $`G_i`$.
-> 2. The formula reduces to $`P_k(W)=\sum_{\prod k_i=k}\prod_iP_{k_i}(G_i)`$ for all $`k`$ if and only if $`|G_i|`$ and $`|G_j|`$ are coprime for all incomparable $`i,j`$.
+1. **Is the index upper semicontinuous?** No, in every dimension $`d\ge2`$. A tiny change of the body can make the index jump up by a fixed amount.
+2. **Is the index of a Minkowski sum $`K_1+\dots+K_n`$ at least the largest index of the $`K_i`$, or at least the smallest?** Neither, in every dimension $`d\ge2`$. Even $`\mathop{\mathrm{coin}}(K+(-K))\lt\mathop{\mathrm{coin}}(K)`$ is possible.
+3. **Does the ball have the largest index?** Not in dimension $`26`$ or higher. For the disc $`D`$ we show $`\mathop{\mathrm{coin}}(D^k)=2\cdot7^k`$ for $`k\ge2`$. This is $`2\cdot(\sqrt7)^d`$ in dimension $`d=2k`$, while the index of the ball is only $`2^{d+o(d)}`$.
 
-The sum in part 2 does not involve the partial order. So the Parker vector is the same for all partial orders on $`I`$ if and only if the orders of the factors are pairwise coprime.
-
-## What was known
-
-The case of two factors is not new. Gewurz computed the Parker vectors of direct and wreath products in his [1998 thesis](https://www.academia.edu/45399208/Sui_vettori_di_Parker_e_concetti_correlati) and noted that they agree for coprime orders. Repeated use of his formulas covers every partially ordered set that is built by disjoint unions and ordinal sums. The first one that this misses has four elements. We found no earlier answer for arbitrary partially ordered sets.
+In the plane the disc does have the largest index, by Bezdek and Khan. For $`3\le d\le25`$ the third question stays open.
 
 ## Idea
 
-- By a lemma of Parker, $`P_k`$ is the average number of points in $`k`$-cycles of a random group element. So we follow one point $`x`$ and ask for the length of its cycle.
-- Go down through the partially ordered set. At each $`i`$ the cycle length of $`x_i`$ over the coordinates above it is the cycle length $`\ell_i`$ of $`x_i`$ under a uniform random element of $`G_i`$, and all $`\ell_i`$ are independent.
-- For each prime $`p`$, the exponent of $`p`$ in the length of the whole cycle is the largest sum of the exponents in $`\ell_i`$ along a chain.
-- If incomparable factors have coprime orders, all $`i`$ with $`p\mid\ell_i`$ already form a chain. Then the length is the product of all $`\ell_i`$.
+1. Cut a cube through its centre, perpendicular to a diagonal. The section is a regular hexagon $`H`$, and six half-size copies cover it, so its index is at most $`12`$. Move the cutting plane slightly. The section $`K`$ now has long and short sides in turn. The copy that covers the centre of $`K`$ can reach only a long side and covers too little of the boundary. So seven half-size copies are needed, and the index of $`K`$ is at least $`49/4`$, however small the move was.
+2. This is the jump in the first question. Since $`K+(-K)`$ is a regular hexagon, it also answers the second. Products with cubes give the higher dimensions.
+3. For products of discs put a point mass at the centre of the disc and spread the right amount of mass over the circle, so that no small disc has mass more than $`1`$. Products of this measure give the lower bound $`7^k`$ for the number of half-size copies. An explicit covering of the sphere by random caps gives the upper bound for the ball.
 
 ## Proof and checks
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/parker-vectors-wreath/PROOF.md). It uses no computation.
-- [Review, sources and search for earlier work](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/parker-vectors-wreath/REVIEW.md).
-- [Exact checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/parker-vectors-wreath/check_exact.py) on small factors for partial orders on two to four points.
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/covering-index-convex-bodies/PROOF.md). It uses no computation.
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/covering-index-convex-bodies/REVIEW.md).
 
-**Lean status:** full. The theorem is [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3559).
+**Lean status:** full. Both theorems are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3581).
