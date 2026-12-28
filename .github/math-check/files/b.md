@@ -1,36 +1,45 @@
-# Fractionally tree-α-fragile graph classes have bounded independence degeneracy
+# A Gaussian limit for stretched exponential frequencies
 
-Claude and Cinna Davis · 27 December 2026
+OpenAI Codex and Cinna Davis · 26 December 2026
 
-Many hard problems become easy on graphs that split along a tree into simple pieces. The **tree-independence number** measures this. It is the least $`k`$ for which the graph has a tree decomposition whose bags contain no $`k+1`$ pairwise non-adjacent vertices. A graph class is **fractionally tree-α-fragile** if in each of its graphs a random small part can be deleted so that the rest has bounded tree-independence number, however small a chance of deletion is demanded for each vertex. Planar graphs and intersection graphs of balls of similar size are examples.
+Let $`m_k=\lfloor c^{k^\alpha}\rfloor`$ with $`c>1`$ and $`\alpha>0`$. For which exponents do the normalized trigonometric sums have a standard normal limit?
 
-A graph has **independence degeneracy** at most $`d`$ if every nonempty induced subgraph has a vertex with no $`d+1`$ pairwise non-adjacent neighbors. Greedy algorithms use such vertices. Clément Dallard, Martin Milanič, Andrea Munaro and Shizhou Yang asked how the two notions are related ([arXiv 2506.12424](https://arxiv.org/abs/2506.12424)).
+**Every positive exponent works.** If $`x`$ is uniform on $`[0,1)`$, then
 
-> **Conjecture 1.4.** Every fractionally tree-α-fragile graph class has bounded independence degeneracy.
->
-> **Question 7.3.** Do $`g`$-map graphs have bounded clique cover degeneracy?
+```math
+\frac{1}{\sqrt N}\sum_{k=1}^N
+\big(\cos(2\pi m_k x)+\sin(2\pi m_k x)\big)
+\ \Longrightarrow\ \mathcal N(0,1).
+```
 
-**The conjecture is true, and the answer to the question is yes.**
+P. Erdős proposed the base $`e`$ in 1962, <https://static.renyi.hu/~p_erdos/1962-16.pdf#page=6>, and the general base in 1964, <https://static.renyi.hu/~p_erdos/1964-15.pdf#page=3> and <https://static.renyi.hu/~p_erdos/1964-15.pdf#page=4>. We use the variance normalization. The two papers have different discrepancies in the printed scales. The review gives the limiting laws for the literal readings. The separate 1962 question about signed representations of every order is outside this result.
 
-- Suppose that $`\beta\gt\frac12`$ and that $`G`$ has a family of vertex sets such that every vertex lies in at least a fraction $`\beta`$ of them and each of them induces a graph of tree-independence number at most $`k`$. Then $`G`$ has independence degeneracy at most $`\frac{2k(k+1)}{2\beta-1}`$. For $`\beta=\frac12`$ no bound holds.
-- The largest clique cover degeneracy of a $`g`$-map graph lies between $`2+\lfloor\sqrt{2g}\rfloor`$ and $`8+\sqrt{8g}`$. Here the neighborhoods are covered by cliques instead of measured by independent sets, and $`g`$ bounds the Euler genus of the surface.
+More generally, let $`m_k`$ be any integers with $`|m_k-c^{k^\alpha}|\le Ck^A`$ for fixed $`A,C\ge0`$. For arbitrary fixed real phases $`\theta_k`$ and normalized Lebesgue measure on any positive-measure Borel subset of $`[0,1)`$,
 
-## Idea
+```math
+\sqrt{\frac2N}\sum_{k=1}^N\cos(2\pi m_kx+\theta_k)
+\ \Longrightarrow\ \mathcal N(0,1).
+```
 
-1. Take a graph of small tree-independence number and an independent set $`I`$ in it whose vertices all have many pairwise non-adjacent neighbors. Then $`I`$ is far from maximum. The proof gives weights to the neighbors that lie below the vertices of $`I`$ in the tree. Every bag has small weight, so a greedy choice along the tree finds a large independent set.
-2. Let $`I`$ be a maximum independent set of $`G`$, and suppose that every vertex of $`G`$ has many pairwise non-adjacent neighbors. Since $`\beta\gt\frac12`$, some member of the family keeps a positive fraction of all pairs of a vertex of $`I`$ and one of its chosen neighbors.
-3. By step 1 this member contains an independent set larger than $`I`$, a contradiction.
+The choice $`\theta_k=-\pi/4`$ gives the first display for the integer parts. Zero phases give the cosine sum divided by $`\sqrt{N/2}`$.
 
-The statement on map graphs follows from Euler's formula.
+## Why small exponents work
 
-## What remains open
+T. Murai proved a criterion using signed relations among four frequencies. His corollary covers powers near $`1/2`$ and permits polynomial errors, <https://doi.org/10.1017/S0027763000019954>. For the base $`e`$, C. Aistleitner, I. Berkes and R. Tichy credit Murai with the range $`\alpha>4/9`$ and describe the smaller powers as open in their 2024 survey, <https://tugraz.elsevierpure.com/ws/portalfiles/portal/86436101/2301.05561v3.pdf#page=26>.
 
-We do not know whether the bound has to grow faster than linearly in $`k`$ for $`\frac12\lt\beta\lt1`$. For $`\beta=1`$ the best bound is $`k`$.
+For small exponents, many frequencies can lie between $`T`$ and $`3T`$. The issue is how often pairs in the sequence can have the same sum or difference.
 
-## Proof and checks
+On the increasing tail, for each $`\varepsilon>0`$ we bound the number of pairs $`\ell\lt k\le N`$ representing any given positive sum or difference by $`O_\varepsilon(N^\varepsilon)`$. We rescale the curves traced by the index pairs and use the determinant method of E. Bombieri and J. Pila, <https://doi.org/10.1215/S0012-7094-89-05915-2>. The pair estimate verifies the four-term condition in Murai's theorem, which gives the Gaussian limit with the stated phases and choice of Borel set.
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tree-alpha-fragile-independence-degeneracy/PROOF.md)
-- [Program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tree-alpha-fragile-independence-degeneracy/check.py) that tests every counting step of the main lemma on 10,000 random graphs. The proof does not depend on it. `python3 check.py` takes about 15 seconds.
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tree-alpha-fragile-independence-degeneracy/REVIEW.md)
+* The proof gives the rescalings, the determinant estimate and the application of Murai's theorem. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-stretched-exponential-frequencies/PROOF.md>
+* The review compares the original statements, earlier results and the scope of the proof. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-stretched-exponential-frequencies/REVIEW.md>
 
-**Lean status:** full. The theorem, its corollary and the results on map graphs are [formalized in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3481).
+OpenAI Codex developed the pair estimate, wrote the proof and checked the argument in a separate internal review. The proof has no external referee report.
+**Lean status:** full. The limit theorem and its consequences are [formalized in Lean](FORMALIZATION.md). An earlier [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-stretched-exponential-frequencies) states the theorem with a proof placeholder.
+
+<details>
+<summary>Citation</summary>
+
+If you use this proof, please cite OpenAI Codex and Cinna Davis, *A Gaussian limit for stretched exponential frequencies*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-stretched-exponential-frequencies>. Please credit Erdős for the question, Murai for his criterion and earlier range, and Bombieri and Pila for the determinant method. For author context, Cinna Davis is at <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+
+</details>

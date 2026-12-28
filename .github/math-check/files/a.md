@@ -1,52 +1,74 @@
-# Lean formalization: fractionally tree-α-fragile graph classes
+# Lean formalization of the Gaussian limit for stretched exponential frequencies
 
-The [Lean module](../../lean/Conjectures/TreeAlphaFragileIndependenceDegeneracy.lean) proves the theorem, the corollary, Proposition 3 and Corollary 4 of the [written proof](PROOF.md). No published theorem is assumed. All names below are in the namespace `TreeAlphaFragileIndependenceDegeneracy`.
+The Lean development proves the theorem of the [written proof](PROOF.md) in full, together with its consequences for the integer parts and the remarks on the other printed normalizations. No published theorem is assumed. All names below are in the namespace `ErdosStretchedExponentialFrequencies`.
 
-## Tree-independence number and degeneracy
+## The limit theorem
 
-- `indepDegeneracy_le`: let $`\beta\gt\frac12`$. If a finite graph has a β-general cover whose members induce graphs of tree-independence number at most $`k`$, then its independence degeneracy is at most $`2k(k+1)/(2\beta-1)`$.
-- `indepDegeneracy_le_of_fragile`: in a fractionally tree-α-fragile class with function $`f`$ every graph has independence degeneracy at most $`6k(k+1)`$, where $`k=\max(1,f(3))`$.
-- `conjecture_1_4`: every fractionally tree-α-fragile graph class has bounded independence degeneracy. This is the conjecture of Dallard, Milanič, Munaro and Yang.
-- `half_cover_completeBipartite`: for every $`n`$ the graph $`K_{n,n}`$ has a ½-general cover by sets that induce graphs of tree-independence number at most 1, and its independence degeneracy is $`n`$. So the theorem has no analogue for $`\beta=\frac12`$.
-- `indepDegeneracy_le_treeAlpha` and `treeAlpha_completeBipartite`: the independence degeneracy is at most the tree-independence number, and both are $`n`$ for $`K_{n,n}`$ with $`n\ge1`$. `indepDegeneracy_le_of_cover_one` gives the bound $`k`$ for 1-general covers. This is the remark on $`\beta=1`$.
-- `indepDegeneracy_le_of_fragile_at`: any single value $`f(r)`$ with $`r\ge3`$ gives a bound, namely $`2f(r)(f(r)+1)/(1-2/r)`$.
-- `Rooted.exists_indep` and `Rooted.main_lemma`: Lemmas 1 and 2.
+Let $`c>1`$, $`\alpha>0`$ and $`A,C\ge0`$. Let $`m_k`$ be integers with $`|m_k-c^{k^\alpha}|\le Ck^A`$ for every $`k\ge1`$, let $`\theta_k`$ be arbitrary real phases, and let $`B\subseteq[0,1)`$ be a Borel set of positive Lebesgue measure.
+
+`gaussian_limit` states that, for $`x`$ with normalized Lebesgue measure on $`B`$,
+
+```math
+\sqrt{\frac2N}\sum_{k=1}^N\cos(2\pi m_kx+\theta_k)
+\ \Longrightarrow\ \mathcal N(0,1).
+```
+
+Convergence is Mathlib's `TendstoInDistribution`, the weak convergence of the laws. The measure on $`B`$ is the conditional measure `volume[|B]`, and the limit is `gaussianReal 0 1`.
 
 **Lean excerpt**
 
 ```lean
-theorem conjecture_1_4 {𝒢 : ∀ V : Type u, SimpleGraph V → Prop}
-    (h : FractionallyTreeAlphaFragile 𝒢) :
-    ∃ D : ℕ, ∀ (V : Type u) [Finite V] (G : SimpleGraph V), 𝒢 V G → indepDegeneracy G ≤ D
+theorem gaussian_limit (hc : 1 < c) (hα : 0 < α) (hA : 0 ≤ A) (hC : 0 ≤ C) (m : ℕ → ℤ)
+    (hm : ∀ k : ℕ, 1 ≤ k → |(m k : ℝ) - c ^ ((k : ℝ) ^ α)| ≤ C * (k : ℝ) ^ A) (θ : ℕ → ℝ)
+    (B : Set ℝ) (hB : MeasurableSet B) (hsub : B ⊆ Set.Ico 0 1) (hpos : 0 < volume B) :
+    haveI := isProbabilityMeasure_cond hsub hpos
+    TendstoInDistribution
+      (fun (N : ℕ) (x : ℝ) => √(2 / N) * ∑ k ∈ Icc 1 N, Real.cos (2 * Real.pi * m k * x + θ k))
+      atTop id (fun _ => volume[|B]) (gaussianReal 0 1)
 ```
 
-## Map graphs
-
-- `proposition_3`: every finite $`g`$-map graph has clique cover degeneracy at most $`8+\sqrt{8g}`$, and some finite $`g`$-map graph has clique cover degeneracy at least $`2+\lfloor\sqrt{2g}\rfloor`$.
-- `isMapGraph_completeBipartite`: if $`n\ge2`$ and $`(n-2)^2\le2g`$, then $`K_{n,n}`$ is a $`g`$-map graph. The proof constructs the embedding, so Ringel's theorem is not a hypothesis.
-- `IsMapGraph.corollary_4`: every $`g`$-map graph with $`n\ge1`$ vertices has a clique-based separator of at most $`97\sqrt{(g+1)n}`$ cliques.
-- `IsMapGraph.exists_cliqueSeparator`: the same with 15 in place of 97.
-- `IsMapGraph.cliqueCoverNum_le`: $`\theta(G)\le16\alpha(G)+g`$ for every finite $`g`$-map graph.
-- `not_isMapGraph_zero_completeBipartite`: for $`n\ge9`$ the graph $`K_{n,n}`$ is not a 0-map graph.
-- `IsMapGraph.induce`: induced subgraphs of $`g`$-map graphs are $`g`$-map graphs.
-
-## Definitions
-
-- [Defs](../../lean/Conjectures/TreeAlphaFragileIndependenceDegeneracy/Defs.lean): `treeAlpha` is the least $`k`$ such that some tree-decomposition with a finite tree has only bags of independence number at most $`k`$. `IsGeneralCover` uses finite multisets of vertex sets. `indepDegeneracy` and `cliqueCoverDegeneracy` take the largest $`d`$ such that some nonempty induced subgraph has the value $`d`$ or more on the neighborhood of each of its vertices. The independence number is Mathlib's `SimpleGraph.indepNum`.
-- [Surface](../../lean/Conjectures/TreeAlphaFragileIndependenceDegeneracy/Surface.lean): `CellularEmbedding` describes an embedding in a closed surface, orientable or not, by an involution on the flags of the graph that exchanges the two flags at each corner. The faces are the classes of flags along the face boundaries. `EulerGenusAtMost A g` says that $`A`$ is isomorphic to a subgraph of a finite connected graph $`B`$ with such an embedding and
+`gaussian_limit_cdf` gives the same limit through distribution functions. For every real $`s`$, the proportion of $`x\in B`$ at which the normalized sum is at most $`s`$ tends to
 
 ```math
-\lvert V(B)\rvert-\lvert E(B)\rvert+\lvert F\rvert\ge 2-g .
+\frac1{\sqrt{2\pi}}\int_{-\infty}^s e^{-y^2/2}\,dy .
 ```
 
-- [MapGraph](../../lean/Conjectures/TreeAlphaFragileIndependenceDegeneracy/MapGraph.lean): `IsMapGraph g G` asks for a bipartite graph of Euler genus at most $`g`$ whose first part is the vertex set of $`G`$ and whose second part is finite, such that two distinct vertices of $`G`$ are adjacent if and only if they have a common neighbor.
-- [Separator](../../lean/Conjectures/TreeAlphaFragileIndependenceDegeneracy/Separator.lean): `IsCliqueSeparator` asks for a finite family of pairwise disjoint cliques such that every component of the graph without their union has at most two thirds of all vertices.
+## Integer parts and other normalizations
 
-## Differences from the written proof
+These statements hold for every $`c>1`$ and $`\alpha>0`$. Except for the norm on the full period, they hold on every Borel set $`B`$ as above.
 
-- The upper bound in Proposition 3 does not use the auxiliary graph $`F`$. The Lean proof takes a minimal set of vertices in the second part that still gives all adjacencies, and counts faces with weights at their corners.
-- Corollary 4 does not use the cited results on layered tree-independence number or the inequality between $`\theta`$ and $`\alpha`$ in its written proof, which is proved separately. The Lean proof constructs a tree-decomposition of the embedded graph whose bags are unions of at most $`2g+3`$ paths of a breadth-first search tree, and combines it with the breadth-first layers.
+* `floor_cosine_limit`: the cosine sum with frequencies $`\lfloor c^{k^\alpha}\rfloor`$, divided by $`\sqrt{N/2}`$, has limit $`\mathcal N(0,1)`$.
+* `floor_cosine_sine_limit`: the sum of the cosines and sines with these frequencies, divided by $`\sqrt N`$, has limit $`\mathcal N(0,1)`$.
+* `unit_cosine_limit`: for the general frequencies and phases of the main theorem, the cosine sum divided by $`\sqrt N`$ has limit $`\mathcal N(0,1/2)`$, where the second parameter is the variance.
+* `floor_cosine_sine_norm`: the unscaled sum of the cosines and sines has squared norm $`N+O(1)`$ on the full period. The bound may depend on $`c`$ and $`\alpha`$.
+* `floor_cosine_sine_mean_square`: with divisor $`N/\sqrt2`$ this sum tends to zero in mean square.
 
-## Not covered
+## The arithmetic estimates
 
-The formalization leaves out the statements that the written note only quotes from the literature: the bound 3 for 0-map graphs, the counterexample to the converse from subcubic expanders, and the consequences for approximation algorithms.
+Put $`b=\min(\alpha,1)`$. The tail starts at an index $`k_0`$ that depends on $`c,\alpha,A,C`$ alone, by `exists_tailGap`. From there on the frequencies are positive and strictly increasing, and consecutive logarithms differ by at least $`c_0k^{b-1}`$.
+
+* `pair_bound` is estimate (1) of the written proof. For each $`\varepsilon>0`$ there is a constant $`K`$, depending on $`c,\alpha,A,C,\varepsilon`$, such that at most $`KN^\varepsilon`$ pairs $`k_0\le\ell\lt k\le N`$ satisfy $`m_k=D+\sigma m_\ell`$, for every $`D>0`$, every sign $`\sigma`$ and every $`N\ge1`$.
+* `interval_count` bounds the number of tail frequencies through index $`N`$ in an interval $`[T,3T]`$ by $`1+c_0^{-1}N^{1-b}\log3`$, and `dyadic_growth` deduces Murai's growth condition (3).
+* `relations_count` bounds the signed quadruples with sum zero and distinct magnitudes by $`O(N^{2-b+\varepsilon})`$, and `signed_relations_littleO` deduces Murai's condition (5) at every frequency cutoff.
+
+## How the proof differs from the written one
+
+The pair estimate follows the written argument: the two rescalings, the determinant method of Bombieri and Pila, and the limiting graphs that satisfy no polynomial relation. The required form of the determinant method is proved in the development.
+
+The written proof then applies Murai's central limit theorem. The Lean proof replaces that citation by a direct argument for these frequencies. It cuts the indices into a fixed number of long blocks separated by short gaps. Across a gap the frequencies grow by more than any fixed power of $`N`$, so each block contributes its variance almost independently of the earlier ones. The count of signed relations bounds the fourth moment of a block. Lévy's continuity theorem from Mathlib completes the proof. Murai's theorem for general frequency sets is not formalized.
+
+Erdős's separate question about signed representations of every order is outside the written theorem and is not treated here.
+
+## Source files
+
+* [Main theorems](../../lean/Conjectures/ErdosStretchedExponentialFrequencies.lean)
+* [Determinants on short intervals](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Determinant.lean)
+* [Lattice points close to a graph](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Cell.lean)
+* [Rescaled graphs and their limits](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Curves.lean)
+* [Occupancy of short cells](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Cells.lean)
+* [Pair estimate](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Pairs.lean)
+* [Signed relations and moments](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Moments.lean)
+* [Growth and four-term conditions](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Counts.lean)
+* [One block of the characteristic function](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Blocks.lean)
+* [Limit against smooth weights](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Limit.lean)
+* [Second moment on the full period](../../lean/Conjectures/ErdosStretchedExponentialFrequencies/Variance.lean)
