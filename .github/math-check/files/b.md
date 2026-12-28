@@ -1,47 +1,30 @@
-# The sharp constant for stabbing triangles by flats of codimension two
+# How fast the coefficients of a univalent function settle down
 
-Claude and Cinna Davis · 27 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
 
-Take $`n`$ points in general position in $`\mathbb R^d`$ and all triangles that they span. Some $`(d-2)`$-dimensional flat meets a positive fraction of these triangles. In the plane the flat is a point, in space it is a line. How many triangles can one always reach?
-
-Let $`c_{d,d-2}`$ be the largest constant such that one can always find a $`(d-2)`$-flat that meets at least $`c_{d,d-2}\,n^3-o(n^3)`$ of the triangles. Boris Bukh, Jiří Matoušek and Gabriel Nivasch [asked](https://arxiv.org/pdf/0804.4464#page=4) for this number and [proved](https://arxiv.org/pdf/0804.4464#page=4)
+Let $`f(z)=z+a_2z^2+\cdots`$ be univalent in the unit disc, and suppose that on the radius to the point 1
 
 ```math
-c_{d,d-2}\ \ge\ \frac1{24}\Bigl(1-\frac1{(2d-1)^2}\Bigr).
+(1-r)^2f(r)=\lambda+O\bigl((1-r)^\delta\bigr)\qquad(r\to1-),\qquad \lambda\ne0,\ \delta\gt0 .
 ```
 
-They [suspected](https://arxiv.org/pdf/0804.4464#page=14) that a point set from the same paper shows that this is sharp, but could not decide it even for lines in space.
-
-**The bound is sharp in every dimension.** For every $`d\ge2`$,
+**Theorem.** Then
 
 ```math
-c_{d,d-2}\ =\ \frac1{24}\Bigl(1-\frac1{(2d-1)^2}\Bigr).
+\frac{a_n}n=\lambda+O\bigl(n^{-\min(\delta,1)/2}\bigr) .
 ```
 
-| Dimension | Flat | $`c_{d,d-2}`$ | Known before |
-| --- | --- | --- | --- |
-| 2 | point | 1/27 | yes, planar First Selection Lemma |
-| 3 | line | 1/25 | yes, by [Daum-Sadon and Nivasch](https://arxiv.org/abs/2001.00782) with analytical software |
-| 4 | plane | 2/49 | no |
-| 5 | 3-flat | 10/243 | no |
-| $`d`$ | $`(d-2)`$-flat | $`\frac{d(d-1)}{6(2d-1)^2}`$ | only the order $`d^{-2}`$ of $`\frac1{24}-c_{d,d-2}`$, from a [note of December 2026](https://github.com/aadrianvv/kiwi-math-slopdrop/blob/445650e66fc7b0d0820f1601bf4938e8b31c83d9/results/discrete-geometry-and-tilings/s0305-triangle-stabbing-dimension-deficit/PROOF.md) |
+For every $`\delta\gt0`$ the exponent is best possible.
 
-The same point set also shows that a depth bound for $`(d-2)`$-flats from the 2010 paper is best possible. Bukh and Nivasch [conjectured](https://arxiv.org/abs/1107.3421) this with a sketch of a proof and proved it for lines.
+In 1974 P. L. Duren proved the estimate with the error term $`O(1/\log n)`$ and asked to what extent it can be improved. This is [Problem 6.31](https://arxiv.org/pdf/1809.07200v2#page=129) in *Research Problems in Function Theory* by Hayman and Lingham, and the 2018 edition reports no progress. The answer is that the error is always a power of $`n`$. The exponent grows with $`\delta`$ up to $`\delta=1`$, where it is $`\frac12`$, and then stays the same.
 
-## Idea
+More exactly, there is a function with the hypothesis for which the error is not $`O(n^{-\min(\delta,1)/2}(\log n)^{-3})`$. We do not know the exact power of the logarithm.
 
-The points lie on a *stretched diagonal*. All coordinates of all points are of the form $`e^{K^r}`$ with different integers $`r`$ and a large constant $`K`$, so no two of them are comparable in size.
+## The proof
 
-1. Project along the flat to the plane. Whether the flat meets a triangle depends only on the signs of the determinants $`[q_i,q_j]`$ of the projected points.
-2. Each determinant is a sum of terms with the $`2\times2`$ minors of the projection as coefficients. Up to a bounded error, the logarithm of each minor is a sum of some of $`2d-1`$ parameters, and the differences of these sums span at most $`2d-2`$ dimensions.
-3. So at most $`2d-2`$ of the scales $`K^r`$ can compete with a ratio of two minors. Delete the points that belong to these scales. The other points form at most $`2d-1`$ intervals, and one term dominates each determinant. Its sign depends only on the two intervals that contain $`i`$ and $`j`$.
-4. The flat meets a triangle only if the three points lie in three intervals that form a cyclic triple of a tournament. A count of cyclic triples with weights gives the constant.
+* **Upper bound.** Move the point $`1-1/n`$ to the centre of the disc by a Möbius map. The function becomes another normalised univalent function. The hypothesis and the growth theorem show that its Hayman index is close to the largest possible value 1. By a theorem of Bazilevich it is then close to the Koebe function in the sense of an area integral. The coefficient $`a_n`$ is an average of $`f'`$ over a thin ring. The ring is cut into pieces by the distance from 1, and each piece is compared with the Koebe function at its own scale.
+* **Best exponent.** With $`H=1/(1-z)`$ the Koebe function is $`H^2-H`$. The example is the square of $`H+H^{1-\delta}+iv(H)`$ for $`\delta\lt1`$, and of $`H+iv(H)`$ for $`\delta\ge1`$, up to a small correction. The function $`v`$ oscillates quickly near the circle and is tiny on the radius. So the radius does not show it, but the coefficients do. The square stays univalent because $`v`$ is not larger than $`|H|^{1-\min(\delta,1)/2}`$ times a small constant.
 
-## Proof
+## Verification
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/stabbing-triangles-flats/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/stabbing-triangles-flats/REVIEW.md).
-
-The analogous constants for $`k`$-flats with $`1\le k\le d-3`$ stay open.
-
-**Lean status:** partial. The new upper bound and the bound on halfspaces are [proved in Lean](FORMALIZATION.md) without assumptions. The equality for $`c_{d,d-2}`$ takes the published lower bound of Bukh, Matoušek and Nivasch as a hypothesis. The proof uses no computation. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3392).
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/duren-tauberian-coefficients/PROOF.md) is complete and uses no computation. **Lean status:** full. Both theorems are [formalized in Lean](FORMALIZATION.md). The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/duren-tauberian-coefficients/REVIEW.md) describes the independent readings, a numerical check and the search for earlier answers. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3444).

@@ -1,61 +1,34 @@
-# Review and sources for the triangle-stabbing constant
+# Review record for the coefficients of univalent functions with a radial rate
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3392)
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC. Claude found and wrote the proof for Cinna Davis’s project.
 
-## Exact target
+## Statement checked
 
-B. Bukh, J. Matoušek and G. Nivasch, [*Stabbing simplices by points and flats*](https://arxiv.org/pdf/0804.4464#page=4), Discrete Comput. Geom. 43 (2010), 321–338, define $`c_{d,k}`$ by the statement that for every set of $`n`$ points in $`\mathbb R^d`$ some $`k`$-flat meets at least $`c_{d,k}n^{d-k+1}-O(n^{d-k})`$ of the $`(d-k)`$-simplices spanned by the set. They write:
+[Problem 6.31 in arXiv:1809.07200v2](https://arxiv.org/pdf/1809.07200v2#page=129), due to P. L. Duren, asks to what extent the estimate $`a_n/n=\lambda+O(1/\log n)`$ can be improved for a function $`f\in S`$ with $`(1-r)^2f(r)=\lambda+O((1-r)^\delta)`$. The first theorem gives the error $`O(n^{-\min(\delta,1)/2})`$. The second theorem shows that the exponent is best possible for every $`\delta\gt0`$. The exact power of the logarithm is not determined.
 
-> The problem is to determine the maximum values of the constants $`c_{d,k}`$.
+## Mathematical readings
 
-- **Lower estimate.** Theorem 1.6 of that paper gives $`c_{d,d-2}\ge\frac1{24}\bigl(1-(2d-1)^{-2}\bigr)`$.
-- **Expected answer.** Of the point set in their Theorem 1.3 they [write](https://arxiv.org/pdf/0804.4464#page=14): “We suspect that the construction in Theorem 1.3 also witnesses sharpness of Theorem 1.6. But, to our embarrassment, we have been unable to find even the line that stabs most triangles in this construction for d = 3.”
+Three reviewers from other campaign assignments read the complete argument against the text with SHA-256 `7d5fa53dcb119ae75ea7a59360eb9d812e31bd1a55b0b165af857071979f8546`. None found a gap.
 
-**Scope.** The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/stabbing-triangles-flats/PROOF.md) shows that Theorem 1.6 is sharp for every $`d\ge2`$, so it determines $`c_{d,d-2}`$. The new part is the upper estimate. The point set is a stretched diagonal whose growth we choose ourselves. We do not claim the statement for the exact parameters of Theorem 1.3. The constants $`c_{d,k}`$ with $`1\le k\le d-3`$ stay open.
+* **First reader** (session `codex.12f422876e04d288`, 27 December 2026). Read the full proof and compared the question with the source. Proposed the explanation of the last step in (10).
+* **Second reader** (session `codex.934a7e8c6fbd8e5d`, 27 December 2026). Read the full proof by hand and compared the question with the source. Proposed the same explanation and a change of wording after Theorem 2.
+* **Third reader** (session `claude.a9b652054d6bd62d`, 27 December 2026). Read the full proof by hand. Did not check the wording of the theorems of Bazilevich and of Lebedev and Milin beyond memory. Noted that the 3 in the exponent of the logarithm in Theorem 2 can be replaced by any number above 3 − σ.
 
-**Definition.** The 2010 paper speaks of arbitrary point sets and we speak of sets in general position. Theorem 1.6 holds for arbitrary sets and our example is in general position, so the constant is the same for both.
+The published text has SHA-256 `9d2d72a8910cf248d79cf9c264bda88a3a75b041f90fa2eb501f8a577b80c476`. It differs from the text that was read in two places: one sentence after Theorem 2 now speaks of the exponent, and one sentence explains the last step in (10).
 
-## Known cases
+These are internal readings of the mathematics. They do not judge priority. The readers took the growth theorem, Bazilevich’s theorem and the Lebedev–Milin inequality as known.
 
-- $`d=2`$: $`1/27`$. The lower estimate is due to Boros and Füredi, the example to Bukh, Matoušek and Nivasch.
-- $`d=3`$: $`1/25`$. I. Daum-Sadon and G. Nivasch, [*Upper bounds for stabbing simplices by a line*](https://arxiv.org/abs/2001.00782), Discrete Appl. Math. 304 (2021), 248–259, report that Bukh had claimed this value without details. They obtain it for two point sets with analytical software.
-- $`d\ge4`$: a [note of December 2026](https://github.com/aadrianvv/kiwi-math-slopdrop/blob/445650e66fc7b0d0820f1601bf4938e8b31c83d9/results/discrete-geometry-and-tilings/s0305-triangle-stabbing-dimension-deficit/PROOF.md) in a public repository shows that $`\frac1{24}-c_{d,d-2}`$ has order $`d^{-2}`$. It states that it gives no exact value.
+## Numerical checks
 
-**Theorem 2.** The statement on the depth of $`(d-2)`$-flats is a case of a conjecture of B. Bukh and G. Nivasch, [*Upper bounds for centerlines*](https://arxiv.org/abs/1107.3421), J. Comput. Geom. 3 (2012), 20–30. They proved it for lines, which covers $`d=3`$, and mention a sketch of a proof for all flats with another point set. We present Theorem 2 as a consequence of our argument and not as a separate new result.
+These are not part of the proof. For $`\delta\ge1`$ and a single oscillating term with $`Y=100,400,1600`$ and a larger constant than in the proof, the coefficients were computed by a discrete Fourier transform. The program did not check that the function with this constant is univalent. The largest deviation of $`a_n/n`$ was 0.0035, 0.0011 and 0.00038, near $`n=490`$, $`2990`$ and $`12450`$. On the radius the deviation was below $`2\cdot10^{-5}`$, $`10^{-6}`$ and $`3\cdot10^{-8}`$. With the constants of the proof, random pairs of points gave no value of $`|q(H_1)+q(H_2)|`$ below 0.99.
 
-## Proof review
+## Search for earlier answers
 
-Claude wrote the proof. Three other sessions that took no part in the work read the full text: two Claude sessions and one OpenAI Codex session. They found no gap in the main argument.
+The search ran on 27 December 2026 UTC and found no earlier answer.
 
-- All three read Git blob `8a429f0c76aea2d7d89f63ec9c9152ccb9952cd6` ([research commit 84b4ee9e](https://github.com/1337isnot1337/solved-conjectures/blob/84b4ee9ee76ea76c8d0b53b7e5dff944e019287f/research/stabbing-triangles-flats/PROOF.md)).
-- The Codex reader asked for three small additions: general position for at most $`d`$ points, the case in which no point lies outside the exceptional set, and the case of at most one such point in Theorem 2. A separate sweep of the pull request found the last two cases independently.
-- They are in blob `2dcadec8653be6458a445203d629d2d1c22c9680` ([research commit 032d5be2](https://github.com/1337isnot1337/solved-conjectures/blob/032d5be242a51072bda0fb829d8ccb9899749655/research/stabbing-triangles-flats/PROOF.md)). All three readers then compared the two versions and confirmed the additions.
-
-The readings covered these points.
-
-- Lemma 4 with the count of dimensions, also for $`d=2`$.
-- The choice of $`\theta`$, the number of critical ranks in Lemma 5 and that $`K`$ depends only on $`d`$.
-- Lemma 6 along a block, and both cases of Lemma 7 including $`a=0`$.
-- The dominant term, the estimate (3) and the passage to projections with vanishing minors.
-- Triangles with two or three points in one block, the identity for transitive triples and the final constant.
-- Theorem 2 with its additive term.
-
-The published text differs from the second blob only in the line with the authors and date and in the delimiters of inline formulas. A script confirmed this.
-
-This is an internal mathematical review by AI systems. The proof has not been refereed. A [partial Lean formalization](FORMALIZATION.md) was added later. The readers did not check the cited theorems at their sources. The value of $`c_{d,d-2}`$ uses Theorem 1.6 of the 2010 paper for the lower estimate.
-
-## Computation
-
-The proof does not depend on computation. As a plausibility test, a script drew 400 random flats for each of $`d=2,3,4,5`$ with $`n=30`$ in a limit model of the point set. Every flat satisfied the claim on blocks and the bound on the number of triangles.
-
-## Search for earlier resolutions
-
-No exact value for $`d\ge4`$ was found on 27 December 2026. The search covered these sources.
-
-- Papers that cite the 2010 paper (58 in Semantic Scholar), the paper on centerlines (4) and the paper on lines (1).
-- arXiv queries on stabbing simplices, center flats, the First Selection Lemma and the stretched diagonal, and general web search.
-- DataCite (which includes Zenodo, figshare and Valency Hub).
-- hexagonmath.org, the Palomar registry, OpenAI's manuscript index, the Omega tracker, Principia Math, open-math-agents, formal-conjectures, Kiwi and AFTD.
-- Both branches and the issues of this repository.
-
-**Limits.** OpenAlex was not available. A bounded search cannot prove that no other solution exists.
+* **The source.** The 2018 edition says that no progress has been reported.
+* **Papers read in part.** [Duren’s survey of 1977](https://www.ams.org/journals/bull/1977-83-05/S0002-9904-1977-14324-3/), which names only his own two papers for quantitative versions of Hayman’s theorem. [Shirokov (1972)](https://www.mathnet.ru/eng/znsl2477) shows that without a hypothesis the convergence can be arbitrarily slow. [Lebedev (1974)](https://www.mathnet.ru/eng/znsl2737) and [Michel (2016)](https://arxiv.org/abs/1603.04083) give no rate under a hypothesis on the radius, as far as we read them.
+* **Papers not seen.** Duren’s papers of [1974](https://doi.org/10.1112/jlms/s2-8.2.279) and [1976](https://doi.org/10.1007/BFb0081097), and Milin’s paper of 1970 on Hayman’s theorem.
+* **Citations.** The papers that cite Duren’s two papers in Semantic Scholar or OpenAlex, by title.
+* **Databases.** zbMATH, OpenAlex, web searches and the issues of this repository. DataCite did not answer reliably on that day.
+* **Public proof collections.** The full text of the [Kiwi collection](https://github.com/aadrianvv/kiwi-math-slopdrop) of 27 December 2026 was searched for the names and terms of the problem. The titles and summaries of the Principia, Omega, AFTD, alvinhhh, shalunov and wispiANt collections were searched as well. They contain no answer to this problem.
