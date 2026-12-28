@@ -1,33 +1,27 @@
-# Unavoidable polynomial equations in J-sets
+# Universal graphs for list-colourable graphs
 
-OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
+Claude and Cinna Davis · 27 December 2026
 
-Every J-set contains arithmetic progressions of arbitrary finite length. Must it also contain $`b,b+t,b+t^2`$ for some positive $`t`$? **No.** This pattern can be absent even from a C-set that is combinatorially rich. A general criterion explains which equations are unavoidable.
+A graph is *$`d`$-list-colourable* if it can be properly coloured whenever every vertex $`v`$ comes with its own list of $`d`$ allowed colours and has to take its colour from this list. A graph is *universal* for a class if it belongs to the class and contains every other member as a subgraph. All graphs here are finite or countably infinite.
 
-## A test using curves
+The class of $`k`$-colourable graphs has a universal graph, and so does the class of graphs whose finite subgraphs all have a vertex of degree at most $`k`$. Huynh, Mohar, Šámal, Thomassen and Wood [asked](https://arxiv.org/pdf/2109.00327v2#page=77) about list colouring, which lies between the two:
 
-Take a polynomial $`R`$ with integer coefficients. Look for elements $`x_0,\ldots,x_s`$ of a set of positive integers, with at least two different values, such that
-```math
- R(x_1-x_0,\ldots,x_s-x_0)=0.
-```
-Repetitions are allowed. This also covers finite systems, by adding the squares of the equations.
+> Given $`d\in\mathbb N`$, is there a universal graph for the class of $`d`$-list-colourable graphs?
 
-| Class of sets | Necessary and sufficient condition for every member to contain a solution |
-| --- | --- |
-| J-sets | The zero set of $`R`$ contains a rational line through the origin. |
-| Polynomial J-sets with tests up to degree $`d`$ | There are rational polynomials $`p_i`$ of degree at most $`d`$, all vanishing at zero and at least one nonzero, with $`R(p_1,\ldots,p_s)`$ identically zero. |
-| Polynomial J-sets, or PP-rich sets | The same polynomial criterion holds without a degree bound. |
+**Answer.** There is one for $`d\le2`$, and there is none for any $`d\ge3`$.
 
-For example, $`Y_2-Y_1^2`$ vanishes on the parabola $`(X,X^2)`$ and on no line through the origin. The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/unavoidable-equations-j-sets/PROOF.md) shows how to construct a set avoiding an equation whenever the criterion fails. The argument starts by extracting a polynomial curve from any persistent obstruction to adding a finite pattern.
+For $`d\ge3`$ there is no countable $`d`$-list-colourable graph that contains even all $`d`$-list-colourable graphs of maximum degree $`d+2`$.
 
-## Three comparison questions
+## Idea
 
-A J-set passes the linear test for every finite list of sequences. A polynomial J-set passes the corresponding polynomial tests. A PP-rich set contains each prescribed finite polynomial progression for some positive argument, without the sequence requirement.
+- *Random graphs in rounds.* Each round takes $`m`$ earlier vertices, groups them at random into sets of $`d`$, and attaches a new clique $`K_d`$ to each group, one clique vertex per old vertex. The clique vertices are reused unevenly in later rounds. This makes it possible to colour the rounds backwards from any lists of size $`d`$, which works exactly from $`d=3`$ on.
+- *Few attached cliques.* Suppose too many cliques were attached to a set of $`m`$ vertices in a $`d`$-list-colourable graph. Then random lists would give a contradiction. Each clique would block a fixed proportion of all colourings of the $`m`$ vertices, and together they would block all of them. So all these cliques lie in a set of $`O(m)`$ vertices.
+- *Counting.* By Alon's theorem, $`d`$-list-colourable graphs are sparse. So at most $`C^m`$ of the roughly $`m^{(1-1/d)m}`$ possible groupings can be realised over a given copy of the earlier rounds. For large $`m`$ each round at least halves the expected number of copies. In the end a fixed countable graph contains the random graph with probability 0.
+- *Two colours.* For $`d=2`$ the classification of Erdős, Rubin and Taylor lets one write down a universal graph.
 
-The answers to Goswami, Luperi Baglini and Patra are as follows.
+## Proof and checks
 
-* [Question 20](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v30i4p36/pdf#page=11). Yes, a J-set can fail the polynomial J-set test.
-* [Question 21](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v30i4p36/pdf#page=11). No, J-sets need not be PP-rich. The set avoiding the parabola gives both answers.
-* [Question 22](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v30i4p36/pdf#page=12). No, a PP-rich set can fail even the ordinary J-set test. A second example has positive differences avoiding all the nonempty finite subsums of a single infinite sequence.
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/list-colour-universal/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/list-colour-universal/REVIEW.md).
 
-The [source comparison and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/unavoidable-equations-j-sets/AUDIT.md) explain the effect on a stated inclusion for C-sets, the earlier linear example and the independent readings. **Lean status:** full. The criterion and the answers to the three questions are [formalized in Lean](FORMALIZATION.md).
+**Lean status:** full. The theorem and the claims of both remarks are [formalized in Lean](FORMALIZATION.md). The proof uses no computation. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3352).

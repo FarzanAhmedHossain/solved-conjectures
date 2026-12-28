@@ -1,88 +1,58 @@
-# Lean formalization of the criterion for unavoidable equations in J-sets
+# Lean formalization of the universal graph theorem for list colouring
 
-All numbered statements of the [written proof](PROOF.md) are formalized, without unproved hypotheses: the criterion, Lemmas 1 and 2, the ultrafilter step, and the answers to Questions 20, 21 and 22 of Goswami, Luperi Baglini and Patra. The main statements are in [the Lean module](../../lean/Conjectures/UnavoidableEquationsJSets.lean), in the namespace `UnavoidableEquationsJSets`.
+The main theorem of the written proof and the claims of its two remarks are proved in Lean, with no published theorem assumed as a hypothesis. The list size in the remark on larger lists differs, as explained below. The [main module](../../lean/Conjectures/ListColourUniversal.lean) contains the final statements.
+
+## Statements
+
+**Lean excerpt**
+
+```lean
+theorem hasUniversalGraph_iff (d : ℕ) : HasUniversalGraph d ↔ d ≤ 2
+
+theorem not_contains_bounded_degree {d : ℕ} (hd : 3 ≤ d) {V : Type} [Countable V]
+    (U : SimpleGraph V) (hU : Choosable U d) :
+    ∃ (W : Type) (_ : Countable W) (G : SimpleGraph W), Choosable G d ∧
+      (∀ v, (G.neighborSet v).Finite ∧ (G.neighborSet v).ncard ≤ d + 2) ∧ ¬ G ⊑ U
+
+theorem exists_larger_lists (d : ℕ) : ∃ (k : ℕ) (U : SimpleGraph ℕ), Choosable U k ∧
+    ∀ (W : Type*) [Countable W] (G : SimpleGraph W), Choosable G d → G ⊑ U
+```
+
+All names are in the namespace `ListColourUniversal`.
+
+- `hasUniversalGraph_iff`: the class of finite or countably infinite $`d`$-list-colourable graphs has a universal graph if and only if $`d\le2`$. The case $`d=0`$, which the question excludes, is included; there the universal graph has no vertices.
+- `not_contains_bounded_degree`: for $`d\ge3`$ and every countable $`d`$-choosable graph $`U`$ there is a countable $`d`$-choosable graph of maximum degree at most $`d+2`$ that $`U`$ does not contain.
+- `exists_larger_lists`: for every $`d`$ there are a number $`k`$ and a countable $`k`$-choosable graph that contains all countable $`d`$-choosable graphs. By `exists_larger_lists_lt` one can take $`k\gt d`$, and `lt_of_contains_choosable` shows that this is necessary for $`d\ge3`$.
 
 ## Definitions
 
-[Definitions](../../lean/Conjectures/UnavoidableEquationsJSets/Defs.lean). A set of positive integers is a term `A : Set ℕ` with the hypothesis that all its elements are positive. Sequences are functions on `ℕ`, so their terms are numbered from zero. A degree bound `d` lies in `ℕ∞`, and `⊤` means no bound.
+The definitions are in the [basic module](../../lean/Conjectures/ListColourUniversal/Basic.lean).
 
-| Lean name | Meaning |
-| --- | --- |
-| `Solves R A` | `A` contains $`x_0,\ldots,x_s`$, not all equal, with $`R(x_1-x_0,\ldots,x_s-x_0)=0`$, where the differences are integers |
-| `Curve R d` | `R` vanishes identically on a nonzero tuple of rational polynomials that vanish at zero and have degree at most `d` |
-| `IsJd d A` | the condition $`J(d)`$: tests by finitely many sequences of positive integers and a finite nonempty family of nonzero polynomials with nonnegative integer coefficients, zero constant term and degree at most `d` |
-| `IsJdZero d A` | the same with the zero polynomial allowed |
-| `IsUd d A` | the condition $`U(d)`$: integer sequences, integer polynomials including zero, and an index set bounded in terms of `A`, the number of sequences and the polynomials |
-| `IsPPRich A`, `IsPPRichZero A`, `IsPPRichInt A` | the PP-rich condition, the version with the zero polynomial allowed, and the version with signed coefficients |
-| `IsPolyCSet A` | `A` belongs to an additive idempotent ultrafilter all of whose members are polynomial J-sets, that is, satisfy `IsJd ⊤` |
+- `Choosable G d`: for every assignment of a list of exactly $`d`$ colours to each vertex there is a proper colouring (Mathlib's `SimpleGraph.Coloring`) that takes every colour from its list. The colours are natural numbers. `Choosable.of_colours` shows that on a countable graph this gives colourings from lists in any other set of colours as well.
+- `IsUniversal U d`: `U` is $`d`$-choosable and contains every finite or countably infinite $`d`$-choosable graph.
+- `HasUniversalGraph d`: some finite or countably infinite graph is universal.
+- Containment is Mathlib's `G ⊑ U`: `U` has a subgraph isomorphic to `G`, which need not be induced, as in the source of the question.
 
-The predicates `IsJSet`, `IsCR` (combinatorially rich), `IsCSet`, `IsEssentialCR` and `Essential` are those of [the module on prescribed differences](../../lean/Conjectures/JSetsPrescribedDifferences/Defs.lean). `Essential L A` says that `A` belongs to an additive idempotent ultrafilter all of whose members satisfy `L`.
+## Correspondence with the written proof
 
-The following results connect the definitions.
+| Written proof | Lean | Module |
+| --- | --- | --- |
+| Compactness | `choosable_iff_finite` | [Basic](../../lean/Conjectures/ListColourUniversal/Basic.lean) |
+| Lemma 1 | `roundGraph_choosable` | [Rounds](../../lean/Conjectures/ListColourUniversal/Rounds.lean) |
+| Lemma 2 | `exists_attached_const` | [Attached](../../lean/Conjectures/ListColourUniversal/Attached.lean) |
+| Alon's theorem | `exists_degenerate`, `alon_choice_number` | [Sparse](../../lean/Conjectures/ListColourUniversal/Sparse.lean), [main module](../../lean/Conjectures/ListColourUniversal.lean) |
+| Lemma 3 | `exists_groupings_const` | [Groupings](../../lean/Conjectures/ListColourUniversal/Groupings.lean) |
+| Section 3 | `exists_roundGraph_not_isContained`, `not_hasUniversalGraph` | [Negative](../../lean/Conjectures/ListColourUniversal/Negative.lean), [main module](../../lean/Conjectures/ListColourUniversal.lean) |
+| Section 4 | `bot_isUniversal`, `twoGraph_isUniversal` | [Two](../../lean/Conjectures/ListColourUniversal/Two.lean), [main module](../../lean/Conjectures/ListColourUniversal.lean) |
+| Section 5, larger lists | `exists_larger_lists` | [Larger](../../lean/Conjectures/ListColourUniversal/Larger.lean) |
+| Section 5, small degrees | `roundGraph_degree`, `not_contains_bounded_degree` | [Rounds](../../lean/Conjectures/ListColourUniversal/Rounds.lean), [main module](../../lean/Conjectures/ListColourUniversal.lean) |
 
-* `isJd_one_iff`: $`J(1)`$ is the J-set condition. `isUd_one_iff`: $`U(1)`$ is combinatorial richness.
-* `IsUd.isJdZero` and `IsJdZero.isJd`: $`U(d)`$ implies $`J(d)`$, with or without the zero polynomial.
-* `IsJd.isJSet` and `IsJd.isPPRich`: a polynomial J-set is a J-set and is PP-rich. `IsPolyCSet.isCSet`: a polynomial C-set is a C-set.
-* `IsPPRich.isPPRichInt`, `IsPPRichInt.isPPRichZero` and `IsPPRichZero.isPPRich`: the three PP-rich conditions are equivalent.
-* `isJdZero_top_iff`: with the zero polynomial allowed, the polynomial J-sets are those of the module `PolynomialJSets`.
+## Differences from the written proof
 
-## The criterion
-
-**Lean excerpt**
-
-```lean
-theorem criterion (R : MvPolynomial (Fin s) ℤ) {d : ℕ∞} (hd : 1 ≤ d) :
-    (∀ A : Set ℕ, (∀ a ∈ A, 0 < a) → IsJd d A → Solves R A) ↔ Curve R d
-
-theorem criterion_isJSet (R : MvPolynomial (Fin s) ℤ) :
-    (∀ A : Set ℕ, (∀ a ∈ A, 0 < a) → IsJSet A → Solves R A) ↔ Curve R 1
-
-theorem criterion_isPPRich (R : MvPolynomial (Fin s) ℤ) :
-    (∀ A : Set ℕ, (∀ a ∈ A, 0 < a) → IsPPRich A → Solves R A) ↔ Curve R ⊤
-
-theorem exists_avoiding (hd : 1 ≤ d) (hR : ¬ Curve R d) :
-    ∃ A : Set ℕ, (∀ a ∈ A, 0 < a) ∧ ¬ Solves R A ∧ Essential (IsUd d) A
-```
-
-The written theorem assumes $`s\ge1`$. The Lean statements also allow $`s=0`$, where there are neither solutions nor curves.
-
-* `criterion_zero` and `criterion_isPPRichZero` are the versions with the zero polynomial allowed in the tests.
-* `criterion_system` is the version for the common solutions of finitely many equations.
-* `curve_one_iff` says that a curve of degree at most one amounts to a rational line through the origin on which `R` vanishes.
-* `curve_powEq_iff` says that $`Y_2-Y_1^n`$ with $`n\ge1`$ vanishes on a curve of degree at most `d` exactly when $`n\le d`$. `exists_isUd_not_isJd_succ` deduces that for every finite $`d\ge1`$ some set essential for $`U(d)`$ fails $`J(d+1)`$.
-
-## The three questions
-
-**Lean excerpt**
-
-```lean
-theorem questions_20_21 : ∃ A : Set ℕ, (∀ a ∈ A, 0 < a) ∧
-    (∀ b t : ℕ, 1 ≤ t → ¬ (b ∈ A ∧ b + t ∈ A ∧ b + t ^ 2 ∈ A)) ∧
-    IsJSet A ∧ IsCR A ∧ IsCSet A ∧ IsEssentialCR A ∧
-    ¬ ParabolaTest A ∧ ¬ IsPPRich A ∧ ¬ IsJd ⊤ A ∧ ¬ IsPolyCSet A
-
-theorem question_22 : ∃ (A : Set ℕ) (x : ℕ → ℕ), (∀ a ∈ A, 0 < a) ∧ (∀ i, 0 < x i) ∧
-    IsPPRich A ∧ Essential IsPPRich A ∧
-    (∀ I : Finset ℕ, I.Nonempty → ∑ i ∈ I, x i ∉ diff A) ∧
-    (∀ H, ¬ Passes A (twoColumns x) H) ∧ ¬ IsJSet A
-```
-
-`ParabolaTest` is the PP-rich test by $`X,2X,X+X^2`$. `diff A` is the set of positive differences of elements of `A`. `Passes A f H` says that the nonempty index set `H` works for the family `f` with some positive shift, and `twoColumns x` consists of the constant sequence one and the sequence $`1+x_i`$. The set in `questions_20_21` is a C-set that is not a polynomial C-set, which disproves the inclusion discussed in Section 1 of the written proof.
-
-## Where the steps are proved
-
-* [Basic relations and sufficiency](../../lean/Conjectures/UnavoidableEquationsJSets/Basic.lean): `Curve.solves` and `Curve.solves_of_isPPRich`.
-* [Lemma 1](../../lean/Conjectures/UnavoidableEquationsJSets/Variety.lean): `exists_admissible_sum`. It has an additional conclusion, that the entries of the chosen vector sum are divisible by a given positive integer. This replaces the choice of subintervals with sums divisible by $`M`$ in Section 6. The passage from infinite to finite uses an ultrafilter that is idempotent for unions instead of the finite unions theorem.
-* [Lemma 2](../../lean/Conjectures/UnavoidableEquationsJSets/Coloring.lean): `exists_family_for_colorings`. The cited theorem of Bergelson, Johnson and Moreira is not assumed. The proof uses the polynomial van der Waerden theorem `PolynomialJSets.poly_vdw`, which is proved in [an existing module](../../lean/Conjectures/PolynomialJSets/VanDerWaerden.lean). A projection to the degrees from one to the bound gives the degree condition.
-* [The construction and the ultrafilter step](../../lean/Conjectures/UnavoidableEquationsJSets/Build.lean): `FarClass.exists_essential` treats Section 5 for any class of finite patterns in which distant translates can be joined, and `exists_idempotent_of_colorings` is the statement of Section 7.
-* [The modulus and the passage to a color class](../../lean/Conjectures/UnavoidableEquationsJSets/Avoid.lean): `exists_goodModulus`, `farClass_admClass` and `detects_admClass`.
-* [Section 8](../../lean/Conjectures/UnavoidableEquationsJSets/Gaps.lean): `exists_isPPRich_gap`. The partition regularity of PP-rich sets, cited in the written proof, is proved here as `IsPPRichInt.split` from an existing formal pattern theorem.
+- **Starting graph.** The Lean graphs $`G_y`$ start with two rounds of disjoint cliques $`K_d`$ instead of the graph $`J_0`$ without edges. The later rounds are the same.
+- **No probability theory.** The bijections are not random. All positions of the first two rounds in $`U`$ get positive weights with a finite sum, and each bijection is chosen such that the weighted number of copies is at most half of the previous one. This is the same averaging argument.
+- **Lemma 3.** The cliques and their neighbours are counted directly, without the partitions of the image. The bound has the same form $`r!\,C^m`$.
+- **Two colours.** The classification of the 2-choosable graphs by Erdős, Rubin and Taylor is neither proved nor assumed. The Lean graph for $`d=2`$ consists of countably many copies of $`R^*`$ for all finite 2-choosable graphs $`R`$, not only for the cores in the classification. It is enough to show that every connected 2-choosable graph arises from a finite graph by attaching trees. For this, [Gadgets](../../lean/Conjectures/ListColourUniversal/Gadgets.lean) shows that three kinds of graphs are not 2-choosable, and [Excess](../../lean/Conjectures/ListColourUniversal/Excess.lean) derives a bound for the number of edges.
+- **Larger lists.** The number $`k`$ is $`(D+1)^2+D+1`$, where $`D`$ is the constant from Alon's theorem. The written remark gets the smaller number $`D+1`$ from a published universal graph for the class of all graphs whose finite subgraphs are $`D`$-degenerate. That published result and the number $`D+1`$ are not formalized. Put $`D'=(D+1)^2+D`$. By `exists_degenerate_larger_lists` the $`d`$-choosable graphs and the Lean graph are $`D'`$-degenerate, and the Lean graph is $`(D'+1)`$-choosable. It is not shown to contain all $`D'`$-degenerate graphs.
 
 The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
-
-## Further statements
-
-* `olderSet_long_progressions` and `not_isPPRich_olderSet` treat the older example of the [source comparison](AUDIT.md). It contains arbitrarily long arithmetic progressions and is not PP-rich.
-* `criterion_shiftZero` shows that the criterion does not change if the tests may also use the shift zero.
-
-The formalization does not address the literature comparison or the novelty of the results.
