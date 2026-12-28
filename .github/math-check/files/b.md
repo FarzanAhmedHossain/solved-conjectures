@@ -1,27 +1,31 @@
-# Croft’s question on rotating a body inside a convex set
+# Pairs of Gorenstein Hilbert function entries over every field
 
-Claude and Cinna Davis · 27 December 2026
+OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026 · [Issue 3260](https://github.com/1337isnot1337/solved-conjectures/issues/3260)
 
-Let $`S`$ and $`K`$ be convex bodies in $`\mathbb R^d`$, and suppose $`K`$ contains a translate of every rotated copy of $`S`$. H. T. Croft asked whether any copy of $`S`$ in $`K`$ can be moved continuously into any other copy, by rigid motions that stay inside $`K`$.
+Which numbers can occur as the second entry $`h_2`$ of a standard graded Artinian Gorenstein Hilbert function of given codimension $`h_1`$ and socle degree $`e`$? [Migliore, Nagel and Zanello, Question 12](https://arxiv.org/pdf/math/0609414v3#page=7) ask when their lower bound is sharp.
 
-Barnabás Janzer proved that the answer is [yes in the plane](https://arxiv.org/pdf/2209.09728v2#page=3), and yes in every dimension when $`S`$ is a segment. He gave counterexamples in every dimension $`d\ge4`$. Dimension three was left open, as [Question 5.1](https://arxiv.org/pdf/2209.09728v2#page=24) of his paper and [Question 9.2](https://arxiv.org/pdf/2310.18163v1#page=19) of the collection for Imre Leader’s 60th birthday.
+**The answer is independent of the field.** For any $`1\le i\lt j\le\lfloor e/2\rfloor`$, fixing $`h_i=n`$ leaves exactly one interval of possible $`h_j`$. The [minimum proof, equation (1)](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-hilbert-minima/PROOF.md) gives its lower endpoint by a finite binomial formula. The upper endpoint is Macaulay growth from degree $`i`$ to degree $`j`$. The [construction](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-hilbert-minima/INTERVAL.md) realizes every integer in between, including over the two-element field. By symmetry this classifies all Gorenstein Hilbert functions of socle degree four or five.
 
-**The answer is no in dimension three.** For every $`d\ge3`$ there are a body of revolution $`S`$, as close to the unit ball as desired, and a convex body $`K`$ containing $`S`$ in every orientation, such that a copy of $`S`$ with axis $`e_1`$ can never leave that axis direction while moving continuously within $`K`$.
+## The sharpness test
 
-**Some bodies can always be rotated.** Janzer also asked for a compact convex set other than a segment or a ball for which the answer is always yes when $`d\ge3`$ ([Question 5.2](https://arxiv.org/pdf/2209.09728v2#page=24), and [Question 9.3](https://arxiv.org/pdf/2310.18163v1#page=20) of the collection). The convex hull of any compact family of balls centred on a line has this property for every $`d\ge2`$. Examples are sausages, cones over a ball and prolate ellipsoids of revolution.
+Put $`D=e-1`$ and let $`L`$ be the bound of [Theorem 4](https://arxiv.org/pdf/math/0609414v3#page=3) for codimension $`r\ge2`$ and $`e\ge4`$. If $`L=r`$ it is attained. Otherwise take degree $`D`$ monomials in colex order, placing first the monomial with smaller exponent at the highest indexed variable where two exponents differ. Let $`b_l(s)`$ count the distinct degree $`l`$ divisors of the first $`s`$ monomials.
 
-## Why a copy gets stuck
+Find the least $`1\le s\le r`$ with $`s-b_2(s)\ge r-L`$. The bound is sharp exactly when such an $`s`$ exists and
 
-Let $`R`$ be the angle between the axis of a copy and $`e_1`$. At each small angle $`R=16^{-n}`$ the copy is wedged between three supporting half-spaces of $`K`$. Two of them are tilted slightly, upwards for even $`n`$ and downwards for odd $`n`$. The tilt forces the copy to be low for even $`n`$ and high for odd $`n`$, by a fixed amount. A motion that leaves the axis $`e_1`$ passes through all sufficiently small angles $`16^{-n}`$, so its height would have to alternate infinitely often between two separated ranges.
+```math
+  1+b_1(s)+\sum_{l=0}^D b_l(s)\le r.
+```
 
-## Why hulls of balls on a line do not
+For example, take $`e=4`$ and $`r=23`$. Then $`L=19`$. The first prefix with four more cubics than quadratic divisors has size ten. Its divisor counts are $`1,3,6,10`$, so it costs $`24`$. Nine cubics have the same six quadratic divisors and cost $`23`$. Thus a drop of three is possible and four is impossible. The vectors are precisely
 
-Call an axis tight if no copy with that axis lies in the interior of $`K`$. The copy can get stuck only at a tight axis where it still has room to slide sideways. For a hull of balls on a line, such a slide makes a whole spherical cap of nearby axes free of tightness. A measure argument then shows that almost every great circle crosses these tight axes in a way that the copy can follow.
+```math
+  (1,23,h_2,23,1),\qquad 20\le h_2\le276 .
+```
 
-## Proofs and checks
+## What changes in small characteristic
 
-- [The counterexample in every dimension from three](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/croft-rotation/PROOF.md).
-- [Hulls of balls centred on a line](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/croft-rotation/BALLS-ON-A-LINE.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/croft-rotation/REVIEW.md), with a numerical cross-check of the counterexample.
+[The earlier theorem R401](https://github.com/aadrianvv/kiwi-math-slopdrop/blob/bb866afeefe7afbbde7af0769469b76014a8c250/results/algebra-and-coding/r401-gorenstein-hilbert-projections/PROOF.md) gives the interval in characteristic zero and characteristic greater than $`e`$. The [minimum proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-hilbert-minima/PROOF.md) replaces differentiation along a pencil by an argument with subspaces and noncommutative rank. The [upper construction](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-hilbert-minima/INTERVAL.md) replaces interpolation at distinct points by a finite algebra constructed with exterior powers. Neither argument needs a lower bound on field size.
 
-**Lean status:** full. The counterexample and the positive result are [formalized in Lean](FORMALIZATION.md). The proofs do not depend on the computation. A classification of the bodies that can always be rotated is not known. Flat discs and cubes, which the collection mentions, are not settled here. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3227).
+Only one earlier entry is fixed. Prescribing all the other entries gives a different problem, [Zanello’s Gorenstein Interval Conjecture](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-gorenstein-interval/README.md), whose answer can be negative. The [source and review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-hilbert-minima/AUDIT.md) gives the scope of the two proofs.
+
+**Lean status:** full. The formula, the interval and the examples are [formalized in Lean](FORMALIZATION.md).
