@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-eulerian-lattice-upper-bound",
-      "title": "Formalize the failure of the upper bound conjecture for Eulerian lattices in Lean",
-      "body_file": ".github/upstream-pr/lean-eulerian-lattice-upper-bound.md"
+      "head": "FarzanAhmedHossain:claude/lean-full-star-matching",
+      "title": "Formalize full stars with a bounded matching number in Lean (partial)",
+      "body_file": ".github/upstream-pr/lean-full-star-matching.md"
     }
   ]
 }
