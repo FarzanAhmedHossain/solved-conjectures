@@ -1,81 +1,52 @@
-# Lean formalization
+# Lean formalization: fractionally tree-α-fragile graph classes
 
-All three theorems of the [written proof](PROOF.md), Lemma 4, Proposition 5 and the statement for families in Remark 2 are proved in Lean, without unproved hypotheses. The "only if" part of Theorem 2, which the written proof cites from Gishboliner, Hurley and Wigderson, is proved here too. Several constructions differ from the written ones, see below.
+The [Lean module](../../lean/Conjectures/TreeAlphaFragileIndependenceDegeneracy.lean) proves the theorem, the corollary, Proposition 3 and Corollary 4 of the [written proof](PROOF.md). No published theorem is assumed. All names below are in the namespace `TreeAlphaFragileIndependenceDegeneracy`.
 
-The main file is [HomomorphismThresholdPositivity.lean](../../lean/Conjectures/HomomorphismThresholdPositivity.lean). All names below are in the namespace `HomomorphismThresholdPositivity`. The axioms used are `propext`, `Classical.choice` and `Quot.sound`.
+## Tree-independence number and degeneracy
+
+- `indepDegeneracy_le`: let $`\beta\gt\frac12`$. If a finite graph has a β-general cover whose members induce graphs of tree-independence number at most $`k`$, then its independence degeneracy is at most $`2k(k+1)/(2\beta-1)`$.
+- `indepDegeneracy_le_of_fragile`: in a fractionally tree-α-fragile class with function $`f`$ every graph has independence degeneracy at most $`6k(k+1)`$, where $`k=\max(1,f(3))`$.
+- `conjecture_1_4`: every fractionally tree-α-fragile graph class has bounded independence degeneracy. This is the conjecture of Dallard, Milanič, Munaro and Yang.
+- `half_cover_completeBipartite`: for every $`n`$ the graph $`K_{n,n}`$ has a ½-general cover by sets that induce graphs of tree-independence number at most 1, and its independence degeneracy is $`n`$. So the theorem has no analogue for $`\beta=\frac12`$.
+- `indepDegeneracy_le_treeAlpha` and `treeAlpha_completeBipartite`: the independence degeneracy is at most the tree-independence number, and both are $`n`$ for $`K_{n,n}`$ with $`n\ge1`$. `indepDegeneracy_le_of_cover_one` gives the bound $`k`$ for 1-general covers. This is the remark on $`\beta=1`$.
+- `indepDegeneracy_le_of_fragile_at`: any single value $`f(r)`$ with $`r\ge3`$ gives a bound, namely $`2f(r)(f(r)+1)/(1-2/r)`$.
+- `Rooted.exists_indep` and `Rooted.main_lemma`: Lemmas 1 and 2.
+
+**Lean excerpt**
+
+```lean
+theorem conjecture_1_4 {𝒢 : ∀ V : Type u, SimpleGraph V → Prop}
+    (h : FractionallyTreeAlphaFragile 𝒢) :
+    ∃ D : ℕ, ∀ (V : Type u) [Finite V] (G : SimpleGraph V), 𝒢 V G → indepDegeneracy G ≤ D
+```
+
+## Map graphs
+
+- `proposition_3`: every finite $`g`$-map graph has clique cover degeneracy at most $`8+\sqrt{8g}`$, and some finite $`g`$-map graph has clique cover degeneracy at least $`2+\lfloor\sqrt{2g}\rfloor`$.
+- `isMapGraph_completeBipartite`: if $`n\ge2`$ and $`(n-2)^2\le2g`$, then $`K_{n,n}`$ is a $`g`$-map graph. The proof constructs the embedding, so Ringel's theorem is not a hypothesis.
+- `IsMapGraph.corollary_4`: every $`g`$-map graph with $`n\ge1`$ vertices has a clique-based separator of at most $`97\sqrt{(g+1)n}`$ cliques.
+- `IsMapGraph.exists_cliqueSeparator`: the same with 15 in place of 97.
+- `IsMapGraph.cliqueCoverNum_le`: $`\theta(G)\le16\alpha(G)+g`$ for every finite $`g`$-map graph.
+- `not_isMapGraph_zero_completeBipartite`: for $`n\ge9`$ the graph $`K_{n,n}`$ is not a 0-map graph.
+- `IsMapGraph.induce`: induced subgraphs of $`g`$-map graphs are $`g`$-map graphs.
 
 ## Definitions
 
-- `homThreshold H` is $`\delta_{\hom}(H)`$: the infimum of all real $`\alpha\ge0`$ for which one finite $`H`$-free graph receives a homomorphism from every finite $`H`$-free graph $`G`$ with $`\delta(G)\ge\alpha|G|`$. It is the definition already used for the threshold of the gem in [GemHomThreshold/Basic.lean](../../lean/Conjectures/GemHomThreshold/Basic.lean), and so are the VC-dimension `graphVCDim` of a graph and the VC-bounded threshold `vcHomThreshold`.
-- `famHomThreshold 𝓕₁ 𝓕₂` is $`\delta_{\hom}(\mathcal F_1;\mathcal F_2)`$ for two families of graphs. `famHomThreshold_single` proves that $`\delta_{\hom}(\{H\};\{H\})`$ is `homThreshold H`.
-- `single H` is the family $`\{H\}`$, and `oddCycles ℓ` is the family $`\mathcal C_\ell`$ of the odd cycles $`C_3,\dots,C_\ell`$.
-- "$`H`$-free" is Mathlib's `SimpleGraph.Free`: there is no subgraph isomorphic to $`H`$, induced or not.
-- `IsOddGirth G g` says that $`g`$ is the least length of an odd cycle of $`G`$. `exists_isOddGirth` proves that every non-bipartite graph has an odd girth.
+- [Defs](../../lean/Conjectures/TreeAlphaFragileIndependenceDegeneracy/Defs.lean): `treeAlpha` is the least $`k`$ such that some tree-decomposition with a finite tree has only bags of independence number at most $`k`$. `IsGeneralCover` uses finite multisets of vertex sets. `indepDegeneracy` and `cliqueCoverDegeneracy` take the largest $`d`$ such that some nonempty induced subgraph has the value $`d`$ or more on the neighborhood of each of its vertices. The independence number is Mathlib's `SimpleGraph.indepNum`.
+- [Surface](../../lean/Conjectures/TreeAlphaFragileIndependenceDegeneracy/Surface.lean): `CellularEmbedding` describes an embedding in a closed surface, orientable or not, by an involution on the flags of the graph that exchanges the two flags at each corner. The faces are the classes of flags along the face boundaries. `EulerGenusAtMost A g` says that $`A`$ is isomorphic to a subgraph of a finite connected graph $`B`$ with such an embedding and
 
-## Theorems
-
-**Theorem 1.** If $`\chi(H)\ge3`$, then $`\delta_{\hom}(H)>0`$.
-
-**Lean excerpt**
-
-```lean
-theorem theorem_one [Finite W] (hH : 3 ≤ H.chromaticNumber) : 0 < homThreshold H
+```math
+\lvert V(B)\rvert-\lvert E(B)\rvert+\lvert F\rvert\ge 2-g .
 ```
 
-**Theorem 2.** Let $`H`$ have odd girth $`g`$ and let $`\ell`$ be odd. Then $`\delta_{\hom}(\mathcal C_\ell;\{H\})>0`$ if and only if $`\ell\le g+2`$.
-
-**Lean excerpt**
-
-```lean
-theorem theorem_two [Finite W] {g ℓ : ℕ} (hH : IsOddGirth H g) (hℓ : Odd ℓ) :
-    0 < famHomThreshold (oddCycles ℓ) (single H) ↔ ℓ ≤ g + 2
-```
-
-`lower_bound` gives the lower bound $`1/(12n)`$ of the written proof for all $`\ell\le g+2`$, with one $`n\ge1`$ that depends only on $`H`$. `threshold_eq_zero` says that the threshold is $`0`$ for $`\ell\ge g+4`$.
-
-**Theorem 3.** For every non-bipartite $`H`$ there is $`\gamma>0`$ such that for every $`M`$ there is an $`H`$-free graph $`G`$ of VC-dimension at most $`4`$ with $`\delta(G)\ge\gamma|G|`$ that has no homomorphism to an $`H`$-free graph on at most $`M`$ vertices.
-
-**Lean excerpt**
-
-```lean
-theorem theorem_three [Finite W] (hH : ¬ H.Colorable 2) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ M : ℕ, ∃ (V : Type) (_ : Fintype V) (G : SimpleGraph V), H.Free G ∧
-      graphVCDim G ≤ 4 ∧ γ * Fintype.card V ≤ G.minDegree ∧
-      ∀ (X : Type) [Fintype X] (F : SimpleGraph X), Fintype.card X ≤ M → H.Free F →
-        IsEmpty (G →g F)
-```
-
-`vcHomThreshold_pos` deduces that the VC-bounded homomorphism threshold of every finite non-bipartite graph is positive (Remark 1).
-
-Further statements:
-
-- `lemma_four`: for every finite graph $`H`$ of odd girth $`g`$ there is a finite graph $`T`$ of odd girth $`g`$ such that every graph with a homomorphism from $`T`$ contains $`H`$. The target may be infinite.
-- `proposition_five`: for a finite graph $`T`$ of odd girth $`g`$ and every $`M`$ there is a nonempty finite graph $`G`$ in which every odd cycle has length at least $`g+4`$, with $`\delta(G)\ge|G|/(12|T|)`$, such that a homomorphism from $`G`$ to a graph $`F`$ on at most $`M`$ vertices gives one from $`T`$ to $`F`$.
-- `family_pos`: $`\delta_{\hom}(\mathcal F)>0`$ for every nonempty family $`\mathcal F`$ of finite non-bipartite graphs with bounded odd girths. `all_odd_cycles_eq_zero`: for the family of all odd cycles the threshold is $`0`$ (Remark 2).
-- `exists_target`: for odd $`g`$ and $`\alpha>0`$ one finite $`\mathcal C_g`$-free graph receives a homomorphism from every finite $`\mathcal C_{g+4}`$-free graph $`G`$ with $`\delta(G)\ge\alpha|G|`$. This is the theorem of Gishboliner, Hurley and Wigderson that Theorem 2 needs.
-- `oddCycles_le_homThreshold`: $`\delta_{\hom}(\mathcal C_g;\{H\})\le\delta_{\hom}(H)`$, the step from Theorem 2 to Theorem 1. `vcHomThreshold_le`: for non-bipartite $`H`$ the VC-bounded threshold is at most $`\delta_{\hom}(H)`$, so Theorem 3 also implies Theorem 1.
-- `homThreshold_oddCycle_pos`: Theorem 1 for the odd cycles.
+- [MapGraph](../../lean/Conjectures/TreeAlphaFragileIndependenceDegeneracy/MapGraph.lean): `IsMapGraph g G` asks for a bipartite graph of Euler genus at most $`g`$ whose first part is the vertex set of $`G`$ and whose second part is finite, such that two distinct vertices of $`G`$ are adjacent if and only if they have a common neighbor.
+- [Separator](../../lean/Conjectures/TreeAlphaFragileIndependenceDegeneracy/Separator.lean): `IsCliqueSeparator` asks for a finite family of pairwise disjoint cliques such that every component of the graph without their union has at most two thirds of all vertices.
 
 ## Differences from the written proof
 
-**The template.** The written proof takes a random hypergraph without short cycles. In Lean the vertices of $`T`$ are the increasing $`r`$-tuples of integers below a large $`N`$. Each vertex $`v`$ of $`H`$ has an offset $`a_v`$, a power of $`g`$, and two tuples are adjacent if they overlap like the windows at the offsets of two adjacent vertices of $`H`$. In a closed walk shorter than $`g`$ the offset differences add up to $`0`$. Then the arcs of $`H`$ in this sum are balanced, and since fewer than $`g`$ arcs form a bipartite graph, their number is even. Ramsey's theorem shows that a homomorphism from $`T`$ is injective on some copy of $`H`$.
-
-**The Kneser graphs.** Proposition 5 uses shift graphs in their place, so Lovász's theorem is not needed. Ramsey's theorem shows that their chromatic number is unbounded. The half-spaces of the written proof are replaced by labellings of the integers with some integers marked. A tuple is joined to a labelling if the last mark up to its centre is at an even distance and no mark follows soon after the centre. An odd shift changes this parity. Each tuple is joined to at least a quarter of all labellings, which gives the same constant $`1/12`$.
-
-**The sparse graph for Theorem 3.** The random graph is replaced by the graph on $`\mathbb F_q^2`$ in which $`(x,y)`$ and $`(x',y')`$ are adjacent if $`y+y'=xx'`$. It has no four-cycle, and any two disjoint sets $`A,B`$ with $`|A||B|\gt q^3`$ are joined by an edge. Only the edges over edges of the product of $`T`$ and a shift graph are kept, which excludes odd closed walks of length at most $`g`$.
-
-**The upper bound in Theorem 2.** Take a maximal set of vertices of $`G`$ with pairwise disjoint neighbourhoods. It has at most $`1/\alpha`$ members, and a walk of length two leads from this set to every vertex. The type of a vertex records from which members there are walks of which lengths at most $`g+4`$. The graph of types is the target.
+- The upper bound in Proposition 3 does not use the auxiliary graph $`F`$. The Lean proof takes a minimal set of vertices in the second part that still gives all adjacencies, and counts faces with weights at their corners.
+- Corollary 4 does not use the cited results on layered tree-independence number or the inequality between $`\theta`$ and $`\alpha`$ in its written proof, which is proved separately. The Lean proof constructs a tree-decomposition of the embedded graph whose bags are unions of at most $`2g+3`$ paths of a breadth-first search tree, and combines it with the breadth-first layers.
 
 ## Not covered
 
-The hypergraph of Step 1 of Lemma 4, the chromatic number of Kneser graphs and the random graph are not formalized, since the Lean proof does not use them. The comparison with known chromatic thresholds in Remark 1 and in the section on earlier work is not formalized either.
-
-## Files
-
-- [Basic.lean](../../lean/Conjectures/HomomorphismThresholdPositivity/Basic.lean): definitions, odd cycles and odd closed walks
-- [Ramsey.lean](../../lean/Conjectures/HomomorphismThresholdPositivity/Ramsey.lean): Ramsey's theorem for increasing tuples and equal windows
-- [Template.lean](../../lean/Conjectures/HomomorphismThresholdPositivity/Template.lean): window graphs and Lemma 4
-- [Shift.lean](../../lean/Conjectures/HomomorphismThresholdPositivity/Shift.lean): shift graphs and labellings
-- [Dense.lean](../../lean/Conjectures/HomomorphismThresholdPositivity/Dense.lean): Proposition 5
-- [Sparse.lean](../../lean/Conjectures/HomomorphismThresholdPositivity/Sparse.lean): the graphs for Theorem 3
-- [Upper.lean](../../lean/Conjectures/HomomorphismThresholdPositivity/Upper.lean): the bounded target for the "only if" part of Theorem 2
+The formalization leaves out the statements that the written note only quotes from the literature: the bound 3 for 0-map graphs, the counterexample to the converse from subcubic expanders, and the consequences for approximation algorithms.
