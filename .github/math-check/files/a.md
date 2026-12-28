@@ -1,57 +1,55 @@
-# Lean formalization
+# Lean formalization of the blowup threshold interval
 
-The module [FullStarMatching.lean](../../lean/Conjectures/FullStarMatching.lean) proves Theorems 1 to 4 of the [written proof](PROOF.md) and all of Theorem 5 except the bound for the number of bit operations. No published theorem is assumed as a hypothesis. The supporting files are in [the FullStarMatching folder](../../lean/Conjectures/FullStarMatching).
+Theorem 1 and Corollary 2 of the [written proof](PROOF.md) are fully proved in Lean, with no assumed theorem. The main file is [BlowupThresholdInterval.lean](../../lean/Conjectures/BlowupThresholdInterval.lean), and all names below are in the namespace `BlowupThresholdInterval`.
 
 ## Definitions
 
-[Defs.lean](../../lean/Conjectures/FullStarMatching/Defs.lean) states the extremal problem for finite sets of three-element sets.
+The definitions are in [Defs.lean](../../lean/Conjectures/BlowupThresholdInterval/Defs.lean).
 
-* `fullStar v L` consists of the triples $`\{v,x,y\}`$ with $`x\ne y`$ in $`L`$.
-* `Admissible s q H` says that all members of `H` have three elements, that `H` contains no full star with $`q+1`$ leaves, and that any pairwise disjoint members of `H` number at most $`s`$.
-* `E s q m` is the largest size of an admissible system on $`m+s`$ points. It is defined by enumeration.
-* `Covered s q l T` describes the templates: triple systems on $`s`$ centers and $`l`$ other points in which every triple contains a center and no full star with $`q+1`$ leaves occurs.
+- `H.Free G` is Mathlib's notion: `G` has no subgraph isomorphic to `H`.
+- `MaximalFree H G` says that `G` is maximal among the `H`-free graphs on its vertex set. The theorem `maximalFree_iff` proves that this is the definition in the text: `G` is `H`-free and every single new edge creates a copy of `H`.
+- `IsBlowup G F` says that there is a map $`\varphi`$ from the vertices of `G` to those of `F` such that two vertices are adjacent in `G` exactly when their images are adjacent in `F`. The fibres are the independent sets that replace the vertices of `F`. They may be empty.
+- `IsTemplate H α F` says that every maximal `H`-free graph `G` on $`n`$ vertices with minimum degree at least $`\alpha n`$ is a blowup of `F`. Here $`n`$ is any natural number.
+- `blowupThreshold H` is the infimum of all real $`\alpha\ge0`$ for which some finite `H`-free graph `F` satisfies `IsTemplate H α F`. The variant `blowupThreshold' H` allows any finite graph `F`.
+- `H k N` is the graph $`H_{k,N}`$ of the written proof. Its vertices are the $`2N+2k+1`$ vertices of $`U`$, the ends of $`k`$ disjoint edges, the vertices of $`N`$ triangles, and two inner vertices for each of the $`N`$ paths of length 3.
 
-[Templates.lean](../../lean/Conjectures/FullStarMatching/Templates.lean) defines `blowUp T x`, which replaces each noncenter by twins, and proves formula (2) as `card_blowUp_eq`. An `Entry` is a rational quadratic polynomial with a progression of arguments; step zero means a single argument. The finite set `entries s q` contains the values found by direct enumeration for $`m\le`$ `threshold s q`, and all affine families of blow-ups of templates with at most $`36s^5q^4`$ noncenters which start at a size of at most `threshold s q` and whose step is $`qg`$ with $`1\le g\le s^{1+s(q-1)}`$.
-
-The functions `entries`, `threshold`, `period`, `slope` and `gam` are computable Lean definitions. They are finite procedures, not practical programs.
-
-## Theorems
-
-Throughout $`s\ge1`$ and $`q\ge2`$. Write $`t(m,q)`$ for Mathlib's `SimpleGraph.turanNumber m q`.
-
-**Theorem 1.** `theorem_one_list` says that for every $`m\ge0`$ the number `E s q m` is the largest value of the entries that apply at $`m`$. By `entries_attained` every entry is the size of an admissible system at every argument where it applies. `theorem_one_formula` is formula (1), above the explicit threshold.
+## Results
 
 **Lean excerpt**
 
 ```lean
-theorem theorem_one_formula (hs : 1 ≤ s) (hq : 2 ≤ q) (hm : threshold s q < m) :
-    (E s q m : ℚ) = s * (q - 1) / (2 * q) * m ^ 2 + slope s q * m + gam s q (m % period s q)
+theorem blowupThreshold_H_bounds {k N : ℕ} (hk : 2 ≤ k) (hN : k ≤ N + 1) :
+    (N + k : ℝ) / (3 * N + k + 2) ≤ blowupThreshold (H k N) ∧
+      blowupThreshold (H k N) ≤ max (2 / 5) ((N + k : ℝ) / (3 * N + k + 2))
+
+theorem rational_blowupThreshold {q : ℚ} (h1 : 2 / 5 ≤ q) (h2 : q < 1 / 2) :
+    ∃ (W : Type) (_ : Fintype W) (H : SimpleGraph W), H.Connected ∧ H.chromaticNumber = 3 ∧
+      blowupThreshold H = q ∧ blowupThreshold' H = q
 ```
 
-**Theorem 2.** `theorem_two_slope` says that `slope s q` is the maximum in (4) over all letters and all distributions. `theorem_two_bounds` gives both upper bounds in (5). The definition of `period s q` is the number in (6).
+- `blowupThreshold_H_bounds` is Theorem 1. `blowupThreshold'_H_bounds` is the same statement for the variant of the definition, as in Remark 2 of the proof.
+- `blowupThreshold_H_eq` gives the exact value $`\frac{N+k}{3N+k+2}`$ when this number is at least $`\frac25`$.
+- `rational_blowupThreshold` is Corollary 2. It also states that the graph is connected.
+- `huang_liu_conjecture_4_8` states the conjecture itself: there are real numbers $`a\lt b`$ with $`[a,b)\subseteq(0,1]`$ such that every rational number in $`[a,b)`$ is the blowup threshold of a finite graph.
+- `parameters_iff` shows that the values $`\frac{N+k}{3N+k+2}\ge\frac25`$ with $`k\ge2`$ and $`N\ge k-1`$ are exactly the rational numbers in $`[\frac25,\frac12)`$.
+- `blowupThreshold_mem_Icc` shows that the blowup threshold of a graph with at least one vertex lies in $`[0,1]`$. By `one_mem_thresholdSet` the infimum in the definition is over a nonempty set.
+- `Icc_subset_closure_thresholds` is Remark 1: the blowup thresholds of graphs with chromatic number 3 are dense in $`[\frac25,\frac12]`$.
+- `H_connected` and `H_chromaticNumber` prove that $`H_{k,N}`$ is connected and has chromatic number 3 for $`k\ge1`$.
 
-**Theorem 3.** Let $`r\ge2`$, $`q=r+1`$, and $`s=r^2`$ or $`s=r^2-1`$. `theorem_three_bounds` shows that the bounds in (5) coincide, and `theorem_three_iff` is the equivalence (9). `IsAffinePlane r L` says that there are $`r^2`$ points, that the members of `L` have $`r`$ points, that two points lie on a unique member, and that there is a unique parallel through each point off a line. Given such a plane, `theorem_three_plane` and `theorem_three_punctured` prove (10) for every $`m`$ above the explicit threshold; the second allows any point to be removed. The constant is the number of noncollinear triples, evaluated in `theorem_three_constant` and `theorem_three_constant_punctured`. An affine plane of every prime power order exists by `exists_plane_of_isPrimePow`, so `slope_of_isPrimePow` gives equality in (5) for prime powers $`r`$ with no hypothesis on planes. The remarks on other sizes are `other_sizes_subset` and `other_sizes_multiple`. For $`s=t=4`$ the theorem `four_four` gives
+## The proof
 
-```math
-E_{4,3}(m)=4\,t(m,3)+4m+4
-```
+The proof follows the written one, with explicit constants in place of $`O(\beta)`$.
 
-above the threshold.
+| File | Content |
+| --- | --- |
+| [Lower.lean](../../lean/Conjectures/BlowupThresholdInterval/Lower.lean) | The graphs $`G(L,h)`$, their degrees, the exclusion of $`H_{k,N}`$, and the lower bound |
+| [Triangles.lean](../../lean/Conjectures/BlowupThresholdInterval/Triangles.lean) | A graph without a fixed 3-colourable subgraph has $`o(n^3)`$ triangles; Step 1 |
+| [Weights.lean](../../lean/Conjectures/BlowupThresholdInterval/Weights.lean) | The optimal partition, the sets of Step 2, and Lemma 3 |
+| [Embed.lean](../../lean/Conjectures/BlowupThresholdInterval/Embed.lean), [Objects.lean](../../lean/Conjectures/BlowupThresholdInterval/Objects.lean) | Step 3: the count and the greedy embedding |
+| [Template.lean](../../lean/Conjectures/BlowupThresholdInterval/Template.lean) | Step 4, and one common template for all graphs of bounded size |
 
-**Theorem 4.** `theorem_four` is (15) for $`m\ge100s^3`$. The constant `excess s i` is defined by the finite extremal problem on $`s`$ centers and $`100s^3+i`$ other points. `theorem_four_bounds` gives $`\lfloor s/3\rfloor^3\le C_{s,i}\le3s^3`$.
+The triangle removal lemma and the Andrásfai–Erdős–Sós theorem come from Mathlib, where they are proved. The step from many triangles to a blowup of a triangle is proved here by double counting.
 
-**Theorem 5.** Assume $`m\ge400s^3q^4`$ in the first three items.
+## Scope
 
-* `theorem_five_estimate` is (17).
-* `theorem_five_links` treats every extremal system and every cover of it by $`s`$ points. The links of the centers off the cover are $`q`$-partite, and for every choice of the parts at most $`16s^5q^4`$ cross pairs are missing in all links together. Lean counts ordered pairs, which gives the factor two in the statement.
-* `theorem_five_template` gives an extremal system that is a blow-up of a template with at most $`36s^5q^4`$ noncenters.
-* `theorem_five_sizes_partial` bounds the threshold by $`2^{13(sq)^2}`$ and the number of entries by $`2^{51641(sq)^{15}}`$.
-
-## Differences from the written proof
-
-The list for Theorem 1 comes from the bounded templates of Section 5, not from the Ramsey bound and the recursion of Section 1. It covers every $`m\ge0`$ and uses separate congruences for its entries. The denominators in (6) are bounded with a Gram determinant and the inequality between arithmetic and geometric means, since Mathlib does not contain the needed form of Hadamard's inequality.
-
-## Not covered
-
-* The bound $`2^{\mathrm{poly}(sq)}`$ for the number of bit operations in Theorem 5. Lean bounds the threshold and the number of entries, but there is no model of computation, no running-time bound, and no bound for the bit lengths of the coefficients. The written bound does not apply to `entries` as defined. This list enumerates all triple systems for every $`m\le`$ `threshold s q`, while the written procedure does so only for $`m\lt400s^3q^4`$.
-* The values $`C_{3,0}=2`$ and $`C_{3,1}=3`$ quoted from Qi and Ding.
+Every numbered statement of the written proof is covered. The identification of the definitions with those in the two source papers was made by reading. Remark 3, on the origin of two ideas, has no mathematical statement. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.

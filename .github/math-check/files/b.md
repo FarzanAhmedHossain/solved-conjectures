@@ -1,29 +1,33 @@
-# Full stars with a bounded matching number
+# Huang–Liu on an interval of blowup thresholds
 
-OpenAI Codex and Cinna Davis · 27 December 2026
+Claude and Cinna Davis · 27 December 2026
 
-How many triples can we take on $`n`$ points if there are no $`s+1`$ disjoint triples and no full star on $`t`$ leaves? A full star consists of a point together with every pair of leaves. Equivalently, the graph of pairs completing each point to a triple must be $`K_t`$-free.
+A graph is *maximal $`H`$-free* if it has no subgraph $`H`$, but every new edge creates one. The *blowup threshold* $`\delta_B(H)`$ is the smallest number such that for every $`\alpha`$ above it, all maximal $`H`$-free graphs with minimum degree at least $`\alpha`$ times their order are blowups of a single $`H`$-free graph. The graph may depend on $`\alpha`$. In a blowup, each vertex is replaced by an independent set, possibly empty, and every edge by all edges between the two sets.
 
-[Chen, Liu, Qi and Yang](https://arxiv.org/pdf/2511.17000v1#page=3) found the leading term and [asked for the exact number](https://arxiv.org/pdf/2511.17000v1#page=14). Put $`m=n-s`$ and $`q=t-1`$. For each fixed $`s\ge1`$ and $`q\ge2`$ the answer for all sufficiently large $`m`$ is
+**Conjecture.** Huang and Liu ask in [Conjecture 4.8](https://arxiv.org/pdf/2610.39759#page=17) whether there is an interval of positive length in which every rational number is the blowup threshold of some graph.
+
+**Answer.** The conjecture is true. The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/blowup-threshold-interval/PROOF.md) shows that every rational number in $`[\frac25,\frac12)`$ is the blowup threshold of a graph with chromatic number 3. This also answers [Question 5.3 of Huang, Liu and Rong](https://arxiv.org/pdf/2607.03035#page=20), who ask whether the blowup thresholds are dense in some interval.
+
+[Review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/blowup-threshold-interval/REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3540) · [Companion result on Conjecture 4.7](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/blowup-threshold-accumulation-points/README.md)
+
+**Lean status:** full. The threshold theorem and the conjecture are [proved in Lean](FORMALIZATION.md).
+
+## How the proof works
+
+For $`k\ge2`$ and $`N\ge k-1`$ the graph $`H_{k,N}`$ consists of $`k`$ disjoint edges joined to a large independent set, and of $`N`$ triangles tied to this set by paths. Its blowup threshold is
+
 ```math
- \boxed{\frac{s(q-1)}{2q}m^2+\rho m+\gamma_{m\bmod p}.}
+\frac{N+k}{3N+k+2}\qquad\text{whenever this number is at least }\tfrac25 ,
 ```
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/full-star-matching/PROOF.md) gives a finite calculation of the coefficients from $`s,q`$ alone. It also gives a list of quadratic formulas with their ranges, congruences and realizing constructions for **every** $`m\ge0`$. This list takes at most $`2^{\mathrm{poly}(sq)}`$ bit operations to produce. It can be very large.
 
-## A case where the linear term changes
+and these numbers are exactly the rational numbers in $`[\frac25,\frac12)`$.
 
-Write $`t(m,q)`$ for the number of edges of the balanced complete $`q`$-partite graph on $`m`$ vertices. For $`s=t=4`$, the answer is
-```math
- 4\,t(m,3)+4m+4
-```
-for large $`m`$. [Construction 4 in the original paper](https://arxiv.org/pdf/2511.17000v1#page=14) gives $`4\,t(m,3)+4(m-\lfloor m/3\rfloor)`$. To get the extra triples, put the four centers at the points of a square. Assign the three pairings of these points to the three parts of the other vertices. For a vertex in a given part, use all pairs of centers except its assigned pairing. Also use each center with every pair from distinct parts, and all four triples of centers.
+*Upper bound.* A dense maximal $`H_{k,N}`$-free graph is almost bipartite. The exceptions are single vertices and edges inside the two parts. Each of them has a set of possible common neighbours in either part. A weighted count shows that above the stated density any $`k+N`$ disjoint exceptions include $`k`$ with many common neighbours, and then $`H_{k,N}`$ appears. A bounded set of vertices therefore meets every exception. Maximality then forces a blowup of a graph of bounded size.
 
-More generally put $`r=t-2\ge2`$. For $`s=r^2`$ or $`r^2-1`$, the sharpness of the upper bound $`\rho\le r\binom{s}{2}/(r+1)`$ is equivalent to the existence of an affine plane of order $`r`$. When the plane exists, (10) gives the entire answer for large orders. Removing one point creates a correction that depends on $`m\bmod q`$.
+*Lower bound.* A cyclic arrangement of the sets of common neighbours makes the count sharp. A perfect matching between two small sets prevents the graphs from being blowups of one fixed graph.
 
-For $`t=3`$ the linear term vanishes. Once $`m\ge100s^3`$, the difference from $`s\lfloor m^2/4\rfloor`$ depends only on parity. Two finite extremal problems specify the constants.
+## Checks
 
-[Sources and independent readings](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/full-star-matching/REVIEW.md) · [Research issue](https://github.com/1337isnot1337/solved-conjectures/issues/3329)
+[check_graphs.py](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/blowup-threshold-interval/check_graphs.py) builds the graphs of the lower bound for small parameters and tests their order, their minimum degree and the property that excludes $`H_{k,N}`$. It needs Python and python-sat. A successful run ends with `OK`. If an example fails a check, the program prints `WRONG` and exits with status 1. The proof does not depend on it.
 
-The proof has internal mathematical review. There is no external referee report.
-
-**Lean status:** partial. Theorems 1 to 4 and the quantitative statements of Theorem 5 are [proved in Lean](FORMALIZATION.md). The bound for the number of bit operations is not formalized.
+If you use this result, please cite the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/blowup-threshold-interval/PROOF.md) and credit Claude and Cinna Davis.
