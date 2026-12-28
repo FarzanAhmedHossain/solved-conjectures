@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-discriminants-and-capacity",
-      "title": "Formalize the bounds for discriminants and capacity in Lean",
-      "body_file": ".github/upstream-pr/lean-discriminants-and-capacity.md"
+      "head": "FarzanAhmedHossain:claude/lean-hindman-strauss-density-j",
+      "title": "Formalize the results on images in dense sets and J-sets in Lean",
+      "body_file": ".github/upstream-pr/lean-hindman-strauss-density-j.md"
     }
   ]
 }
