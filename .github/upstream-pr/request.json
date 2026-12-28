@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-periodic-decomposition-semigroups",
-      "title": "Formalize periodic decomposition for one-parameter semigroups in Lean",
-      "body_file": ".github/upstream-pr/lean-periodic-decomposition-semigroups.md"
+      "head": "FarzanAhmedHossain:claude/lean-kroo-rate-smooth-bodies",
+      "title": "Formalize the rate of homogeneous approximation on smooth bodies in Lean",
+      "body_file": ".github/upstream-pr/lean-kroo-rate-smooth-bodies.md"
     }
   ]
 }
