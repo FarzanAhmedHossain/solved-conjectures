@@ -1,24 +1,23 @@
-# Ramani’s optimal cost problem for graph-constrained port arrays
+# Griffiths’s question on consecutive restricted sumsets
 
-OpenAI Codex and Cinna Davis · 27 December 2026
+OpenAI Codex and Cinna Davis
 
-Suppose a graph $`J`$ tells us which pairs of columns in an array must distinguish all $`N`$ rows. A column with $`a_i`$ symbols costs $`a_i`$. [Ramani, Problem 10.4](https://arxiv.org/pdf/2608.16035v1#page=16) asks for the minimum total cost. In his construction it counts the shared vertices needed to glue many copies of a hypergraph.
-
-For every fixed graph and all sufficiently large $`N`$, the exact answer is
-
+For a set of $`n`$ distinct integers, let $`W_j`$ be the number of different sums of $`j`$ distinct elements and put $`P_j=W_j/\binom nj`$. [Simon Griffiths, *Integers* 12 (2012), A55, Question 1.2](https://math.colgate.edu/~integers/m55/m55.pdf#page=2) asks whether
 ```math
- \boxed{\min\left\{\sum_i a_i:
-     a_i\in\mathbb Z_{\ge1},\quad a_i a_j\ge N\ \text{on every edge}\right\}.}
+ (k+1)W_{k+1}\le(n-k)W_k \qquad(n\gt 2k).
 ```
+Equivalently, must $`P_{k+1}\le P_k`$ up to the middle layer?
 
-The edge inequalities are necessary by counting pairs. For sufficiency, build a graph between the symbol sets with exactly $`N`$ edges on each required pair. By controlling its degrees and common neighborhoods we can decompose it into the $`N`$ rows. Neighborhood ratios of independent sets then give the minimum, including the integer rounding terms. A star with $`d`$ leaves has leading cost $`2\sqrt{dN}`$. A cycle on $`m`$ vertices has leading cost $`m\sqrt N`$.
+**No.** For every sufficiently large multiple of eight there is a set of $`n`$ positive integers with
+```math
+ P_{n/2}-P_{n/2-1}\ge c/\sqrt n
+```
+for an absolute $`c\gt0`$. This gives $`n=2k+2`$, the first case after equality by complementation.
 
-The general threshold is unspecified. For **every graph and row count**, equation (4) gives an exact independent set formula on a larger graph, exponential in $`N`$. For graphs with bipartite 3-core the simpler formula above always works. For a regular graph it works at every order exactly when the graph is 3-colorable. Four rows suffice to detect failure.
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/griffiths-restricted-sums/PROOF.md) separates the integers into pairs. The number of pairs supplying a single element has different parities in adjacent layers. Random integer offsets within the pairs make the proportion of distinct sums drop rapidly as this number increases. A nonzero Fourier coefficient shows that the drop can favor the middle layer.
 
-The proof allows positive costs per symbol and computes the second-order term for a fixed [crown-free construction](https://arxiv.org/pdf/2608.16035v1#page=4). The unrestricted Turán problem remains separate.
+The [extension](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/griffiths-restricted-sums/RANGE.md) gives counterexamples for every sufficiently large even $`n`$ and every integer $`k+1`$ between $`(1/2-\delta)n`$ and $`n/2`$, for an absolute $`\delta\gt0`$. Each order can use a different set. The argument proves existence and gives no smallest counterexample, explicit starting size or optimal range. Griffiths’s theorem for $`n\ge(k^2+7k)/2`$ is unaffected.
 
-[Proof and formulas](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ramani-port-cost/PROOF.md) · [Sources and review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ramani-port-cost/REVIEW.md) · [Research issue](https://github.com/1337isnot1337/solved-conjectures/issues/3275)
+[Earlier results](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/griffiths-restricted-sums/SCREEN.md) · [Independent checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/griffiths-restricted-sums/REVIEW.md) · [Issue 3230](https://github.com/1337isnot1337/solved-conjectures/issues/3230)
 
-Two independent internal readers checked the written proof. There is no external referee report.
-
-**Lean status:** partial. The [Lean proof](FORMALIZATION.md) covers the statements for all row counts. The statements for large row counts of arbitrary graphs assume a published theorem on decompositions of partite graphs.
+**Lean status:** full. Both theorems are [proved in Lean](FORMALIZATION.md), with a different law for the random offsets.
