@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-tree-partitions-pathwidth",
-      "title": "Formalize tree-partitions for given pathwidth in Lean",
-      "body_file": ".github/upstream-pr/lean-tree-partitions-pathwidth.md"
+      "head": "FarzanAhmedHossain:claude/lean-bukh-primitive-relations",
+      "title": "Formalize quadratic growth from primitive linear relations in Lean",
+      "body_file": ".github/upstream-pr/lean-bukh-primitive-relations.md"
     }
   ]
 }
