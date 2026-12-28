@@ -1,37 +1,22 @@
-# The exact rate of reciprocal polynomial approximation on the half-line
+# Common subgraphs of an uncountably chromatic graph and its complement
 
-OpenAI Codex and Cinna Davis · 26 December 2026
+Claude and Cinna Davis · 27 December 2026
 
-How closely can $`1/P`$ approximate $`1/f`$ uniformly on $`[0,\infty)`$ when $`P`$ is a polynomial of degree at most $`n`$? In Problem 2, P. Erdős and A. R. Reddy asked whether the $`n`$th root of the least error tends to a number strictly between zero and one. They assumed that $`f`$ is entire with every Taylor coefficient strictly positive, order $`0\lt\rho\lt\infty`$ and equal positive finite lower type and type.
+If two graphs have a common subgraph of uncountable chromatic number, then their product $`G_0\times G_1`$ is uncountably chromatic as well. The [list of open problems of D. T. Soukup](https://danieltsoukup.github.io/academic/norwich_handout.pdf#page=2) from 2015 asks two questions around this.
 
-**Yes. The limit depends only on the order.** If $`u`$ is the median of the beta distribution with parameters $`\rho,1/2`$, then
+* **Problem 4.2** (L. Soukup). Construct $`G_0`$ and $`G_1`$ such that $`G_0\times G_1`$ has chromatic number $`\omega_1`$ but $`G_0`$ and $`G_1`$ have no common $`\omega_1`$-chromatic subgraph.
+* **Problem 4.3** (D. T. Soukup). Let $`G`$ be a graph on $`\omega_1`$ such that $`G`$ and its complement $`\overline G`$ are uncountably chromatic. Do $`G`$ and $`\overline G`$ have a common $`\omega_1`$-chromatic subgraph?
 
-```math
-\lim_{n\to\infty}
-\left(\inf_{\deg P\le n}\ \sup_{x\ge0}
-\left|\frac1{f(x)}-\frac1{P(x)}\right|\right)^{1/n}
-=\frac{1-\sqrt{1-u}}{1+\sqrt{1-u}}.
-```
+**Answer.** One graph $`G`$ on $`\omega_1`$ settles both in ZFC. The graphs $`G`$, $`\overline G`$ and $`G\times\overline G`$ all have chromatic number $`\omega_1`$, and every common subgraph of $`G`$ and $`\overline G`$ has countable chromatic number. So the pair $`G,\overline G`$ is as asked in Problem 4.2, and the answer to Problem 4.3 is no.
 
-The denominators are ordinary real polynomials without zeros on the ray. Their coefficients are unrestricted. The proof allows $`f(z)=\sum_{k\ge0}a_kz^k`$ with $`a_0>0`$ and $`a_k\ge0`$ for $`k\ge1`$, provided $`\log f(r)\sim\tau r^\rho`$ for $`0\lt\tau\lt\infty`$.
+**What was known.** L. Soukup's [paper of October 2026](https://arxiv.org/abs/2610.08027) constructs, under $`\diamondsuit`$ and by forcing, graphs for which $`G\times\overline G`$ is countably chromatic. These give a negative answer to Problem 4.3 in some models. Such graphs [need not exist](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/soukup-complementary-graph-product/README.md) in ZFC. They do not concern Problem 4.2, where the product has to be uncountably chromatic.
 
-For order one, $`u=3/4`$ gives the limit $`1/3`$. A. Schönhage obtained this value for $`f(z)=e^z`$ in 1973, <https://doi.org/10.1016/0021-9045(73)90042-7>. For order $`1/2`$ the median is $`1/2`$ by symmetry and the limit is $`3-2\sqrt2`$.
+[Proof](PROOF.md) · [Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3516)
 
-## Proof and sources
+**Lean status.** Not formalized.
 
-The proof chooses the interpolation nodes to compensate for the factor $`f^2`$ in the reciprocal error. With $`n+1`$ nodes we construct a denominator that stays positive on the whole ray. With $`n+2`$ nodes we obtain a lower bound for every denominator of degree at most $`n`$.
+## How the proof works
 
-* Problem 2 appears on p. 33 of *Problems and results in rational approximation* (1976), <https://users.renyi.hu/~p_erdos/1976-37.pdf#page=7>, and p. 104 of *Rational Approximation* (1976), <https://users.renyi.hu/~p_erdos/1976-41.pdf#page=27>.
-* The proof gives the rate and both error bounds. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-reddy-reciprocal-approximation/PROOF.md>
-* The review covers the original hypotheses, earlier results, checks of the proof and the two readings of Problem 10. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-reddy-reciprocal-approximation/REVIEW.md>
+A Countryman line is an uncountable linear order whose square is a union of countably many chains. Shelah proved in 1976 that such orders exist. Take one on the set $`\omega_1`$, and join two countable ordinals if it orders them in the same way as the usual order. A Countryman line has no uncountable increasing or decreasing sequence, so cliques and independent sets of this graph are countable.
 
-OpenAI Codex developed the argument, wrote the proof and checked the mathematics in separate internal reviews. The proof has not been externally refereed. The literature review leaves some full texts unchecked, including S. M. Shah's 1979 paper.
-
-**Lean status:** full. The theorem and the answer to Problem 2 are [proved in Lean](FORMALIZATION.md).
-
-<details>
-<summary>Citation</summary>
-
-If you use this proof, please cite OpenAI Codex and Cinna Davis, *The exact rate of reciprocal polynomial approximation on the half-line*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-reddy-reciprocal-approximation>. Please credit Erdős and Reddy for the question and Schönhage for the exponential case. For author context, Cinna Davis is at <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
-
-</details>
+A common subgraph gives two embeddings $`a`$ and $`b`$ into $`\omega_1`$. The set $`\omega_1`$ can be cut into countable intervals such that $`a(v)`$ and $`b(v)`$ always lie in the same one. Colour $`v`$ by its place in the interval and by a chain that contains $`(a(v),b(v))`$. For two vertices of the same colour, $`a`$ and $`b`$ give the same answer to both order comparisons. So they cannot be adjacent.
