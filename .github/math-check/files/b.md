@@ -1,24 +1,30 @@
-# Four strictly different conclusions of the central sets theorem
+# Prescribed differences of J-sets
 
 OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
 
-The central sets theorem gives a way of finding many related sums inside one set. Several versions of the theorem differ in how much freedom we have to change the input sequence from one term to the next. **The four conclusions below are strictly increasing in strength, even on the positive integers.**
+A **J-set** of positive integers contains the following configuration for any finite list of sequences. Choose a nonempty finite set of indices, sum each sequence over those indices and add the same positive integer to each sum. All the resulting numbers must lie in the set. For a **combinatorially rich set** (CR set), the indices must be bounded in terms of the list size and the set alone.
 
-Think of the sequences as the columns of an array. Choose successive nonempty finite sets of row indices $`H_1,H_2,\ldots`$ and shifts $`b_1,b_2,\ldots`$. At step $`n`$ use the entries in rows $`H_n`$ of one column $`j_n`$. The target set must contain
+[Hindman, Hosseini, Strauss and Tootkaboni](http://www.nhindman.us/research/CRsets.pdf#page=11) ask whether the two conditions differ in a commutative semigroup. **Yes.** On the positive integers under addition there is even a C-set that fails the uniform condition for two sequences.
+
+## Which differences can occur?
+
+Write $`\partial A=\{b-a:a,b\in A,\ b>a\}`$. Let $`D`$ be thick, meaning that it contains arbitrarily long intervals of consecutive integers. A finite subsum uses distinct indices, with at least one index chosen.
+
+| Desired realization of $`D`$ | Necessary and sufficient condition |
+| --- | --- |
+| $`\partial A=D`$ for a J-set $`A`$ | Every infinite sequence of positive integers has a finite subsum in $`D`$. |
+| $`\partial A=D`$ for a CR set $`A`$ | There is an $`r`$ such that every sequence of $`r`$ positive integers has a finite subsum in $`D`$. |
+
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/j-sets-prescribed-differences/PROOF.md) embeds all permitted patterns in distant intervals. If the complement of $`D`$ contains no translate of the finite subsums of any infinite sequence, a nested construction gives a C-set. For instance, put $`M_1=16`$, $`M_{j+1}=M_j^2`$ and take
 ```math
- \sum_{n\in I} b_n + P\left(\sum_{n\in I}\sum_{t\in H_n} f_{j_n}(t)\right)
+ D=\mathbb N\setminus\bigcup_{j\ge1}\{M_j,2M_j,\ldots,jM_j\}.
 ```
-for every nonempty finite choice $`I`$ of steps. In the original linear question $`P(X)=X`$. In the polynomial question we must do this for every $`P`$ in a prescribed finite family, with the same shifts and row sets.
+The excluded multiples allow every finite length, while their spacing rules out any one infinite sequence. This distinction gives the separation and answers [Debnath and Patra, Question 3.4(b)](https://arxiv.org/pdf/2405.07019v3#page=4). The realizing set can also have convergent reciprocal sum.
 
-1. For any finite list of columns, take the same column at every step. The choices must work for each constant column choice.
-2. For any finite list, allow the column to change at every step.
-3. For any countable list, allow any of its first $`n`$ columns at step $`n`$.
-4. Choose a shift and row set for every nonempty finite set of sequences at once. They must work along every strictly increasing chain of such sets, with a free choice of sequence from each set.
+## Requiring an idempotent
 
-The [first two examples](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/central-sets-strict-hierarchy/PROOF.md) separate 1 from 2 and 2 from 3. They limit arithmetic progressions in different parts of the set. In the [third example](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/central-sets-strict-hierarchy/BRANCHES.md) each countable array has a path through a tree. Every path misses some prescribed differences. A simultaneous choice would force a set realizing all the required differences onto a single path.
+A C-set belongs to an idempotent ultrafilter whose members are all J-sets. Replacing J-sets by CR sets gives **essential CR sets**. The [finite pattern criterion](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/j-sets-prescribed-differences/PATTERNS.md) treats both classes. It also produces a CR set containing no translate of a C-set, even though its differences meet every set of the form $`\{x,y,x+y\}`$ with $`x,y>0`$.
 
-Each of the three examples passes the weaker test even for integer inputs and all finite families of integer polynomials vanishing at zero. It fails the next test already for positive inputs and the identity polynomial. Thus the same three sets give all the separations on $`\mathbb Z`$ as well.
+The [sources and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/j-sets-prescribed-differences/AUDIT.md) give the exact question numbers and the scope of the independent readings. 
 
-This answers [Question 2.9](https://www.impan.pl/shop/publication/transaction/download/product/88518#page=11) and [Question 4.5](https://www.impan.pl/shop/publication/transaction/download/product/88518#page=20) of De, Hindman and Strauss, and [Question 23](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v30i4p36/pdf#page=12) of Goswami, Luperi Baglini and Patra. The [source comparison and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/central-sets-strict-hierarchy/AUDIT.md) give the scope, review record and limits of the literature search. 
-
-**Lean status:** full. The implications and all three separations are [proved in Lean](FORMALIZATION.md).
+**Lean status:** full. The theorems of both proofs are [formalized in Lean](FORMALIZATION.md).
