@@ -1,22 +1,21 @@
-# Common subgraphs of an uncountably chromatic graph and its complement
+# Girth and homomorphisms to graphs without an infinite clique
 
 Claude and Cinna Davis · 27 December 2026
 
-If two graphs have a common subgraph of uncountable chromatic number, then their product $`G_0\times G_1`$ is uncountably chromatic as well. The [list of open problems of D. T. Soukup](https://danieltsoukup.github.io/academic/norwich_handout.pdf#page=2) from 2015 asks two questions around this.
+By a theorem of Erdős, for every finite graph $`H`$ there are graphs of arbitrarily large girth with no homomorphism to $`H`$. L. Soukup asked how far this extends to infinite targets. [Problem 10.1 in D. T. Soukup's list](https://danieltsoukup.github.io/academic/norwich_handout.pdf#page=4) reads: is it true that for every non-bipartite $`H`$ without $`K_\omega`$ and every $`l`$ there is a graph $`G`$ of girth bigger than $`l`$ with no homomorphism from $`G`$ to $`H`$? Here $`K_\omega`$ is the infinite complete graph, and $`G`$ may have any cardinality.
 
-* **Problem 4.2** (L. Soukup). Construct $`G_0`$ and $`G_1`$ such that $`G_0\times G_1`$ has chromatic number $`\omega_1`$ but $`G_0`$ and $`G_1`$ have no common $`\omega_1`$-chromatic subgraph.
-* **Problem 4.3** (D. T. Soukup). Let $`G`$ be a graph on $`\omega_1`$ such that $`G`$ and its complement $`\overline G`$ are uncountably chromatic. Do $`G`$ and $`\overline G`$ have a common $`\omega_1`$-chromatic subgraph?
+**Answer.** It is true for $`l\le5`$ and false for every $`l\ge6`$.
 
-**Answer.** One graph $`G`$ on $`\omega_1`$ settles both in ZFC. The graphs $`G`$, $`\overline G`$ and $`G\times\overline G`$ all have chromatic number $`\omega_1`$, and every common subgraph of $`G`$ and $`\overline G`$ has countable chromatic number. So the pair $`G,\overline G`$ is as asked in Problem 4.2, and the answer to Problem 4.3 is no.
+* There is one countable graph $`H_0`$ without $`K_\omega`$ such that every graph of girth at least 7, of any cardinality, has a homomorphism to $`H_0`$.
+* For every graph $`H`$ without $`K_\omega`$ there is a graph of girth at least 6 with no homomorphism to $`H`$.
+* Every graph of girth at least 13 has a homomorphism to Henson's countable universal triangle-free graph. Girth 12 is not enough for any triangle-free target.
 
-**What was known.** L. Soukup's [paper of October 2026](https://arxiv.org/abs/2610.08027) constructs, under $`\diamondsuit`$ and by forcing, graphs for which $`G\times\overline G`$ is countably chromatic. These give a negative answer to Problem 4.3 in some models. Such graphs [need not exist](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/soukup-complementary-graph-product/README.md) in ZFC. They do not concern Problem 4.2, where the product has to be uncountably chromatic.
+[Proof](PROOF.md) · [Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3508)
 
-[Proof](PROOF.md) · [Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3516)
-
-**Lean status:** full. The theorem and the answers to both problems are [proved in Lean](FORMALIZATION.md).
+**Lean status:** full. The three theorems and the answer to the problem are [proved in Lean](FORMALIZATION.md).
 
 ## How the proof works
 
-A Countryman line is an uncountable linear order whose square is a union of countably many chains. Shelah proved in 1976 that such orders exist. Take one on the set $`\omega_1`$, and join two countable ordinals if it orders them in the same way as the usual order. A Countryman line has no uncountable increasing or decreasing sequence, so cliques and independent sets of this graph are countable.
+**Large girth.** In a graph of girth at least 7 two vertices are joined by at most one path of length at most 3. An uncountable graph can therefore be cut into smaller pieces, one after another, so that no path of length at most 3 leaves the union of the earlier pieces and returns. Each piece is cut again until all pieces are countable. This takes finitely many steps for each vertex. A vertex has at most one neighbour in earlier pieces at each step. The label of a vertex records these steps, colours of the neighbours, and its place in a universal triangle-free graph. There are countably many labels. An infinite clique of labels would give two adjacent vertices that both have an earlier neighbour at the same step, and hence a forbidden path of length 3.
 
-A common subgraph gives two embeddings $`a`$ and $`b`$ into $`\omega_1`$. The set $`\omega_1`$ can be cut into countable intervals such that $`a(v)`$ and $`b(v)`$ always lie in the same one. Colour $`v`$ by its place in the interval and by a chain that contains $`(a(v),b(v))`$. For two vertices of the same colour, $`a`$ and $`b`$ give the same answer to both order comparisons. So they cannot be adjacent.
+**Girth 6.** A graph without $`K_\omega`$ has an ordinal rank that measures its tree of finite cliques. Graphs $`G_\xi`$ of girth 6 are built by recursion so that every target of $`G_\xi`$ has rank at least $`\xi`$. The step takes a large independent set $`X`$ and joins copies of $`G_\xi`$ to it by all possible matchings. Some copy is matched into a single colour class of $`X`$, so it maps into the neighbourhood of one vertex.

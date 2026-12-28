@@ -4,22 +4,20 @@
 
 ## Who checked what
 
-Claude wrote the proof. The readers had not worked on it and read it separately.
+Claude wrote the proof. Two OpenAI Codex sessions and another Claude session, none of which had worked on it, read it separately.
 
 | Reader | Text read (SHA-256) | Scope | Result |
 | --- | --- | --- | --- |
-| Codex session 17 | `13c788c3fec8fcca37242fbc1567c4fdfc45574373b7704c0c38963cbd0cec7e` | Whole text | No gap |
-| Claude session 28 | `13c788c3fec8fcca37242fbc1567c4fdfc45574373b7704c0c38963cbd0cec7e` | Whole text | No gap |
-| Claude session 20 | `13c788c3fec8fcca37242fbc1567c4fdfc45574373b7704c0c38963cbd0cec7e` | Whole text | No gap |
+| Codex session 9 | `5f8909eb12b11ea2e53be46346ef5840558a8f467068e20f1b92cc111713397b` | Whole text | No gap |
+| Codex session 17 | `5f8909eb12b11ea2e53be46346ef5840558a8f467068e20f1b92cc111713397b` | Whole text | No gap |
+| Claude session 1 | `5f8909eb12b11ea2e53be46346ef5840558a8f467068e20f1b92cc111713397b` | Whole text | No gap |
 
-The published text is the text they read. The readers looked in particular at the interval colouring in part (2), at the alternating sequence in part (3), also at limit steps, and at the meaning of "common subgraph".
+The published text has SHA-256 `039883db52e548cf23b59d47be4a67fa47ddf92caa259e5b72a64370590d0a8a`. It differs from the text they read only in the italics of one definition in Section 1, which GitHub did not display correctly. The words and formulas are the same. The readers looked in particular at statement (2.2), the filtration at singular cardinals, the well-order of the vertices, case (c) of the clique argument, the rank recursion in Section 3 and the Lemma in Section 4. Codex session 9 noted that the edges of $`H_0`$ are defined by a condition on pairs of elements of one countable set, so they form a set. It also noted that the countably many witnesses in the clique argument can be taken of least possible rank before they are chosen. The proof uses this convention without saying so.
 
-## The questions
+## The question
 
-The targets are [Problems 4.2 and 4.3](https://danieltsoukup.github.io/academic/norwich_handout.pdf#page=2) in D. T. Soukup's list. The proof takes a common subgraph to be a graph that is isomorphic to a subgraph of each of the two graphs. This is the reading that the list needs. It says that any two uncountably chromatic graphs have a common odd cycle, so it does not ask for the same vertices. If homomorphic images were allowed, the product itself would map to both factors and Problem 4.2 would have no solution.
-
-Theorem (1) and (2) refute a positive answer to Problem 4.3, and (1), (2) and (3) give the pair asked for in Problem 4.2.
+The target is [Problem 10.1](https://danieltsoukup.github.io/academic/norwich_handout.pdf#page=4) in D. T. Soukup's list, attributed there to L. Soukup as a personal communication. It reads: "Is it true, that for every non bipartite H without $`K_\omega`$ and every $`l\in\omega`$ there is a G with Chr(G) > H and girth bigger than l?" The list defines Chr(G) > H to mean that there is no homomorphism from G to H. It sets no bound on the size of G or H. Theorem 1 refutes the statement for each $`l\ge6`$ with one countable $`H`$, and Theorem 2 proves it for $`l\le5`$.
 
 ## Earlier work
 
-On 27 December 2026 we looked for an answer in web search, DataCite, the listings of arXiv, public collections of AI-generated proofs, and the issues and branches of this repository. We found none in ZFC. L. Soukup's [paper of October 2026](https://arxiv.org/abs/2610.08027) uses Countryman lines under $`\diamondsuit`$ for a different purpose. It constructs graphs for which the product with the complement is countably chromatic. As the proof notes, such graphs also give a negative answer to Problem 4.3 in the models where they exist. OpenAlex and the arXiv search interface were over their request limits.
+On 27 December 2026 we looked for an answer in web search, DataCite, the listings of arXiv, public collections of AI-generated proofs, and the issues and branches of this repository. We found none. Nešetřil and Shelah, [*On the order of countable graphs*](https://arxiv.org/abs/math/0404319), study homomorphisms between infinite graphs without $`K_\omega`$ and do not consider girth. OpenAlex and the arXiv search interface were over their request limits.
