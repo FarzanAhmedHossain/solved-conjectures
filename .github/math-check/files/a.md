@@ -1,50 +1,72 @@
-# Lean formalization: a small fractional chromatic number does not make a χ-bounded class polynomially χ-bounded
+# Lean formalization of the just infinite group with a proper dense normal subgroup
 
-Theorem 1, Corollaries 2 and 3 and the claims of the remark "All χ-bounding functions" of the written proof are proved in Lean without assumptions. So are the negative answers to both questions of Nguyen. The proof in Lean uses other graphs than the written proof and needs no topology.
+The target is Problem 3.2 of the [problem list of Caprace and Monod](https://arxiv.org/pdf/1801.05187#page=2) and the theorem in the [written proof](PROOF.md). The Lean proof covers the whole theorem. It assumes no published theorem.
 
-Sources: [main file](../../lean/Conjectures/FractionalChiBoundedness.lean), [definitions](../../lean/Conjectures/FractionalChiBoundedness/Basic.lean), [graded orders and their graphs](../../lean/Conjectures/FractionalChiBoundedness/Graded.lean), [shift graphs with levels](../../lean/Conjectures/FractionalChiBoundedness/Shift.lean), [primes](../../lean/Conjectures/FractionalChiBoundedness/Primes.lean).
+## Main theorem
 
-## Definitions
-
-- `FinGraph` is a finite simple graph. `omega`, `chi` and `chif` are its clique number, chromatic number and fractional chromatic number. The first two are those of Mathlib. The third is `FractionalErdosHajnal.fracChromaticNumber`, the infimum of the total weight of nonnegative weights on independent sets that give every vertex weight at least one.
-- `G.Induced H` says that $`G`$ is isomorphic to an induced subgraph of $`H`$.
-- `IsHereditary`, `IsChiBounded`, `IsPolyChiBounded`, `IsFracChiBounded` and `IsPolyFracChiBounded` are the properties of a class of finite graphs in the written proof. A polynomial bound may use any real polynomial.
-- `inducedClosure` is the class of all induced subgraphs of the graphs of a family.
-- `Question1`, `Question2` and `Question2Poly` are the two questions of Nguyen, the second in its plain and its polynomial form.
-
-## Theorems
-
-- `theorem_1` is Theorem 1. For a prime $`p`$, an integer $`k\ge p`$ and a real $`\varepsilon\gt0`$ there is a finite graph $`H`$ with $`\omega(H)=p`$, $`\chi(H)\gt k`$ and $`\chi_f(H)\le p+\varepsilon`$, and $`\chi(G)\le\binom{m+2}3`$ for every induced subgraph $`G`$ with clique number $`m\lt p`$.
-- `corollary_2` is Corollary 2, for any choice of the graphs $`H_p`$ from Theorem 1 with $`k=2^p`$ and $`\varepsilon=1`$. `exists_class_question1` states that such a class exists, and `not_question1` that the answer to question 1 is no.
-- `corollary_3` is Corollary 3, for any choice of the graphs $`H_{3,k}`$. `exists_class_question2` states that such a class exists. `not_question2` and `not_question2_poly` state that the answer to both forms of question 2 is no.
-- `exists_graph` says that for $`k\ge n\ge2`$ there is a finite graph with clique number $`n`$, chromatic number $`k`$ and $`\chi_f\le3n`$ in which every induced subgraph with clique number $`m\lt n`$ has chromatic number at most $`\binom{3m+1}3`$.
-- `exists_class_with_bounding_function` is the claim of the first remark. Let $`f`$ take values in the natural numbers and infinity, with $`f(1)=1`$ and $`f(n)\ge\binom{3n+1}3`$ for $`n\ge2`$. Then there is a hereditary class with $`\chi_f(G)\le\binom{3\omega(G)+1}3`$ for all its graphs in which, for every $`n\ge1`$, the supremum of $`\chi(G)`$ over the graphs with $`\omega(G)=n`$ is $`f(n)`$.
-- `Theorem1Graph.le_chif`: the graphs of Theorem 1 have $`\chi_f(H)\ge p`$, so the bound $`p+\varepsilon`$ is sharp up to $`\varepsilon`$. It follows from `FinGraph.omega_le_chif`, which says that $`\omega\le\chi_f`$ for every finite graph.
+The theorem is `JustInfiniteDenseNormalSubgroup.exists_hereditarilyJustInfinite_dense_normal`.
 
 **Lean excerpt**
 
 ```lean
-theorem theorem_1 {p k : ℕ} (hp : p.Prime) (hk : p ≤ k) {ε : ℝ} (hε : 0 < ε) :
-    ∃ H : FinGraph, H.omega = p ∧ k < H.chi ∧ H.chif ≤ p + ε ∧
-      ∀ G : FinGraph, G.Induced H → G.omega < p → G.chi ≤ (G.omega + 2).choose 3
+theorem exists_hereditarilyJustInfinite_dense_normal :
+    ∃ G : ProfiniteGrp.{0}, HereditarilyJustInfinite G ∧ ¬ VirtuallyAbelian G ∧
+      Prosoluble G ∧ SecondCountableTopology G ∧
+      ∃ N : Subgroup G, N.Normal ∧ Dense (N : Set G) ∧ N ≠ ⊤ ∧
+        ∃ E : Set G, E.Finite ∧ N = Subgroup.normalClosure E
 ```
 
-The inequalities $`\chi_f(G)\le\omega(G)^3`$ and $`\chi_f(G)\le\omega(G)^2`$ of the corollaries hold in Lean for the empty graph as well.
+In words: there is a hereditarily just infinite profinite group $`G`$ that is not virtually abelian and has a proper dense normal subgroup $`N`$. The group $`G`$ is prosoluble and countably based, and $`N`$ is the normal closure of a finite set.
 
-## The proof in Lean
+## Definitions
 
-Lemma 1 of the written proof uses only that the lengths of directed paths are additive. `Graded` is a strict order with such a length function, and `Graded.cliqueNum_le` and `Graded.colorable` are Lemma 1 for finite graded orders. `Graded.cliqueNum_near_le` and `Graded.colorable_near` are the corresponding statements for clique numbers that need not be prime. They follow Lemmas 7 to 9 of [Briański, Davies and Walczak](https://arxiv.org/abs/2201.08814).
+* `ProfiniteGrp` is the type of profinite groups in Mathlib: compact, totally disconnected topological groups.
+* `JustInfinite G`: the group is infinite, and every nontrivial closed normal subgroup is open.
+* `HereditarilyJustInfinite G`: every open subgroup of $`G`$, with the subspace topology, is just infinite. This includes $`G`$ itself.
+* `VirtuallyAbelian G`: there is an abelian subgroup of finite index. The subgroup need not be closed or open, so the theorem excludes all abelian subgroups of finite index.
+* `Prosoluble G`: every quotient by an open normal subgroup is soluble.
+* `Subgroup.normalClosure E` is the normal closure in the abstract group, without topological closure.
 
-The vertices of the new digraph are the pairs $`(A,s)`$ of an increasing $`r`$-tuple $`A`$ of numbers below $`N`$ and a level $`s\in\{0,\dots,k\}`$, where $`k\lt r`$. An arc goes from $`(A,s)`$ to $`(B,t)`$ if $`s\lt t`$ and $`B`$ arises from $`A`$ by deleting the first entry and adding a new last entry.
+## Other theorems
 
-1. All directed paths between two given vertices have the same length, since this length is the position in $`A`$ of the first entry of $`B`$. So the order is graded, and the partite construction of Lemma 6 is not needed.
-2. For large $`N`$ the chromatic number is larger than $`k`$. This is the argument of Lemma 3, with Ramsey's theorem for increasing tuples in place of Dold's theorem. Ramsey's theorem is reused from `HomomorphismThresholdPositivity`.
-3. Let $`r=2k+qp`$ and order the numbers below $`N`$ at random. Take the pairs $`(A,s)`$ in which the position of the entry of $`A`$ that is largest in the random order, counted from $`0`$, is one of $`k,k+p,\dots,k+(q-1)p`$. If a directed path joins two such pairs, both tuples have the same largest entry in this order, so $`p`$ divides the length of the path. The set is independent and contains each vertex with probability $`q/r`$. So $`\chi_f\le r/q=p+2k/q`$, which is at most $`p+\varepsilon`$ for large $`q`$.
+* `exists_hereditarilyJustInfinite_strong` gives a group with the same properties for which more is true. Every $`g\ne1`$ lies in a finite set whose normal closure is dense and proper. The normal closure of every finite set is proper. No finite set generates a dense subgroup, so $`G`$ is not finitely generated as a profinite group.
+* `JustInfinite.exists_finite_dense`: in a compact just infinite group every $`g\ne1`$ lies in a finite set with a dense normal closure. This is the first paragraph of Section 4.
+* `JustInfinite.eq_bot_of_le_dense`: a proper dense subgroup of a just infinite group contains no nontrivial closed normal subgroup. This is the first remark of Section 5. `exists_hereditarilyJustInfinite_dense_normal_core` applies it to the example.
+* `padicInt_example`: for every prime $`p`$ the group $`\mathbb Z_p`$ is hereditarily just infinite, and $`\mathbb Z`$ is a proper dense normal subgroup. This is the trivial example from the introduction.
 
-The remark also needs a prime between $`2n`$ and $`3n`$ for every $`n\ge2`$. This is proved in `exists_prime_two_mul_three_mul`.
+## Correspondence with the written proof
 
-## What is not covered
+| Written proof | Lean |
+| --- | --- |
+| Monomial modules, equation (1) | `mono`, `inl_mem_of_normalized` |
+| Conditions (a) and (b) | fields `lam_ne` and `faithful` of `Stage` |
+| One step of the construction | `Par`, `Par.next`, `Par.lamV_ne`, `Par.faithfulV` |
+| Lemma 1 | `Par.exists_invariants`, `Stage.exists_par`, `Stage.par_invariants` |
+| The groups $`G_n`$ and the limit $`G`$ | `stage`, `down`, `Lim` |
+| Section 3, Steps 1 and 2 | `exists_inl_mem`, `Par.ker_down_le`, `exists_K_le` |
+| Section 4 | `ncard_conj_pow_mul_le`, `normalClosure_ne_top` |
 
-The digraph on the sphere and Lemmas 2 to 6 of the written proof are not formalized. The theorems above do not depend on them. The remark on classes defined by excluding a forest has no formal counterpart. The graphs of the remark on $`p=2`$ are the case $`p=2`$ of `theorem_1`.
+## Differences from the written construction
 
-All theorems use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The Lean group is a variant of the written one. The three layers $`U`$, $`W`$, $`V`$ and their roles are the same, but two index sets are simpler.
+
+* The layer $`W`$ consists of the functions on $`G_n\times\{1,\dots,\kappa\}`$, with the functional $`g\,e_{1,j}`$ at the index $`(g,j)`$. The written proof uses the set of these functionals.
+* The layer $`V`$ consists of the functions on $`\Xi\times U`$, where $`\Xi`$ is the set of nonzero elements of $`W^*`$ and $`U\rtimes G_n`$ acts on $`U`$ by affine maps. The written proof uses the pairs $`(x,y)`$ with $`y\in Ux`$. The functional $`\lambda`$ is now $`v\mapsto\sum_xv(x,0)`$, and no choice of orbit representatives is needed.
+
+With these index sets the proof of Lemma 1 is shorter. It needs one nonzero functional in $`W^*`$ that vanishes on a given small subspace, and it does not need the division into blocks. The bound for the group generated by few elements of $`U\rtimes G_n`$ comes from a small invariant subspace of $`U`$ instead of Schreier's formula. The inequality of Lemma 1 has a different form: for at most $`n`$ elements of $`Q_n`$ there is a quotient of $`V_n`$ with more than $`(n\lvert Q_n\rvert)^n`$ elements on which they act trivially. The written lemma has the factor $`\lvert Q_n\rvert^{2n}`$ instead. The Lean form is enough for Section 4, and it also makes the case $`n=0`$ uniform.
+
+## Scope
+
+The results of Nikolov and Segal on finitely generated profinite groups are background in the written proof. They are not formalized and not used. The written proof uses them to show that $`G`$ is not finitely generated. The Lean proof derives this from Lemma 1 and the equation $`[V_n,W]=V_n`$. The general statement that every example for the problem that is not virtually abelian must be infinitely generated is not covered.
+
+## Sources
+
+The main file is [JustInfiniteDenseNormalSubgroup.lean](../../lean/Conjectures/JustInfiniteDenseNormalSubgroup.lean). It imports these modules:
+
+* [Monomial.lean](../../lean/Conjectures/JustInfiniteDenseNormalSubgroup/Monomial.lean): semidirect products and monomial modules
+* [Layers.lean](../../lean/Conjectures/JustInfiniteDenseNormalSubgroup/Layers.lean): one step of the construction
+* [Count.lean](../../lean/Conjectures/JustInfiniteDenseNormalSubgroup/Count.lean): Lemma 1 and the count of products of conjugates
+* [Step.lean](../../lean/Conjectures/JustInfiniteDenseNormalSubgroup/Step.lean): the choice of the primes and of $`\kappa`$, and the sequence of groups
+* [Limit.lean](../../lean/Conjectures/JustInfiniteDenseNormalSubgroup/Limit.lean): the inverse limit and Sections 3 and 4
+
+The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
