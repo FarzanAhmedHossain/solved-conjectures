@@ -1,84 +1,79 @@
-# Lean formalization of the adjacent gcd counterexample
+# Lean formalization: Parker vectors of generalised wreath products
 
-The formalization proves the main theorem, the universal upper bound of Appendix A and the finite approximation and attainment results of Appendix B. No published theorem is assumed. The namespace is `ErdosAdjacentGcdPermutations`.
+The Lean development proves both parts of the [written theorem](PROOF.md), its two lemmas, its consequences and its example. It assumes no published theorem: Parker's lemma is proved, and Cauchy's theorem comes from Mathlib.
+
+Sources, all in the namespace `ParkerVectorsWreath`:
+
+- [Main theorem, consequences and example](../../lean/Conjectures/ParkerVectorsWreath.lean)
+- [Parker vector and Parker's formula](../../lean/Conjectures/ParkerVectorsWreath/Parker.lean)
+- [The chain product](../../lean/Conjectures/ParkerVectorsWreath/Chains.lean)
+- [Generalised wreath products, Lemmas 1 and 2](../../lean/Conjectures/ParkerVectorsWreath/Wreath.lean)
 
 ## Definitions
 
-A permutation is an `Equiv.Perm ℕ+`, a bijection of the positive integers. For a permutation $`a`$ the Lean definitions `g`, `L` and `gam` are
+- A permutation group on `X` is a `Subgroup (Equiv.Perm X)`. The index set `I` is a finite partial order, and the sets `X i` are finite and nonempty.
+- `cycleThrough g x` is the cycle of `g` through `x`, recorded as its set of points together with the permutation that it induces. A fixed point gives the 1-cycle with one point.
+- `cyclesOf G k` is the set of cycles with $`k`$ points that occur in elements of `G`, with the conjugation action of `G`. `parker G k` is the number of orbits, $`P_k(G)`$.
+- `Family G` is the type of families of arbitrary functions $`f_i:X_{U(i)}\to G_i`$, where $`U(i)`$ is `Set.Ioi i`. `genWreath G` is the group of all permutations of $`X_I`$ that act as $`x\mapsto(f_i(x_{U(i)})(x_i))_i`$ for some family. `familyEquiv` proves that different families give different permutations.
+- `chainProduct κ` is $`\Lambda((k_i))`$: for each prime $`p`$, `chainMax` is the maximum over all chains of the sum of the exponents of $`p`$.
+- `chainFormula G k` is $`R_k`$ and `productFormula G k` is $`Q_k`$. Both are sums over all families of positive integers with the given property. `finite_chainFormula` and `finite_productFormula` prove that these sums are finite.
 
-```math
-g_i(a)=\gcd(a_i,a_{i+1}),\qquad L(a)=\liminf_{i\to\infty}\frac{g_i(a)}{i},\qquad \gamma=\sup_a L(a).
-```
+Permutations act on the left in Lean and on the right in the written proof. This reverses products of group elements and changes nothing else.
 
-`L` and `gam` take values in `ℝ≥0∞`, the extended nonnegative reals. The upper bound below shows that they are finite.
-
-## Main theorem
-
-- `counterexamples`: there are permutations $`a`$ and $`b`$ with $`L(a)=108/215`$ and $`L(b)=125/248`$, where $`1/2\lt 108/215\lt 125/248`$. Both have $`g_{18}=8`$, so neither satisfies $`g_i\gt i/2`$ at every index.
-- `exact_liminf`: the value $`125/248`$ with the liminf written out in full.
-- `eventually_gcd_gt`: one permutation $`b`$, fixed before $`c`$, has $`g_i(b)\gt ci`$ for all large $`i`$, for every real $`c\lt 125/248`$.
-- `not_forall_le_half`: the bound $`L(a)\le 1/2`$ fails for some permutation.
-- `gam_bounds`: $`125/248\le\gamma\le 13/24`$. `half_lt_gam` states $`\gamma\gt1/2`$.
+## Main theorems
 
 **Lean excerpt**
 
 ```lean
-theorem counterexamples : ∃ a b : Equiv.Perm ℕ+,
-    L a = 108 / 215 ∧ L b = 125 / 248 ∧ (1 / 2 : ℝ≥0∞) < 108 / 215 ∧
-      (108 / 215 : ℝ≥0∞) < 125 / 248 ∧ g a 18 = 8 ∧ g b 18 = 8
+theorem parker_genWreath (G : ∀ i, Subgroup (Perm (X i))) (k : ℕ) :
+    parker (genWreath G) k = chainFormula G k
+
+theorem parker_eq_productFormula_iff (G : ∀ i, Subgroup (Perm (X i))) :
+    (∀ k, parker (genWreath G) k = productFormula G k) ↔
+      ∀ i j, ¬ i ≤ j → ¬ j ≤ i → Nat.Coprime (Nat.card (G i)) (Nat.card (G j))
+
+theorem parker_independent_iff (G : ∀ i, Subgroup (Perm (X i))) :
+    (∀ (P P' : PartialOrder I) (k : ℕ),
+        parker (genWreathOver P G) k = parker (genWreathOver P' G) k) ↔
+      Pairwise fun i j => Nat.Coprime (Nat.card (G i)) (Nat.card (G j))
 ```
 
-## Appendix A
+- `parker_genWreath` is part 1: $`P_k(W)=R_k`$ for every finite partial order and all factors.
+- `parker_eq_productFormula_iff` is part 2: $`P_k(W)=Q_k`$ for all $`k`$ if and only if incomparable factors have coprime orders.
+- `parker_of_pairwise_coprime` and `parker_independent_of_order` answer Cameron's question. `parker_independent_iff` adds that pairwise coprime orders are also necessary for independence of the partial order.
 
-- `finite_inequality` (A.1): for a nonempty list of $`\ell`$ distinct positive integers $`b_1,\ldots,b_\ell`$ with smallest adjacent gcd $`d`$, or $`d=b_1`$ when $`\ell=1`$,
+The statements also allow $`k=0`$, where both sides are 0.
 
-```math
-\sum_{i=1}^{\ell}\frac d{b_i}\le\frac{13}{24}(\ell+1).
-```
+## Other statements of the written proof
 
-- `L_le_upper`: every permutation satisfies $`L(a)\le 13/24`$.
+| Written statement | Lean theorem |
+| --- | --- |
+| Parker's formula (1), multiplied by the group order | `card_mul_parker` |
+| Lemma 1 | `card_cycleProduct` |
+| Lemma 2 | `Family.upLength_insert` |
+| Formula (2) | `Family.factorization_upLength` |
+| The cycle through a point has length $`\Lambda((\ell_i))`$ | `Family.cycleLength_toPerm` |
+| $`\Lambda`$ is the product for a chain | `chainProduct_of_total` |
+| $`\Lambda`$ is the least common multiple if no two elements are comparable | `chainProduct_of_antichain` |
+| The Parker vector depends only on the order and the Parker vectors of the factors | `parker_genWreath_congr` |
+| Without relations, $`W`$ is the direct product in its product action | `mem_genWreath_of_antichain` |
+| Without relations, the vector is $`(Q_k)`$ exactly for pairwise coprime orders | `parker_discreteOrder_iff` |
+| Chains need no condition, and the order of the factors does not matter | `parker_of_total`, `parker_linearOrder` |
+| Entries 1 to 4 for $`C_2\wr C_2`$ and $`C_2\times C_2`$ | `parker_C2_wreath_C2`, `parker_C2_prod_C2` |
+| $`(Q_1,Q_2,Q_3,Q_4)=(1,2,0,1)`$ for two factors $`C_2`$ | `productFormula_C2` |
 
-## Appendix B
+`sum_parker` checks the definition of the Parker vector: its entries add up to the degree of the group.
 
-The level $`L`$ of the written proof is called `j` in Lean. `sset j M` is the set $`S`$ of integers from 1 to $`M`$ without prime factors greater than $`j`$. `delta j` is $`\delta`$, `minCost (sset j M)` is $`F`$, and `tauB j M`, `QB j M`, `CB j M` are $`\tau`$, $`Q`$, $`C`$. A partition of $`S`$ is a list of nonempty lists whose concatenation lists every element of $`S`$ exactly once. `minCost` is an infimum, and `exists_minCost` shows that some partition attains it.
-
-- `lower_bound` and `upper_bound` (B.1): for $`M\ge1`$, and $`j\ge1`$ in the upper bound,
-
-```math
-\frac1C\le\gamma\le\frac{1+2/j}{Q}.
-```
-
-- `le_QB` and `QB_le`: $`1-\tau\le Q\le2(1-\tau)`$.
-- `tauB_tendsto`: $`\tau\to0`$ as $`M\to\infty`$ for fixed $`j`$.
-- `interval_width`: for $`j\ge2`$, $`M\ge1`$ and $`\tau\le1/j`$ the difference of the two bounds equals the left side and is at most the right side of
-
-```math
-\frac{2}{jQ}+\frac{2\tau}{QC}\le\frac{2}{j(1-1/j)}+\frac{2}{j(1-1/j)^2}.
-```
-
-- `finite_approximation` collects these statements for $`j\ge2`$ and includes the existence of some $`M\ge1`$ with $`\tau\le1/j`$. `width_tendsto` shows that the last bound tends to zero as $`j\to\infty`$.
-- `Part.realize` (B.2): if a labelled partition of the positive integers has $`\limsup H(u)/u\le D`$ with $`D\gt0`$, some permutation has $`L\ge1/D`$. `realize_lists` is the same statement for blocks given as lists `B i` with labels `t i ≤ blockGcd (B i)`.
-- `exists_L_eq_gam` (B.4): some permutation $`a`$ has $`L(a)=\gamma`$.
-
-In `Part.realize` the partition is stored by a structure `Part`. It gives each integer its successor in its block (0 at the end), the label of its block and a rank that increases by one along the block. Labels are constant on blocks and at most every adjacent gcd and every entry, and each cutoff has only finitely many integers with a label up to it. `Part.H u` is the sum of $`|B|+1`$ over the blocks with label at most $`u`$, counted entry by entry with weight 2 for the last entry of a block. The limsup condition says that for every $`D'\gt D`$ the inequality $`H(u)\le D'u`$ holds for all large $`u`$.
+Lemma 1 is stated by counting. For fixed $`x`$, every property of the family $`(h_i)`$ holds for the same proportion of families $`f`$ as of elements of $`\prod_iG_i`$. This says that the $`h_i`$ are independent and uniform.
 
 ## Differences from the written proof
 
-- Connectors come from the reserved set of factorials $`n!`$ with $`n\ge10`$. In `Part.realize` the blocks are cut at these factorials before the blocks are joined, which adds at most $`2\sqrt u`$ to $`H(u)`$. The written proof takes the connectors out of later blocks, and out of multiples of 16 or 25 in the two examples.
-- The excess weights in Appendix A are bookkept by a potential at the peaks of the list.
-- The stages of B.4 start at level 0 instead of level 2.
+- Lemma 1 is proved with a bijection of the set of families. It replaces the value of $`f_i`$ at $`x_{U(i)}`$ by $`h_i`$.
+- For the necessity in part 2, Lean compares $`\sum_kk\,Q_k`$ with $`\sum_kk\,P_k(W)`$ in place of the sums with $`\log k`$.
 
-## Scope
+## Not covered
 
-The formalization does not cover historical statements about earlier work, namely the theorems of Erdős, Freud and Hegyvári with $`g_i\gt i/2`$ and $`61/90`$ and the bound $`13/20`$ of Ji. No closed form for $`\gamma`$ is claimed.
+- The remark that $`W`$ is the iterated wreath product in its imprimitive action if $`I`$ is a chain is not formalized as a comparison with a separate definition of iterated wreath products. For a chain of two elements `mem_genWreath_fin_two` describes the elements of $`W`$ explicitly as those of the wreath product in this action.
+- The statements about earlier work, such as which partial orders the formulas of Gewurz reach, are not formalized.
 
-## Source
-
-The main file is [ErdosAdjacentGcdPermutations.lean](../../lean/Conjectures/ErdosAdjacentGcdPermutations.lean). Its submodules are
-
-- [Join](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Join.lean) and [Basic](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Basic.lean) for the joining construction,
-- [Density](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Density.lean) and [Scale](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Scale.lean) for limits of costs,
-- [Family](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Family.lean) and [Examples](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Examples.lean) for the two permutations,
-- [Weights](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Weights.lean), [ListIneq](../../lean/Conjectures/ErdosAdjacentGcdPermutations/ListIneq.lean) and [Upper](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Upper.lean) for Appendix A,
-- [Finite](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Finite.lean), [Lower](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Lower.lean) and [UpperFinite](../../lean/Conjectures/ErdosAdjacentGcdPermutations/UpperFinite.lean) for B.1 and B.3,
-- [Glue](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Glue.lean) and [Attain](../../lean/Conjectures/ErdosAdjacentGcdPermutations/Attain.lean) for B.4.
+All proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
