@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-rubel-light-open-criterion",
-      "title": "Formalize the counterexample to Rubel's light open criterion in Lean",
-      "body_file": ".github/upstream-pr/lean-rubel-light-open-criterion.md"
+      "head": "FarzanAhmedHossain:claude/lean-klee-tricot-flats",
+      "title": "Formalize flats in convex tilings in Lean",
+      "body_file": ".github/upstream-pr/lean-klee-tricot-flats.md"
     }
   ]
 }
