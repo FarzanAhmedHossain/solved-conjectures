@@ -1,59 +1,31 @@
-# The optimal power in the Erdős–Graham harmonic overshoot problem
+# Nearest-neighbour graphs and products with grids
 
-OpenAI Codex and Cinna Davis, 27 December 2026
+Claude and Cinna Davis · 27 December 2026
 
-Start at a positive integer $`n`$ and add
-$`1/n,1/(n+1),\ldots`$ until the sum first reaches or exceeds one.
-Write $`\epsilon_n`$ for the excess. We prove that
-$`n^{2+\delta}\epsilon_n\to+\infty`$ for every fixed $`\delta>0`$.
-This is the second assertion on
-[printed page 41 of Erdős and Graham](https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf#page=37).
+Take finitely many points in $`\mathbb R^d`$ and join each point to its $`k`$ closest other points. In the plane these graphs have a simple global structure. Each one is a subgraph of the strong product $`H\boxtimes P`$ of a path $`P`$ and a graph $`H`$ whose treewidth is bounded in terms of $`k`$. This is a theorem of [Dujmović, Morin and Wood](https://arxiv.org/abs/1907.05168).
 
-A sum below one can be closer than the first overshoot.
-For example, starting at $`3`$ gives $`19/20`$ through $`6`$ and $`153/140`$
-through $`7`$. The two errors are $`1/20`$ and $`13/140`$, respectively.
-Our estimate covers both choices. For every $`\eta>0`$,
+[Zdeněk Dvořák, Tony Huynh, Gwenaël Joret, Chun-Hung Liu and David Wood](https://arxiv.org/pdf/2001.08860#page=14) conjecture that the same is true in every dimension with $`d-1`$ paths. That is, every $`k`$-nearest-neighbour graph in $`\mathbb R^d`$ is a subgraph of $`H\boxtimes\mathbb Z^{d-1}`$ for some graph $`H`$ of treewidth at most $`f(k,d)`$. Here $`\mathbb Z^{d-1}`$ is the strong product of $`d-1`$ paths. This is Conjecture 28 of their *Notes on Graph Product Structure Theory*.
 
-```math
- n^2\left(\frac{\log n}{\log\log n}\right)^{2+\eta}
- \min_{m\ge n}\left|\sum_{k=n}^m\frac1k-1\right|
- \longrightarrow+\infty .
-```
+**The conjecture is false for every $`d\ge3`$ and every $`k\ge2`$.** No number of paths helps. For all $`m`$ and $`t`$ there is a $`2`$-nearest-neighbour graph of points in $`\mathbb R^3`$ that is not a subgraph of $`H\boxtimes\mathbb Z^m`$ for any graph $`H`$ of treewidth at most $`t`$. The conjecture is true for $`d\le2`$, as the authors note, and for $`k=1`$. So this settles it for all $`d`$ and $`k`$.
 
-Thus even a sum just below one cannot improve the exponent two.
-[Lim and Steinerberger](https://doi.org/10.1112/mtk.70009) proved
-$`\liminf n^2\epsilon_n=0`$, which is why
-[Erdős problem 314](https://www.erdosproblems.com/314) is marked solved.
-Together the two results determine the power of $`n`$. The best logarithmic
-factor is still undetermined. 
+**Open Problem 29 of the same paper also has a negative answer for $`d\ge3`$.** It asks about collections of balls in $`\mathbb R^d`$ such that no point is in more than $`k`$ balls. Can their intersection graphs be built by clique-sums from subgraphs of $`H_i\boxtimes P^{(d-1)}`$ plus boundedly many extra vertices, with $`H_i`$ of treewidth at most $`k`$? This fails already for balls that only touch, so for every $`k\ge2`$, and for every bound on the treewidth and on the number of extra vertices. The case $`d=2`$ of this question is not treated here.
 
-**Lean status:** full. The power bound, the logarithmic bound and the subspace estimate are [proved in Lean](FORMALIZATION.md).
+## Idea
 
-## How the proof works
+Hyperbolic space has balls of small radius that contain very large flat pieces.
 
-Let $`q=2n-1`$, $`p=2m+1`$, and $`w=(e-e^{-1})/6`$.
-A power improvement would make $`q(p-eq)`$ approach $`w`$ with a power saving.
-The obstruction is a single choice of four integer coordinates,
-$`(q^2,pq,p^2,1)`$. Two linear forms on them are then small. One measures
-the error in the approximation to $`w`$, and the other is exactly
-$`(p-eq)^2`$. This square is small enough to balance the largest coordinate.
+1. Place points at the heights $`1,2,4,\dots,2^L`$ above a square, with spacing proportional to the height. Every point at one height is linked to a point at the next height, so everything is within $`2L+1`$ steps of the top point.
+2. The points at the lowest height form a grid with $`2^L`$ rows and $`2^L`$ columns. So the treewidth is at least $`2^L`$.
+3. A graph in $`H\boxtimes\mathbb Z^m`$ in which all vertices are within $`r`$ steps of each other uses at most $`r+1`$ vertices of each path. So its treewidth is at most $`(\mathrm{tw}(H)+1)(r+1)^m-1`$, which is polynomial in $`r`$. For large $`L`$ this is less than $`2^L`$.
 
-[The harmonic-sum proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-314-harmonic-overshoots/REDUCTION.md)
-uses this argument directly for the question in the book. For the
-logarithmic bound, the two tails of Euler's continued fraction for $`e`$
-give a new approximation on a much smaller scale. The same four forms,
-now with $`w`$ in place of $`e`$, rule it out.
+In the plane the lowest level is a path and not a grid, so there is no conflict with the known theorem.
 
-[The verification of Barez’s subspace estimate](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-314-harmonic-overshoots/EXPONENTIAL.md)
-explains why smallness imposes a fixed rational relation even though
-the coefficients belong to $`\mathbb Q(e)`$. The needed estimate is
-[Lemma 6 of Sayed Barez](https://hexagonmath.org/pdf/2612.05926v1#page=7).
-The key is to count independent
-Taylor conditions beginning with those that require the highest orders of
-vanishing. This count also bounds the multiplicity of the Wronskian,
-so enough independent derivatives survive at the point of evaluation.
+The points can be chosen so that the needed links are strictly the two closest points of one of their ends. With other heights the same graph is the touching graph of balls with disjoint interiors.
 
-[Source comparison and reviews](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-314-harmonic-overshoots/AUDIT.md)
-cover both parts of the proof. The
-[tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/1837)
-contains the earlier outline and the publication record.
+## Proof and checks
+
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/nearest-neighbour-product-structure/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/nearest-neighbour-product-structure/REVIEW.md).
+- [Program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/nearest-neighbour-product-structure/check.py) that checks the points and the balls for $`L\le4`$ in exact integer arithmetic. Run `python3 -I check.py 4`. The proof does not depend on it.
+
+**Lean status:** full. Theorems 1 and 2 and the cases $`d=1`$ and $`k=1`$ are [proved in Lean](FORMALIZATION.md). The case $`d=2`$ of Conjecture 28 is earlier work and is not formalized. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3400).
