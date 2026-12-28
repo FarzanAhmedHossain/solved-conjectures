@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-kroo-l-alpha-spheres",
-      "title": "Formalize Kroó’s irrational exponent problem in Lean",
-      "body_file": ".github/upstream-pr/lean-kroo-l-alpha-spheres.md"
+      "head": "FarzanAhmedHossain:claude/lean-closeness-coarse-structures",
+      "title": "Formalize closeness and metrizability of coarse structures in Lean",
+      "body_file": ".github/upstream-pr/lean-closeness-coarse-structures.md"
     }
   ]
 }
