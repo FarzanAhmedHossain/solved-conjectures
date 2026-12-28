@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-ball-touching-graph-blowups",
-      "title": "Formalize blowups for touching graphs of balls in Lean",
-      "body_file": ".github/upstream-pr/lean-ball-touching-graph-blowups.md"
+      "head": "FarzanAhmedHossain:claude/lean-finch-continuous-maximum",
+      "title": "Formalize Finch's continuous maximization problem in Lean",
+      "body_file": ".github/upstream-pr/lean-finch-continuous-maximum.md"
     }
   ]
 }
