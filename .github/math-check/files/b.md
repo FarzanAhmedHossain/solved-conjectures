@@ -1,29 +1,34 @@
-# Splitting combinatorially rich and PP-rich sets
+# A strictly convex and smooth normed space tiled by disjoint balls
 
-OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/) · 27 December 2026
 
-How many disjoint rich subsets can a rich set contain? For a combinatorially rich set $`A`$ in an infinite commutative semigroup, **the maximum equals the fewest points one must remove from $`A`$ to destroy richness**. This holds without cancellation and at singular cardinals.
+**There is an infinite-dimensional, nonseparable normed space that is both strictly convex and Gâteaux smooth and is tiled by pairwise disjoint closed balls of radius 1. This answers [Problem 6.5](https://arxiv.org/pdf/2505.04267v1.pdf#page=24) of De Bernardi, Russo and Somaglia as printed. The space is not complete, and the same question for Banach spaces stays open.**
 
-A set is **combinatorially rich** (CR) if for each number of columns there is a row bound such that every array of that size admits a nonempty selection of rows whose column sums all land in the set after a common shift.
+The problem asks: "Does there exist a rotund and/or smooth normed space $`X`$ that admits a tiling by balls?" A tiling is a cover by closed balls whose interiors do not overlap. Rotund means strictly convex, so the unit sphere contains no segment. The source considers only infinite-dimensional spaces, because the real line is a trivial example.
 
-## Which cardinal controls the answer?
+Klee, Maluta and Zanco had written [in 1991](https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0291/LOG_0017.pdf#page=23) that no normed space with a tiling by bounded smooth convex bodies was known. The new space is one.
 
-Write $`\kappa`$ for the size of the semigroup and $`\mu`$ for the least size of a **thick** set, one containing a translate of each nonempty finite set. The [splitting theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/splitting-rich-sets/PROOF.md) gives three conclusions.
+Several theorems pointed towards a negative answer. A separable normed space has no tiling by strictly convex bodies. Locally uniformly rotund and Fréchet smooth Banach spaces have no tiling by balls. The known infinite-dimensional examples of ball tilings come from $`c_0`$, from $`\ell_1(\Gamma)`$ and from renormings of Hilbert spaces, and none of their unit balls is strictly convex.
 
-* If $`\mu`$ is infinite, every CR set contains $`\mu`$ disjoint CR sets, and this guarantee is sharp. If $`\mu`$ is finite, a singleton can be CR.
-* Every CR set contains $`\kappa`$ disjoint CR subsets exactly when $`\mu=\kappa`$. This holds for every cancellative commutative semigroup.
-* Every infinite CR set supports all sizes of almost disjoint families possible on a set of **its own** cardinality. Members have that cardinality and pairwise intersections have smaller cardinality.
+Strict convexity and Gâteaux smoothness cannot be strengthened much here. De Bernardi and Veselý [proved](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/9DC9A48FE5047D546E3455666D237B0B/S0008414X00007689a.pdf/tilings-of-normed-spaces.pdf) that a locally uniformly rotund normed space has no disjoint tiling by balls and that a disjoint tiling of a normed space never consists of Fréchet smooth bodies. Neither statement needs completeness.
 
-Both assertions in [Zhang's Question 3.3](https://arxiv.org/pdf/2501.11334#page=11) can therefore fail for the ambient cardinal. For a set $`X`$ larger than the continuum and $`o\in X`$, put
-```math
- (m,x)+(n,y)=(m+n,o)
-```
-on $`\mathbb N\times X`$. The countable set $`\mathbb N\times\{o\}`$ is thick, yet has fewer subsets than the size of the semigroup.
+## Results
 
-## Polynomial patterns
+1. Every normed space $`Y`$ embeds isometrically in a normed space $`X`$ that is tiled by pairwise disjoint closed unit balls. If $`Y`$ is strictly convex, $`X`$ can be taken strictly convex. If $`Y`$ is smooth, $`X`$ can be taken smooth. If $`Y`$ is both, so is $`X`$.
+2. Starting from $`Y=\{0\}`$ gives a strictly convex and smooth example whose density is the continuum $`\mathfrak c`$. By a theorem of Klee, no normed space of smaller density has a disjoint tiling by convex sets.
 
-In [Zhang's setting](https://arxiv.org/pdf/2501.11334#page=11), $`S`$ is commutative cancellative, omits zero and has an integral domain as its difference group. A set is **PP-rich** if every finite family of polynomials $`f`$ with coefficients in that domain and $`f(0)=0`$ admits $`a,x\in S`$ such that the set contains all $`a+f(x)`$.
+## How the proof works
 
-[Questions 5.8 and 5.9](https://arxiv.org/pdf/2501.11334#page=16) have positive answers. One cell of every finite coloring of a PP-rich set is PP-rich. The set also splits into $`|S|`$ disjoint PP-rich sets and supports every size of almost disjoint family available on $`S`$. The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/splitting-rich-sets/POLYNOMIALS.md) reduces the coloring problem to a countable group generated by finitely many monomials.
+A family of closed unit balls is a disjoint tiling exactly when its centres have mutual distances greater than 2 and every point is within 1 of a centre. The space and the centres are built together in countably many steps.
 
-See the [sources and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/splitting-rich-sets/AUDIT.md) for assumptions, earlier results and independent reviews. **Lean status:** full. Every numbered statement of both proofs is [formalized in Lean](FORMALIZATION.md).
+- **Cover every remaining point at once.** For each point $`x`$ not yet covered, add a new direction $`e_x`$ of length 1 and the centre $`x+e_x`$. This is Klee's idea from $`\ell_1(\Gamma)`$. The new ball touches the old space only at $`x`$.
+- **Keep the norm round.** Start from the Euclidean combination of the old norm with the new coordinates, which is strictly convex and smooth but leaves the new centres too close together. For each pair of centres add a smooth convex penalty that pushes that pair beyond distance 2.
+- **Only finitely many penalties act at a time.** Each penalty vanishes on the old space, and any finite set of coordinates meets only finitely many of them. So the new unit ball is locally cut out by a finite sum of smooth convex functions, and the old norm is unchanged.
+
+[PROOF.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/rotund-smooth-ball-tilings/PROOF.md) contains the full proof. Sources and the prior-art search are in [SOURCES.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/rotund-smooth-ball-tilings/SOURCES.md), and the independent readings are recorded in [REVIEW.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/rotund-smooth-ball-tilings/REVIEW.md).
+
+## Scope
+
+Vectors in the constructed space have finite support in the new directions, so the space is never complete. The proof says nothing about its completion. In talks from 2025, Russo asks the question for strictly convex or smooth Banach spaces. That version remains open here, as do the other problems in Section 6 of the source.
+
+**Lean status:** full. Both results and Klee's density bound are [formalized in Lean](FORMALIZATION.md). The written proof is self-contained apart from the Hahn–Banach theorem and standard facts of convex analysis. A small [numerical check](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/rotund-smooth-ball-tilings/check.py) of the recursion in dimension 17 is included as a sanity test and is not part of the proof. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3384).
