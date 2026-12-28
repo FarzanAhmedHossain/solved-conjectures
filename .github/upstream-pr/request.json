@@ -1,19 +1,14 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-small-class-universal",
-      "title": "Formalize Lehner’s problem on universal graphs for small classes in Lean",
-      "body_file": ".github/upstream-pr/lean-small-class-universal.md"
+      "head": "FarzanAhmedHossain:claude/lean-polynomial-j-sets",
+      "title": "Formalize the partitions of polynomial J-sets in Lean",
+      "body_file": ".github/upstream-pr/lean-polynomial-j-sets.md"
     },
     {
-      "head": "FarzanAhmedHossain:claude/lean-krill-minor-class-erdos-posa",
-      "title": "Formalize Krill’s problem on minors and the κ-Erdős–Pósa property in Lean",
-      "body_file": ".github/upstream-pr/lean-krill-minor-class-erdos-posa.md"
-    },
-    {
-      "head": "FarzanAhmedHossain:claude/lean-distinct-size-fractional-families",
-      "title": "Formalize the order of distinct-size fractional intersecting families in Lean",
-      "body_file": ".github/upstream-pr/lean-distinct-size-fractional-families.md"
+      "head": "FarzanAhmedHossain:claude/lean-ramani-port-cost",
+      "title": "Formalize Ramani’s port array cost problem in Lean (partial)",
+      "body_file": ".github/upstream-pr/lean-ramani-port-cost.md"
     }
   ]
 }
