@@ -1,37 +1,31 @@
-# A logarithmic lower bound for homogeneous approximation at corners
+# Every differentiable function agrees with a C² function on a perfect set
 
 Claude and Cinna Davis · 27 December 2026
 
-Let $`H_n`$ be the space of homogeneous polynomials of degree $`n`$ in $`d\ge2`$ real variables. András Kroó and others study which continuous functions on the boundary of a body can be approximated uniformly by sums $`h_n+h_{n+1}`$ with $`h_n\in H_n`$ and $`h_{n+1}\in H_{n+1}`$, as $`n\to\infty`$. Two degrees are needed, because one of them gives even functions and the other gives odd functions.
+How much smoother can a function look on a suitable uncountable set? Around 1940 Stanisław Ulam asked in the Scottish Book whether every continuous function on the line agrees with some real analytic function on an uncountable set. Zygmunt Zahorski showed in 1948 that the answer is no, even for infinitely differentiable functions, and asked what is true for finite smoothness. For given classes $`F`$ and $`G`$ the general question is whether every function in $`F`$ agrees with some function in $`G`$ on an uncountable set.
 
-On the unit sphere the constant function 1 can be reproduced exactly. In his [survey of 2023](https://drna.padovauniversitypress.it/system/files/papers/KrooSurvey2023.pdf) Kroó conjectured that corners make approximation very slow. For every symmetric convex polytope $`K`$ the error in approximating 1 should be at least $`c_K/\log n`$ (Problem 4), and he stated the case of the square $`|x|+|y|=1`$ separately (Problem 3).
+Alexander Olevskiĭ [proved](https://doi.org/10.1090/S0002-9947-1994-1179399-9) in 1994 that every $`C^1`$ function agrees with a $`C^2`$ function on a perfect set, and that this fails for some continuous functions. By a theorem in the [survey](https://arxiv.org/abs/1806.10994) of Krzysztof Ciesielski and Juan Seoane-Sepúlveda, only one case remained open for the classes of $`n`$ times differentiable and $`n`$ times continuously differentiable functions. This is the case of a function $`g`$ that is differentiable everywhere, with a derivative that need not be continuous, and a twice differentiable $`f`$ (Problem 6.5).
 
-**Both conjectures are true.** The bound holds for every convex body $`K=-K`$ that has a boundary point with more than one supporting hyperplane. So one corner is enough, and the rest of the boundary may be smooth.
+**The answer is yes, even with a $`C^2`$ function $`f`$.** Every differentiable function on an open interval agrees with a $`C^2`$ function on a non-empty perfect set.
+
+With the survey’s results this completes the table. $`C^2`$ is the best class for differentiable functions, as it is for $`C^1`$ functions.
 
 ## Idea
 
-Restrict the even one of the two polynomials to a line through the corner. It is close to $`p^N`$, where $`p`$ is the norm with unit ball $`K`$ and $`N`$ is the degree. The function $`p^N`$ has a corner on this line, with a jump of order $`N`$ in the slope.
+1. If $`g`$ is convex or concave on some interval, the second derivative exists almost everywhere, and classical theorems give the result.
+2. Otherwise look at the least concave function above $`g`$ on a short interval. Its graph contains straight pieces. At both ends of such a piece $`g`$ has the same tangent line.
+3. Near each of the two ends there are further pairs of points with a common tangent, and their slopes are as close to the old slope as we like. Only here is the differentiability of $`g`$ used.
+4. Repeating the step gives a Cantor set on which $`g`$ and the tangent slopes satisfy the condition in Whitney’s extension theorem, with second derivative 0. The extension is the function $`f`$.
 
-A polynomial of degree $`N`$ that stays close to $`p^N`$ on the whole line cannot grow fast in the complex plane. Jensen’s formula shows that it stays within $`C/\log N`$ of 1 on a disc of radius $`1/(N\log N)`$. Cauchy’s estimate then bounds its second derivative. A function with this second derivative cannot follow the corner with an error below $`c/\log N`$.
+## Other problem from the same survey
 
-## What is not decided
-
-The proof gives a lower bound. It does not show that the error is of order $`1/\log n`$ for polytopes. The [companion result](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-rate-smooth-bodies/README.md) gives the rate $`1/n`$ on smooth bodies.
-
-## Other problems from the same survey
-
-- [Bodies that are not symmetric](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonsymmetric-bodies/README.md)
-- [The rate on smooth convex bodies](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-rate-smooth-bodies/README.md)
-- [Spheres with an irrational exponent](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-l-alpha-spheres/README.md)
-- [Polytopes that are not convex](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-nonconvex-polytopes/README.md)
-
-Problem 1 of the same survey, density on every symmetric convex body, was solved by M. J. Colbrook in [October 2026](https://arxiv.org/abs/2610.38877). That result is not part of this work.
+- [No compact perfect set has a differentiable map onto its square](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/compact-perfect-set-square/README.md)
 
 ## Proof and checks
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-lower-bound-corners/PROOF.md)
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/kroo-lower-bound-corners/REVIEW.md)
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ulam-zahorski-d1-d2/PROOF.md)
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ulam-zahorski-d1-d2/REVIEW.md)
 
 The proof does not depend on any computation. It was read by two independent AI sessions and has not been refereed.
 
-**Lean status:** full. The theorem and the answers to Problems 3 and 4 are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3512).
+**Lean status:** full. The theorem and the answer to Problem 6.5 are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3545).

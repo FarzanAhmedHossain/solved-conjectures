@@ -1,56 +1,50 @@
-# Lean formalization of the lower bound at corners
+# Lean formalization
 
-The module proves the theorem of the [written proof](PROOF.md) and its two consequences, Problems 3 and 4 of Kroó's survey, without unproved hypotheses. All names below are in the namespace `KrooCornerLowerBound`.
+The [Lean module](../../lean/Conjectures/UlamZahorskiD1C2.lean) proves the theorem of the [written proof](PROOF.md) in full, together with the answer to Problem 6.5 of Ciesielski and Seoane-Sepúlveda. No published theorem is assumed. Whitney's extension theorem is proved for the case that is needed. All names below are in the namespace `UlamZahorskiD1C2`.
 
-[Lean source](../../lean/Conjectures/KrooCornerLowerBound.lean)
+## Definitions
+
+- Functions are functions from $`\mathbb R`$ to $`\mathbb R`$. Perfect sets are Mathlib's `Perfect`: closed sets without isolated points.
+- `classD n` is the class $`D^n`$ of $`n`$ times differentiable functions on the line, and `classC n` is the class $`C^n`$ (Mathlib's `ContDiff ℝ n`). `mem_classD_one` and `mem_classD_two` spell out the cases $`n=1`$ and $`n=2`$, and `classC_subset_classD` shows $`C^n\subset D^n`$.
+- `UZ F G` says that every $`g\in F`$ agrees with some $`f\in G`$ on an uncountable set.
+- `WhitneyCondition K g₀ g₁ g₂` is condition (1) of the written proof on a set $`K`$, uniformly for the pairs of points of $`K`$.
+- `Contact g U y` says that $`y`$ is a contact point of $`g`$ in $`U`$, as in Section 3.
+- `NowhereConvexConcave g U` says that $`g`$ is neither convex nor concave on any nonempty bounded open interval in $`U`$.
 
 ## Theorems
 
-`log_lower_bound` is the main theorem. Let $`K=-K`$ be a compact convex set in $`\mathbb R^d`$ with nonempty interior, and suppose that some boundary point of $`K`$ has more than one supporting hyperplane. Then there is $`c\gt0`$, depending only on $`K`$, such that for all $`n\ge2`$ and all real homogeneous polynomials $`g`$ of degree $`n`$ and $`h`$ of degree $`n+1`$
+| Lean name | Statement |
+| --- | --- |
+| `exists_contDiff_eqOn_perfect` | The main theorem. If $`g`$ is differentiable at every point of the nonempty open set $`I`$, there are $`f\in C^2(\mathbb R)`$ and a nonempty perfect set $`Q\subset I`$ with $`f=g`$ on $`Q`$. |
+| `uz_D1_C2` | $`\mathrm{UZ}(D^1,C^2)`$ holds. |
+| `uz_D1_D2` | $`\mathrm{UZ}(D^1,D^2)`$ holds. This is Problem 6.5. |
+| `exists_twice_differentiable_uncountable` | Problem 6.5 without the notation for classes: every differentiable $`g`$ agrees with some twice differentiable $`f`$ on an uncountable set. |
+| `whitney_extension` | Section 1. If $`(g_0,g_1,g_2)`$ satisfies Whitney's condition on the compact set $`K\subset\mathbb R`$, there is $`f\in C^2(\mathbb R)`$ with $`f=g_0`$, $`f'=g_1`$ and $`f''=g_2`$ on $`K`$. |
+| `exists_whitney_of_convexOn` | Section 2. If $`g`$ is differentiable and convex on a bounded open interval, then $`(g,g',g'')`$ satisfies Whitney's condition on a compact subset of positive measure. |
+| `exists_contact`, `exists_contact_pair` | Section 3. Contact points exist, and near each of them there are two contact points with a common tangent line and a slope close to the old one. |
+| `exists_whitney_of_nowhere` | Section 4. If $`g`$ is neither convex nor concave on any interval in $`U`$, there are an uncountable compact set $`K\subset U`$ and a function $`c`$ such that $`(g,c,0)`$ satisfies Whitney's condition on $`K`$. |
+| `exists_contDiff_eqOn_perfect_second_deriv` | First remark of Section 5. If $`g(x)-\frac L2x^2`$ is neither convex nor concave on any interval in $`I`$, then $`f`$ and $`Q`$ can be chosen with $`f''=L`$ on $`Q`$. |
 
-```math
-\sup_{x\in\partial K}\lvert 1-g(x)-h(x)\rvert\ge\frac{c}{\log n}.
-```
+The main theorem reads as follows.
 
 **Lean excerpt**
 
 ```lean
-theorem log_lower_bound {d : ℕ} (K : Set (Fin d → ℝ)) (hK : Convex ℝ K)
-    (hcomp : IsCompact K) (hint : (interior K).Nonempty) (hsymm : -K = K)
-    (hcorner : HasCorner K) :
-    ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 2 ≤ n → ∀ g h : MvPolynomial (Fin d) ℝ,
-      g.IsHomogeneous n → h.IsHomogeneous (n + 1) →
-        c / Real.log n ≤ uniformError (frontier K) g h
+theorem exists_contDiff_eqOn_perfect {I : Set ℝ} (hI : IsOpen I) (hne : I.Nonempty) {g : ℝ → ℝ}
+    (hg : ∀ x ∈ I, DifferentiableAt ℝ g x) :
+    ∃ f : ℝ → ℝ, ContDiff ℝ 2 f ∧ ∃ Q ⊆ I, Perfect Q ∧ Q.Nonempty ∧ EqOn f g Q
 ```
 
-The written theorem assumes $`d\ge2`$. The Lean theorem omits this assumption, but this adds nothing: for $`d\le1`$ no set has a point with two different supporting hyperplanes. `not_hasCorner_of_dim_one` proves this for $`d=1`$.
-
-`exists_boundary_point_error` is the same bound at a single point: under the hypotheses of the main theorem some $`x\in\partial K`$ satisfies $`\lvert1-g(x)-h(x)\rvert\ge c/\log n`$.
-
-`polytope_hasCorner` shows that the convex hull of a finite set in $`\mathbb R^d`$ with $`d\ge2`$ and nonempty interior has a boundary point with more than one supporting hyperplane. The proof takes an extreme point.
-
-`kroo_problem_four` is the same lower bound for every polytope $`K=-K`$ with nonempty interior in dimension $`d\ge2`$. A polytope is given as the convex hull of a finite set.
-
-`kroo_problem_three` is the lower bound on the set $`\lvert x\rvert+\lvert y\rvert=1`$ in the plane, with one absolute constant.
-
-## Definitions
-
-- `IsSupportingHyperplane K v H` says that $`H=\{x:l(x)=l(v)\}`$ for a nonzero continuous linear functional $`l`$ with $`l\le l(v)`$ on $`K`$.
-- `HasCorner K` says that some point of the boundary of $`K`$ has two different supporting hyperplanes.
-- `uniformError S g h` is the supremum of $`\lvert1-g-h\rvert`$ over the points of $`S`$. In the theorems $`S`$ is compact, so this is the uniform norm.
-- Homogeneous polynomials are Mathlib's `MvPolynomial (Fin d) ℝ` with `IsHomogeneous`. The zero polynomial is homogeneous of every degree, as in the written proof.
-
-The boundary is `frontier K` for the usual topology on `Fin d → ℝ`.
+The function $`g`$ is defined on the whole line in Lean, but its values outside $`I`$ play no role.
 
 ## Differences from the written proof
 
-The reduction to one variable and the comparison of second differences follow the written proof, with other constants. Two steps are different.
-
-- Section 2 of the written proof bounds the polynomial near the corner with Jensen's inequality in a half-plane, formula (5), and an estimate of a logarithmic integral. The Lean proof divides by an explicit function without zeros in a half-disc and uses the maximum principle. On the half-circle it uses a crude bound from the Phragmén–Lindelöf principle in Mathlib. Formula (5) is not formalized.
-- The Lean estimate has $`1+\log N`$ in place of $`\log N`$ and holds for every $`N\ge1`$. The compactness argument for small degrees is not needed.
+- **Open sets.** The main theorem is proved for every nonempty open set $`I`$. The written theorem is the case of an open interval.
+- **Whitney's theorem.** The [Whitney file](../../lean/Conjectures/UlamZahorskiD1C2/Whitney.lean) builds the second derivative first. It is $`g_2`$ on $`K`$ and a cubic polynomial on each gap of $`K`$, chosen so that the values of $`g_0`$ and $`g_1`$ at the ends of the gap fit. Integrating twice gives $`f`$. Continuity of $`g_0,g_1,g_2`$ on $`K`$ is not assumed, since it follows from the condition.
+- **Convex case.** The [file for the convex case](../../lean/Conjectures/UlamZahorskiD1C2/Convex.lean) proves a combined form of the Egorov argument. Lusin's theorem is not needed. The condition for $`g'`$ and the continuity of $`g''`$ on the compact set follow from the uniform second-order expansion of $`g`$.
+- **Contact points.** The [file for the main case](../../lean/Conjectures/UlamZahorskiD1C2/Cantor.lean) does not use the least concave majorant. For slopes $`m`$ slightly below the old slope it looks at the maximum points of $`g(x)-mx`$ on a short interval. If the maximum point were unique for every such $`m`$, then $`g`$ would be concave on some interval. So for some $`m`$ there are two maximum points, and these are the required contact points.
+- **Cantor set.** Each step keeps a bound for all later changes of the slope. This replaces the minimum over initial segments in (2). The constants in the final estimate differ.
 
 ## Scope
 
-Every theorem of the written result is covered. The remark at the end of the written proof, which explains where the logarithm comes from, is not a separate theorem in Lean. As in the written result, nothing is proved about whether the order $`1/\log n`$ is attained.
-
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The other two remarks of Section 5 are comments and are not formalized. Olevskiĭ's counterexample for continuous functions, the failure for $`C^3`$ and the other cases of the generalized Ulam–Zahorski problem are quoted results in the written text. They are not formalized and not used.
