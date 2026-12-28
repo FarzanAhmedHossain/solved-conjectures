@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-rubel-bounded-entire",
-      "title": "Formalize the answer to Rubel's question on bounded entire functions in Lean",
-      "body_file": ".github/upstream-pr/lean-rubel-bounded-entire.md"
+      "head": "FarzanAhmedHossain:claude/lean-suitable-set-extensions",
+      "title": "Formalize suitable sets in extensions and countable unions in Lean",
+      "body_file": ".github/upstream-pr/lean-suitable-set-extensions.md"
     }
   ]
 }
