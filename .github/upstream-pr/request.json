@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-wreath-cycle-index",
-      "title": "Formalize the cycle index of generalised wreath products in Lean",
-      "body_file": ".github/upstream-pr/lean-wreath-cycle-index.md"
+      "head": "FarzanAhmedHossain:claude/lean-large-coarse-structures",
+      "title": "Formalize non-asymorphic large coarse structures in Lean",
+      "body_file": ".github/upstream-pr/lean-large-coarse-structures.md"
     }
   ]
 }
