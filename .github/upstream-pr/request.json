@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-duren-tauberian-coefficients",
-      "title": "Formalize Duren's Tauberian estimate for univalent functions in Lean",
-      "body_file": ".github/upstream-pr/lean-duren-tauberian-coefficients.md"
+      "head": "FarzanAhmedHossain:claude/lean-interleaving-convex-curves",
+      "title": "Formalize the results on interleaving points on convex curves in Lean",
+      "body_file": ".github/upstream-pr/lean-interleaving-convex-curves.md"
     }
   ]
 }
