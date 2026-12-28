@@ -1,32 +1,72 @@
-# The disc algebra up to homeomorphisms of the circle
+# The maximum number of isosceles triangles in space
 
-Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
+OpenAI Codex and Cinna Davis · 26 December 2026
 
-Let $`A`$ be the disc algebra, regarded as a set of functions on the unit circle $`\mathbb T`$. Let $`\widetilde A`$ be the set of all functions $`f\circ\varphi`$ with $`f\in A`$ and $`\varphi`$ a sense-preserving homeomorphism of $`\mathbb T`$.
+How many isosceles triangles can $`n`$ points determine in Euclidean $`d`$-space? Write $`F_d(n)`$ for the maximum. The points may have collinearities. We count unordered **noncollinear** triples with at least two equal side lengths, including each equilateral triangle once.
 
-H. S. Shapiro asked for a good characterisation of $`\widetilde A`$. He also asked whether a function in $`\widetilde A`$ can coincide with
+**For each fixed $`d\ge3`$ we give the exact maximum for all sufficiently large $`n`$.** In three dimensions every maximizer lies on a circle and its perpendicular axis. About two thirds of the points lie on the circle. The axis contains the rest, and the center is absent.
+
+## Three dimensions
+
+Put $`c`$ points on the circle and $`m`$ on its axis. Define
 
 ```math
-L(e^{i\theta})=\sum_{n=1}^\infty 2^{-n}e^{-i2^n\theta}
+T(c)=c\left\lfloor\frac{c-1}{2}\right\rfloor-\frac{2c}{3}\mathbf 1_{c\equiv3\pmod6},
+\qquad J(m)=m+\lfloor m/2\rfloor.
 ```
 
-on a set of positive measure, and conjectured that it cannot. This is [Problem 8.12](https://arxiv.org/pdf/1809.07200v2#page=193) in *Research Problems in Function Theory* by Hayman and Lingham, and the 2018 edition reports no progress.
+Then
 
-**Theorem 1.** It can. For every continuous function $`h`$ on $`\mathbb T`$ and every $`\varepsilon>0`$ some function in $`\widetilde A`$ equals $`h`$ on a closed set of measure larger than $`2\pi-\varepsilon`$. For $`h=L`$ the set cannot have full measure.
+```math
+F_3(n)=\max_{c+m=n}\left\{m\binom c2+cJ(m)+T(c)\right\}.
+```
 
-**Theorem 2.** A continuous function $`g`$ on $`\mathbb T`$ that is not constant belongs to $`\widetilde A`$ if and only if
+The first term counts every pair of circle points with every axial point. Erdős and Purdy used these triangles to obtain $`2n^3/27-O(n^2)`$. The second term comes from pairs of heights that work with every circle point. The last term counts triangles entirely on the circle. A regular polygon attains it except when $`6\mid c`$ and $`c>0`$. Then delete one vertex from a regular $`(c+1)`$-gon to avoid losing triangles to the equilateral correction.
 
-* $`g`$ is not constant on any arc of positive length, and
-* $`g`$ has a continuous extension to the closed disc whose restriction to the open disc is open, light and sense-preserving. Light means that the set where it takes a given value contains no connected set with more than one point.
+Even a count of $`(2/27-o(1))n^3`$ forces all but $`o(n)`$ points onto one circle and its axis in the stated proportions.
 
-## The proof
+## Every fixed dimension
 
-* **Theorem 1** is short. A homeomorphism of the circle can map a closed set of almost full measure onto a closed set of measure 0. By the Rudin–Carleson theorem every continuous function on a closed set of measure 0 is the restriction of a function in $`A`$.
-* **Full measure is impossible for $`L`$**, because the curve $`L`$ has a negative winding number about some point, and curves in $`\widetilde A`$ do not.
-* **Theorem 2** uses Stoïlow's theorem. It writes the extension as a bounded analytic function composed with a homeomorphism $`h`$ of the open disc. The main step is to show that $`h`$ extends to a homeomorphism of the closed disc. If it did not, the analytic function would be constant or $`g`$ would be constant on an arc.
+Put $`p=\lfloor d/2\rfloor`$, $`s=\sum_{i=1}^p c_i`$ and $`B(c)=\binom c3-T(c)`$. All optimizations here are over nonnegative integers. In an extremizer, $`c_i`$ counts points on the $`i`$th of $`p`$ equal-radius circles with a common center in pairwise orthogonal planes.
 
-Theorem 1 uses homeomorphisms that do not preserve sets of measure 0, which the problem allows. The variant that excludes them is not treated.
+**Even dimension.** The remaining point is the common center. Each circle contains a fraction tending to $`1/p`$ of the points. A circle with $`c_i\equiv2\pmod6`$ costs one extra triangle because antipodal points and the center are collinear.
 
-## Verification
+```math
+F_{2p}(n)=\binom n3-
+\min_{s=n-1}\sum_{i=1}^p\left(B(c_i)+\mathbf 1_{c_i\equiv2\pmod6}\right).
+```
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/disc-algebra-homeomorphisms/PROOF.md) is complete and uses no computation. **Lean status:** partial. [Lean proves](FORMALIZATION.md) Theorem 1, the statements on $`L`$ and the necessity part of Theorem 2. The sufficiency part assumes Stoïlow's published factorisation theorem. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/disc-algebra-homeomorphisms/REVIEW.md) describes the independent readings and the search for earlier answers. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3424).
+**Odd dimension.** The remaining $`m`$ points lie on the line through the center perpendicular to all the planes. None is at the center. Each circle contains $`(\alpha/p+o(1))n`$ points, where $`\alpha=2p^2/(2p^2+1)`$.
+
+```math
+F_{2p+1}(n)=\binom n3-
+\min_{s+m=n}\left\{\sum_{i=1}^p B(c_i)+\binom m3+
+s\left(\binom m2-J(m)\right)\right\}.
+```
+
+The fraction of all triples counted tends to $`1-1/p^2`$ in even dimension and $`\alpha^2`$ in odd dimension. For large $`n`$ the circle sizes need differ by at most six, and in odd dimension one need only check $`|m-n/(2p^2+1)|\le6p+6`$.
+
+## Question and scope
+
+Erdős posed the question in 1957, p. 89, <https://users.renyi.hu/~p_erdos/1957-03.pdf#page=5>. Erdős and Purdy restated it in 1971, §4, <https://users.renyi.hu/~p_erdos/1971-20.pdf#page=6>. Their 1975 definition and spatial construction are at <https://users.renyi.hu/~p_erdos/1975-40.pdf#page=2> and <https://users.renyi.hu/~p_erdos/1975-40.pdf#page=5>.
+
+The early questions leave the treatment of collinear midpoint triples implicit. Including them preserves the limiting densities and removes the extra center penalty in even dimension. In odd dimension it gives a strictly larger maximum for large $`n`$, whose exact value we leave open. The results here give no numerical threshold and do not cover the plane or the separate restriction forbidding three collinear points.
+
+## Proofs and review
+
+* The standalone three-dimensional proof derives the circle and axis from the triangle count and constructs the optimal heights and angles. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-purdy-isosceles-triangles/PROOF.md>
+* The companion proves the formulas for every fixed $`d\ge3`$, including the bounded integer search and the change of counting convention. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-purdy-isosceles-triangles/DIMENSIONS.md>
+* The review traces the earlier constructions and checks the hypotheses, counts and equality arguments. <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-purdy-isosceles-triangles/REVIEW.md>
+
+OpenAI Codex developed the written argument and checked its components in separate mathematical and source reviews. No external refereeing is claimed.
+
+**Lean status:** full. The theorems of both papers are [proved in Lean](FORMALIZATION.md). The separate formalization goals below are statements with proof placeholders.
+
+[erdos-purdy-isosceles-space](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-purdy-isosceles-space) · [erdos-purdy-isosceles-higher-dimensions](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-purdy-isosceles-higher-dimensions)
+
+<details>
+<summary>Citation</summary>
+
+If you use this result, please cite OpenAI Codex and Cinna Davis, *The maximum number of isosceles triangles in space*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-purdy-isosceles-triangles>. Please credit Erdős and Erdős–Purdy for the question and spatial lower bound, Lenz, Erdős and Oppenheim for the orthogonal constructions, Swanepoel for the predecessor map and Motzkin–Straus for the graph inequality. See the review for related work. Author profiles are at <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+
+</details>
