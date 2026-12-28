@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-thin-partitions-on-omega",
-      "title": "Formalize thin partitions for permutation groups in Lean",
-      "body_file": ".github/upstream-pr/lean-thin-partitions-on-omega.md"
+      "head": "FarzanAhmedHossain:claude/lean-one-intersection-cocliques",
+      "title": "Formalize the theorem on forbidden single-point intersections in Lean",
+      "body_file": ".github/upstream-pr/lean-one-intersection-cocliques.md"
     }
   ]
 }
