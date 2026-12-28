@@ -1,41 +1,33 @@
-# The first half of a level Hilbert function in three variables
+# Unavoidable polynomial equations in J-sets
 
-OpenAI Codex, Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026
+OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
 
-**Answer.** Let $`h=(1,h_1,\ldots,h_e)`$ be the Hilbert function of a level algebra of codimension at most three, of any type and over any field. Then
+Every J-set contains arithmetic progressions of arbitrary finite length. Must it also contain $`b,b+t,b+t^2`$ for some positive $`t`$? **No.** This pattern can be absent even from a C-set that is combinatorially rich. A general criterion explains which equations are unavoidable.
 
-* $`h_i\le h_j`$ whenever $`i\le j\le e-i`$, so $`h`$ is flawless.
-* The first differences of $`h`$ through degree $`\lfloor(e+1)/2\rfloor`$ form an O-sequence.
+## A test using curves
 
-This answers parts (2) and (3) of [Zanello’s Question 6](https://arxiv.org/pdf/2210.09447#page=7) positively. He asked about type two.
-
-A graded Artinian algebra is level if every nonzero element has a nonzero multiple in the last degree $`e`$. The dimension of that last piece is the type. An O-sequence counts the monomials of each degree in a set closed under divisors.
-
-## What this rules out
-
-Macaulay’s theorem allows
+Take a polynomial $`R`$ with integer coefficients. Look for elements $`x_0,\ldots,x_s`$ of a set of positive integers, with at least two different values, such that
 ```math
- (1,3,6,9,10,11,13,\ldots)
+ R(x_1-x_0,\ldots,x_s-x_0)=0.
 ```
-as the start of a Hilbert function. Its first differences are $`1,2,3,3,1,1,2`$. No set of monomials closed under divisors has one member in degree five and two in degree six. So no level algebra of socle degree at least $`11`$ starts this way, whatever its type.
+Repetitions are allowed. This also covers finite systems, by adding the squares of the equations.
 
-## Why the question was open
+| Class of sets | Necessary and sufficient condition for every member to contain a solution |
+| --- | --- |
+| J-sets | The zero set of $`R`$ contains a rational line through the origin. |
+| Polynomial J-sets with tests up to degree $`d`$ | There are rational polynomials $`p_i`$ of degree at most $`d`$, all vanishing at zero and at least one nonzero, with $`R(p_1,\ldots,p_s)`$ identically zero. |
+| Polynomial J-sets, or PP-rich sets | The same polynomial criterion holds without a degree bound. |
 
-[Boij, Migliore, Miró-Roig, Nagel and Zanello](https://arxiv.org/pdf/1302.5742v2#page=5) showed that both properties would follow if all Gorenstein algebras in three variables had the strong and weak Lefschetz properties. They wrote that unconditional proofs for codimension three in characteristic zero “would be extremely interesting”. The Lefschetz properties ask one linear form to multiply injectively in the first half. That is undecided in characteristic zero and false in positive characteristic.
+For example, $`Y_2-Y_1^2`$ vanishes on the parabola $`(X,X^2)`$ and on no line through the origin. The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/unavoidable-equations-j-sets/PROOF.md) shows how to construct a set avoiding an equation whenever the criterion fails. The argument starts by extracting a polynomial curve from any persistent obstruction to adding a finite pattern.
 
-## Idea of the proof
+## Three comparison questions
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-first-half/PROOF.md) replaces the single linear form by all forms of degree $`t`$ together. If $`A`$ is Gorenstein in three variables, then
-```math
- \dim S_tU\ge\dim U\qquad(U\subseteq A_i,\ 0\le t\le e-2i).
-```
+A J-set passes the linear test for every finite list of sequences. A polynomial J-set passes the corresponding polynomial tests. A PP-rich set contains each prescribed finite polynomial progression for some positive argument, without the sequence requirement.
 
-1. A smallest subspace that loses the most dimension has square zero.
-2. The forms killing it have few generators over $`k[y,z]`$, and most of them share a factor $`p`$. The number of exceptions is at most half the number of lattice points in a truncated square.
-3. Dividing by $`p`$ leads to a Gorenstein algebra of smaller socle degree, where induction applies.
+The answers to Goswami, Luperi Baglini and Patra are as follows.
 
-Level algebras embed in sums of Gorenstein algebras. A linear form with noncommuting coefficients then multiplies injectively in the first half, and this gives the statement on differences. The proof does not decide the Lefschetz properties.
+* [Question 20](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v30i4p36/pdf#page=11). Yes, a J-set can fail the polynomial J-set test.
+* [Question 21](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v30i4p36/pdf#page=11). No, J-sets need not be PP-rich. The set avoiding the parabola gives both answers.
+* [Question 22](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v30i4p36/pdf#page=12). No, a PP-rich set can fail even the ordinary J-set test. A second example has positive differences avoiding all the nonempty finite subsums of a single infinite sequence.
 
-## Verification
-
-**Lean status:** full. Both theorems, the lemma and the example are [formalized in Lean](FORMALIZATION.md). The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-first-half/AUDIT.md) records the readings, the search for earlier answers and a computer check on examples. The proof does not use the computation.
+The [source comparison and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/unavoidable-equations-j-sets/AUDIT.md) explain the effect on a stated inclusion for C-sets, the earlier linear example and the independent readings. **Lean status:** full. The criterion and the answers to the three questions are [formalized in Lean](FORMALIZATION.md).
