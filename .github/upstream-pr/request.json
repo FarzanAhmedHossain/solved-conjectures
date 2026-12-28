@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-rigid-functions",
-      "title": "Formalize the classification of continuous rigid functions in Lean",
-      "body_file": ".github/upstream-pr/lean-rigid-functions.md"
+      "head": "FarzanAhmedHossain:claude/lean-homomorphism-threshold-positivity",
+      "title": "Formalize the positivity of homomorphism thresholds in Lean",
+      "body_file": ".github/upstream-pr/lean-homomorphism-threshold-positivity.md"
     }
   ]
 }
