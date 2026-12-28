@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-nearest-neighbour-product-structure",
-      "title": "Formalize nearest-neighbour graphs and products with grids in Lean",
-      "body_file": ".github/upstream-pr/lean-nearest-neighbour-product-structure.md"
+      "head": "FarzanAhmedHossain:claude/lean-shattered-matchings",
+      "title": "Formalize shattered matchings in maximal intersecting families in Lean",
+      "body_file": ".github/upstream-pr/lean-shattered-matchings.md"
     }
   ]
 }
