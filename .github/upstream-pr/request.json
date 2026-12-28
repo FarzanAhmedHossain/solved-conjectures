@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-abelian-minimum-covers",
-      "title": "Formalize Cameron's question on covers of abelian groups in Lean",
-      "body_file": ".github/upstream-pr/lean-abelian-minimum-covers.md"
+      "head": "FarzanAhmedHossain:claude/lean-submaximal-minors-gin",
+      "title": "Formalize generic initial ideals of submaximal minors in Lean",
+      "body_file": ".github/upstream-pr/lean-submaximal-minors-gin.md"
     }
   ]
 }
