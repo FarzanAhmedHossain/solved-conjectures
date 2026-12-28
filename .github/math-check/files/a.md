@@ -1,59 +1,68 @@
-# Lean formalization of the lower bound for the size of H
+# Lean formalization of the matrix criterion
 
-The Lean development proves the theorem in [the written proof](PROOF.md), the disproof of Conjecture 27 of Hendrey and Wood, and the consequences for the question that precedes the conjecture. No published theorem is assumed.
-
-- [Main module](../../lean/Conjectures/ProductStructureSizeOfH.lean): the counting argument and the final theorems.
-- [Definitions and the tree](../../lean/Conjectures/ProductStructureSizeOfH/Defs.lean): path-partitions, containment in the product, and the tree in the written proof.
-- [Planar graphs](../../lean/Conjectures/ProductStructureSizeOfH/Planar.lean): the definition of planarity and the edge bound.
-
-All names below are in the namespace `ProductStructureSizeOfH`.
+All theorems of the written proof are verified in Lean 4, with no published theorem left as a hypothesis. The main file is [EssentialCrMatrixPreimages.lean](../../lean/Conjectures/EssentialCrMatrixPreimages.lean) and all names below are in the namespace `EssentialCrMatrixPreimages`.
 
 ## Definitions
 
-- **Strong product.** `NearestNeighbourProducts.strongProduct` from the shared package. Two different pairs are adjacent if their entries are equal or adjacent in each coordinate.
-- **Containment in the product.** `InProduct G H l c` says that $`G`$ is contained, in the sense of Mathlib's `SimpleGraph.IsContained`, in $`H\boxtimes P\boxtimes K_c`$, where $`P`$ is Mathlib's `pathGraph l` with $`l`$ vertices.
-- **Path-partition-width.** `IsPathPartition G L` says that the ends of every edge are in the same set or in two consecutive sets. `ppw G` is the smallest possible maximum size of a set. The sets may be empty. This does not change the minimum, because empty sets can be left out.
-- **Treewidth.** `NearestNeighbourProducts.treewidth` from the shared package, by tree-decompositions.
-- **Planar graph.** Mathlib has no planar graphs. `IsPlanar G` is the usual combinatorial definition. A `RotationSystem` is a cyclic order of the directed edges at each vertex. The faces are the cycles of the permutation that goes along an edge and then turns to the next edge at the new vertex, and each isolated vertex has one more face. A graph is planar if it has a rotation system with $`|V|-|E|+|F|=2k`$, where $`k`$ is the number of components. This says that every component has genus zero.
+* `IsCR` is the array definition of combinatorially rich sets in any commutative additive semigroup, reused from [SplittingRichSets/Rich.lean](../../lean/Conjectures/SplittingRichSets/Rich.lean). `RowBound B k R` says that `R` rows are enough for all arrays with `k` columns, and `shiftSum a f H` is the element $`a+\sum_{t\in H}f(t)`$.
+* `IsEssentialCR B` says that `B` belongs to an additive idempotent ultrafilter all of whose members are CR. The addition of ultrafilters is the one of Mathlib's file on Hindman's theorem. `IsJSet` and `IsCSet` are the analogous definitions with infinitely many rows.
+* `solPNat A C` and `solInt A C` are the sets of vectors $`x`$ over the positive integers and over the integers such that every entry of $`Ax`$ belongs to $`C`$. The matrix has rational entries and finite index types for rows and columns. The positive integers are the type `ℕ+`.
+* `ImagePartitionRegular A` says that every coloring of the positive integers with finitely many colors has a color class $`C`$ for which `solPNat A C` is nonempty.
 
-The equivalence with drawings in the plane is a standard fact and is not formalized. As a check of the definition, `not_isPlanar_K5` proves that $`K_5`$ is not planar, `isPlanar_K4` proves that $`K_4`$ is planar, and `isPlanar_of_isTree` proves that every finite tree is planar.
+These are in [Defs.lean](../../lean/Conjectures/EssentialCrMatrixPreimages/Defs.lean).
 
-## Results
+## Main theorems
 
-- `exists_tree` is the theorem in the written proof. Let $`m\ge2`$ and $`b=4^m`$. There is a tree $`G`$ with at most $`mb`$ vertices and path-partition-width at most $`b`$. For every $`c\ge1`$, every path $`P`$ and every finite graph $`H`$ with $`G`$ contained in $`H\boxtimes P\boxtimes K_c`$ it satisfies the first bound below. If $`H`$ is planar, it satisfies the second bound. The Lean statement also says that $`G`$ is planar, has treewidth at most $`1`$ and has path-partition-width at least $`b/12`$.
-
-```math
-|V(H)|+2|E(H)|\ge\frac{mb}{36c^2}=\frac{b\log_2b}{72c^2},
-\qquad
-|V(H)|\ge\frac{b\log_2b}{504c^2}
-```
-
-- `not_conjecture27` is the negation of `Conjecture27`, which states the conjecture with all its conditions.
-- `not_conjecture27_trees` is stronger. For every $`c\ge1`$ there are $`n,k,b`$ with $`n\le kb`$ and one tree $`G`$ with $`n`$ vertices, treewidth at most $`1`$ and path-partition-width at most $`b`$ that is not contained in $`H\boxtimes P\boxtimes K_c`$ for any path $`P`$ and any planar graph $`H`$ with at most $`b`$ vertices.
-- `InProduct.ppw_le` is the trivial bound $`\mathrm{ppw}(G)\le c\,|V(H)|`$.
-- `trivial_bound_not_tight` says that this bound is not tight up to a constant factor. For all $`c\ge1`$ and $`K`$ there is a tree $`G`$ such that $`|V(H)|\gt K\,\mathrm{ppw}(G)`$ for every planar $`H`$ and every path $`P`$ with $`G`$ contained in $`H\boxtimes P\boxtimes K_c`$.
-- `exists_tree_of_edge_bound` gives the missing logarithmic factor for every class of graphs with bounded average degree. There are trees $`G`$ of arbitrarily large path-partition-width $`w`$ such that the bound below holds for all $`c\ge1`$, all $`D\ge0`$, all paths $`P`$ and all graphs $`H`$ with $`|E(H)|\le D|V(H)|`$ and $`G`$ contained in $`H\boxtimes P\boxtimes K_c`$. For planar $`H`$ one can take $`D=3`$.
-
-```math
-|V(H)|\ge\frac{w\log_2w}{72(1+2D)c^2}
-```
-
-- `IsPlanar.card_edges_le` is the edge bound $`|E|\le3|V|`$ for planar graphs, and `IsPlanar.card_edges_add_six_le` is Euler's bound $`|E|\le3|V|-6`$ for connected planar graphs with at least three vertices.
+In the first three theorems the matrix has at least one row. It may have no columns, so they contain the written cases with at least one row and one column.
 
 **Lean excerpt**
 
 ```lean
-def Conjecture27 : Prop :=
-  ∃ c : ℕ, 1 ≤ c ∧ ∀ n k b : ℕ, 1 ≤ n → 1 ≤ k → 1 ≤ b → n ≤ k * b →
-    ∀ G : SimpleGraph (Fin n), IsPlanar G → treewidth G ≤ k → ppw G ≤ b →
-      ∃ (h : ℕ) (H : SimpleGraph (Fin h)) (l : ℕ),
-        IsPlanar H ∧ treewidth H ≤ 3 ∧ h ≤ b ∧ l ≤ k ∧ InProduct G H l c
+theorem tfae_pnat [Nonempty ι] (A : Matrix ι κ ℚ) : List.TFAE
+    [∀ C : Set ℕ+, IsEssentialCR C → IsCR (solPNat A C),
+     ∀ C : Set ℕ+, IsEssentialCR C → IsEssentialCR (solPNat A C),
+     (∃ z : κ → ℚ, A *ᵥ z = 1) ∧ ImagePartitionRegular A]
 
-theorem not_conjecture27 : ¬ Conjecture27
+theorem tfae_int [Nonempty ι] (A : Matrix ι κ ℚ) : List.TFAE
+    [∀ C : Set ℤ, IsEssentialCR C → IsCR (solInt A C),
+     ∀ C : Set ℤ, IsEssentialCR C → IsEssentialCR (solInt A C),
+     ∃ z : κ → ℚ, A *ᵥ z = 1]
+
+theorem isCR_solInt_iff [Nonempty ι] (A : Matrix ι κ ℚ) :
+    (∀ C : Set ℤ, IsCR C → IsCR (solInt A C)) ↔
+      ∃ z : κ → ℤ, (A *ᵥ fun j => (z j : ℚ)) = 1
+
+theorem schur_counterexample : ∃ C : Set ℕ+, IsEssentialCR C ∧ IsCSet (solPNat schur C) ∧
+    (∀ R, ¬ RowBound (solPNat schur C) 2 R) ∧ ¬ IsCR (solPNat schur C)
+
+theorem debnath_question : ∃ A : Matrix (Fin 3) (Fin 3) ℚ, ImagePartitionRegular A ∧
+    (∃ C : Set ℕ+, IsCR C ∧ solPNat A C = ∅ ∧ ¬ IsCR (solPNat A C)) ∧
+    ∃ C : Set ℕ+, IsEssentialCR C ∧ ¬ IsCR (solPNat A C)
 ```
 
-## Coverage
+`tfae_pnat` and `tfae_int` are the equivalence of the three conditions over the positive integers and over the integers. `isCR_solInt_iff` is the integral criterion for all CR targets over the integers.
 
-The theorem, the disproof of the conjecture and the statements about the question before it are proved completely. The written proof mentions proper minor-closed classes as an example of classes with bounded average degree. That these classes have bounded average degree is a known theorem, which is not formalized. The remark about universal graphs for trees is background and is not formalized.
+`schur` is the matrix of the forms $`x`$, $`y`$, $`x+y`$. In `schur_counterexample` the pairs form a C-set, but no number of rows is enough for all arrays with two columns. `debnath_question` answers Question 1.9 of Debnath in the negative for both readings, with the same three forms on three variables. The CR target there is the set of odd numbers.
+
+## Other statements
+
+* `exists_two_column_failure_pnat` and `exists_two_column_failure_int` give, for every matrix without a rational solution $`z`$ of $`Az=\mathbf1`$, one essential CR target for which no number of rows is enough with two columns.
+* `exists_localized` is the lemma of Section 3. It holds for every real $`\theta`$ and every $`\eta\gt0`$. The function `distInt` is the distance to the nearest integer.
+* `isCSet_solPNat` is the theorem of Hindman and Strauss that an image partition regular matrix pulls C-sets of positive integers back to C-sets.
+* `imagePartitionRegular_schur` is Schur's theorem. `isCR_odd` and `solPNat_schur_odd` are the example with odd numbers.
+* `double_example` and `solPNat_double_odd` are the example of doubling from the landing page.
+* `regular_isCR`, `Regular.exists_ultrafilter_mem`, `isClosed_family` and `Regular.add` contain the facts from Section 1 about the ultrafilters all of whose members are CR, in every nonempty commutative semigroup.
+* `isCR_incl` and `isEssentialCR_incl` pass from the positive integers to the integers. `isCR_image` says that surjective additive maps preserve CR sets.
+
+## Differences from the written proof
+
+The written proof cites the partition regularity of CR sets, the theorem of Hindman and Strauss, and the finite unions theorem. The formalization proves them.
+
+* CR sets and J-sets are shown to be partition regular with the Hales–Jewett theorem from Mathlib.
+* For the theorem of Hindman and Strauss, colorings by the logarithm order the rows of $`A`$ by the size of their outputs. Farkas' lemma over the rational numbers then gives, for each rank, a nonnegative input with output one on the rows of this rank and zero on the rows of larger rank. The inputs are combined with one J-set test for each rank.
+* The finite unions theorem comes from an idempotent ultrafilter on finite sets in the module for [J-sets with prescribed differences](../../lean/Conjectures/JSetsPrescribedDifferences/Ultra.lean) and a compactness argument.
+* The patterns in Section 3 are not limited to a number of elements depending on their weight. This limit is not needed.
+
+The remark that the correction in Section 2 costs no extra rows has no separate Lean statement. The comments on the wording of the preprint and the literature search are outside the formalization.
 
 The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
