@@ -1,64 +1,54 @@
-# Lean formalization of the bounds for discriminants and capacity
+# Lean formalization
 
-The module proves the three theorems of the [written proof](PROOF.md) and the statements derived from them. No published theorem is assumed. All declarations are in the namespace `DiscriminantsAndCapacity`.
+The Lean development proves the main theorem and the four lemmas of the [density proof](PROOF.md), the [J-set counterexample](JSETS.md) and the results of the [note on translates](SIGN.md). No published theorem is assumed. The density Hales–Jewett theorem is proved in the development.
+
+[Main Lean file](../../lean/Conjectures/HindmanStraussDensityJ.lean). The other files are in the folder with the same name. All names below are in the namespace `HindmanStraussDensityJ`.
 
 ## Definitions
 
-* `discriminant E n` is $`\Delta_n(E)`$, the supremum of $`\prod_{i\ne j}|w_i-w_j|`$ over all $`n`$-tuples of points of $`E`$. For a nonempty compact set the supremum is attained (`exists_pairProduct_eq`).
-* `diameter E n` is $`d_n(E)=\Delta_n(E)^{1/(n(n-1))}`$.
-* `capacity E` is the infimum of $`d_n(E)`$ over $`n\ge2`$. For compact sets $`d_{n+1}(E)\le d_n(E)`$ for $`n\ge2`$, and $`d_n(E)`$ tends to this number (`diameter_succ_le`, `tendsto_diameter`), so it is the transfinite diameter.
-* `logCapacity E` is the capacity defined by the energy. It is the supremum of the numbers
-
-```math
-\exp\iint\log|z-w|\,d\mu(z)\,d\mu(w)
-```
-
-over the probability measures $`\mu`$ on $`E`$ with finite logarithmic energy, and $`0`$ if there are none. Finite energy means that the diagonal is a null set of $`\mu\times\mu`$ and the logarithm is integrable. The theorem `logCapacity_eq` says that both capacities agree for every compact set.
+* The positive integers are `ℕ+`. For a rational matrix $`A`$ with finitely many rows and columns, `solPNat A C` is the set $`S_A(C)`$ of the vectors of positive integers that $`A`$ maps to vectors with all entries in $`C`$.
+* `upperBanachDensity U` is defined for a set $`U`$ of vectors of positive integers. It is the infimum over $`L`$ of the supremum of the proportions of $`U`$ in boxes with all sides at least $`L`$. `upperDensity C` is the case of one variable, and `upperDensity_eq` writes it with intervals.
+* `Unital A` is condition (h): $`A`$ is image partition regular over the positive integers, and $`Az=\mathbf 1`$ for some integer vector $`z`$.
+* `IsJSet` is the definition of a J-set by finite lists of sequences, for any commutative additive semigroup.
+* `IsPiecewiseSyndetic C` says that finitely many translates of $`C`$ have a thick union.
+* `PosShift L B` says that $`B-a`$ belongs to an idempotent ultrafilter all of whose members have the property $`L`$, for some positive integer or vector of positive integers $`a`$. `NegShift L B` says the same for $`a+B`$, and `IntShift L B` allows a translation by any integer vector.
 
 ## Main theorems
 
-* `theorem_one`: $`n^n\kappa^{n(n-1)}\le\Delta_n(E)`$ for every compact set $`E`$ with capacity $`\kappa`$ and every $`n\ge2`$.
-* `theorem_two`: $`\Delta_n(E)\le16^n\,n^n\kappa^{n(n-1)}`$ for every connected compact set $`E`$ and every $`n\ge2`$. Connected sets are nonempty here.
-* `theorem_three`: let $`Q`$ be a complex polynomial in $`n`$ variables of total degree at most $`k`$, with homogeneous part $`Q_k`$ of degree $`k`$, and let $`E`$ be compact with $`\kappa\gt0`$. Then $`|Q|`$ has a maximum on $`E^n`$, and this maximum is at least $`\kappa^k|Q_k(c)|`$ for every point $`c`$ whose coordinates all have modulus $`1`$.
+* `density_tfae`: three statements about a rational matrix $`A`$ are equivalent. The preimage of each set of positive upper Banach density has positive upper Banach density. The preimage of each such set is nonempty. Condition (h) holds.
+* `jSet_counterexample`: the matrix `jMatrix` with the twelve rows of the written note satisfies condition (h), and for some J-set of positive integers its preimage is empty.
+* `question_5_7`: the answer to both parts of the question. Condition (h) is equivalent to each of the two statements for positive upper Banach density. For one matrix with twelve rows and four columns condition (h) holds, but neither J-set statement does.
 
 **Lean excerpt**
 
 ```lean
-theorem theorem_one {E : Set ℂ} (hE : IsCompact E) {n : ℕ} (hn : 2 ≤ n) :
-    (n : ℝ) ^ n * capacity E ^ (n * (n - 1)) ≤ discriminant E n
-
-theorem theorem_two {E : Set ℂ} (hE : IsCompact E) (hEc : IsConnected E) {n : ℕ} (hn : 2 ≤ n) :
-    discriminant E n ≤ 16 ^ n * (n : ℝ) ^ n * capacity E ^ (n * (n - 1))
+theorem density_tfae (A : Matrix ι κ ℚ) : List.TFAE
+    [∀ C : Set ℕ+, 0 < upperDensity C → 0 < upperBanachDensity (solPNat A C),
+     ∀ C : Set ℕ+, 0 < upperDensity C → (solPNat A C).Nonempty,
+     Unital A]
 ```
 
-## Further statements
+## The lemmas of the density proof
 
-* `discriminant_closedBall` and `capacity_closedBall`: for a closed disc of radius $`r`$ we have $`\Delta_n=n^nr^{n(n-1)}`$ and $`\kappa=r`$, so Theorem 1 is sharp.
-* `exists_connected_large`: for every $`n\ge2`$ there is a connected compact set with $`\kappa=1`$ and $`\Delta_n\ge4^{n-1}n^n`$. The proof scales the star of all $`z`$ with $`z^n\in[0,4]`$ to capacity $`1`$.
-* `constant_ge_four`: if Theorem 2 holds with a real number $`c`$ in place of $`16`$, then $`c\ge4`$.
-* `le_diameter_pow` and `diameter_pow_le`: for $`\kappa=1`$ we have $`d_n(E)^{n-1}\ge n`$ for compact sets and $`d_n(E)^{n-1}\le16n`$ for connected compact sets.
-* `maxDiameter_bounds`: $`4^{1/n}n^{1/(n-1)}\le D_n\le(16n)^{1/(n-1)}`$ for $`n\ge2`$. In Lean $`D_n`$ is the supremum of $`d_n(E)`$ over the connected compact sets with $`\kappa=1`$.
-* `printed_lower_false` and `printed_upper`: the first inequality as printed in Problem 7.1, $`d_n(E)\ge n^{2/(n-1)}`$, is false for the closed unit disc and every $`n\ge2`$. The second one, $`d_n(E)^{(n-1)/2}\le Kn`$, holds with $`K=4`$ for connected compact sets with $`\kappa=1`$.
-* `capacity_le_approximant`, `approximant_le` and `approximant_sub_capacity_le`: with Pommerenke's approximants $`\kappa_n(E)`$ of Section 4, $`\kappa\le\kappa_n(E)`$ for compact sets and $`16^{-1/(n-1)}\kappa_n(E)\le\kappa`$ for connected ones. For every connected compact set there is a constant $`C`$, which depends on the set, with $`|\kappa_n(E)-\kappa|\le C/n`$ for all $`n\ge2`$.
+* `lemma_one` and `lemma_two` are Lemmas 1 and 2, with the same thresholds. They also hold for tuples of length zero.
+* `lemma_three` is Lemma 3. The limiting proportions are given by a translation invariant mean on the integer vectors that is concentrated on vectors with large entries.
+* `lemma_four` is Lemma 4 for first entries matrices. It does not need the hypothesis that $`D`$ consists of multiples of $`gM(B)`$.
+* `density_hales_jewett`: for each finite alphabet and each $`\delta\gt 0`$, every set of words of density at least $`\delta`$ contains a combinatorial line once the words are long enough.
 
-## Differences from the written proof
+## Translates
 
-* Theorem 3 is proved with Lagrange interpolation at Fekete points and with the powers $`Q^N`$. Lemniscates and subharmonic functions are not used.
-* In Theorem 2 the set $`E`$ is enclosed in a lemniscate $`|p|\lt R^m`$, where the zeros of $`p`$ lie in $`E`$. The exterior map of this lemniscate is constructed directly from a root of $`p`$, so the Riemann mapping theorem is not needed.
-* Grunsky's inequality is replaced by the area inequality for a single Faber polynomial. Hadamard's inequality uses only this case.
+* `piecewiseSyndetic_tfae`: conditions (a), (e) and (h) are equivalent.
+* `intShift_iff_posShift`: arbitrary integral shifts give exactly the positive convention.
+* `posShift_isJSet_tfae` and `posShift_density_tfae`: for J-sets and for positive upper Banach density, condition (h) is equivalent to preservation under the positive convention. It is also equivalent to the existence of images under either convention. There is no condition on the rank.
+* `negShift_counterexample`: the matrix with the rows $`x`$ and $`2x+y`$ has rank two and satisfies condition (h). One set $`C`$ satisfies the negative convention for J-sets and for positive upper Banach density, but its preimage does not satisfy the negative convention for any property.
+* `negShift_isJSet_iff` and `negShift_density_iff`: for a matrix with nonnegative entries, preservation under the negative convention holds exactly if the matrix is image partition regular and $`At=\mathbf 1`$ for some vector $`t`$ of positive integers.
+* `isDSet_solPNat`: an image partition regular matrix pulls members of idempotents with members of positive upper Banach density back to such members. The note cites this theorem, and it is proved here. The theorem for C-sets is `EssentialCrMatrixPreimages.isCSet_solPNat`, which is also proved in this library.
 
-## Not covered
+## Differences from the written proofs
 
-The written proof quotes some results of other authors as background: Pommerenke's bound with the logarithm, his 1965 error terms, and the work on the exact value of $`D_n`$ for small $`n`$ and on the extremal sets. These are not formalized, and neither is the existence of a set that attains $`D_n`$. None of them is used in the proofs. The remarks that the second printed inequality also follows from Pommerenke's bound and that Theorem 3 also follows from Siciak's formula are not formalized either.
+* Averages over boxes and ultrafilter limits are replaced by invariant means. `exists_mean_of_le` and `le_of_mean` translate between means and upper Banach density.
+* The proof of the main theorem does not pass to a first entries matrix. It uses the ranks of the rows of an image partition regular matrix, from `EssentialCrMatrixPreimages.ImagePartitionRegular.exists_layers`. The finite induction in `exists_stage` covers both this case and Lemma 4.
+* `lowerDensity_U_pos` proves that the sets $`U_j`$ in the note on translates have positive lower density. The proofs of the main theorems use only positive upper Banach density.
+* The lemma on differences between blocks is `Spaced.no_translate`, for every sequence of short and widely spaced blocks.
 
-## Lean source
-
-The main file is [DiscriminantsAndCapacity.lean](../../lean/Conjectures/DiscriminantsAndCapacity.lean). It imports the following files, directly or through one another:
-
-* [Basic](../../lean/Conjectures/DiscriminantsAndCapacity/Basic.lean): definitions and Chebyshev's inequality for the capacity
-* [LowerBound](../../lean/Conjectures/DiscriminantsAndCapacity/LowerBound.lean): Theorems 1 and 3
-* [Determinant](../../lean/Conjectures/DiscriminantsAndCapacity/Determinant.lean): the inequalities of Hadamard and the weighted Cauchy–Binet bound. The Cauchy–Binet formula is reused from [WangYangFussNarayanaMatrix](../../lean/Conjectures/WangYangFussNarayanaMatrix.lean)
-* [ExteriorMap](../../lean/Conjectures/DiscriminantsAndCapacity/ExteriorMap.lean), [Faber](../../lean/Conjectures/DiscriminantsAndCapacity/Faber.lean), [Parseval](../../lean/Conjectures/DiscriminantsAndCapacity/Parseval.lean) and [Area](../../lean/Conjectures/DiscriminantsAndCapacity/Area.lean): the exterior map, Faber polynomials and the area inequality
-* [Constant](../../lean/Conjectures/DiscriminantsAndCapacity/Constant.lean) and [UpperBound](../../lean/Conjectures/DiscriminantsAndCapacity/UpperBound.lean): the constant 16 and Theorem 2
-* [Consequences](../../lean/Conjectures/DiscriminantsAndCapacity/Consequences.lean): the further statements
-* [Energy](../../lean/Conjectures/DiscriminantsAndCapacity/Energy.lean): the capacity defined by the energy
+`upperBanachDensity_eq_cubes` proves that cubes may replace boxes in the definition of upper Banach density. Statements about which conditions appear in the published version of the comparison theorem are outside the formalization.
