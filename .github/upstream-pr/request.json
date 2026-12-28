@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-stabbing-triangles-flats",
-      "title": "Formalize the upper bound for stabbing triangles by flats in Lean",
-      "body_file": ".github/upstream-pr/lean-stabbing-triangles-flats.md"
+      "head": "FarzanAhmedHossain:claude/lean-non-peak-points-finite-paths",
+      "title": "Formalize paths of finite length at non-peak points in Lean",
+      "body_file": ".github/upstream-pr/lean-non-peak-points-finite-paths.md"
     }
   ]
 }
