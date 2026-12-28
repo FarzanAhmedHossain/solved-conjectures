@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-mendes-france-pisot-cantor",
-      "title": "Formalize part of the Pisot Cantor set counterexample in Lean",
-      "body_file": ".github/upstream-pr/lean-mendes-france-pisot-cantor.md"
+      "head": "FarzanAhmedHossain:claude/lean-zanello-level-interval",
+      "title": "Formalize the failure of the level Interval Conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-zanello-level-interval.md"
     }
   ]
 }
