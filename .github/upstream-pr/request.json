@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-one-cross-set-pairs",
-      "title": "Formalize the growth rate of 1-cross intersecting systems in Lean",
-      "body_file": ".github/upstream-pr/lean-one-cross-set-pairs.md"
+      "head": "FarzanAhmedHossain:claude/lean-optimal-tree-decompositions-degree-four",
+      "title": "Formalize optimal tree-decompositions at degree four in Lean",
+      "body_file": ".github/upstream-pr/lean-optimal-tree-decompositions-degree-four.md"
     }
   ]
 }
