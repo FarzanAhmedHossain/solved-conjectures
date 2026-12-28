@@ -1,81 +1,82 @@
-# Lean formalization of nearest-neighbour graphs and products with grids
+# Lean formalization of the shattered matchings results
 
-The main Lean source is [NearestNeighbourProducts.lean](../../lean/Conjectures/NearestNeighbourProducts.lean). It imports seven parts:
-
-- [Treewidth](../../lean/Conjectures/NearestNeighbourProducts/Treewidth.lean): tree-decompositions, subtrees of a tree, and clique-sums of two graphs.
-- [Products](../../lean/Conjectures/NearestNeighbourProducts/Products.lean): strong products, joins with a complete graph, and repeated clique-sums.
-- [Construction](../../lean/Conjectures/NearestNeighbourProducts/Construction.lean): the graph $`G_L`$ and Lemma 2.
-- [Geometry](../../lean/Conjectures/NearestNeighbourProducts/Geometry.lean): the comparisons of distances, as inequalities between integers.
-- [Grid](../../lean/Conjectures/NearestNeighbourProducts/Grid.lean): Lemma 1.
-- [Placement](../../lean/Conjectures/NearestNeighbourProducts/Placement.lean): the points, the balls and Lemma 3.
-- [Positive](../../lean/Conjectures/NearestNeighbourProducts/Positive.lean): the cases in which Conjecture 28 is true.
-
-All names below are in the namespace `NearestNeighbourProducts`.
-
-## Coverage
-
-Theorems 1 and 2, Lemmas 1, 2 and 3, and Remarks 1 and 2 of the [written proof](PROOF.md) are proved without unproved hypotheses. Facts that the written proof cites are proved in Lean as well: the lower bound for the treewidth of the grid, the fact that a clique lies in a bag, and the bound for the treewidth of a clique-sum.
-
-One sentence of the written proof uses an earlier theorem. The statement that Conjecture 28 holds exactly when $`d\le2`$ or $`k=1`$ needs the case $`d=2`$, which is a theorem of Dujmović, Morin and Wood. `conjecture28_iff` has this case as an explicit hypothesis. For $`d\ne2`$ the statement is proved without a hypothesis.
-
-The program in Section 4 of the written proof is not formalized. The proof does not depend on it.
-
-## Main statements
-
-**Theorem 1**, `exists_nnGraph_not_isContained`. Let $`d\ge3`$ and $`k\ge2`$. For all $`m`$ and $`t`$ there is a finite set of points in $`\mathbb R^d`$ such that no $`k`$-nearest-neighbour graph of it is contained in $`H\boxtimes\mathbb Z^m`$ for a finite graph $`H`$ of treewidth at most $`t`$. This holds for every way to break ties, and at least one choice of nearest neighbours exists.
-
-**Lean excerpt**
-
-```lean
-theorem exists_nnGraph_not_isContained {d k : ℕ} (hd : 3 ≤ d) (hk : 2 ≤ k) (m t : ℕ) :
-    ∃ P : Finset (Space d), (∃ N, IsNearestChoice P k N) ∧ ∀ N, IsNearestChoice P k N →
-      ∀ (W : Type*) [Finite W] (H : SimpleGraph W), treewidth H ≤ t →
-        ¬ (nnGraph N).IsContained (strongProduct H (gridPower m))
-```
-
-**Conjecture 28.** `Conjecture28 d k` says that some number $`t`$ works for all $`k`$-nearest-neighbour graphs in $`\mathbb R^d`$, with $`d-1`$ paths.
-
-- `not_conjecture28`: it is false for $`d\ge3`$ and $`k\ge2`$.
-- `not_exists_treewidth_bound`: the form in the source, with one function of $`k`$ and $`d`$ as the bound, is false.
-- `conjecture28_one`: it is true for $`k=1`$, with treewidth at most two.
-- `conjecture28_line`: it is true for $`d=1`$, with treewidth at most $`k`$.
-- `conjecture28_iff_of_ne_two` and `conjecture28_iff`: the characterizations described above.
-
-**Theorem 2**, `exists_ballPacking_not_cliqueSum`. Let $`d\ge3`$. For all $`m`$, $`t`$ and $`a`$ there is a finite family of balls in $`\mathbb R^d`$ with disjoint interiors, no three of which have a common point, whose touching graph cannot be obtained by clique-sums from graphs that are contained in $`(H\boxtimes\mathbb Z^m)+K_a`$ for finite graphs $`H`$ of treewidth at most $`t`$.
-
-**Lean excerpt**
-
-```lean
-theorem exists_ballPacking_not_cliqueSum {d : ℕ} (hd : 3 ≤ d) (m t a : ℕ) :
-    ∃ (V : Type) (_ : Finite V) (c : V → Space d) (ρ : V → ℝ), IsBallPacking c ρ ∧
-      ¬ CliqueSumClosure (InProductPlus (gridPower m) t a) (ballGraph c ρ)
-```
-
-**Open Problem 29**, `not_openProblem29`. For $`d\ge3`$, $`k\ge2`$ and every bound $`t`$ on the treewidth, no number $`a`$ works for all $`(d,k)`$-neighbourhood systems. Here the second factor is a product of $`d-1`$ copies of a finite path, as in the source, and different parts may use different paths. `not_openProblem29_self` is the case $`t=k`$, which is the bound in the source.
-
-**Remarks.** `layeredPoints_bounds` is Remark 1. `exists_nnGraph_not_isContained_general` is Remark 2: the second factor can be any graph in which balls of radius $`r`$ have at most $`g(r)`$ vertices, where $`g(r)=2^{o(r)}`$. In this theorem the graphs $`H`$ and $`Q`$ and the tree may be infinite. `exists_ballPacking_not_cliqueSum_general` is the same extension of Theorem 2, which the written proof does not state.
-
-**Lemmas.**
-
-- Lemma 1: `gridPoints_disjoint`, `le_doubleSq`, `existsUnique_parent`, `le_doubleSq_of_ne_parent` and `ncard_children`. The distances are stated as twice their squares, which are integers. Part 3 is stated for the levels $`j`$ and $`j+1`$ in place of $`j-1`$ and $`j`$.
-- Lemma 2: `exists_walk_root`, `maxDegree_layeredGraph_le` and `two_pow_le_treewidth`.
-- Lemma 3: `layeredGraph_eq_ballGraph`.
+The Lean development proves every numbered theorem, corollary and proposition of the [main proof](PROOF.md), the [note on sets of half the size](SLICE.md) and the [note on two counting questions](SEPARABLE.md). No published theorem is assumed. The statements are in [ShatteredMatchings.lean](../../lean/Conjectures/ShatteredMatchings.lean).
 
 ## Definitions
 
-- `TreeDecomposition` consists of a tree and finite bags. The nodes whose bags contain a given vertex induce a nonempty connected subgraph, and both ends of every edge lie in a common bag. `treewidth G` is the least $`k`$ for which there is such a decomposition with a finite tree and at most $`k+1`$ vertices in every bag. It is used for finite graphs only. By `treewidth_top` the complete graph on $`n+1`$ vertices has treewidth $`n`$.
-- `strongProduct` is the strong product of two graphs, and `gridPower m` is the strong product of $`m`$ two-way infinite paths. By `gridPower_adj`, two different integer points are adjacent if all their coordinates differ by at most one.
-- `addComplete G a` is the graph $`G+K_a`$. Containment is `SimpleGraph.IsContained` of Mathlib.
-- `IsNearestChoice P k N` says that every point of the finite set `P` chooses exactly $`k`$ other points of `P`, and that no other point which it does not choose is closer than a chosen one. `nnGraph N` joins two points if at least one of them chooses the other. By `exists_nearestChoice` such a choice exists if there are more than $`k`$ points.
-- `ballGraph` joins two balls if the closed balls intersect. `IsBallPacking` says that the radii are positive, the open balls are pairwise disjoint, and no point lies in three of the closed balls.
-- `IsCliqueSum` says that two graphs are glued along a common clique, which may be empty, and that then only edges of this clique are deleted. `CliqueSumClosure P` contains the graphs that are obtained from graphs with the property `P` by repeating this operation.
+The ground set is `Fin n`, and a family is a finite set of finite subsets of it.
 
-## Differences from the written proof
+- `IsSystem r M`: `M` is a set of pairwise disjoint sets with exactly `r` elements, the blocks. `verts M` is the union of the blocks.
+- `IsTransversal M S`: `S` is contained in the union of the blocks and has exactly one element in each block.
+- `Shatters F M`: every transversal of `M` equals the intersection of some member of `F` with the union of the blocks.
+- `IsMaxIntersecting F`: `F` is maximal under inclusion among the intersecting families. This uses `Set.Intersecting` of Mathlib, which also excludes the empty set as a member.
+- `IsMaxIntersectingSlice h F`: the same among the intersecting families of sets with exactly `h` elements.
+- `kstar r n`: the supremum of all $`k`$ such that every maximal intersecting family on $`n`$ points shatters some $`r`$-system of size $`k`$. The theorem `isGreatest_kstar` proves that this supremum is an attained maximum for $`r\ge1`$ and $`n\ge1`$.
+- `kSlice r n`: the same for families of sets with $`n/2`$ elements. It is meant for even $`n`$, and `isGreatest_kSlice` proves that it is an attained maximum for even $`n\ge2`$ and $`r\ge1`$.
+- `cSlice r`: the integral $`c_r`$ of Theorem 7.
+- `sepNum n t` and `repNum n t`: the least number of subsets that forces a $`t`$-separable family, and the least number that forces $`t`$ disjointly representable members.
 
-- The coordinates $`u`$ and $`v`$ of the points of $`N_j`$ are given by two indices from $`0`$ to $`2^{L-j}-1`$. `mem_gridPoints_iff` shows that these are the points of $`N_j`$ as defined in the written proof.
-- The bound for the treewidth of the grid is proved directly for $`G_L`$. The last row, the last column and the crosses of the other rows and columns touch pairwise, so one bag meets all of them. Such a bag has at least $`2^L+1`$ vertices.
-- For Theorem 2, no tree of all parts of the clique-sum is built. The property that vertices of the same class are close after the deletion of $`a`$ vertices is passed on to the two parts of each clique-sum.
-- The bags in the proof of Theorem 2 are bounded by counting, for each class, the vertices of the second factor that it uses. This gives the bound $`(t+1)(4a+1)(8L+5)^m+a`$ for the size of the bags in place of the bound in the written proof. The components of the parts are not needed.
-- For $`k=1`$ the bound two is proved by eliminating a vertex that is chosen by at most one other vertex.
+## Theorems
+
+| Written result | Lean theorem |
+| --- | --- |
+| Theorem 1 | `kstar_bounds` |
+| Theorem 1 for $`r=2`$, in big O form | `kstar_two_isBigO` |
+| Leading term stated on the [result page](README.md) | `tendsto_kstar_div` |
+| Corollary 6 | `kSlice_bounds`, `kSlice_eventually_le` |
+| Theorem 7 | `kSlice_eventually_le_improved` |
+| Theorem 7 for $`r=2`$ | `kSlice_two_bounds`, `div_four_le_kSlice_two` |
+| Theorem 11 | `sepNum_formula` |
+| Proposition 12 | `repNum_formula` |
+
+**Lean excerpt**
+
+```lean
+theorem kstar_bounds {r : ℕ} (hr : 2 ≤ r) : ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n →
+    n / (2 * r - 1) ≤ kstar r n ∧
+    (kstar r n : ℝ) ≤ n / (2 * r - 1) +
+      C * n * (Real.log n / n) ^ (((r : ℝ) - 1) / (2 * (2 * r - 1)))
+```
+
+In the first inequality the division is the integer division of natural numbers. In the second it is the division of real numbers. The constant depends only on $`r`$.
+
+- `kSlice_bounds` has the same form for even $`n\ge2`$, with the lower bound $`\lfloor n/(2r)\rfloor`$. It gives Corollary 6 with the error term of Theorem 1, which is more than the written corollary states. `kSlice_eventually_le` is the version with $`o(1)`$.
+- `kSlice_eventually_le_improved` proves the closed form of $`c_r`$. It also proves that for every $`\eta\gt0`$ and all large even $`n`$ the guaranteed size is at most $`n`$ times $`\eta+1/(r(1+c_r))`$.
+- `kSlice_two_bounds` states the lower bound of Frankl and Pach as $`\lfloor n/4\rfloor`$ for every even $`n`$. `div_four_le_kSlice_two` proves it without the integer part for every even $`n\ge4`$. For $`n=2`$ that form fails, because `kSlice_two_two` shows that the guaranteed size is then 0.
+- `sepNum_formula` and `repNum_formula` are the exact formulas for $`2\le t\le n`$. The underlying theorems `sepNum_eq` and `repNum_eq` do not need $`t\le n`$.
+
+## Proof
+
+The proof follows the written argument with these differences.
+
+- The values of the random columns are taken from a finite set instead of the interval from 0 to 1, and ties are broken by the order of the ground set. All probabilities are averages over finite sets. In the main proof this adds $`1/n`$ to the probability that an element is the smallest of its block.
+- In Lemmas 3 and 10 the columns are revealed along a list of pairs that is built greedily, instead of along a forest. In this order each pair is decided by a new column that has not been revealed before, so only the conditional estimate for a given column $`w_j`$ is needed.
+- The numerical constants in the choice of the parameters are different.
+- In Section 3 of the note on sets of half the size, condition (c) is not needed, and the bounds (3.1) are part of the definition of the bad columns and pairs.
+- In the main proof the bound (5.1) is part of the definition of the bad columns. Condition (b) of the note on sets of half the size counts the blocks with at least two elements of the same value.
+- For the lower bound in Proposition 12 one word is fixed, with its letter 1 at the end. An injection from the sets with fewer than $`t`$ elements replaces the exact count.
+
+The development also proves the following results that the written proof cites.
+
+- The Chernoff bounds `chernoff_upper` and `chernoff_lower`, with constants that suffice here.
+- The tournament theorem of Erdős, `exists_tournament`, stated for an asymmetric relation, which is all the proof uses.
+- Dilworth's theorem for finite sets in a preorder, `dilworth`.
+- The lower bound for separable families, `exists_not_separable`, which is Corollary 11 of Frankl and Pach.
+
+The Sauer–Shelah lemma is taken from Mathlib.
+
+## What is not covered
+
+The upper bound of Frankl and Pach for families of $`n/2`$-element sets, which the notes quote only for comparison, is not formalized. The general theorem of Füredi and Quinn on traces is not formalized either. The gap between the bounds for $`n/2`$-element sets stays open, as in the written note.
+
+## Modules
+
+- [Basic](../../lean/Conjectures/ShatteredMatchings/Basic.lean): definitions, lower bounds, and Lemmas 2 and 8.
+- [Prob](../../lean/Conjectures/ShatteredMatchings/Prob.lean): finite probability and the Chernoff bounds.
+- [Selection](../../lean/Conjectures/ShatteredMatchings/Selection.lean): the tournament and the choice of the columns.
+- [Columns](../../lean/Conjectures/ShatteredMatchings/Columns.lean): systems as labellings, and the smallest elements of the blocks.
+- [Upper](../../lean/Conjectures/ShatteredMatchings/Upper.lean) and [Asymptotic](../../lean/Conjectures/ShatteredMatchings/Asymptotic.lean): the upper bound of Theorem 1.
+- [SliceColumns](../../lean/Conjectures/ShatteredMatchings/SliceColumns.lean), [SliceCross](../../lean/Conjectures/ShatteredMatchings/SliceCross.lean) and [SliceAsymptotic](../../lean/Conjectures/ShatteredMatchings/SliceAsymptotic.lean): Theorem 7.
+- [Separable](../../lean/Conjectures/ShatteredMatchings/Separable.lean): Theorem 11 and Proposition 12.
 
 The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.

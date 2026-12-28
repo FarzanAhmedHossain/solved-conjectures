@@ -1,31 +1,38 @@
-# Nearest-neighbour graphs and products with grids
+# Every maximal intersecting family shatters a matching of size about n/3
 
-Claude and Cinna Davis · 27 December 2026
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3328)
 
-Take finitely many points in $`\mathbb R^d`$ and join each point to its $`k`$ closest other points. In the plane these graphs have a simple global structure. Each one is a subgraph of the strong product $`H\boxtimes P`$ of a path $`P`$ and a graph $`H`$ whose treewidth is bounded in terms of $`k`$. This is a theorem of [Dujmović, Morin and Wood](https://arxiv.org/abs/1907.05168).
+Take $`n`$ points and a family of subsets in which any two sets meet. Suppose the family is *maximal*, so no further set can be added. A *matching* is a collection of disjoint pairs of points. The family *shatters* the matching if, however one point is chosen from each pair, some set of the family contains exactly the chosen points among all points of the pairs.
 
-[Zdeněk Dvořák, Tony Huynh, Gwenaël Joret, Chun-Hung Liu and David Wood](https://arxiv.org/pdf/2001.08860#page=14) conjecture that the same is true in every dimension with $`d-1`$ paths. That is, every $`k`$-nearest-neighbour graph in $`\mathbb R^d`$ is a subgraph of $`H\boxtimes\mathbb Z^{d-1}`$ for some graph $`H`$ of treewidth at most $`f(k,d)`$. Here $`\mathbb Z^{d-1}`$ is the strong product of $`d-1`$ paths. This is Conjecture 28 of their *Notes on Graph Product Structure Theory*.
+Frankl and Pach asked how large a shattered matching can be guaranteed in every maximal intersecting family ([Problem 15](https://arxiv.org/pdf/2005.04880v1#page=10), Moscow J. Comb. Number Theory 10(1), 2021).
 
-**The conjecture is false for every $`d\ge3`$ and every $`k\ge2`$.** No number of paths helps. For all $`m`$ and $`t`$ there is a $`2`$-nearest-neighbour graph of points in $`\mathbb R^3`$ that is not a subgraph of $`H\boxtimes\mathbb Z^m`$ for any graph $`H`$ of treewidth at most $`t`$. The conjecture is true for $`d\le2`$, as the authors note, and for $`k=1`$. So this settles it for all $`d`$ and $`k`$.
+**The guaranteed size is $`(1/3+o(1))n`$.** If the pairs are replaced by disjoint sets of $`r`$ points, for a fixed $`r\ge2`$, it is $`(1/(2r-1)+o(1))n`$. More precisely, it is at least $`\lfloor n/(2r-1)\rfloor`$, and the error term in the upper bound is a smaller power of $`n`$.
 
-**Open Problem 29 of the same paper also has a negative answer for $`d\ge3`$.** It asks about collections of balls in $`\mathbb R^d`$ such that no point is in more than $`k`$ balls. Can their intersection graphs be built by clique-sums from subgraphs of $`H_i\boxtimes P^{(d-1)}`$ plus boundedly many extra vertices, with $`H_i`$ of treewidth at most $`k`$? This fails already for balls that only touch, so for every $`k\ge2`$, and for every bound on the treewidth and on the number of extra vertices. The case $`d=2`$ of this question is not treated here.
+## Why one third
 
-## Idea
+*At least $`n/3`$.* If a matching of size $`k`$ is not shattered, then the family contains a set of $`k`$ points, one from each pair. If $`n\ge3k`$, a second matching fits into the remaining points. If it is not shattered either, the family contains two disjoint sets, which is impossible.
 
-Hyperbolic space has balls of small radius that contain very large flat pieces.
+*Not more.* We need a family that contains, for each matching of size slightly above $`n/3`$, one point from each pair. Order the points at random and choose the larger point of each pair. Among the highest points, a typical matching covers slightly more than two thirds of the points and almost all of these are chosen. A second matching that uses a different order chooses about half of its points there, which is slightly more than one third. Together this is more than everything, so the two chosen sets meet.
 
-1. Place points at the heights $`1,2,4,\dots,2^L`$ above a square, with spacing proportional to the height. Every point at one height is linked to a point at the next height, so everything is within $`2L+1`$ steps of the top point.
-2. The points at the lowest height form a grid with $`2^L`$ rows and $`2^L`$ columns. So the treewidth is at least $`2^L`$.
-3. A graph in $`H\boxtimes\mathbb Z^m`$ in which all vertices are within $`r`$ steps of each other uses at most $`r+1`$ vertices of each path. So its treewidth is at most $`(\mathrm{tw}(H)+1)(r+1)^m-1`$, which is polynomial in $`r`$. For large $`L`$ this is less than $`2^L`$.
+Some matchings are not typical for a given order. So the proof uses many orders. Each matching has only a few orders that are bad for it, and a tournament on the orders picks one that avoids all conflicts.
 
-In the plane the lowest level is a path and not a grid, so there is no conflict with the known theorem.
+## Families of sets with n/2 points
 
-The points can be chosen so that the needed links are strictly the two closest points of one of their ends. With other heights the same graph is the touching graph of balls with disjoint interiors.
+Frankl and Pach first studied maximal intersecting families of sets with exactly $`n/2`$ points. For these they proved that the guaranteed size is between $`n/4`$ and $`\frac n2-\frac12\log_2n+1`$, and asked to close the gap. The same method gives the upper bound $`(2/7+o(1))n`$. This is a [partial result](SLICE.md). The gap between $`1/4`$ and $`2/7`$ stays open, and so does their Problem 16, which asks the same for $`r`$-element sets.
 
-## Proof and checks
+## Two smaller questions from the paper
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/nearest-neighbour-product-structure/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/nearest-neighbour-product-structure/REVIEW.md).
-- [Program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/nearest-neighbour-product-structure/check.py) that checks the points and the balls for $`L\le4`$ in exact integer arithmetic. Run `python3 -I check.py 4`. The proof does not depend on it.
+A [separate note](SEPARABLE.md) settles two counting questions.
 
-**Lean status:** full. Theorems 1 and 2 and the cases $`d=1`$ and $`k=1`$ are [proved in Lean](FORMALIZATION.md). The case $`d=2`$ of Conjecture 28 is earlier work and is not formalized. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3400).
+- Frankl and Pach call a family *$`t`$-separable* if some $`t`$ points can be told apart in both directions, pair by pair, by sets of the family. They ask to close the gap in their bounds for the number of sets that forces this. Dilworth's theorem gives the exact number, which is one more than the product of the numbers $`\lfloor(n+i)/(t-1)\rfloor+1`$ for $`0\le i\le t-2`$.
+- Their Problem 17 was already answered by a theorem of Füredi and Quinn from 1983. The note says how and gives a short proof.
+
+## Verification
+
+**Lean status:** full. The numbered results of the proof and both notes are [proved in Lean](FORMALIZATION.md). The gap for $`n/2`$-element sets stays open.
+
+The [main proof](PROOF.md), the [proof for n/2-element sets](SLICE.md) and the [note](SEPARABLE.md) are written and have passed [independent internal reviews](REVIEW.md). A [finite check](check_small.py) tests the shattering criterion and the lower bound on every maximal intersecting family for $`n=2`$ through $`6`$, and the formulas of the note on all families for $`n=2`$ through $`4`$. It does not test the asymptotic upper bounds, which concern large $`n`$. From the repository root, with Python 3.10 or later, run
+
+```sh
+python3 -I -B results/shattered-matchings/check_small.py
+```

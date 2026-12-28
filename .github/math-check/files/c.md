@@ -1,45 +1,65 @@
-# Review and sources for nearest-neighbour graphs in products
+# Review of the shattered matching theorem
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3400)
+## Exact question
 
-## Exact target
+P. Frankl and J. Pach, *Shattered matchings in intersecting hypergraphs*, Moscow J. Comb. Number Theory 10(1) (2021), 49–59, [doi:10.2140/moscow.2021.10.49](https://doi.org/10.2140/moscow.2021.10.49). The page numbers below refer to the [arXiv version](https://arxiv.org/pdf/2005.04880v1).
 
-[Zdeněk Dvořák, Tony Huynh, Gwenaël Joret, Chun-Hung Liu and David R. Wood, *Notes on Graph Product Structure Theory*](https://arxiv.org/abs/2001.08860), 2019–20 MATRIX Annals (2021).
+- [Definition 1, page 2](https://arxiv.org/pdf/2005.04880v1#page=2): shattered matchings.
+- [Problem 15, page 10](https://arxiv.org/pdf/2005.04880v1#page=10): "Determine or estimate" the largest $`k^*(n)`$ such that every maximal intersecting family of subsets of an $`n`$-element set shatters a matching of size $`k^*(n)`$.
+- Section 4.2, same page: shattered systems of $`r`$-element sets. Problem 16 concerns families of $`n/2`$-element sets, and the paper says that this restriction can be relaxed as in Problem 15.
 
-- [Conjecture 28 on page 14](https://arxiv.org/pdf/2001.08860#page=14): every $`k`$-nearest-neighbour graph in $`\mathbb R^d`$ is a subgraph of $`H\boxtimes\mathbb Z^{d-1}`$ for some graph $`H`$ with treewidth at most $`f(k,d)`$. The authors say that it is trivial for $`d=1`$ and true for $`d=2`$. The planar case is [Theorem 22 of Dujmović, Morin and Wood](https://arxiv.org/pdf/1907.05168#page=17).
-- Open Problem 29 on the same page: can the graph of a $`(d,k)`$-neighbourhood system be obtained from clique-sums of graphs $`G_i\subseteq(H_i\boxtimes P^{(d-1)})+K_a`$, where $`H_i`$ has treewidth at most $`k`$ and $`a`$ depends only on $`k`$ and $`d`$?
+| Question in the paper | Status here |
+| --- | --- |
+| Problem 15 | Answered asymptotically, $`k^*(n)=(1/3+o(1))n`$, and for all fixed $`r\ge2`$. The exact value for each $`n`$ is not determined |
+| Gap in Theorem 2, between $`n/4`$ and about $`n/2`$ | Partial. The upper bound is now $`(2/7+o(1))n`$ |
+| Problem 16 | Partial, bounds only |
+| Gap in Theorem 6 | Closed with an exact formula |
+| Problem 17 | Already answered by Füredi and Quinn (1983) |
+| Problem 4 | Not treated |
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/nearest-neighbour-product-structure/PROOF.md) shows that Conjecture 28 is false for all $`d\ge3`$ and $`k\ge2`$. For $`k=1`$ it is true, so the conjecture is settled for all $`d`$ and $`k`$. The answer to Open Problem 29 is no for all $`d\ge3`$ and $`k\ge2`$, also with any other bounds on the treewidth and on $`a`$ in terms of $`k`$ and $`d`$. Open Problem 29 for $`d=2`$ is not treated.
+## Mathematical readings
 
-## Proof review
+Three sessions that had no part in the argument read the three written files completely. One was an OpenAI Codex session and two were Claude sessions. None found a gap. They read these versions, which are the published ones.
 
-Claude wrote the proof. An OpenAI Codex session that did not develop it read all of it at SHA-256 `91d356bafd88ee8019fc7866b8e69f35abcd4eecf14ca0f1394620b7c45ea614` ([research copy](https://github.com/1337isnot1337/solved-conjectures/blob/9150d135db65d501e242476de80d97b9c5faa6e7/research/nearest-neighbour-product-structure/PROOF.md)), compared the statements with the source, and passed it. It checked these points.
+| File | SHA-256 |
+| --- | --- |
+| [PROOF.md](PROOF.md) | `0bcbc7401dbcfa84ad7740653e505568911dc4e9de255c1b84aa05a5c80686bf` |
+| [SLICE.md](SLICE.md) | `83b51ec52556814e71de32519bcee58f365e5514b7f7a44c6c91672372c358c2` |
+| [SEPARABLE.md](SEPARABLE.md) | `9912fc7f12b5d720368fdc1c2570875dc967cde03ddd2de4f8915ac44c37e09e` |
 
-- Every point has exactly one parent, also at the last step of the construction.
-- The two nearest points of each corner and midpoint are strictly closer than all others.
-- The balls have disjoint interiors, including the midpoint balls next to level 1, and they touch exactly along the edges.
-- Intersections of adjacent bags are cliques in the original pieces, also when edges are deleted after gluing. A path that leaves a bag returns through the same clique and avoids the extra vertices.
-- The diameter bound for the pieces and both conclusions for $`d\ge3`$ and $`k\ge2`$.
+The readings covered:
 
-The text here is the reviewed text. The reader did not run the program.
+- the match with the paper's definitions and with Problems 15 and 17 and Theorem 6,
+- the two conditional estimates in Lemma 3, for either column given,
+- the forest union bound over all systems,
+- the constants in Section 4 of the main proof,
+- the choice of a column by the tournament, and both cases of Lemma 5,
+- Lemma 8, Lemma 9 and the averaging step in SLICE.md,
+- the quotient order and Dilworth step in SEPARABLE.md.
 
-## Program
+An earlier version of the main argument had a gap. One order can be bad for a matching in combination with every other order, so a plain union bound over pairs of orders fails. The set $`Z_M`$ in Section 5 handles this case.
 
-The program tests each condition explicitly and stops with exit status 1 at the first failure. It does not use `assert`, which `python3 -O` would remove. An earlier version did, and it also accepted an upper limit of 0 and then checked nothing. Claude ran the present version.
+These are internal readings. There is no external referee report. A [Lean proof](FORMALIZATION.md) was added later.
 
-- `python3 -I check.py 4` passes for $`L=1,2,3,4`$, and `python3 -I -O check.py 3` passes for $`L=1,2,3`$.
-- The limits `0` and `-1`, a limit that is not a number, and a missing limit are rejected with exit status 1. For `0` this was also tested with `-O`.
-- Three altered copies fail for $`L\le2`$, with and without `-O`. One expects the radius $`2L+2`$, one has larger balls, and one omits some of the contacts.
+## Finite check
 
-This is an internal mathematical review by an AI system. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later.
+[check_small.py](check_small.py), SHA-256 `515db997fc6aa4d9d6e5e3aaa370fa99c72db902a58afb1554c4cea0ae5ffe8d`, passed on 27 December 2026.
 
-## Earlier work
+- It lists all maximal intersecting families for $`n=2`$ through $`6`$, up to 2,646 of them, and compares their number with the known values. For pairs and triples it compares the definition of shattering with the criterion used in the proof, and it confirms the lower bound $`\lfloor n/(2r-1)\rfloor`$.
+- It confirms both formulas in [SEPARABLE.md](SEPARABLE.md) on all families of subsets for $`n=2`$ through $`4`$.
+- Every check raises an exception when it fails, also under `python3 -O`. Changed copies with a wrong count, a wrong criterion, a wrong lower bound and a wrong formula each exit with a nonzero status in both modes.
 
-- [Miller, Teng, Thurston and Vavasis](https://doi.org/10.1145/256292.256294) prove that $`k`$-nearest-neighbour graphs in $`\mathbb R^d`$ have separators of order $`O(n^{1-1/d})`$. That remains the known structure in dimension three and higher.
-- Our [theorem on touching graphs of balls](https://github.com/1337isnot1337/solved-conjectures/issues/3307) gives a different product structure for the same graphs. There one factor has bounded treewidth and the other one is a complete graph on $`O(n^{1-1/d})`$ vertices.
+The upper bounds in [PROOF.md](PROOF.md) and [SLICE.md](SLICE.md) hold for large $`n`$ and are not tested. They rest on the proofs alone.
 
-## Search for earlier resolutions
+## Search for earlier results, 27 December 2026
 
-Claude and a separate Codex session each searched for an earlier answer and found none. The searches covered papers citing the source (OpenAlex and OpenCitations), arXiv titles and texts, DataCite (which includes Zenodo and figshare), general web search, a [problem page of Pat Morin](https://patmorin.github.io/layered-partitions.html), and the issues of this repository.
+No earlier answer to Problem 15 was found, and no earlier improvement of the bounds in Theorems 2 and 6.
 
-**Limits.** Semantic Scholar was rate limited, and the publisher's page did not load. A bounded search cannot prove that no other solution exists.
+- **Citing papers.** Crossref, Semantic Scholar, OpenAlex and OpenCitations list none.
+- **The source.** The arXiv record has one version. The authors' copy of July 2020 has the same open questions. The typeset journal version was not read.
+- **Preprints and deposits.** arXiv and DataCite, including Zenodo, by title, authors and the terms *shattered matching* and *maximal intersecting*. One recent deposit, [Sharp Poisson Approximation for Shattered Matchings](https://doi.org/10.5281/zenodo.25659184), concerns random perfect matchings according to its abstract.
+- **Catalogues.** Palomar, Hexagon, the OpenAI manuscript index and GitHub issues and repositories.
+- **This repository.** Both branches, issues and pull requests.
+- **Not checked.** GitHub code search was rate limited.
+
+These searches cannot show that every relevant source was indexed.
