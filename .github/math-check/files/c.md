@@ -1,19 +1,30 @@
-# Independent checks of the isolated-edge counterexamples
+# Review record for the disc algebra up to homeomorphisms
 
-OpenAI Codex and Cinna Davis, 27 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC. Claude found and wrote the proof for Cinna Davis’s project.
 
-Two other Codex sessions independently read the complete proof on 27 December 2026. Both checked the file with SHA-256 `ffda9ef6fb4a524cc6e201ce5b27374cd4bcf83cbabb70a37ea960e83586ca2b`, the same text published here. Neither found a mathematical gap.
+## Statement checked
 
-## The direct answer
+[Problem 8.12 in arXiv:1809.07200v2](https://arxiv.org/pdf/1809.07200v2#page=193), due to H. S. Shapiro, has two parts. The second part asks whether a function in $`\widetilde A`$ can coincide with a certain lacunary series on a set of positive measure, and the proposer conjectured that it cannot. Theorem 1 disproves this conjecture as printed, for all sense-preserving homeomorphisms. The first part asks for a good characterisation of $`\widetilde A`$. Theorem 2 is an exact characterisation. The problem does not say when a characterisation is good.
 
-Both readers checked the argument using two disjoint palettes and fresh colors across the partition. One also checked the precise [question](https://arxiv.org/pdf/2409.15444v2#page=19) and [Alon's Theorem 2.1](https://www.math.tau.ac.il/~nogaa/PDFS/degar3.pdf#page=2) against their sources. In particular the recoloring works for odd as well as even $`k`$. If the specified clique has no disjoint edge of a new color, the bound on the remaining maximum degree follows from properness alone. The contradiction uses the hypothesis for all colorings of the same host.
+The first theorem is a short application of the Rudin–Carleson theorem.
 
-## The stronger extension
+## Mathematical readings
 
-The first reader checked the list expectation after conditioning, the sensitivity of two and the exponent $`M/32`$ in the deviation estimate. A hit whose color occurs only once among the test edges survives repair together with its matching edge in the first set. Thus many hits without a surviving pair require many pairwise disjoint pairs of equal trials. Disjointness here concerns variables, so adjacency of some test edges causes no problem. The reader checked the spanning-tree walk count and the local lemma, and then the Turán bound and the count of components in the complementary graph.
+Three reviewers from other campaign assignments read the complete argument against the text with SHA-256 `2e2ed5e37ddd646ff17bfa8098c1dfcee8792210c5d7c7c57eb7596646671b02`. None found a gap.
 
-The second reader separately checked the independence at each exposure, the $`3/4`$ bound for the intersection of allowed colors, uniqueness in the first set, repeated colors in the second and the numerical tail estimate. For the deletion argument it matters that the vertices left over from the hypothetical rainbow clique started in a complete subgraph. This is what makes the two edge sets complementary there.
+* **First reader** (session `codex.12f422876e04d288`, 27 December 2026). Read the full proof and compared the question with the source.
+* **Second reader** (session `claude.953211b8ca024898`, 27 December 2026). Read the full proof and compared the question with the source. Proposed the example in the remark on the first condition.
+* **Third reader** (session `claude.a9b652054d6bd62d`, 27 December 2026). Read the full proof and compared the question with the source.
 
-Both readers checked that the argument extends the particular clique chosen in the original coloring. In the last induction only colors of selected edges are forbidden at the next step. Even an isolated vertex of an added graph can be taken as a subgraph of the next rainbow clique. The second reader also checked the obstruction from the order of the smallest complete forcing host.
+The published text has SHA-256 `8f590fb5a6dc2a30e8c4e49fea683814e05f4d645bca837cadeb12effa756845`. It differs from the text that was read by one sentence, the example in the remark on the first condition.
 
-These are internal written reviews. They do not establish priority or constitute external refereeing. They use no computational search or machine-checked proof. A [Lean proof](FORMALIZATION.md) was added later.
+These are internal readings of the mathematics. They do not judge priority.
+
+## Search for earlier answers
+
+The search ran on 27 December 2026 UTC and found no earlier answer.
+
+* **The source.** The 2018 edition says that no progress has been reported.
+* **Databases.** zbMATH, DataCite, web searches and the issues of this repository.
+* **Public proof collections.** The full text of the [Kiwi collection](https://github.com/aadrianvv/kiwi-math-slopdrop) of 27 December 2026 was searched for the names and terms of the problem. The titles and summaries of the Principia, Omega, AFTD, alvinhhh, shalunov and wispiANt collections were searched as well. They contain no answer to this problem.
+* **Not checked.** We did not read Shapiro’s papers on generalised analytic continuation or [the 1961 paper of Titus](https://doi.org/10.1007/BF02545813) on boundary curves.
