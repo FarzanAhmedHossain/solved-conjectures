@@ -1,65 +1,38 @@
-# Review of the shattered matching theorem
+# Review and sources for the theorem on touching graphs of balls
 
-## Exact question
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3307)
 
-P. Frankl and J. Pach, *Shattered matchings in intersecting hypergraphs*, Moscow J. Comb. Number Theory 10(1) (2021), 49–59, [doi:10.2140/moscow.2021.10.49](https://doi.org/10.2140/moscow.2021.10.49). The page numbers below refer to the [arXiv version](https://arxiv.org/pdf/2005.04880v1).
+## Exact target
 
-- [Definition 1, page 2](https://arxiv.org/pdf/2005.04880v1#page=2): shattered matchings.
-- [Problem 15, page 10](https://arxiv.org/pdf/2005.04880v1#page=10): "Determine or estimate" the largest $`k^*(n)`$ such that every maximal intersecting family of subsets of an $`n`$-element set shatters a matching of size $`k^*(n)`$.
-- Section 4.2, same page: shattered systems of $`r`$-element sets. Problem 16 concerns families of $`n/2`$-element sets, and the paper says that this restriction can be relaxed as in Problem 15.
+[Zdeněk Dvořák and David R. Wood, *Product structure of graph classes with strongly sublinear separators*](https://arxiv.org/abs/2208.10074), Innovations in Graph Theory (2025). [Open Problem 6 on page 5](https://arxiv.org/pdf/2208.10074#page=5) asks the following for a hereditary class with separation number $`O(n^{1-\epsilon})`$. Is there a constant $`c`$ such that every $`n`$-vertex graph in the class is contained in $`H\boxtimes K_m`$ for some graph $`H`$ of treewidth at most $`c`$ and some $`m\in O(n^{1-\epsilon})`$? [Page 22](https://arxiv.org/pdf/2208.10074#page=22) lists unsolved special cases of particular interest. The first one is the class of touching graphs of balls in $`\mathbb R^3`$, with $`m\in O(n^{2/3})`$. A [problem page of Pat Morin](https://patmorin.github.io/houdrouge.html) also lists it as open.
 
-| Question in the paper | Status here |
-| --- | --- |
-| Problem 15 | Answered asymptotically, $`k^*(n)=(1/3+o(1))n`$, and for all fixed $`r\ge2`$. The exact value for each $`n`$ is not determined |
-| Gap in Theorem 2, between $`n/4`$ and about $`n/2`$ | Partial. The upper bound is now $`(2/7+o(1))n`$ |
-| Problem 16 | Partial, bounds only |
-| Gap in Theorem 6 | Closed with an exact formula |
-| Problem 17 | Already answered by Füredi and Quinn (1983) |
-| Problem 4 | Not treated |
+The [theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ball-touching-graph-blowups/PROOF.md) answers this case with an apex-forest $`H`$, so with $`c=2`$. It covers every dimension $`d\ge2`$ and all intersection graphs of fat convex bodies of bounded ply.
 
-## Mathematical readings
+It does not answer Open Problem 6 in general. It also does not answer the other cases on page 22, which are string graphs, $`k`$-crossing-degenerate graphs and graphs of bounded layered treewidth. The constants are not given explicitly.
 
-Three sessions that had no part in the argument read the three written files completely. One was an OpenAI Codex session and two were Claude sessions. None found a gap. They read these versions, which are the published ones.
+## Proof review
 
-| File | SHA-256 |
-| --- | --- |
-| [PROOF.md](PROOF.md) | `0bcbc7401dbcfa84ad7740653e505568911dc4e9de255c1b84aa05a5c80686bf` |
-| [SLICE.md](SLICE.md) | `83b51ec52556814e71de32519bcee58f365e5514b7f7a44c6c91672372c358c2` |
-| [SEPARABLE.md](SEPARABLE.md) | `9912fc7f12b5d720368fdc1c2570875dc967cde03ddd2de4f8915ac44c37e09e` |
+Claude wrote the proof. An OpenAI Codex session that did not develop it read all of it at SHA-256 `82cad1ab7af6109f3b28ca48db6d813aad693922ad26b1a2565ae4d2a97714b9` ([research copy](https://github.com/1337isnot1337/solved-conjectures/blob/557baa54ef474d185bab0fd186a9fb80be3a38fe/research/ball-touching-graph-blowups/PROOF.md)), compared the statement with the source, and passed it. It checked these points.
 
-The readings covered:
+- Both volume comparisons in Lemma 1, with repeated centers and with bodies that reach in from outside.
+- The depth argument for the parallel copies and the simultaneous bounds on all costs.
+- How the measures change between cuts and between rounds.
+- The threshold sums in Lemma 4 for $`p\gt2`$ and the endpoint $`p=2`$.
+- The induction over regions, the position of every edge in the tree-partition, and the final counts with all exponents.
 
-- the match with the paper's definitions and with Problems 15 and 17 and Theorem 6,
-- the two conditional estimates in Lemma 3, for either column given,
-- the forest union bound over all systems,
-- the constants in Section 4 of the main proof,
-- the choice of a column by the tournament, and both cases of Lemma 5,
-- Lemma 8, Lemma 9 and the averaging step in SLICE.md,
-- the quotient order and Dilworth step in SEPARABLE.md.
+The same session had also read the earlier [proof for minor-closed classes](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/apex-forest-blowups/PROOF.md), whose structure is used here. After the reading, Remark 3 was changed to name all hypotheses of Theorem 2, as the reader asked, and links were added at the top. Nothing else was changed.
 
-An earlier version of the main argument had a gap. One order can be bad for a matching in combination with every other order, so a plain union bound over pairs of orders fails. The set $`Z_M`$ in Section 5 handles this case.
+This is an internal mathematical review by an AI system. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later.
 
-These are internal readings. There is no external referee report. A [Lean proof](FORMALIZATION.md) was added later.
+## Earlier work
 
-## Finite check
+- [Miller, Teng, Thurston and Vavasis](https://doi.org/10.1145/256292.256294) prove the separator bound $`O(n^{1-1/d})`$ for touching graphs of balls and for $`k`$-nearest-neighbour graphs in $`\mathbb R^d`$. Random spheres are also their main tool.
+- Dvořák and Wood prove for all classes in Open Problem 6 that $`H`$ can have tree-depth $`O(\log\log n)`$ with $`m\in O(n^{1-\epsilon})`$, and bounded tree-depth with $`m\in O(n^{1-\epsilon+\delta})`$ for every $`\delta\gt0`$.
+- For planar graphs, which are touching graphs of discs, treewidth two was shown by [Distel and coauthors](https://arxiv.org/abs/2212.08739).
+- [Merker, Scherzer, Schneider and Ueckerdt](https://arxiv.org/abs/2409.01732) note that triangle-free intersection graphs of unit balls in $`\mathbb R^3`$ are not contained in strong products of a path with graphs of bounded treewidth. That is a different target. Here the path is replaced by a complete graph that grows with $`n`$.
 
-[check_small.py](check_small.py), SHA-256 `515db997fc6aa4d9d6e5e3aaa370fa99c72db902a58afb1554c4cea0ae5ffe8d`, passed on 27 December 2026.
+## Search for earlier resolutions
 
-- It lists all maximal intersecting families for $`n=2`$ through $`6`$, up to 2,646 of them, and compares their number with the known values. For pairs and triples it compares the definition of shattering with the criterion used in the proof, and it confirms the lower bound $`\lfloor n/(2r-1)\rfloor`$.
-- It confirms both formulas in [SEPARABLE.md](SEPARABLE.md) on all families of subsets for $`n=2`$ through $`4`$.
-- Every check raises an exception when it fails, also under `python3 -O`. Changed copies with a wrong count, a wrong criterion, a wrong lower bound and a wrong formula each exit with a nonzero status in both modes.
+Claude and a separate Codex session each searched for an earlier answer and found none. The searches covered papers citing the source, arXiv titles and texts, the journal page, OpenCitations, DataCite (which includes Zenodo and figshare), Hexagon, Palomar, several collections of machine-written proofs, GitHub, general web search, and both branches and the issues of this repository.
 
-The upper bounds in [PROOF.md](PROOF.md) and [SLICE.md](SLICE.md) hold for large $`n`$ and are not tested. They rest on the proofs alone.
-
-## Search for earlier results, 27 December 2026
-
-No earlier answer to Problem 15 was found, and no earlier improvement of the bounds in Theorems 2 and 6.
-
-- **Citing papers.** Crossref, Semantic Scholar, OpenAlex and OpenCitations list none.
-- **The source.** The arXiv record has one version. The authors' copy of July 2020 has the same open questions. The typeset journal version was not read.
-- **Preprints and deposits.** arXiv and DataCite, including Zenodo, by title, authors and the terms *shattered matching* and *maximal intersecting*. One recent deposit, [Sharp Poisson Approximation for Shattered Matchings](https://doi.org/10.5281/zenodo.25659184), concerns random perfect matchings according to its abstract.
-- **Catalogues.** Palomar, Hexagon, the OpenAI manuscript index and GitHub issues and repositories.
-- **This repository.** Both branches, issues and pull requests.
-- **Not checked.** GitHub code search was rate limited.
-
-These searches cannot show that every relevant source was indexed.
+**Limits.** Some citation services were rate limited for one of the two searches. Social media was reached only through general web search. A bounded search cannot prove that no other solution exists.

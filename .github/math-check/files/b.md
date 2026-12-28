@@ -1,38 +1,28 @@
-# Every maximal intersecting family shatters a matching of size about n/3
+# Touching graphs of balls in blowups of apex-forests
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3328)
+Claude and Cinna Davis · 27 December 2026
 
-Take $`n`$ points and a family of subsets in which any two sets meet. Suppose the family is *maximal*, so no further set can be added. A *matching* is a collection of disjoint pairs of points. The family *shatters* the matching if, however one point is chosen from each pair, some set of the family contains exactly the chosen points among all points of the pairs.
+Put $`n`$ balls of any sizes in $`\mathbb R^3`$ so that their interiors are disjoint, and join two balls if they touch. Miller, Teng, Thurston and Vavasis proved that this graph falls apart into parts of at most a constant fraction of its size when some $`O(n^{2/3})`$ balls are deleted. So it has treewidth $`O(n^{2/3})`$.
 
-Frankl and Pach asked how large a shattered matching can be guaranteed in every maximal intersecting family ([Problem 15](https://arxiv.org/pdf/2005.04880v1#page=10), Moscow J. Comb. Number Theory 10(1), 2021).
+[Zdeněk Dvořák and David Wood](https://arxiv.org/abs/2208.10074) ask for more structure. A graph $`G`$ is contained in the strong product $`H\boxtimes K_m`$ if its vertices can be divided into parts of at most $`m`$ vertices so that merging each part into one vertex leaves a subgraph of $`H`$. Is there a constant $`c`$ such that every touching graph of $`n`$ balls in $`\mathbb R^3`$ is contained in $`H\boxtimes K_m`$ with $`m=O(n^{2/3})`$ and $`H`$ of treewidth at most $`c`$? This is the first of the [unsolved special cases of particular interest](https://arxiv.org/pdf/2208.10074#page=22) of their Open Problem 6. They prove two weaker statements for all classes with small separators. The first has the same order of $`m`$, but $`H`$ has tree-depth $`O(\log\log n)`$ in place of bounded treewidth. In the second one $`H`$ has bounded tree-depth, but the exponent of $`m`$ is larger by an arbitrarily small amount.
 
-**The guaranteed size is $`(1/3+o(1))n`$.** If the pairs are replaced by disjoint sets of $`r`$ points, for a fixed $`r\ge2`$, it is $`(1/(2r-1)+o(1))n`$. More precisely, it is at least $`\lfloor n/(2r-1)\rfloor`$, and the error term in the upper bound is a smaller power of $`n`$.
+**The answer is yes, with treewidth two, in every dimension.** For every $`d\ge2`$ there is a constant $`c`$ such that every touching graph of $`n`$ balls in $`\mathbb R^d`$ is contained in $`H\boxtimes K_m`$ for some $`m\le cn^{1-1/d}`$ and some *apex-forest* $`H`$, a graph that becomes a forest when one vertex is deleted. The order $`n^{1-1/d}`$ is best possible for every bound on the treewidth, because of the $`d`$-dimensional grids.
 
-## Why one third
+The same holds for intersection graphs of convex bodies that are not too thin and of which at most $`k`$ overlap in any point, and so for $`k`$-nearest-neighbour graphs of points in $`\mathbb R^d`$. The constant then also depends on $`k`$ and on the shape bound.
 
-*At least $`n/3`$.* If a matching of size $`k`$ is not shattered, then the family contains a set of $`k`$ points, one from each pair. If $`n\ge3k`$, a second matching fits into the remaining points. If it is not shattered either, the family contains two disjoint sets, which is impossible.
+Open Problem 6 itself asks the question for every hereditary class with separators of order $`O(n^{1-\epsilon})`$. The general problem and its other listed cases (string graphs, $`k`$-crossing-degenerate graphs, bounded layered treewidth) are not answered here.
 
-*Not more.* We need a family that contains, for each matching of size slightly above $`n/3`$, one point from each pair. Order the points at random and choose the larger point of each pair. Among the highest points, a typical matching covers slightly more than two thirds of the points and almost all of these are chosen. A second matching that uses a different order chooses about half of its points there, which is slightly more than one third. Together this is more than everything, so the two chosen sets meet.
+## Idea
 
-Some matchings are not typical for a given order. So the proof uses many orders. Each matching has only a few orders that are bad for it, and a tournament on the orders picks one that avoids all conflicts.
+The proof follows the one for [minor-closed classes](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/apex-forest-blowups/README.md). The graph is cut into regions in about $`\log\log n`$ rounds, every cut has parallel copies for the later rounds, and vertices of high degree on the copies are deleted.
 
-## Families of sets with n/2 points
+1. The cuts are now random concentric spheres around a smallest ball that contains a fixed fraction of the weight. A volume count shows that the bodies near it have bounded total volume, that is, a bounded sum of $`d`$-th powers of the diameters.
+2. So Hölder's inequality with exponent $`d`$ takes the place of the Cauchy–Schwarz inequality. All sizes, degree thresholds and distances between copies change with the exponent.
+3. The argument uses only this one property of the cuts. It is stated for every class of graphs that has it.
 
-Frankl and Pach first studied maximal intersecting families of sets with exactly $`n/2`$ points. For these they proved that the guaranteed size is between $`n/4`$ and $`\frac n2-\frac12\log_2n+1`$, and asked to close the gap. The same method gives the upper bound $`(2/7+o(1))n`$. This is a [partial result](SLICE.md). The gap between $`1/4`$ and $`2/7`$ stays open, and so does their Problem 16, which asks the same for $`r`$-element sets.
+## Proof and checks
 
-## Two smaller questions from the paper
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ball-touching-graph-blowups/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ball-touching-graph-blowups/REVIEW.md).
 
-A [separate note](SEPARABLE.md) settles two counting questions.
-
-- Frankl and Pach call a family *$`t`$-separable* if some $`t`$ points can be told apart in both directions, pair by pair, by sets of the family. They ask to close the gap in their bounds for the number of sets that forces this. Dilworth's theorem gives the exact number, which is one more than the product of the numbers $`\lfloor(n+i)/(t-1)\rfloor+1`$ for $`0\le i\le t-2`$.
-- Their Problem 17 was already answered by a theorem of Füredi and Quinn from 1983. The note says how and gives a short proof.
-
-## Verification
-
-**Lean status:** full. The numbered results of the proof and both notes are [proved in Lean](FORMALIZATION.md). The gap for $`n/2`$-element sets stays open.
-
-The [main proof](PROOF.md), the [proof for n/2-element sets](SLICE.md) and the [note](SEPARABLE.md) are written and have passed [independent internal reviews](REVIEW.md). A [finite check](check_small.py) tests the shattering criterion and the lower bound on every maximal intersecting family for $`n=2`$ through $`6`$, and the formulas of the note on all families for $`n=2`$ through $`4`$. It does not test the asymptotic upper bounds, which concern large $`n`$. From the repository root, with Python 3.10 or later, run
-
-```sh
-python3 -I -B results/shattered-matchings/check_small.py
-```
+**Lean status:** full. Theorems 1 and 2 and the matching lower bound are [proved in Lean](FORMALIZATION.md). The written proof uses no computation. For $`d\ge3`$ it is complete in itself. For $`d=2`$ one counting lemma is taken from the proof for minor-closed classes. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3307).
