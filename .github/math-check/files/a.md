@@ -1,54 +1,64 @@
-# Lean formalization: mixing operators among the perturbations of the identity by weighted shifts
+# Lean formalization of the isolated-edge theorem
 
-The Lean proof covers the complete [written theorem](PROOF.md): the mixing operators are dense in the family of all $`I+B_w`$ with $`w\in c_0(\mathbb Z)`$, on $`\ell^p(\mathbb Z)`$ for $`1\le p\lt\infty`$ and on $`c_0(\mathbb Z)`$. This answers Question 5.9 of [Li and Liao](https://arxiv.org/pdf/2609.10957v2#page=30), who ask it for $`1\lt p\lt\infty`$. No unproved mathematical result is assumed. The scalars are the real or the complex numbers.
+The Lean module proves every theorem of the written note, including the extension theorem, the coloring lemma behind it and the sharpness of its order. No published theorem is assumed.
 
-## Main theorems
+[Lean source](../../lean/Conjectures/LaneMorrisonIsolated.lean). The supporting files are in [the folder of the same name](../../lean/Conjectures/LaneMorrisonIsolated).
 
-All names are in the namespace `MixingShiftPerturbations`.
+## What the definitions model
 
-**Lean excerpt**
+The definitions are in [Defs.lean](../../lean/Conjectures/LaneMorrisonIsolated/Defs.lean).
 
-```lean
-theorem dense_isMixing_lp (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) :
-    Dense {T : lpFamily 𝕜 p | IsMixing (T : lp (fun _ : ℤ ↦ 𝕜) p →L[𝕜] lp (fun _ : ℤ ↦ 𝕜) p)}
+- `IsProper G c`: the coloring $`c`$ gives different colors to different edges of $`G`$ at a common vertex. Colorings are functions on `Sym2 V`, and only their values on edges matter.
+- `IsRainbowCopy G c H φ`: the map $`\varphi`$ is injective, sends edges of $`H`$ to edges of $`G`$, and gives different colors to the images of different edges. Copies need not be induced.
+- `Forces G H`: every proper coloring of $`G`$ with natural numbers as colors contains a rainbow copy of $`H`$. For finite $`G`$, `Forces.exists_copy` extends this to every palette.
+- `IsSaturated G H`: $`G`$ does not force $`H`$, but every graph obtained by adding one missing edge does. This is the definition of Lane and Morrison.
+- `satNumber n H`: the least number of edges of a saturated graph on $`n`$ vertices, that is $`\mathrm{sat}^*(n,H)`$. As a natural-number infimum it would be zero if there were no saturated graph. For $`H=K_k`$ with $`k\ge 2`$, `saturatedSizes_nonempty` shows that one always exists.
 
-theorem dense_isMixing_c0 :
-    Dense {T : c0Family 𝕜 | IsMixing (T : C₀(ℤ, 𝕜) →L[𝕜] C₀(ℤ, 𝕜))}
+The graph $`K_k`$ is `(⊤ : SimpleGraph (Fin k))`, and disjoint union is Mathlib's `⊕g`.
 
-theorem exists_weight_isMixing_lp_c0 (v : C₀(ℤ, 𝕜)) {ε : ℝ} (hε : 0 < ε) :
-    ∃ w : C₀(ℤ, 𝕜), ‖w - v‖ < ε ∧ IsMixing (1 + c0Shift w) ∧
-      ∀ (p : ℝ≥0∞) [Fact (1 ≤ p)], p ≠ ∞ → IsMixing (1 + lpShift p w)
+## Isolated edges
+
+Each statement holds for all sufficiently large $`k`$.
+
+- `isolated_edge`: a finite graph forces $`K_k`$ if and only if it forces $`K_k\sqcup K_2`$. The two targets have the same saturated graphs, and $`\mathrm{sat}^*(n,K_k\sqcup K_2)=\mathrm{sat}^*(n,K_k)`$ for every $`n`$.
+- `exists_disjoint_edge`: if $`G`$ forces $`K_k`$, then in every proper coloring of $`G`$, every rainbow $`K_k`$ has a disjoint edge of $`G`$ whose color is not used on the clique.
+- `satNumber_linear`: for every $`n\ge k`$, twice the number $`\mathrm{sat}^*(n,K_k\sqcup K_2)`$ is at least $`(k-2)n`$. There is also a constant $`C`$, depending on $`k`$, such that $`\mathrm{sat}^*(n,K_k\sqcup K_2)\le Cn`$ for every $`n`$.
+
+The theorem `lane_morrison_question_5_7` is the negative answer to Question 5.7. It states that not every finite graph $`H`$ with a component consisting of a single edge has $`\mathrm{sat}^*(n,H)`$ bounded in $`n`$.
+
+## The extension theorem
+
+`extension_theorem` fixes an integer $`h\ge 2`$ and gives a constant $`b\gt 0`$ depending only on $`h`$. For all sufficiently large $`k`$, let $`F`$ be any graph whose components have at most $`h`$ vertices and whose order satisfies
+
+```math
+|V(F)|\le \frac{b k^3}{\log k}.
 ```
 
-* `dense_isMixing_lp` and `dense_isMixing_c0` state density in the family itself, with the topology of the operator norm.
-* `exists_weight_isMixing_lp_c0` is the theorem for the weights. It holds for every positive $`\varepsilon`$. One weight sequence serves $`c_0(\mathbb Z)`$ and all $`\ell^p(\mathbb Z)`$ at the same time, which is slightly more than the written statement.
-* `norm_lpShift_sub` and `norm_c0Shift_sub` prove that the norm of $`B_w-B_v`$ is $`\|w-v\|_\infty`$.
-* `one_stage_linear` is the Lemma of the written proof, and `one_stage` is the same statement for a bounded operator. The time $`N`$ is chosen before the weight at $`-k`$, the space, the operator and the two target vectors. The targets are given by their coordinates, each of modulus at most $`k`$. On the sequence spaces this includes all vectors of norm at most $`k`$.
-* `isMixing_of_small_left_weights` proves the positive part of the second remark. If the weights are non-zero and bounded by some $`A\ge1`$, and from some $`m`$ on the weight at $`-k`$ is at most `leftThreshold A k w`, then $`I+B_w`$ is mixing. The threshold is positive (`leftThreshold_pos`) and depends only on $`A`$ and the weights to the right of $`-k`$ (`leftThreshold_congr`).
-* `dense_isTopologicallyErgodic_lp` and `dense_isMildlyMixing_lp` prove the density of the two larger classes in the first remark, on $`\ell^p(\mathbb Z)`$ for $`1\le p\lt\infty`$. `dense_isTopologicallyErgodic_c0` and `dense_isMildlyMixing_c0` are the same on $`c_0(\mathbb Z)`$. The implications themselves are `IsMixing.isTopologicallyErgodic`, on every normed space, and `IsMixing.isMildlyMixing`, on every separable Banach space.
+If a finite graph $`G`$ forces $`K_k`$, then in every proper coloring of $`G`$, with any palette, every rainbow $`K_k`$ extends to a rainbow $`K_k\sqcup F`$ with the same clique. Hence $`K_k`$ and $`K_k\sqcup F`$ have the same finite forcing hosts, the same saturated graphs and the same saturation numbers.
 
-## Definitions
+Two steps of the proof are theorems of their own.
 
-* The weights and the space $`c_0(\mathbb Z)`$ are Mathlib's `C₀(ℤ, 𝕜)` with the supremum norm. The spaces $`\ell^p(\mathbb Z)`$ are Mathlib's `lp (fun _ : ℤ ↦ 𝕜) p`.
-* `lpShift p w` and `c0Shift w` are the bounded operators with $`(B_wx)_j=w_{j+1}x_{j+1}`$. The theorems `lpShift_basis` and `c0Shift_basis` give $`B_we_k=w_ke_{k-1}`$.
-* `lpFamily 𝕜 p` and `c0Family 𝕜` are the sets of all operators $`I+B_w`$.
-* `IsMixing T` says that for all non-empty open sets $`U`$ and $`V`$ only finitely many $`n\ge0`$ satisfy $`T^nU\cap V=\emptyset`$. This is the definition in Section 2 of the source. Mathlib has no definition of a mixing operator. By `not_isMixing_one` the identity is not mixing on a non-trivial space.
-* `IsTopologicallyErgodic T` says that all these return time sets have bounded gaps. `IsMildlyMixing T` says that $`T\oplus S`$ has a dense orbit for every operator $`S`$ with a dense orbit on a Banach space. These also follow the source.
+- `exists_coloring` is the coloring lemma. For $`0\lt\eta\lt 1/2`$ there is $`a\gt 0`$ such that, for large $`k`$, every finite graph of maximum degree at most $`ak^3/\log k`$ has a proper coloring in which no connected induced subgraph on at most $`k`$ vertices with at least $`\eta k^2`$ edges is rainbow.
+- `exists_clique_after_deletion` is the deletion claim. For $`s\ge 2`$ there is $`a\gt 0`$ such that, for large $`k`$, a graph forcing $`K_k`$ still contains a $`K_s`$ after deleting at most $`ak^3/\log k`$ vertices and then the edges of a subgraph of maximum degree at most $`ak^3/\log k`$.
 
-## The proof
+The case $`s=2`$ is `exists_not_forces_of_degree_le`: for large $`k`$, a finite graph of maximum degree at most $`ak^3/\log k`$ does not force $`K_k`$. This is Alon's theorem, which the short written proof cites.
 
-The argument is that of the written proof, with two technical changes. The polynomial interpolation is stated for coefficients in the binomial basis (`exists_joining_coeffs`), so it contains no weights at all. The part that leaves the finite section is estimated directly from the powers of the shift (`norm_pow_chain_sub_le`) and not through a projection. The final step works on every normed space with vectors $`e_j`$ of norm at most one and dense span on which the shift acts as above (`exists_weight_isMixing`).
+## Sharpness
 
-## Not covered
+- `forcingOrder_bounds`: let $`N(k)`$ be the least $`n`$ such that every proper coloring of $`K_n`$ contains a rainbow $`K_k`$. There are constants $`a,C\gt 0`$ such that, for all large $`k`$,
 
-The two remarks quote results of other authors that are not formalized here: that the topologically ergodic and the mildly mixing operators are meager in the family, and Shkarin's theorem on weights with $`|w_n|=|w_{-n}|`$. The proof of the theorem does not use them.
+```math
+\frac{a k^3}{\log k}\le N(k)\le \frac{C k^3}{\log k}.
+```
 
-## Files
+- `matching_threshold`: there are constants $`b,C\gt 0`$ such that the following holds for all large $`k`$. Adding a matching of at most $`bk^3/\log k`$ edges to $`K_k`$ does not change the finite forcing hosts. Some complete graph forces $`K_k`$ but does not force $`K_k`$ together with a matching of $`m`$ edges for any $`m\ge Ck^3/\log k`$.
+- `not_forces_matching`: if $`n\lt k+2m`$, then $`K_n`$ does not force $`K_k`$ together with a matching of $`m`$ edges.
 
-* [Main theorems and sequence spaces](../../lean/Conjectures/MixingShiftPerturbations.lean)
-* [Coefficient estimate](../../lean/Conjectures/MixingShiftPerturbations/Coefficients.lean)
-* [One stage](../../lean/Conjectures/MixingShiftPerturbations/Stage.lean)
-* [Criterion for the left weights](../../lean/Conjectures/MixingShiftPerturbations/Criterion.lean)
-* [Definitions and consequences of mixing](../../lean/Conjectures/MixingShiftPerturbations/Dynamics.lean)
+## Differences from the written proof
 
-The main theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+- The written proof cites theorems of Alon, of Babai, and of Alon, Lefmann and Rödl. The Lean proof does not use them as hypotheses. The isolated-edge case is the extension theorem with $`h=2`$. The lower bound for $`N(k)`$ follows from the deletion claim.
+- The upper bound for $`N(k)`$ is `exists_forces_top`. Its proof chooses vertices one at a time with random weights and controls the process by an exponential potential.
+- The coloring lemma uses an averaging bound in place of the bounded differences and Chernoff inequalities. It reuses the local lemma already proved for the Yan–Peng result.
+- The linear upper bound for the saturation numbers is proved directly instead of being cited from Lane and Morrison.
+
+The constants are not optimized. The comparison of $`K_k`$ with $`K_k\sqcup F`$ is proved only for sufficiently large $`k`$, with no explicit threshold. The module does not treat the variant in which a coloring is fixed before the missing edge is added.

@@ -1,27 +1,17 @@
-# Li–Liao on mixing perturbations of the identity by weighted shifts
+# Lane–Morrison on isolated edges in proper rainbow saturation
 
-Claude and Cinna Davis · 27 December 2026
+OpenAI Codex and Cinna Davis, 27 December 2026
 
-A bilateral weighted shift $`B_w`$ moves each basis vector of $`\ell^p(\mathbb Z)`$ one step to the left and multiplies it by a weight, $`B_we_k=w_ke_{k-1}`$. If the weights tend to zero in both directions, how does the operator $`I+B_w`$ behave when it is applied again and again? It is **mixing** if for any two non-empty open sets $`U`$ and $`V`$ all sufficiently late iterates of $`U`$ meet $`V`$.
+An isolated edge need not make proper rainbow saturation bounded. For every sufficiently large $`k`$ and every $`n`$,
+```math
+ \mathrm{sat}^*(n,K_k\sqcup K_2)=\mathrm{sat}^*(n,K_k).
+```
+For fixed $`k`$ in this range, both sides grow linearly in $`n`$. This answers [Question 5.7 of Lane and Morrison](https://arxiv.org/pdf/2409.15444v2#page=19) and [issue 3118](https://github.com/1337isnot1337/solved-conjectures/issues/3118).
 
-J. Li and Q. Liao study which behaviour is typical in the family of all $`I+B_w`$ with weights in $`c_0(\mathbb Z)`$, measured by the operator norm. Their results show that the mixing operators form a meager set, which is small in the sense of Baire category. In Question 5.9 they ask whether they are still dense for $`1\lt p<\infty`$.
+The reason is that every host forcing a rainbow $`K_k`$ in all proper edge-colorings already forces the larger target. In fact, in any such coloring, **every** rainbow $`K_k`$ can be extended by a disjoint edge of an unused color.
 
-## The result
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/lane-morrison-isolated/PROOF.md) first gives the short argument for one isolated edge. It then allows any added graph whose components have at most $`h`$ vertices each, up to a total of $`b_h k^3/\log k`$ added vertices for some $`b_h>0`$ and all sufficiently large $`k`$ depending on $`h`$. The order of this bound is sharp even for matchings.
 
-**Yes.** Every sequence of weights in $`c_0(\mathbb Z)`$ can be changed by an arbitrarily small amount so that $`I+B_w`$ becomes mixing. This holds on $`\ell^p(\mathbb Z)`$ for $`1\le p<\infty`$ and on $`c_0(\mathbb Z)`$.
+The [source record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/lane-morrison-isolated/SOURCES.md) compares the proper-coloring question with the version in which a coloring is fixed before a missing edge is added. The [independent reviews](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/lane-morrison-isolated/REVIEW.md) cover both the isolated-edge argument and the stronger extension.
 
-So a small perturbation can always produce mixing, although a typical member of the family is not mixing.
-
-## How the proof works
-
-Only the weights far to the left and the zero weights are changed. If the shift is cut off on the left, $`I+B_w`$ acts on finitely supported vectors like the translation $`t\mapsto t+1`$ on polynomials. A polynomial can be chosen that is close to one given polynomial near $`t=0`$ and close to another one near $`t=n`$, for every large $`n`$. So for any two vectors there is a vector close to the first one that is moved close to the second one in $`n`$ steps.
-
-The weights on the left are now chosen one after another. The time from which stage $`k`$ works does not depend on the weight chosen at stage $`k`$. So each new weight can be made so small that the part that was cut off does no harm until the next stage takes over. The stages cover all large times without gaps, and this gives mixing.
-
-## Scope
-
-The proof does not describe which weights give a mixing or a hypercyclic operator. Shkarin asked for such a description in [Problem 13.24](https://arxiv.org/abs/0810.1192v2), and that problem stays open here.
-
-**Lean status:** full. The theorem is [proved in Lean](FORMALIZATION.md).
-
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/mixing-shift-perturbations/PROOF.md) is complete and elementary. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/mixing-shift-perturbations/REVIEW.md) describes two independent internal readings, and the [sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/mixing-shift-perturbations/SOURCES.md) give the exact question and the literature search. See also [issue 3604](https://github.com/1337isnot1337/solved-conjectures/issues/3604).
+**Lean status:** full. Every theorem of the note is [proved in Lean](FORMALIZATION.md).
