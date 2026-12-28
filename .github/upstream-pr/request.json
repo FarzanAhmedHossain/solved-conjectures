@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-zanello-level-interval",
-      "title": "Formalize the failure of the level Interval Conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-zanello-level-interval.md"
+      "head": "FarzanAhmedHossain:claude/lean-blowup-threshold-accumulation-points",
+      "title": "Formalize the accumulation points of blowup thresholds in Lean",
+      "body_file": ".github/upstream-pr/lean-blowup-threshold-accumulation-points.md"
     }
   ]
 }
