@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-alon-torus-spine",
-      "title": "Formalize Alon’s question on cycles in the discrete torus in Lean",
-      "body_file": ".github/upstream-pr/lean-alon-torus-spine.md"
+      "head": "FarzanAhmedHossain:claude/lean-one-cross-set-pairs",
+      "title": "Formalize the growth rate of 1-cross intersecting systems in Lean",
+      "body_file": ".github/upstream-pr/lean-one-cross-set-pairs.md"
     }
   ]
 }
