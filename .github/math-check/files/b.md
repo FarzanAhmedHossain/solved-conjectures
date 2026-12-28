@@ -1,38 +1,44 @@
-# Hindman–Strauss on images in dense sets and J-sets
+# Bugeaud’s digit frequencies and the dimension of badly approximable sets
 
-OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
+OpenAI Codex and Cinna Davis · 27 December 2026
 
-For which finite systems of rational linear forms does every set of positive upper Banach density contain all the outputs at a single positive integer input? If every such set admits one input, **the successful inputs for each set have positive upper Banach density**. We characterize these systems of forms. We also construct a J-set missing every image of a system that meets the density criterion.
+Take real numbers whose base-$`b`$ digits occur in prescribed proportions $`p=(p_0,\ldots,p_{b-1})`$. How much smaller does this set become if every number must also be badly approximable by rationals?
 
-This resolves [Question 5.7 of Hindman and Strauss](http://www.nhindman.us/research/largeiprpost.pdf#page=16), comparing the two properties with condition (h) in their Theorem 5.6.
+In Hausdorff dimension there is **no loss** if the approximation constant can depend on the point. There is a sharp first-order loss if we fix the same constant for everyone.
 
-## The criterion
+## The answer to Problem 10.41
 
-Write $`\mathbb N=\{1,2,\ldots\}`$. For a rational $`u\times v`$ matrix $`A`$ put
+Let $`F(p)`$ be the digit-frequency set and let $`B(c)`$ consist of the points satisfying $`q|qx-a|\ge c`$ for all integers $`q\ge1`$ and $`a`$. Write $`B=\bigcup_{c>0}B(c)`$. The [answer to Bugeaud’s question](https://staff.dc.uba.ar/becher/aa/Bugeaud2012.pdf#page=238) is
+
 ```math
- S_A(C)=\{x\in\mathbb N^v:Ax\in C^u\}.
+ \dim_H(F(p)\cap B)=\frac{H(p)}{\log b},\qquad
+ H(p)=-\sum_{p_i>0}p_i\log p_i .
 ```
 
-Condition (h) requires both of the following.
+The [short proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-digit-frequencies/PROOF.md) orders a prescribed collection of digits in blocks. Waiting one extra block before testing each range of denominators keeps the cost of rational avoidance to at most four choices per parent. With two or more positive proportions, the same dimension survives even when the count errors stay bounded throughout the expansion. If a single digit has frequency one, the dimension is zero. There are still uncountably many examples with just $`\log_2 n+O(1)`$ exceptions in the first $`n`$ digits, optimal up to an additive constant.
 
-1. **Image partition regularity.** In every finite coloring of $`\mathbb N`$, some positive integer input has all its outputs in one color class.
-2. **An integral preimage of one.** There is a $`z\in\mathbb Z^v`$ with $`Az=\mathbf1`$. Its coordinates may have either sign or vanish.
+## The cost of a specified constant
 
-A B-set is a set of positive upper Banach density. A J-set contains a common translate of the sums of any finite list of sequences over some common nonempty finite index set. For example, when the sequences are constant, this asks for a translated dilation of their set of values.
+With at least two positive proportions, as $`c`$ tends to zero through positive values,
 
-| Class of $`C`$ | Does (h) characterize $`S_A(C)\ne\varnothing`$ for every such $`C`$? | Does (h) characterize preservation of the class? |
-| --- | --- | --- |
-| B-sets | Yes | Yes |
-| J-sets | No | No |
+```math
+ \dim_H(F(p)\cap B(c))=\frac{H(p)}{\log b}-\frac{6c}{\pi^2}+o(c).
+```
 
-## Why the answers differ
+For example, in base three take proportions $`(1/2,0,1/2)`$. The leading dimension is $`\log2/\log3`$. The loss is the same to first order whether the digit one is entirely absent or has limiting frequency zero.
 
-The [density proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-strauss-density-j/PROOF.md) finds one $`n\in C`$ for which $`C-n`$ contains all the nonempty subsums of many tuples, simultaneously for a finite list of tuple lengths. A density Hales–Jewett argument then gives many positive inputs for $`C-n`$. At that point one can translate the inputs by $`nz`$. Even if this costs some positive inputs near the boundary, a positive proportion survives in arbitrarily large boxes.
+The [joint estimate](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-digit-frequencies/DIMENSIONS.md) also bounds every prefix count error by $`C`$ and sets $`c=\kappa/C^2`$. For fixed $`\kappa\ge0`$ the first-order loss is
 
-The [J-set counterexample](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-strauss-density-j/JSETS.md) uses one matrix of twelve rows in four variables satisfying (h). It asks for four progressions of three terms with the same step. A J-set made from widely separated finite blocks forces each progression into one block. The power of two dividing the step limits the sizes of all those blocks. A condition on differences then rules out the required relation between the last two progressions. In this example $`S_A(C)`$ is empty.
+```math
+ \left(\frac{\lambda(p)}{\log b}+\frac{6\kappa}{\pi^2}\right)C^{-2}.
+```
 
-A [note on translates](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-strauss-density-j/SIGN.md) explains the comparison with the piecewise syndetic and strong classes. It distinguishes the sign in Definition 5.3 of the posted manuscript from the sign used in its proof of Theorem 5.4. Neither of the two answers above uses the disputed implication.
+Here $`\lambda(p)`$ is a Dirichlet eigenvalue for the Brownian limit of the digit-count errors. For the equal proportions in the example it is $`\pi^2/32`$. There is a corresponding result for overlapping words with strongly connected positive support and positive entropy.
 
-The [sources and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-strauss-density-j/AUDIT.md) record the statement, related results, proof reviews and verification limits. 
+The [fractal theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-digit-frequencies/LAW.md) supplies the uniform estimates behind these conclusions. For full-affine-span self-similar sets with the open set condition in any dimension, the leading loss for simultaneous approximation agrees with the known ambient coefficient. The [local covering argument](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-digit-frequencies/LOCAL.md) gives packing and Assouad dimension versions and treats arbitrary fixed norms.
 
-**Lean status:** full. The density theorem, the J-set counterexample and the results on translates are [formalized in Lean](FORMALIZATION.md).
+## Verification
+
+This is a written result. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-digit-frequencies/REVIEW.md) gives the versions independently read and the points checked. The [comparison with earlier work](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-digit-frequencies/SOURCES.md) separates the elementary frequency formula, which is close to classical winning-set methods, from the quantitative estimates. The [research issue](https://github.com/1337isnot1337/solved-conjectures/issues/3257) records the development. There is no external referee report.
+
+**Lean status:** partial. The answer to Problem 10.41, which is Theorem 1, is [proved in Lean](FORMALIZATION.md) without assumptions. The estimates for a specified constant, Theorems 2 to 4 and Corollary 5, are not formalized.
