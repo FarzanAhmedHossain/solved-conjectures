@@ -1,72 +1,49 @@
-# Lean formalization
+# Lean formalization of the first half of a level Hilbert function
 
-Both results of the [written proof](PROOF.md) are proved in Lean 4 without assumed theorems. The main file is [PureOTypeFive.lean](../../lean/Conjectures/PureOTypeFive.lean), with supporting files in [PureOTypeFive](../../lean/Conjectures/PureOTypeFive).
+The [Lean source](../../lean/Conjectures/ZanelloLevelFirstHalf.lean) proves both theorems of the [written proof](PROOF.md), its Lemma 1 and the example on the [result page](README.md). All statements hold for every type, and Theorems 1 and 2 hold over every field. No published theorem is assumed. All names below are in the namespace `ZanelloLevelFirstHalf`.
 
 ## Definitions
 
-A monomial in $`n`$ variables is its exponent function `Fin n → ℕ`, and divisibility is the componentwise order. The file [Sequence.lean](../../lean/Conjectures/PureOTypeFive/Sequence.lean) defines:
+* A standard graded algebra is the quotient of a polynomial ring in finitely many variables by a homogeneous ideal `I`.
+* `ZanelloLevelInterval.IsLevelAlgebra I e` says that the quotient by `I` has finite dimension, that its piece of degree `e` is not zero, and that this piece is the socle. The socle consists of the elements annihilated by all variables. `isLevelAlgebra_of_multiples` shows that the definition in the written proof implies this one.
+* `ZanelloLevelInterval.IsLevelHilbert K e h` says that `h` is the Hilbert function of a level algebra of socle degree `e` over the field `K`. The number of variables is arbitrary, and the codimension of the algebra is `h 1`.
+* `firstDiff h l` is the integer $`h_l-h_{l-1}`$ for $`l\ge1`$ and $`h_0`$ for $`l=0`$.
+* `IsOSequence δ m` says that $`\delta_0,\ldots,\delta_m`$ count the monomials of degrees $`0,\ldots,m`$ in a finite set of monomials closed under divisors. For the differences of a level Hilbert function with $`h_1\le3`$ the first term is $`h_0=1`$ by `IsLevelHilbert.zero`.
+* `growth l a` is the bound in Macaulay's theorem, defined from the binomial expansion of `a` in degree `l`.
 
-* `IsPureOrderIdeal Γ t e`: the finite set `Γ` is closed under divisors, all its maximal members have degree $`e`$, and there are exactly $`t`$ of them.
-* `count Γ l`: the number of members of degree $`l`$.
-* `IsPureOSequence n t h`: the sequence `h` equals `count Γ` for a pure order ideal of type $`t`$ in $`n`$ variables.
-* `Unimodal h`: for some index $`k`$ the sequence does not decrease up to $`k`$ and does not increase from $`k`$ on.
+## Theorems
 
-Level algebras and their Hilbert functions are those of [ZanelloLevelInterval](../../lean/Conjectures/ZanelloLevelInterval/Defs.lean): quotients of a polynomial ring by a homogeneous ideal that have finite dimension and whose socle is exactly the graded piece of degree $`e`$, which is not zero. Codimension three means three variables and $`h_1=3`$. The type is $`h_e`$.
+**Theorem 1.** `finrank_le_finrank_gradedPiece_mul` treats a level quotient of $`K[x,y,z]`$ of socle degree $`e`$. If $`2i+t\le e`$ and $`U`$ is a subspace of the piece of degree $`i`$, then
+```math
+ \dim S_tU\ge\dim U.
+```
+In Lean $`S_tU`$ is the product of the piece of degree $`t`$ with $`U`$ inside the algebra.
 
-## Theorem 1
+**Theorem 2, first part.** `IsLevelHilbert.le_of_add_le` proves $`h_i\le h_j`$ for $`i\le j\le e-i`$ if $`h`$ is the Hilbert function of a level algebra of socle degree $`e`$ and $`h_1\le3`$. The case $`j=e-i`$ is `IsLevelHilbert.flawless`.
+
+**Theorem 2, second part.** `IsLevelHilbert.isOSequence_firstDiff` proves under the same hypotheses that the first differences of $`h`$ form an O-sequence through degree $`\lfloor(e+1)/2\rfloor`$. Its consequence `IsLevelHilbert.firstDiff_le_growth` states the numerical form of this. The differences $`\delta_l`$ are nonnegative and $`\delta_{l+1}`$ is at most the bound in Macaulay's theorem for $`\delta_l`$ in degree $`l`$, for $`1\le l`$ and $`l+1\le\lfloor(e+1)/2\rfloor`$.
+
+**Lemma 1.** `exists_common_factor_of_growth` gives the common factor $`p`$ of degree $`s`$ and the bound on the dimension of $`J_i/(J_i\cap pS_{i-s})`$. The ground field is infinite here. The written proof assumes that it is algebraically closed.
+
+**Example.** `exists_orderIdeal_example` gives a set of monomials in three variables closed under divisors with $`1,3,6,9,10,11,13`$ members of degrees $`0,\ldots,6`$. So Macaulay's theorem allows this start. `not_isLevelHilbert_example` proves that no level algebra of codimension at most three and socle degree at least $`11`$ has a Hilbert function that starts this way. The reason is `cnt_six_le`: a set of monomials closed under divisors with one member of degree five has at most one member of degree six.
 
 **Lean excerpt**
 
 ```lean
-theorem type_five_unimodal {n : ℕ} (hn : n ≤ 3) {h : ℕ → ℕ} (hh : IsPureOSequence n 5 h) :
-    Unimodal h
+theorem finrank_le_finrank_gradedPiece_mul {I : Ideal (MvPolynomial (Fin 3) K)} {e : ℕ}
+    (hI : IsLevelAlgebra I e) {i t : ℕ} (h : 2 * i + t ≤ e)
+    (U : Submodule K (MvPolynomial (Fin 3) K ⧸ I)) (hU : U ≤ gradedPiece I i) :
+    finrank K U ≤ finrank K ↥(gradedPiece I t * U)
 
-theorem type_le_five_unimodal {n t : ℕ} (hn : n ≤ 3) (ht : t ≤ 5) {h : ℕ → ℕ}
-    (hh : IsPureOSequence n t h) : Unimodal h
+theorem IsLevelHilbert.isOSequence_firstDiff {e : ℕ} {h : ℕ → ℕ} (hh : IsLevelHilbert K e h)
+    (h3 : h 1 ≤ 3) : IsOSequence (firstDiff h) ((e + 1) / 2)
 ```
 
-Every pure O-sequence of type five in at most three variables is unimodal. The second theorem includes the smaller types.
+## Differences from the written proof
 
-## Corollary 2
+* Theorem 1 is first proved for Gorenstein algebras over an infinite field. These are given by a form of the dual space, as in the [formalization on the interval conjecture](../zanello-level-interval/FORMALIZATION.md). An extension of the field gives every field.
+* The induction does not pass to an algebra with $`A_i=S_i`$. It carries the space of forms of degree $`i`$ that vanish in $`A`$ through the count instead.
+* The existence of a linear form with noncommuting coefficients that multiplies injectively, which the written proof takes from the literature on free skew fields, is proved in the [formalization on Gorenstein Hilbert functions](../../lean/Conjectures/GorensteinHilbertMinima/NcRank.lean) and used from there. The same holds for Macaulay's bound for sets of monomials.
+* A level algebra with $`h_1\le3`$ in any number of variables is shown to be a quotient of $`K[x,y,z]`$ in `exists_three_variables`.
 
-**Lean excerpt**
-
-```lean
-def PureForces (t : ℕ) : Prop :=
-  ∀ h : ℕ → ℕ, IsPureOSequence 3 t h → h 1 = 3 → Unimodal h
-
-def LevelForces (K : Type*) [Field K] (t : ℕ) : Prop :=
-  ∀ (I : Ideal (MvPolynomial (Fin 3) K)) (e : ℕ), IsLevelAlgebra I e → hilbertFunction I 1 = 3 →
-    hilbertFunction I e = t → Unimodal (hilbertFunction I)
-
-theorem not_levelForces (K : Type*) [Field K] [Infinite K] {t : ℕ} (ht : 5 ≤ t) :
-    ¬ LevelForces K t
-
-theorem question_9_1_b (K : Type*) [Field K] [Infinite K] :
-    ¬ ∃ t, IsGreatest {t | PureForces t} t ∧ IsGreatest {t | LevelForces K t} t
-
-theorem question_9_1_b_initial (K : Type*) [Field K] [Infinite K] :
-    ¬ ∃ t, IsGreatest {t | ∀ u ≤ t, PureForces u} t ∧
-      IsGreatest {t | ∀ u ≤ t, LevelForces K u} t
-```
-
-Over an infinite field no type $`t\ge5`$ forces unimodality for level algebras of codimension three, while `pureForces_of_le` shows that each type up to five does so for pure O-sequences. So no number is the largest type for both classes. `exists_greatest_levelForces` shows that the largest type for level algebras exists and is at most four. The last theorem reads "largest type" as the end of the initial range of types that force unimodality.
-
-The written proof cites Weiss for the level algebras. The theorem `exists_level` in [Weiss.lean](../../lean/Conjectures/PureOTypeFive/Weiss.lean) constructs them over every infinite field, in every characteristic. Its algebras have socle degree $`3c`$ with $`c=t+30`$, and their Hilbert functions satisfy $`h_{2c}\gt h_{2c+1}\lt h_{2c+3}`$.
-
-## The steps of the proof
-
-* **Section 2.** The written proof quotes three inequalities from the theorem on level algebras. The theorem `fall_rise_bound` in [Bound.lean](../../lean/Conjectures/PureOTypeFive/Bound.lean) proves them for order ideals of monomials whose maximal members have the same degree, which is the case that is used. The argument works directly with functions on monomials. In place of Green's restriction theorem it uses `phi_le_card` in [Restriction.lean](../../lean/Conjectures/PureOTypeFive/Restriction.lean), which bounds the support of a space of functions that satisfy one linear relation. The statement for general level algebras is not formalized here.
-* **Lemma 3** is `Gen.rise_le`, and the count (2) is `Gen.card_add_bad` as an inequality, both in [Five.lean](../../lean/Conjectures/PureOTypeFive/Five.lean).
-* **Lemma 4** is `bad_bound`. For $`j\ge2`$ it follows from `triangle_bound` in [Triangle.lean](../../lean/Conjectures/PureOTypeFive/Triangle.lean). That proof counts row by row, using that each row of a union of $`k`$ corners has at most $`k`$ points fewer than the row above, instead of splitting the top row into disjoint intervals.
-* **Section 5** is `Gen.no_fall`.
-* The remark that a pure O-sequence is the Hilbert function of the quotient by the monomials outside the order ideal is `outsideIdeal_isLevelAlgebra` in [MonomialAlgebra.lean](../../lean/Conjectures/PureOTypeFive/MonomialAlgebra.lean). The order ideal has to be nonempty.
-
-## Not covered
-
-The written page also mentions two results from other sources that its proofs do not need. These are not formalized here:
-
-* Types up to four force unimodality for all level algebras of codimension three, so that the largest type there is exactly four.
-* Some pure O-sequences of type thirteen in three variables are not unimodal, which gives the upper bound twelve.
-
-The theorems `exists_level`, `not_levelForces`, `question_9_1_b`, `question_9_1_b_initial` and `exists_greatest_levelForces` assume that the field is infinite, as the source paper does. `outsideIdeal_isLevelAlgebra` holds over every field. All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The computer check on examples in the [audit](AUDIT.md) is not part of the proof and is not formalized. The remarks on the Lefschetz properties are not formalized either.

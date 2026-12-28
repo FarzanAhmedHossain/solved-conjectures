@@ -1,34 +1,41 @@
-# Which types force a pure O-sequence to be unimodal?
+# The first half of a level Hilbert function in three variables
 
-Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026
+OpenAI Codex, Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026
 
-**Answer.** Every pure O-sequence of type five in three variables is unimodal. Level algebras of codimension three and type five can have non-unimodal Hilbert functions. So the largest type that forces unimodality is not the same for the two classes.
+**Answer.** Let $`h=(1,h_1,\ldots,h_e)`$ be the Hilbert function of a level algebra of codimension at most three, of any type and over any field. Then
 
-This answers [Question 9.1(b) of Boij, Migliore, Miró-Roig, Nagel and Zanello](https://arxiv.org/pdf/1003.3825#page=74). They asked whether the two largest types coincide and conjectured that they do not.
+* $`h_i\le h_j`$ whenever $`i\le j\le e-i`$, so $`h`$ is flawless.
+* The first differences of $`h`$ through degree $`\lfloor(e+1)/2\rfloor`$ form an O-sequence.
 
-Take $`t`$ monomials of the same degree $`e`$ and count their divisors of each degree. The resulting sequence is a pure O-sequence of type $`t`$. It is the Hilbert function of a level algebra defined by monomials. A sequence is unimodal if it never rises after a fall.
+This answers parts (2) and (3) of [Zanello’s Question 6](https://arxiv.org/pdf/2210.09447#page=7) positively. He asked about type two.
 
-## Where the two classes part
+A graded Artinian algebra is level if every nonzero element has a nonzero multiple in the last degree $`e`$. The dimension of that last piece is the type. An O-sequence counts the monomials of each degree in a set closed under divisors.
 
-| Type in three variables | Pure O-sequences | All level algebras |
-| --- | --- | --- |
-| 1 to 4 | unimodal | [unimodal](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-unimodality/README.md) |
-| 5 | **unimodal**, here | [not always](https://arxiv.org/pdf/0708.3354#page=152) |
-| 6 to 12 | open | not always |
-| 13 and more | [not always](https://github.com/aadrianvv/kiwi-math-slopdrop/blob/bb866afeefe7afbbde7af0769469b76014a8c250/results/algebra-and-coding/s0527-random-pure-o-sequence-nonunimodality/boij-migliore-miro-roig-nagel-zanello-positive-density-nonunimodal-pure-o-sequences.md) | not always |
+## What this rules out
 
-For level algebras the largest type is four. For pure O-sequences it is between five and twelve.
+Macaulay’s theorem allows
+```math
+ (1,3,6,9,10,11,13,\ldots)
+```
+as the start of a Hilbert function. Its first differences are $`1,2,3,3,1,1,2`$. No set of monomials closed under divisors has one member in degree five and two in degree six. So no level algebra of socle degree at least $`11`$ starts this way, whatever its type.
+
+## Why the question was open
+
+[Boij, Migliore, Miró-Roig, Nagel and Zanello](https://arxiv.org/pdf/1302.5742v2#page=5) showed that both properties would follow if all Gorenstein algebras in three variables had the strong and weak Lefschetz properties. They wrote that unconditional proofs for codimension three in characteristic zero “would be extremely interesting”. The Lefschetz properties ask one linear form to multiply injectively in the first half. That is undecided in characteristic zero and false in positive characteristic.
 
 ## Idea of the proof
 
-Suppose that the sequence falls and later rises from degree $`i`$ to degree $`i+1`$. Put $`m=e-i`$. The divisors of degree $`i`$ of one monomial form a triangle with $`m+1`$ points on each side, cut off where an exponent would be negative.
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-first-half/PROOF.md) replaces the single linear form by all forms of degree $`t`$ together. If $`A`$ is Gorenstein in three variables, then
+```math
+ \dim S_tU\ge\dim U\qquad(U\subseteq A_i,\ 0\le t\le e-2i).
+```
 
-1. A bound for all level algebras shows that the five triangles together lose at most $`(m+2)(m-1)/2`$ points to overlaps and cuts.
-2. The rise means that overlaps and cuts remove a total length of more than $`5(m+1)`$ from the top sides of the triangles and the line where the last exponent is $`-1`$.
-3. At most $`25`$ smaller triangles share this length. Their total area is then more than $`(m+1)^2/2`$, which exceeds the bound in step 1.
+1. A smallest subspace that loses the most dimension has square zero.
+2. The forms killing it have few generators over $`k[y,z]`$, and most of them share a factor $`p`$. The number of exceptions is at most half the number of lattice points in a truncated square.
+3. Dividing by $`p`$ leads to a Gorenstein algebra of smaller socle degree, where induction applies.
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pure-o-type-five/PROOF.md) uses the bound in step 1 from the [theorem on level algebras](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-unimodality/PROOF.md). The rest is elementary counting.
+Level algebras embed in sums of Gorenstein algebras. A linear form with noncommuting coefficients then multiplies injectively in the first half, and this gives the statement on differences. The proof does not decide the Lefschetz properties.
 
 ## Verification
 
-**Lean status:** full. The theorem and its corollary are [formalized in Lean](FORMALIZATION.md). The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pure-o-type-five/AUDIT.md) records the readings, the search for earlier answers and an exact check of the counting steps on examples.
+**Lean status:** full. Both theorems, the lemma and the example are [formalized in Lean](FORMALIZATION.md). The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-first-half/AUDIT.md) records the readings, the search for earlier answers and a computer check on examples. The proof does not use the computation.
