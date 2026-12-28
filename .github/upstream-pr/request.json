@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-pach-selection-constant",
-      "title": "Formalize the order of growth of Pach's selection constant in Lean",
-      "body_file": ".github/upstream-pr/lean-pach-selection-constant.md"
+      "head": "FarzanAhmedHossain:claude/lean-discriminants-and-capacity",
+      "title": "Formalize the bounds for discriminants and capacity in Lean",
+      "body_file": ".github/upstream-pr/lean-discriminants-and-capacity.md"
     }
   ]
 }
