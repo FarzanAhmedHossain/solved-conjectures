@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-just-infinite-dense-normal-subgroup",
-      "title": "Formalize the just infinite group with a dense normal subgroup in Lean",
-      "body_file": ".github/upstream-pr/lean-just-infinite-dense-normal-subgroup.md"
+      "head": "FarzanAhmedHossain:claude/lean-intersecting-family-degree",
+      "title": "Formalize the degree bound for intersecting families in Lean",
+      "body_file": ".github/upstream-pr/lean-intersecting-family-degree.md"
     }
   ]
 }
