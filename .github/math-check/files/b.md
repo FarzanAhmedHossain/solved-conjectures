@@ -1,27 +1,31 @@
-# The width of tree-partitions of graphs with given pathwidth
+# Farkas–Révész on periodic decomposition for one-parameter semigroups
 
 Claude and Cinna Davis · 27 December 2026
 
-A tree-partition sorts the vertices of a graph into bags that are arranged along a tree, so that every edge stays inside one bag or joins two neighbouring bags. Its width is the size of the largest bag. [David Wood](https://arxiv.org/abs/2605.27780) proved in May 2026 that a graph with pathwidth $`k`$ and maximum degree $`d`$ has a tree-partition of width at most $`4d(k+1)^2`$ for which the tree also has small pathwidth, at most $`2k+1`$.
+Let $`T(t)`$, $`t\ge0`$, be a bounded strongly continuous semigroup of operators on a Banach space. A vector $`x`$ has period $`s`$ if $`T(s)x=x`$. A sum of vectors with periods $`t_1,\dots,t_n`$ is annihilated by the product $`(T(t_1)-I)\cdots(T(t_n)-I)`$. Is the converse true?
 
-> **[Open problem](https://arxiv.org/pdf/2605.27780#page=8).** What is the optimal width bound? In particular, are there functions $`f`$ and $`g`$ such that $`f(k,d)\in o(k^2d)`$, and every graph with pathwidth $`k`$ and maximum degree $`d`$ has a tree-partition of width at most $`f(k,d)`$ whose tree has pathwidth at most $`g(k)`$?
+Kadets and Shumyatskiy proved it in 2001 for groups and two periods. Farkas proved it for any number of periods if the Banach space contains no copy of $`c_0`$, or if the semigroup is norm-continuous at infinity. [B. Farkas and Sz. Révész](https://arxiv.org/abs/1312.3798) asked in 2013 whether these assumptions can be dropped (Problem 3.33, parts 1 and 2).
 
-**The answer is yes, and the optimal order of the width is $`kd`$.**
+**The answer is yes.** For every bounded $`C_0`$-semigroup on every Banach space and all $`t_1,\dots,t_n\ge0`$
 
-- **Upper bound.** For $`d\ge1`$ one can take $`f(k,d)=74d(k+1)`$ and $`g(k)=(k+1)(1+\log_2(k+2))`$.
-- **Lower bound.** For all $`k,d\ge3`$ there are graphs with pathwidth $`k`$ and maximum degree $`d`$ for which every tree-partition has width at least $`c\,kd`$, where $`c>0`$ is a constant. So no choice of $`g`$ allows a smaller order.
-- **With Wood's bound for the tree.** For $`k\ge1`$ the tree can have pathwidth at most $`2k+1`$ if the width is allowed to be $`O(k(d+\log^*k))`$. This is $`O(kd)`$ unless $`d`$ is smaller than the iterated logarithm of $`k`$. In that small range we do not know whether both bounds are possible together.
+```math
+\ker(T(t_1)-I)\cdots(T(t_n)-I)=\ker(T(t_1)-I)+\dots+\ker(T(t_n)-I).
+```
 
-## Idea
+The same holds for bounded $`C_0`$-groups and real $`t_j`$. If all $`t_j`$ are nonzero, every vector on the left has a relatively compact orbit.
 
-1. Wood folds a path-decomposition along a path of the tree and then treats the remaining pieces, whose pathwidth is smaller. The neighbours of the vertices that are already placed must come next. If each of them is separated from the others, then the width is of order $`k^2d`$.
-2. We cut a piece in only $`O(d)`$ places. So a new piece can contain several of these special vertices, but their number is smaller by a constant factor than before. After a few rounds there are none, and the next fold is possible.
-3. The function $`Aw+\log_2(1+r)`$, for a piece with bags of size at most $`w`$ and $`r`$ special vertices, decreases by at least $`1`$ in every round. It bounds the pathwidth of the tree.
-4. For the lower bound we take a long sequence of columns, each a small expander, and hubs that join $`d`$ consecutive vertices of a row. The hubs of different rows end at different places. Every bag that separates the graph then has a neighbourhood of size $`\Omega(kd)`$ inside one bag, or it is that large itself.
+## The idea
 
-## Proof and review
+Take $`x`$ in the left side and a functional $`\varphi`$ of norm at most $`1`$. The function $`\varphi(T(t)x)`$ is a sum of continuous functions with the periods $`t_1,\dots,t_n`$. Averages along one period recover the summands, so they are bounded, and they are equicontinuous for all $`\varphi`$ together because $`T(t)x`$ is continuous in $`t`$. By the theorem of Arzelà and Ascoli all these functions form a relatively compact set. This means that the orbit of $`x`$ is relatively compact in the norm. On such orbits the mean ergodic theorem gives projections onto the vectors with period $`t_j`$, and they split $`x`$.
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tree-partitions-pathwidth/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tree-partitions-pathwidth/REVIEW.md).
+## Not settled here
 
-**Lean status:** full. Both theorems are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3442).
+Part 3 of the problem asks what can be said if the semigroup is continuous only for a weaker topology. The statement can fail there. The proof contains an example with two periods. The [companion result](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/periodic-decomposition-abelian-groups/README.md) treats translations on abelian groups.
+
+## Proofs and checks
+
+- [Written proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/periodic-decomposition-semigroups/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/periodic-decomposition-semigroups/REVIEW.md).
+- Related result from the same survey: [Farkas–Révész on sums of periodic functions on abelian groups](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/periodic-decomposition-abelian-groups/README.md).
+
+**Lean status:** full. The whole written proof is [formalized in Lean](FORMALIZATION.md). The proof uses no computation. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3621).

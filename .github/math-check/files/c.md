@@ -1,42 +1,41 @@
-# Review and sources for tree-partitions of graphs with given pathwidth
+# Review and sources for Farkas–Révész on periodic decomposition for one-parameter semigroups
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3442)
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3621)
 
 ## Exact target
 
-David R. Wood, *Tree-partitions of graphs with given pathwidth*, [arXiv 2605.27780](https://arxiv.org/abs/2605.27780), version 1 of 27 May 2026. The [last paragraph of Section 3](https://arxiv.org/pdf/2605.27780#page=8) asks for the optimal width bound in his Theorem 3, and in particular for functions $`f`$ and $`g`$ with $`f(k,d)\in o(k^2d)`$ such that every graph $`G`$ with pathwidth $`k`$ and maximum degree $`d`$ has a $`T`$-partition of width at most $`f(k,d)`$ for some tree $`T`$ with pathwidth at most $`g(k)`$.
+B. Farkas and Sz. Gy. Révész, [The periodic decomposition problem](https://arxiv.org/abs/1312.3798) (2013), in Theory and Applications of Difference Equations and Discrete Dynamical Systems, [Springer 2014](https://doi.org/10.1007/978-3-662-44140-4_8), Problem 3.33, parts 1 and 2:
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tree-partitions-pathwidth/PROOF.md) gives such functions with $`f(k,d)=74d(k+1)`$ for $`d\ge1`$, and shows that $`f(k,d)=\Omega(kd)`$ is necessary for all $`k,d\ge3`$ and every $`g`$.
+> 1. Is the Kadets–Shumyatskiy theorem true for every $`n`$? That is can one drop the geometric assumptions on $`E`$ from Theorem 3.30?
+> 2. What about the case of $`C_0`$-semigroups? Can one get rid of the eventual norm-continuity in Theorem 3.32?
 
-**What is not settled.** Theorem 3 of Wood has the bound $`2k+1`$ for the pathwidth of the tree. With this bound we get width $`O(k(d+\log^*k))`$, which has the optimal order if $`d\ge\log^*k+C`$ for a constant $`C`$. The exact constants, the case $`k=2`$, and the range of smaller $`d`$ with a tree of pathwidth $`O(k)`$ remain open here.
+The theorems named there are for bounded groups and semigroups. We keep this assumption, and it is needed (Remark 2 of the proof).
+
+**What is answered.** Both parts, with yes, for all $`n`$ and all real or complex Banach spaces.
+
+**What is not answered.** Part 3 asks what can be said for semigroups that are continuous only in a weaker sense. Remark 3 of the proof gives one example where the statement fails, and no general answer.
 
 ## Proof review
 
-Claude wrote the proof. An OpenAI Codex session that did not develop it read all of it at SHA-256 `3fb05b31409d69da18d8c14cbaa84969afe1645a0ca25b4dec69d31490ca6fd8` ([research copy](https://github.com/1337isnot1337/solved-conjectures/blob/22bcba68e0473963bd3778a218cf2779064824b2/research/tree-partitions-pathwidth/PROOF.md)), compared the statement with the source, and passed it. It took the existence of cubic expanders and the path-removal bound for the pathwidth of trees as known facts. It checked these points.
+Two Claude sessions that took no part in the work each read the whole argument on 27 December 2026 and found no gap. They read the version with Git blob [`75af06439a22970aaab881beb34cf64ff6abf947`](https://github.com/1337isnot1337/solved-conjectures/blob/c4ce610431d180fd6c10b7c045587c9d182e2de9/research/periodic-decomposition-semigroups/PROOF.md). The published version (blob `40557720765f488d6f42b9efdae6e738bce2d291`) differs from it in two places that the readers suggested. Lemma 2 now says that the Banach limit is extended to complex scalars, and Remark 3 now says that the supports of the functions $`\varphi_k`$ do not contain $`0`$. The readers checked these points.
 
-- The cells in Lemma 6 combine to a partition, and every edge is covered.
-- The counts of special vertices and the decrease of the potential function in Lemma 7.
-- The disjoint separators and the condition at the root when a path-decomposition is folded.
-- The choice of the column and of the window in the lower bound, also for small parameters.
+- Lemma 2: the averaging operators need not commute with each other, and equal periods are allowed.
+- Lemma 3: uniform convergence of the averages for irrational quotients, and the three bounds.
+- Step 1: the modulus of continuity does not depend on the functional, the set of functions is compact, and this gives a totally bounded orbit.
+- Step 2: every vector in the closed span of the orbit has a relatively compact orbit, the mean ergodic projections exist there, and the induction stays inside this space.
+- The reductions for zero and negative $`t_j`$, and the three remarks.
 
-The published text has SHA-256 `6882a910dca954af15c8285d99387b90e53c7b40e12a9e2c32bab92af4cdd1b3`. It differs from the text that was read in three places. The same reader then checked these changes, and passed them.
+One reader compared the quoted problem with the text of the survey on arXiv. Neither checked the theorems of the survey that we only cite.
 
-- The last paragraph of Section 4, on exact parameters, is new. The reader had suggested it.
-- A second internal review, made before the merge, asked for the condition $`d\ge1`$ with the bound $`74d(k+1)`$. For $`d=0`$ the bound would be $`0`$, but width $`1`$ is needed and suffices. Theorem 1 always had this condition. It is now also stated with the answer.
-- The same review pointed out that the lower bound used Lemma 8 for the case $`L=1`$, where its condition $`D\ge1`$ fails. In this case each window has only one column and no row switches inside it, so the bound holds without the lemma. The proof now says so.
-
-Claude also ran the construction of the upper bound with a program on about 2,900 random graphs with path-decompositions. In all cases the result was a valid tree-partition, and both bounds of Theorem 1 held. The proof does not use this experiment.
-
-This is an internal mathematical review by an AI system. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later.
+These are internal mathematical reviews by AI systems. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later.
 
 ## Earlier work
 
-- Wood proves the bounds $`4d(k+1)^2`$ and $`2k+1`$, and he shows that the pathwidth of the tree must be at least $`\lfloor k/2\rfloor`$ in general. The proof here follows his idea of folding a path-decomposition.
-- Without a condition on the tree, width $`O(kd)`$ is a [theorem of Ding and Oporowski](https://doi.org/10.1002/jgt.3190200412) for treewidth $`k`$, with a proof by a referee of their paper.
-- Wood showed in [2006](https://arxiv.org/pdf/math/0602507#page=5) that $`O(kd)`$ is best possible for treewidth. His example also has small pathwidth, and it covers the lower bound here if $`k\ge4`$ and $`d\ge2k`$.
+We looked for earlier answers on 27 December 2026 in these places.
 
-## Search for earlier resolutions
+- Works that cite the survey, Farkas’s note [arXiv:1401.1226](https://arxiv.org/abs/1401.1226) or the paper of Kadets and Shumyatskiy, as listed by Semantic Scholar, Crossref and OpenCitations. Of the 2023 paper “Sums and products of periodic functions” we saw only the title.
+- arXiv, DataCite with Zenodo, and web searches.
+- Hexagon, the public Kiwi collection with all its branches, the Left to Solve index and this collection.
+- GitHub code search for “Kadets Shumyatskiy”, “periodic decomposition problem” and “Farkas Révész periodic decomposition” (no hits), and issues and pull requests on GitHub.
 
-Claude and a separate Codex session each searched for an earlier answer and found none. The searches covered the source, the two papers that cite it in OpenAlex ([Dereniowski and Yang](https://arxiv.org/abs/2610.25578) and [Chen and Liu](https://arxiv.org/abs/2608.12723), which treats bounded tree-depth), arXiv, DataCite (which includes Zenodo and figshare), general web search, and the issues of this repository. Semantic Scholar refused the requests because of its rate limit.
-
-**Limits.** A bounded search cannot prove that no other solution exists.
+None gave an answer. This is a bounded search and does not rule out unindexed work. We did not see the full text of the paper of Kadets and Shumyatskiy (2001) and quote its theorem from the survey.
