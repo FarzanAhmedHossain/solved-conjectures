@@ -1,27 +1,27 @@
-# Bukh’s conjecture on quadratic growth for matrices with few distinct entries
+# The width of tree-partitions of graphs with given pathwidth
 
-OpenAI Codex and Cinna Davis, 27 December 2026 · [Issue 3310](https://github.com/1337isnot1337/solved-conjectures/issues/3310)
+Claude and Cinna Davis · 27 December 2026
 
-Fix a finite set $`L=\{\alpha_1,\ldots,\alpha_k\}`$ of nonzero elements of a field. Write $`N(r,L)`$ for the largest order of a square matrix of rank at most $`r`$ with diagonal zero and off-diagonal entries in $`L`$. How fast can $`N(r,L)`$ grow?
+A tree-partition sorts the vertices of a graph into bags that are arranged along a tree, so that every edge stays inside one bag or joins two neighbouring bags. Its width is the size of the largest bag. [David Wood](https://arxiv.org/abs/2605.27780) proved in May 2026 that a graph with pathwidth $`k`$ and maximum degree $`d`$ has a tree-partition of width at most $`4d(k+1)^2`$ for which the tree also has small pathwidth, at most $`2k+1`$.
 
-[Boris Bukh, Theorem 3](https://arxiv.org/pdf/1508.00145v5#page=5) shows that superlinear growth occurs exactly when $`L`$ admits a primitive linear relation. This means there are integers $`A_i`$ with
-```math
- \sum_i A_i=1,\qquad \sum_i A_i\alpha_i=0.
-```
-He asked [in Section 7](https://arxiv.org/pdf/1508.00145v5#page=23) whether this already guarantees quadratic growth as a lower bound.
+> **[Open problem](https://arxiv.org/pdf/2605.27780#page=8).** What is the optimal width bound? In particular, are there functions $`f`$ and $`g`$ such that $`f(k,d)\in o(k^2d)`$, and every graph with pathwidth $`k`$ and maximum degree $`d`$ has a tree-partition of width at most $`f(k,d)`$ whose tree has pathwidth at most $`g(k)`$?
 
-**Yes.** Over every field, a primitive linear relation gives symmetric matrices of every order $`n`$ with rank $`O_L(\sqrt n)`$. Thus either $`N(r,L)\le k(r+1)`$ for all $`r`$, or $`N(r,L)=\Omega_L(r^2)`$.
+**The answer is yes, and the optimal order of the width is $`kd`$.**
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-primitive-relations/PROOF.md) first prescribes the diagonal of a matrix whose off-diagonal entries are unit vectors. Cubics with roots on a six-point projective line give a diagonal with two coefficients equal to $`-2`$. An eight-by-eight table turns those into three coefficients equal to $`-1`$. Another table adds one negative unit at a time. The matrix entries can then be specialized to any field.
+- **Upper bound.** For $`d\ge1`$ one can take $`f(k,d)=74d(k+1)`$ and $`g(k)=(k+1)(1+\log_2(k+2))`$.
+- **Lower bound.** For all $`k,d\ge3`$ there are graphs with pathwidth $`k`$ and maximum degree $`d`$ for which every tree-partition has width at least $`c\,kd`$, where $`c>0`$ is a constant. So no choice of $`g`$ allows a smaller order.
+- **With Wood's bound for the tree.** For $`k\ge1`$ the tree can have pathwidth at most $`2k+1`$ if the width is allowed to be $`O(k(d+\log^*k))`$. This is $`O(kd)`$ unless $`d`$ is smaller than the iterated logarithm of $`k`$. In that small range we do not know whether both bounds are possible together.
 
-## An example where the exponent is sharp
+## Idea
 
-Take indeterminates $`x,y,z`$ over $`\mathbb Q`$ and
-```math
- L=\{x,y,z,2(x+y+z)/7\}.
-```
-The only primitive linear relation has coefficients $`(-2,-2,-2,7)`$, by comparing coefficients of the three indeterminates. Our theorem gives the quadratic lower bound. For the other direction specialize $`x=3/2`$ and $`y=z=1`$. Rank cannot increase because the vanishing minors are polynomial identities. The specialized entries off the diagonal now lie in $`\{1,3/2\}`$. For the specialized matrix $`M`$ the entrywise product of $`M-J`$ and $`M-3J/2`$ is $`3I/2`$, where $`J`$ is the all-ones matrix. This product has rank at most $`(r+1)^2`$ by expanding each factor into rank-one matrices. Thus $`N(r,L)=\Theta(r^2)`$ in this example.
+1. Wood folds a path-decomposition along a path of the tree and then treats the remaining pieces, whose pathwidth is smaller. The neighbours of the vertices that are already placed must come next. If each of them is separated from the others, then the width is of order $`k^2d`$.
+2. We cut a piece in only $`O(d)`$ places. So a new piece can contain several of these special vertices, but their number is smaller by a constant factor than before. After a few rounds there are none, and the next fold is possible.
+3. The function $`Aw+\log_2(1+r)`$, for a piece with bags of size at most $`w`$ and $`r`$ special vertices, decreases by at least $`1`$ in every round. It bounds the pathwidth of the tree.
+4. For the lower bound we take a long sequence of columns, each a small expander, and hubs that join $`d`$ consecutive vertices of a row. The hubs of different rows end at different places. Every bag that separates the graph then has a neighbourhood of size $`\Omega(kd)`$ inside one bag, or it is that large itself.
 
-[Earlier work and scope](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-primitive-relations/PRIOR-ART.md) · [Independent review and hand checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-primitive-relations/REVIEW.md)
+## Proof and review
 
-**Lean status:** full. The theorem, the dichotomy and the example are [proved in Lean](FORMALIZATION.md).
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tree-partitions-pathwidth/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tree-partitions-pathwidth/REVIEW.md).
+
+**Lean status:** full. Both theorems are [proved in Lean](FORMALIZATION.md). See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3442).

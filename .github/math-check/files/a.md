@@ -1,64 +1,82 @@
-# Lean formalization of quadratic growth from a primitive linear relation
+# Lean formalization
 
-The Lean development proves the theorem of the [written proof](PROOF.md), the dichotomy on the [landing page](README.md) and the sharp example given there. It has no unproved hypotheses. In particular the linear bound from Bukh's Theorem 3 is proved, not assumed.
+The [written proof](PROOF.md) answers a question of David Wood on tree-partitions of graphs with given pathwidth. Theorem 1, Theorem 2, the answer to the open problem and the remarks that are listed below are proved in Lean 4 with Mathlib. No published theorem is assumed. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-[Lean source](../../lean/Conjectures/BukhPrimitiveRelations.lean), with the proofs in the files [Attain](../../lean/Conjectures/BukhPrimitiveRelations/Attain.lean), [Cubics](../../lean/Conjectures/BukhPrimitiveRelations/Cubics.lean), [Seed](../../lean/Conjectures/BukhPrimitiveRelations/Seed.lean), [Tables](../../lean/Conjectures/BukhPrimitiveRelations/Tables.lean), [Lower](../../lean/Conjectures/BukhPrimitiveRelations/Lower.lean), [Upper](../../lean/Conjectures/BukhPrimitiveRelations/Upper.lean), [Main](../../lean/Conjectures/BukhPrimitiveRelations/Main.lean) and [Example](../../lean/Conjectures/BukhPrimitiveRelations/Example.lean). All names below are in the namespace `BukhPrimitiveRelations`.
+The main file is [TreePartitionsPathwidth.lean](../../lean/Conjectures/TreePartitionsPathwidth.lean). The namespace is `TreePartitionsPathwidth`.
 
 ## Definitions
 
-**Lean excerpt**
+All graphs are Mathlib simple graphs on finite vertex types. The definitions of the graph parameters are in [Defs.lean](../../lean/Conjectures/TreePartitionsPathwidth/Defs.lean).
 
-```lean
-def IsLMatrix (L : Finset F) {n : ℕ} (M : Matrix (Fin n) (Fin n) F) : Prop :=
-  (∀ i, M i i = 0) ∧ ∀ i j, i ≠ j → M i j ∈ L
+- `IsPathDecomposition G q B` says that the finite sets `B 0`, …, `B q` cover all vertices and all edges of `G`, and that the indices of the bags containing a vertex form an interval.
+- `pathwidth G` is the least natural number `k` for which there is a path-decomposition with at most `k + 1` vertices in every bag. It is `0` for the graph without vertices.
+- `IsTreePartition G T f` says that `T` is a tree, and that `f` maps the ends of every edge of `G` to the same node or to adjacent nodes of `T`. The bags are the fibres of `f`, and they may be empty.
+- `WidthLE f w` says that every bag has at most `w` vertices.
+- `treePartitionWidth G` is the least width of a `T`-partition of `G` over all finite trees `T`. By `treePartitionWidth_le_of_isTreePartition` an infinite tree does not give a smaller width for a finite graph.
+- `t` is the sequence $`t_0=1`$, $`t_1=2`$, $`t_2=4`$, $`t_3=8`$ and $`t_{s+1}=2^{t_s/2}`$ for $`s\ge3`$.
 
-def HasPrimitiveRelation (L : Finset F) : Prop :=
-  ∃ A : F → ℤ, ∑ x ∈ L, A x = 1 ∧ ∑ x ∈ L, (A x : F) * x = 0
+## Theorems
 
-noncomputable def N (r : ℕ) (L : Finset F) : ℕ∞ :=
-  ⨆ (n : ℕ) (_ : ∃ M : Matrix (Fin n) (Fin n) F, IsLMatrix L M ∧ M.rank ≤ r), (n : ℕ∞)
-```
-
-Here `F` is an arbitrary field, and matrices need not be symmetric in the definition of `N`. The coefficients sum to one in the integers. The quantity `N r L` is a supremum in the extended natural numbers, so no finiteness is assumed. The theorem `N_le_pow` shows that it is at most $`(r+1)^{\lvert L\rvert}`$ when zero is not in `L`, and `exists_eq_N` shows that it is then a maximum. If zero is in `L`, it is infinite (`N_eq_top`).
-
-## Main theorems
+**Theorem 1** is `upper_bound`. Let $`k\ge0`$, $`d\ge1`$ and $`b\ge0`$. Every graph with pathwidth at most $`k`$ and maximum degree at most $`d`$ has a $`T`$-partition of width at most $`74(d+b)(k+1)`$ for some tree $`T`$ with pathwidth at most $`(1+\log_2(k+2)/t_b)(k+1)`$.
 
 **Lean excerpt**
 
 ```lean
-theorem exists_symmetric_matrix {L : Finset F} (hL : HasPrimitiveRelation L) :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ∃ M : Matrix (Fin n) (Fin n) F,
-      M.IsSymm ∧ IsLMatrix L M ∧ (M.rank : ℝ) ≤ C * √n
-
-theorem quadratic_growth {L : Finset F} (hL : HasPrimitiveRelation L) :
-    ∃ c : ℝ, 0 < c ∧ ∀ r : ℕ, ∃ n : ℕ, c * (r : ℝ) ^ 2 ≤ n ∧ (n : ℕ∞) ≤ N r L
-
-theorem linear_or_quadratic {L : Finset F} (hne : L.Nonempty) :
-    (∀ r : ℕ, N r L ≤ (L.card * (r + 1) : ℕ)) ∨
-      ∃ c : ℝ, 0 < c ∧ ∀ r : ℕ, ∃ n : ℕ, c * (r : ℝ) ^ 2 ≤ n ∧ (n : ℕ∞) ≤ N r L
+theorem upper_bound (G : SimpleGraph V) [DecidableRel G.Adj] (k d b : ℕ) (hd : 1 ≤ d)
+    (hk : pathwidth G ≤ k) (hdeg : G.maxDegree ≤ d) :
+    ∃ (q : ℕ) (T : SimpleGraph (Fin q)) (f : V → Fin q), IsTreePartition G T f ∧
+      (pathwidth T : ℝ) ≤ (1 + Real.logb 2 (k + 2) / t b) * (k + 1) ∧
+      WidthLE f (74 * (d + b) * (k + 1))
 ```
 
-* `exists_symmetric_matrix` is the main theorem. The constant depends on `L` (and the field containing it) but not on the order `n`. The written statement assumes that the elements of `L` are nonzero. The Lean theorem does not need this.
-* `quadratic_growth` is the lower bound asked for by Bukh, for every `r`.
-* `linear_or_quadratic` is the dichotomy. For the empty set the bound with the factor `L.card` fails, because the zero matrix of order one is allowed, so `L` is assumed nonempty.
-* `linear_of_no_relation` is the linear half of Bukh's Theorem 3, and `hasPrimitiveRelation_iff` says that a nonempty `L` has a primitive linear relation exactly when no bound $`C(r+1)`$ holds for all `r`. `hasPrimitiveRelation_iff_exists` is the equivalence as Bukh states it, with $`r+1`$ in place of $`r`$.
+**Theorem 2** is `lower_bound`. The proof gives the constant $`c=1/96`$.
 
-## The example
+**Lean excerpt**
 
-`exL` is the set $`\{x,y,z,2(x+y+z)/7\}`$ in the fraction field of the polynomial ring in three variables over the rationals. The theorem `mem_exL` lists its elements.
+```lean
+theorem lower_bound : ∃ c : ℝ, 0 < c ∧ ∀ k d : ℕ, 3 ≤ k → 3 ≤ d →
+    ∃ (n : ℕ) (G : SimpleGraph (Fin n)), pathwidth G ≤ k ∧ G.maxDegree ≤ d ∧
+      c * k * d ≤ treePartitionWidth G
+```
 
-* `example_relation_iff` shows that the integer coefficients of a primitive linear relation on this set are exactly $`-2,-2,-2,7`$.
-* `example_quadratic` gives both bounds, with the upper bound $`N(r,L)\le(r+1)^2`$ for every `r`. The specialization step is `rank_specialize`.
+The other results are:
 
-## How the proof is represented
+- `lower_bound_exact`: for all $`k,d\ge3`$ there is a graph with pathwidth exactly $`k`$, maximum degree exactly $`d`$ and tree-partition-width at least $`kd/96`$.
+- `open_problem`: the functions $`f(k,d)=74d(k+1)`$ for $`d\ge1`$, $`f(k,0)=1`$ and $`g(k)=(k+1)(1+\log_2(k+2))`$ have the property that Wood asks for. The statement $`f\in o(k^2d)`$ is proved in this form: for every $`\varepsilon\gt0`$ there is a $`K`$ with $`f(k,d)\le\varepsilon k^2d`$ for all $`k\ge K`$ and all $`d\ge1`$.
+- `width_bound_optimal`: let $`f`$ and $`g`$ be any functions such that every graph with pathwidth $`k`$ and maximum degree $`d`$ has a $`T`$-partition of width at most $`f(k,d)`$ with $`\mathrm{pw}(T)\le g(k)`$. Then $`f(k,d)\ge kd/96`$ for all $`k,d\ge3`$.
+- `upper_bound_wood`: let $`\ell(k)`$ be the least $`b`$ with $`t_b\ge2\log_2(k+2)`$. For $`k,d\ge1`$, every graph as in Theorem 1 has a $`T`$-partition of width at most $`74(d+\ell(k))(k+1)`$ with $`\mathrm{pw}(T)\le\frac32(k+1)`$ and $`\mathrm{pw}(T)\le2k+1`$.
+- `upper_bound_wood_of_ell_le`: if also $`d\ge\ell(k)`$, then there is a $`T`$-partition of width at most $`148d(k+1)`$ with $`\mathrm{pw}(T)\le2k+1`$.
+- `upper_bound_wood_logStar`: for $`k,d\ge1`$ there is a $`T`$-partition of width at most $`74(d+\log^*k+3)(k+1)`$ with $`\mathrm{pw}(T)\le2k+1`$.
+- `no_lower_bound_two`: the assumption $`d\ge3`$ in Theorem 2 is necessary.
+- `ell_le` and `logStar_le`: $`\log^*k-1\le\ell(k)\le\log^*k+3`$, where $`\log^*k`$ is the least number of times that $`\log_2`$ has to be applied to $`k`$ until the result is at most $`1`$.
+- `treePartitionWidth_eq_one`: a graph with at least one vertex and with pathwidth at most $`1`$ has tree-partition-width $`1`$.
+- `treePartitionWidth_le_two`: a graph with maximum degree at most $`2`$ has tree-partition-width at most $`2`$.
 
-`FacRank M k` says that a matrix is a product through an inner dimension `k`. All coordinate matrices are factored over the integers, so one factorization bounds the rank over every field. `Attainable a` is the attainability of Section 2 of the written proof, with the bound $`C(\lfloor\sqrt n\rfloor+1)`$ in place of $`C\sqrt n`$.
+## Differences from the written proof
 
-* `attainable_seed` is Section 3, `Attainable.product` is Section 4, `attainable_three` is Section 5 and `attainable_units` is Section 6.
-* The ten pencils of cubics are given by two linear equations each over the field with five elements. Their incidences with the six rational points, and the fact that two of them meet only at zero, are checked by determinants and explicit linear combinations. Projective transformations do not appear.
-* The parameters of the five added spaces are chosen in a field of $`5^j`$ elements with $`j\ge3`$. Each pencil excludes the roots of one nonzero polynomial of degree at most two.
-* The finite tables, including the row and column sums of the eight-by-eight table, are evaluated by `decide` in the Lean kernel.
+**Upper bound.** The proof follows Sections 1 to 3. A path-decomposition is given by one interval for each vertex, and a slab is a set of vertices with a range of positions. The cuts are chosen a little differently, and the set $`\beta`$ of a slab has at most $`(32d+2b)(k+1)`$ vertices. The bound $`(74d+4b)(k+1)`$ for the bags is the same as in Proposition 3.
 
-For the linear bound a prime divides the coefficient sum of every integer relation on `L`. The row combinations of the matrix then form a quotient of a lattice of rank at most $`\lvert L\rvert r`$, and reducing modulo the prime sends the matrix to $`J-I`$.
+**Lower bound.** The Lean proof uses a different graph, so it does not need the expanders, for which the written proof cites the literature. The new graph has $`2p`$ rows with $`p=\lfloor(k+1)/4\rfloor`$, and its columns are paths. The columns are divided into blocks of $`h=\lfloor d/2\rfloor`$ columns. In each row the blocks are divided into pairs of consecutive blocks, and each pair has a hub that is adjacent to all its vertices in this row. In every second row the pairs are shifted by one block.
 
-The bounds from other papers quoted in the [account of earlier work](PRIOR-ART.md) are not formalized. All proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+- Hubs have degree at most $`2h\le d`$, and the other vertices have degree at most $`3`$. The pathwidth is at most $`4p-1\le k`$.
+- Suppose that a separator splits the hubs of two consecutive rows. The hubs of these rows end at different places, so there is a block in which one of the two hubs is on each side. Then each of the $`h`$ columns of this block has a vertex of the two rows in the two bags at the separator.
+- A balanced choice of the separator gives this for at least half of the $`p`$ pairs of rows. So $`ph\le4W`$ for the width $`W`$.
+
+**Exact parameters.** The written proof adds a tree with pathwidth $`k`$ that is obtained from a binary tree. In Lean the added graph is a smallest induced subgraph with pathwidth at least $`k`$ in one of the graphs from the lower bound for $`d=3`$. It has pathwidth exactly $`k`$. Theorem 1 and the lower bound together show that the pathwidth of these graphs is unbounded.
+
+## What is not covered
+
+- Lemma 8 and Proposition 9 of the written proof, which give the bound $`\eta^2ad/2304`$ for the graph made from expanders, are not formalized. The theorem that they serve, Theorem 2, is proved with the other graph.
+- The bounds from earlier papers that the written proof mentions for comparison are not formalized.
+
+## Files
+
+- [Defs.lean](../../lean/Conjectures/TreePartitionsPathwidth/Defs.lean): definitions, and path-decompositions as intervals.
+- [Filling.lean](../../lean/Conjectures/TreePartitionsPathwidth/Filling.lean): rooted trees with partitions, joined along a path. This contains the use of Lemma 5.
+- [Cuts.lean](../../lean/Conjectures/TreePartitionsPathwidth/Cuts.lean): the numbers `t s`, Lemma 4 and the cuts for one end.
+- [Cells.lean](../../lean/Conjectures/TreePartitionsPathwidth/Cells.lean): the potential and Lemma 7.
+- [Star.lean](../../lean/Conjectures/TreePartitionsPathwidth/Star.lean): the cells as smaller pieces, as in Lemma 6.
+- [Fold.lean](../../lean/Conjectures/TreePartitionsPathwidth/Fold.lean): folding and Proposition 3.
+- [Lower.lean](../../lean/Conjectures/TreePartitionsPathwidth/Lower.lean): the lower bound.
+- [Exact.lean](../../lean/Conjectures/TreePartitionsPathwidth/Exact.lean): exact pathwidth and exact maximum degree.
+- [Small.lean](../../lean/Conjectures/TreePartitionsPathwidth/Small.lean): pathwidth at most one, and maximum degree at most two.

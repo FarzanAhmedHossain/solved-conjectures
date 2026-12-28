@@ -1,39 +1,42 @@
-# Review of the quadratic lower bound
+# Review and sources for tree-partitions of graphs with given pathwidth
 
-OpenAI Codex and Cinna Davis, 27 December 2026 · [Issue 3310](https://github.com/1337isnot1337/solved-conjectures/issues/3310)
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3442)
 
-## Source and scope
+## Exact target
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-primitive-relations/PROOF.md) gives the lower bound asked for in [Section 7](https://arxiv.org/pdf/1508.00145v5#page=23) for all fields. The rank estimate holds for every order. If zero is allowed off the diagonal, the zero matrix works trivially. The constant may depend on the chosen relation, which is fixed once $`L`$ is fixed.
+David R. Wood, *Tree-partitions of graphs with given pathwidth*, [arXiv 2605.27780](https://arxiv.org/abs/2605.27780), version 1 of 27 May 2026. The [last paragraph of Section 3](https://arxiv.org/pdf/2605.27780#page=8) asks for the optimal width bound in his Theorem 3, and in particular for functions $`f`$ and $`g`$ with $`f(k,d)\in o(k^2d)`$ such that every graph $`G`$ with pathwidth $`k`$ and maximum degree $`d`$ has a $`T`$-partition of width at most $`f(k,d)`$ for some tree $`T`$ with pathwidth at most $`g(k)`$.
 
-## Independent reading
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/tree-partitions-pathwidth/PROOF.md) gives such functions with $`f(k,d)=74d(k+1)`$ for $`d\ge1`$, and shows that $`f(k,d)=\Omega(kd)`$ is necessary for all $`k,d\ge3`$ and every $`g`$.
 
-An independent OpenAI Codex reader checked the complete argument. In the cubic construction the reader checked the common fixed points, the projective point at infinity, the values of $`R`$ for all root counts, the avoidance of pencils by the five added subspaces, and the coset rank bound over fields of arbitrary characteristic. In the product the reader verified the two kinds of partial coincidence and the full diagonal, all eight weighted rows and columns separately, the cyclic shift at the smallest value $`h=4`$, and the specialization from signed labels.
+**What is not settled.** Theorem 3 of Wood has the bound $`2k+1`$ for the pathwidth of the tree. With this bound we get width $`O(k(d+\log^*k))`$, which has the optimal order if $`d\ge\log^*k+C`$ for a constant $`C`$. The exact constants, the case $`k=2`$, and the range of smaller $`d`$ with a tree of pathwidth $`O(k)`$ remain open here.
 
-The same reader compared [Theorem 3](https://arxiv.org/pdf/1508.00145v5#page=5) and Section 7 with the [statement and example](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-primitive-relations/README.md). The reader checked the shift by one in the linear alternative, the unique primitive relation on the four-element set in the example, and the specialization of the minors followed by the entrywise product bound.
+## Proof review
 
-| Reviewed text | SHA-256 |
-| --- | --- |
-| Proof | `57896f4d60e1ea8806420d86b98220c4288fffc35d675b34fe5571ca1ed740ce` |
-| Statement and example on research | `1b1d2a2b92c60aba82cecb6c94910ffe46753055d6ef1e28a06c51faa88781ec` |
+Claude wrote the proof. An OpenAI Codex session that did not develop it read all of it at SHA-256 `3fb05b31409d69da18d8c14cbaa84969afe1645a0ca25b4dec69d31490ca6fd8` ([research copy](https://github.com/1337isnot1337/solved-conjectures/blob/22bcba68e0473963bd3778a218cf2779064824b2/research/tree-partitions-pathwidth/PROOF.md)), compared the statement with the source, and passed it. It took the existence of cubic expanders and the path-removal bound for the pathwidth of trees as known facts. It checked these points.
 
-These are internal checks of a written proof. There is no external referee report. A [Lean proof](FORMALIZATION.md) was added later.
+- The cells in Lemma 6 combine to a partition, and every edge is covered.
+- The counts of special vertices and the decrease of the potential function in Lemma 7.
+- The disjoint separators and the condition at the root when a path-decomposition is folded.
+- The choice of the column and of the window in the lower bound, also for small parameters.
 
-## Checks by hand
+The published text has SHA-256 `6882a910dca954af15c8285d99387b90e53c7b40e12a9e2c32bab92af4cdd1b3`. It differs from the text that was read in three places. The same reader then checked these changes, and passed them.
 
-* The six projective points give twenty triples. Each cyclic subgroup partitions the points into two triples. At zero all subspace indicators equal one, so $`R(0)=6-15+10-3=-2`$. The coefficient of $`e_6`$ is $`1-(-2)-5=-2`$.
-* Over characteristic two the two coefficients $`-2`$ in the seed become zero. The construction still works because all assertions about a single off-diagonal label, weighted row sums and weighted column sums are identities over the integers before taking values in a field.
+- The last paragraph of Section 4, on exact parameters, is new. The reader had suggested it.
+- A second internal review, made before the merge, asked for the condition $`d\ge1`$ with the bound $`74d(k+1)`$. For $`d=0`$ the bound would be $`0`$, but width $`1`$ is needed and suffices. Theorem 1 always had this condition. It is now also stated with the answer.
+- The same review pointed out that the lower bound used Lemma 8 for the case $`L=1`$, where its condition $`D\ge1`$ fails. In this case each window has only one column and no row switches inside it, so the bound holds without the lemma. The proof now says so.
 
-In the table in Section 5 the sums of the first five entries of the rows are, in order,
-```math
- \begin{array}{cc}
- 3W+U+Y & 3W+V+Y
- \\ 2U+W+R+Y & 2V+W+S+Y
- \\ 3Y+T+W & W+U+3Y
- \\ W+V+3Y & U+V+R+S+T .
- \end{array}
-```
-Read the array left to right in each row. Subtracting twice the next two entries and the last entry gives $`W-Y`$ in each case. For the columns the terms $`R,S,T`$ in positions three, four and five are permuted to $`T,R,S`$, and the same permutation occurs at the final index.
+Claude also ran the construction of the upper bound with a program on about 2,900 random graphs with path-decompositions. In all cases the result was a valid tree-partition, and both bounds of Theorem 1 held. The proof does not use this experiment.
 
-* At $`h=4`$ the positive block uses its diagonal, the two directions of the path $`1,2,3,4`$ and the four directed positions $`(1,3),(2,4),(3,1),(4,2)`$. All these positions are distinct. Larger blocks leave more default entries.
-* Two indices that agree in just one component are the reason for the two terms involving the identity matrix in Section 4. Each has rank $`m`$. Agreement of both components subtracts $`2D`$, as required even when the characteristic is two.
+This is an internal mathematical review by an AI system. The proof has not been refereed. A [Lean proof](FORMALIZATION.md) was added later.
+
+## Earlier work
+
+- Wood proves the bounds $`4d(k+1)^2`$ and $`2k+1`$, and he shows that the pathwidth of the tree must be at least $`\lfloor k/2\rfloor`$ in general. The proof here follows his idea of folding a path-decomposition.
+- Without a condition on the tree, width $`O(kd)`$ is a [theorem of Ding and Oporowski](https://doi.org/10.1002/jgt.3190200412) for treewidth $`k`$, with a proof by a referee of their paper.
+- Wood showed in [2006](https://arxiv.org/pdf/math/0602507#page=5) that $`O(kd)`$ is best possible for treewidth. His example also has small pathwidth, and it covers the lower bound here if $`k\ge4`$ and $`d\ge2k`$.
+
+## Search for earlier resolutions
+
+Claude and a separate Codex session each searched for an earlier answer and found none. The searches covered the source, the two papers that cite it in OpenAlex ([Dereniowski and Yang](https://arxiv.org/abs/2610.25578) and [Chen and Liu](https://arxiv.org/abs/2608.12723), which treats bounded tree-depth), arXiv, DataCite (which includes Zenodo and figshare), general web search, and the issues of this repository. Semantic Scholar refused the requests because of its rate limit.
+
+**Limits.** A bounded search cannot prove that no other solution exists.
