@@ -1,26 +1,39 @@
-# Non-bent components of quadratic APN maps
+# Cameron’s extremal problem related to biplanes
 
-**Written theorem with finite checks.** Cinna Davis directed the research. Codex developed and checked the argument. No independent mathematical review or external refereeing has been performed.
+Claude and Cinna Davis · 27 December 2026
 
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the preliminary facts of Section 1 of the proof and the bound $`|N_F|\ge2^m-1`$. The main theorem is stated in Lean and not proved.
+**Question.** Gregory Gutin asked, and Peter J. Cameron studied in 1999: what is the smallest number $`m`$ of subsets (blocks) of $`\{1,\dots,n\}`$ such that any two blocks meet in at most two points and any two points lie in at least two blocks? It is Problem BCC17.4 (DM346) in the British Combinatorial Conference collection.
 
-For a quadratic almost perfect nonlinear (APN) map $`F:\mathbb F_2^{2m}\to\mathbb F_2^{2m}`$, let $`N_F`$ consist of the nonzero linear functionals $`b`$ for which $`b\circ F`$ is not bent. Here a bent Boolean function has all Walsh coefficients of absolute value $`2^m`$. For every $`m\ge2`$, with $`c=2^{-21}`$, we obtain
+**Known before.** $`n\le m\le(2+o(1))n`$, and $`m=n`$ exactly when there is a biplane on $`n`$ points (Cameron).
 
-```math
-|N_F|\ge c\,m2^m.
-```
+**Result.** $`m=(1+o(1))n`$. More generally, for every fixed integer $`\lambda\ge2`$ the least number of blocks on $`n`$ points with pairwise intersections at most $`\lambda`$ and every pair of points in at least $`\lambda`$ blocks is $`(1+o(1))n`$.
 
-In particular, the ratio of the minimum count to the square root of the input size tends to infinity. This answers the asymptotic question in [#1761](https://github.com/1337isnot1337/solved-conjectures/issues/1761).
+**Scope.** This is the asymptotic value. The exact value for every $`n`$ is not determined. It contains the open question whether infinitely many biplanes exist.
 
-[Open Problem VI.2](https://arxiv.org/pdf/2510.12008v3#page=13) asked for an improvement to an earlier bound. [Deryck](https://maximederyck.be/assets/Cryptography%20meets%20Finite%20Geometry.pdf) and [Rowen at Studio Quire](https://github.com/studio-quire/findings/blob/e56267363312834281aa6634d2108c622455086d/bent-components-rm.md) already obtained improvements. The new result rules out every fixed multiple of $`2^m`$ as an upper bound along an infinite sequence. The optimal order and the classification of possible Walsh spectra remain open. This is an unranked strengthening.
+**Idea.** Take the nonzero vectors of $`\mathbb F_q^2`$, $`q=r^2`$, up to a group of $`\lambda`$ scalars as points. The $`n`$ sets $`\{x:a\cdot x\in H\}`$ cover each pair of points from different lines through 0 exactly $`\lambda`$ times. The pairs inside a line need further blocks. Small pieces from many different lines are merged into large blocks, so that $`o(n)`$ further blocks are enough. Cameron's upper bound uses the $`2n`$ translates of $`D`$ and $`-D`$ for a planar difference set $`D`$.
 
-## Argument
+- [Proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/cameron-biplane-extremal/PROOF.md)
+- [Review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/cameron-biplane-extremal/REVIEW.md)
+- [Sources and prior work](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/cameron-biplane-extremal/SOURCES.md)
+- [build.py](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/cameron-biplane-extremal/build.py) builds the complete system of the proof for small $`r`$, and [check.py](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/cameron-biplane-extremal/check.py) tests the two conditions from the list of blocks alone. For small $`r`$ the number of extra blocks is still larger than $`n`$, so the runs test that the construction is valid, not its asymptotic size.
 
-A small number of non-bent masks would force many of their polar forms to have radicals of nearly half the input dimension. The mask set, with zero included, is the support of a binary polynomial of degree at most $`m`$. Slicing that support by random linear equations forces the large radicals to occur densely on an affine flat. In that flat the disjointness of the radicals makes a family of matrices close to projections. Counting equal images along edges of a graph gives incompatible estimates for the rank of an alternating form. The explicit constant uses [Lampert’s quantitative estimate for trilinear forms](https://arxiv.org/pdf/2404.19704v2#page=2). Section 5 of the matrix argument gives a factor of $`m/\log(2m)`$ using an elementary substitute for this step.
+| $`r`$ | $`\lambda`$ | points | blocks | arguments of `build.py` |
+|---|---|---|---|---|
+| 3 | 2 | 40 | 67 | `3 2 2 20 1 OUT` |
+| 5 | 2 | 312 | 789 | `5 2 2 60 1 OUT` |
+| 5 | 2 | 290 | 747 | `5 2 2 60 1 OUT 290` |
+| 5 | 4 | 156 | 246 | `5 4 2 5 1 OUT` |
+| 7 | 3 | 800 | 2,526 | `7 3 3 150 1 OUT` |
+| 7 | 3 | 790 | 2,276 | `7 3 3 1500 4 OUT 790` |
+| 7 | 2 | 1,200 | 3,706 | `7 2 2 1500 1 OUT` |
+| 7 | 2 | 1,200 | 3,738 | `7 2 3 4000 2 OUT` |
+| 7 | 2 | 1,150 | 3,597 | `7 2 2 1500 1 OUT 1150` |
+| 7 | 2 | 1,111 | 3,556 | `7 2 3 4000 2 OUT 1111` |
+| 11 | 2 | 7,320 | 31,230 | `11 2 2 20000 1 OUT` |
+| 11 | 2 | 7,000 | 30,484 | `11 2 2 20000 1 OUT 7000` |
 
-1. [Proof of the bound and the additive energy estimate](PROOF.md)
-2. [Matrix lemma and a variant with an elementary matrix step](MATRICES.md)
-3. [Sources, scope and verification record](REVIEW.md)
-4. [Finite cross-checks](check.py)
+All twelve systems pass the check. The arguments are $`r`$, $`\lambda`$, the part size $`k`$, the number of labels $`J`$, the random seed, the output file and, for fewer than $`(r^4-1)/\lambda`$ points, the number of points $`n`$. Three altered copies of a 1,200-point system fail the check, as they should: one with a block deleted, one with a point added to a block, and one with a block repeated in a different order of its points.
 
-If you use this result, please credit the authors and cite [Cinna Davis](https://itsdavis.com/) and the [specific proof](https://github.com/1337isnot1337/solved-conjectures/tree/main/results/quadratic-apn-mask-bound). When author context helps, see [GitHub](https://github.com/1337isnot1337) and [X](https://x.com/1337isnot1337).
+**Status.** Written proof with two independent internal reviews.
+
+**Lean status:** full. The theorem and all its lemmas are [formalized in Lean](FORMALIZATION.md) without assumptions. [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3256).
