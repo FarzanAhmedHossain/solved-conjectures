@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-bugeaud-cantor-self-normal",
-      "title": "Formalize self-normality for Cantor parameters in part in Lean",
-      "body_file": ".github/upstream-pr/lean-bugeaud-cantor-self-normal.md"
+      "head": "FarzanAhmedHossain:claude/lean-stretched-grid-flats",
+      "title": "Formalize the depth of flats in the stretched grid in Lean",
+      "body_file": ".github/upstream-pr/lean-stretched-grid-flats.md"
     }
   ]
 }
