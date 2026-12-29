@@ -1,72 +1,56 @@
-# Lean formalization of the unitriangular clique asymptotics
+# Lean formalization of the commensurator theorem
 
-The written result is in [the proof](proof.md). The Lean development is [UnitriangularCliques.lean](../../lean/Conjectures/UnitriangularCliques.lean) together with its submodules in [the UnitriangularCliques folder](../../lean/Conjectures/UnitriangularCliques). Everything is in the namespace `UnitriangularCliques` and works over every finite field `F`, with $`q`$ = `Fintype.card F`.
+The Lean development proves all results of the [written proof](PROOF.md): the facts of Section 2, Lemmas 1 to 5, the Theorem, and Corollaries 1 and 2. No published theorem is assumed. The facts that the written proof cites, including Lubotzky's pro-$`p`$ form of a theorem of M. Hall, are proved.
 
-**Status: partial.** Every written theorem is proved, except that the displayed inequality on odd orders with exponent $`M-7/4`$ takes the repository's [written deficiency theorem](../tallini-partial-ovoids/global-gap.md) for partial ovoids, which has no Lean proof, as an explicit hypothesis. In its place the development proves a weaker deficiency theorem, and this suffices for the theorem that no single polynomial gives $`\omega_n(q)`$.
+The [main file](../../lean/Conjectures/FreeProPCommensuratorRank.lean) imports the [supporting modules](../../lean/Conjectures/FreeProPCommensuratorRank). The definitions of free pro-$`p`$ groups and of the commensurator, and Schreier bases for normal subgroups of index $`p`$, come from the [development on determinants](../../lean/Conjectures/FreeProPPerfectAutomorphisms.lean). All names below are in the namespace `FreeProPCommensuratorRank`, unless they are attributed to that development.
 
 ## Definitions
 
-- `U n F` is the subgroup of `GL (Fin n) F` of upper triangular matrices with ones on the diagonal, and `nil g` is the matrix $`g-1`$.
-- `ncMax S` is the largest size of a finite pairwise noncommuting subset of `S`, and `omega n F` is `ncMax` of all of `U n F`, so it models $`\omega_n(q)`$.
-- `topSet n F` is the set of `g` for which `nil g` has nilpotency index $`n`$ or $`n-1`$.
-- `symp` is the alternating form $`x_3y_0-x_0y_3+x_1y_2-x_2y_1`$ on `Fin 4 → F`. `ovoidNumber F` is the largest number of projective points of `Projectivization F (Fin 4 → F)` that are pairwise nonorthogonal for `symp`, so it models $`\mu(q)`$, the largest size of a partial ovoid of $`W(3,q)`$. `chartNumber F` is the same maximum in the affine chart of triples.
-- `expo n` is $`M=\binom{n-1}2`$. `mainTerm n q μ` is $`A+B+D(\mu-1)`$ with $`A`$, $`B`$, $`D`$ as in the theorem of the proof.
-- `deficiency F` is the real number $`\delta(q)=q^2+1-\mu(q)`$.
+- `IsFreeProP p x` says that the family `x` is a basis of a free pro-$`p`$ group. The group is profinite, its quotients by open normal subgroups are $`p`$-groups, and every map from the index set to a pro-$`p`$ group extends uniquely to a continuous homomorphism. `FreePro p (Fin d)` is a concrete free pro-$`p`$ group of rank $`d`$. Groups are taken in Lean's lowest universe `Type`. These definitions belong to the development on determinants.
+- `Comm F`, from the same development, consists of the isomorphisms of topological groups between open subgroups of `F`. Two of them are identified if they agree on an open subgroup. The product is composition.
+- `emb` sends an element of `F` to the class of the conjugation by it. The images of the open subgroups of `F` are a basis of neighbourhoods of 1 for the topology of `Comm F`. For a free pro-$`p`$ group of finite rank at least 2 this topology is Hausdorff, and `emb` is an open embedding (`t2Space_comm`, `isOpenEmbedding_emb`).
+- `transport hE hF φ` is the isomorphism $`g\mapsto\varphi g\varphi^{-1}`$ from `Comm E` to `Comm F`, for an isomorphism of topological groups `φ` between open subgroups of `E` and `F`.
+- `IsCommensurated H` says that $`H\cap gHg^{-1}`$ has finite index in $`H`$ and in $`gHg^{-1}`$ for every $`g`$ (`isCommensurated_iff`).
 
-## Main statements
+## Theorem and corollaries
 
-For $`n\ge5`$:
+Let `E` be a free pro-$`q`$ group of rank $`e\ge2`$ and `F` a free pro-$`p`$ group of rank $`d\ge2`$, for arbitrary primes $`p`$ and $`q`$.
 
-- `ncMax_topSet_eq`: `ncMax (topSet n F) = mainTerm n (Fintype.card F) (ovoidNumber F)`, the exact maximum on the two largest nilpotency indices. It rests on `ncMax_long` (the regular matrices and the boundary case together, that is, the matrices for which the entry $`(1,n-1)`$ or $`(2,n)`$ of $`X^{n-2}`$ is nonzero, contribute $`A+B`$), `ncMax_inner_eq` (the interior case contributes $`D`$ times `chartNumber F`), their sum `ncMax_top`, and `ovoidNumber_eq`, which says `ovoidNumber F = chartNumber F + 1`. The separate theorem `ncMax_regular` says that the regular matrices alone contribute $`A`$. `ncMax_topSet_five_two` evaluates the maximum for $`n=5`$ over a field with two elements: it is 44.
-- `ncMax_small_le`: the matrices with $`X^{n-2}=0`$ contribute at most `smallConst (n-1)` times $`q^{N-n-1}=q^{M-2}`$, where $`N=\binom n2`$, with a constant depending only on $`n`$. This covers the sections on smaller indices and on enlarging the commuting families.
-- `omega_bounds`: there is a natural number $`C`$, depending only on $`n`$, such that for every finite field
-
-```math
-\mathrm{mainTerm}\le\omega_n(q)\le\mathrm{mainTerm}+Cq^{M-2}.
-```
-
-- `omega_expansion`: there is a real $`C`$ such that for every finite field
-
-```math
-\left|\omega_n(q)-\big(q^M+q^{M-1}-(n-3)q^{M-3}\delta(q)\big)\right|\le Cq^{M-2}.
-```
-
-- `omega_leading`: for every $`\varepsilon\gt0`$ there is $`Q`$ such that $`\lvert\omega_n(q)/q^M-1\rvert\lt\varepsilon`$ for all finite fields with $`q\ge Q`$.
-- `chartNumber_le` and `chartNumber_of_char_two`: $`\mu(q)-1\le q^2`$, with equality in characteristic two. `omega_char_two` gives the even-order expansion $`\omega_n(q)=q^M+q^{M-1}+O_n(q^{M-2})`$.
-- `deficiency_lower_bound`: there is $`Q`$ such that $`\delta(q)\ge q^{9/8}/32`$ for every finite field of odd order $`q\ge Q`$. This is proved without hypotheses.
-- `omega_odd_bound`: there is $`Q`$ such that for every finite field of odd order $`q\ge Q`$
-
-```math
-\omega_n(q)\le q^M+q^{M-1}-\tfrac1{64}(n-3)q^{M-15/8}.
-```
-
-- `omega_odd_bound_of_deficiency`: assuming `DeficiencyTheorem`, there are $`c\gt0`$ and $`Q`$ such that for every finite field of odd order $`q\ge Q`$
-
-```math
-\omega_n(q)\le q^M+q^{M-1}-\tfrac12(n-3)cq^{M-7/4}.
-```
-
-- `omega_odd_bound_same_constant`: if the deficiency bound holds with a given constant $`c\gt0`$, then the last inequality holds with the same $`c`$.
-- `no_polynomial`: there is no real polynomial $`P`$ and no $`Q`$ such that $`\omega_n(q)=P(q)`$ for every finite field with $`q\ge Q`$.
+- `main` is the Theorem. For every isomorphism of abstract groups `ψ` from `Comm E` to `Comm F` it states that $`p=q`$, that there is an isomorphism `φ` between open subgroups of `E` and `F` such that `ψ` equals `transport hE hF φ`, and that `ψ` is a homeomorphism.
+- `corollary1` is Corollary 1. For $`p=q`$ the abstract groups `Comm F` and `Comm E` are isomorphic if and only if $`(d-1)/(e-1)=p^s`$ for some integer $`s`$. `question8` is the same statement for the groups `FreePro p (Fin d)` and `FreePro p (Fin e)`. `question8_two` evaluates it for $`p=2`$: ranks 2, 3, 5 and 9 give isomorphic groups, and rank 4 gives a different one.
+- `corollary2` is Corollary 2. Every automorphism of the abstract group `Comm F` is conjugation by an element of `Comm F`.
 
 **Lean excerpt**
 
 ```lean
-theorem no_polynomial {n : ℕ} (hn : 5 ≤ n) :
-    ¬ ∃ (P : ℝ[X]) (Q : ℕ), ∀ (F : Type) [Field F] [Fintype F], Q ≤ Fintype.card F →
-      (omega n F : ℝ) = P.eval (Fintype.card F : ℝ)
+theorem main {e d : ℕ} (he : 2 ≤ e) (hd : 2 ≤ d) {x : Fin e → E} {y : Fin d → F}
+    (hx : IsFreeProP q x) (hy : IsFreeProP p y) (ψ : Comm E ≃* Comm F) :
+    p = q ∧
+    (∃ (E₁ : Subgroup E) (F₁ : Subgroup F) (hE : IsOpen (E₁ : Set E)) (hF : IsOpen (F₁ : Set F))
+      (φ : E₁ ≃ₜ* F₁), ∀ g, ψ g = transport hE hF φ g) ∧
+    IsHomeomorph ψ
 ```
 
-The proof of `no_polynomial` compares the fields `GaloisField 2 k` with the prime fields `ZMod p` for odd primes $`p`$, using `omega_char_two` and `omega_odd_bound`.
+## Standard facts
 
-## The assumed deficiency theorem
+- Fact 1: `torsion_free` states that `F` is torsion-free. `fact1_centralizer` states that the centralizer in `F` of a nontrivial element is isomorphic to $`\mathbb Z_p`$ as a topological group and is not open. `card_basis_of_isOpen` states that an open subgroup has index $`p^k`$ for some $`k`$, and that it is free pro-$`p`$ of rank $`1+p^k(d-1)`$.
+- Fact 2: `fact2` states that a finitely generated closed subgroup `C` has a basis that is part of a basis of an open subgroup. There are further basis elements exactly if `C` has infinite index.
+- Fact 3: `fact3` gives the open subgroup of index $`p^k`$ with its explicit basis.
+- Fact 4: `eq_one_of_commute_emb` states that only the identity of `Comm F` commutes with an open subgroup of `F`.
+- Fact 5: `fact5` states that the centralizer in `Comm F` of a finitely generated closed subgroup of infinite index is not trivial.
+- `isCommensurated_range` and `IsCommensurated.inf` state that `F` is commensurated in `Comm F` and that the intersection of two commensurated subgroups is commensurated.
 
-`DeficiencyTheorem` states the [written theorem](../tallini-partial-ovoids/global-gap.md) used by the proof: there is an absolute $`c\gt0`$ such that for all sufficiently large odd $`q`$, every partial ovoid of $`W(3,q)`$ has at most $`q^2+1-cq^{5/4}`$ points, that is, $`\mu(q)\le q^2+1-cq^{5/4}`$. It is a hypothesis of `omega_odd_bound_of_deficiency` only. No other theorem uses it.
+## Lemmas
 
-`deficiency_lower_bound` follows the same strategy with the exponent $`9/8`$. Its submodules prove a count of square values of polynomials of degree at most four, Segre's lemma of tangents in affine form, the interpolating plane curve and a component of odd multiplicity, which is a conic by a Stepanov bound for its rational points, and the passage from that conic to a hyperbola through almost all points of a polar section (`exists_hyperbola`). Two good polar sections then cannot share a ray (`no_common_ray`). Moments of the number of points in polar planes (`sum_deficit_sq`) and a polarity bound on collinear triples (`sum_nonSimple_le`) produce such a ray when $`\delta(q)`$ is at most of order $`q^{9/8}`$ (`core_contradiction`). The Stepanov bound requires the curve degree to satisfy $`(4t)^8\le q`$, which is why the exponent is $`9/8`$ and not $`5/4`$.
+- Lemma 1: `lemma1` states that two closed subgroups of infinite index with bases of the same finite size are conjugate in `Comm F`. By Fact 2 every finitely generated closed subgroup has such a basis. `lemma1_elements` states that any two nontrivial elements of `F` are conjugate in `Comm F`.
+- Lemma 2: `lemma2` states that a nontrivial closed subgroup of `F` that is commensurated in `Comm F` is open in `F`.
+- Lemma 3: `lemma3` states that $`F\cap\psi(E)\ne1`$.
+- Lemma 4: `lemma4_open` states that each of $`N_E`$ and $`N_F`$ is trivial or open. `lemma4` states that both are trivial or both are open. The groups are `NE ψ` and `NF ψ`, defined with the closure `Del ψ` of the graph in `E × F`.
+- Lemma 5: `lemma5` states that $`N_E`$ and $`N_F`$ are trivial.
+- `isOpen_closure_Lam` states that the closure of $`\Lambda_E`$ is commensurated and open in `Comm E`. The statement for $`\Lambda_F`$ is the case of `ψ.symm`.
+- `nonempty_mulEquiv_iff` states that `Comm E` and `Comm F` are isomorphic as abstract groups if and only if they are isomorphic as topological groups.
 
-## Not covered
+## Differences from the written proof
 
-The landing page says that the correction eventually exceeds the error by a factor growing at least as $`q^{1/4}`$ on odd orders. This also needs `DeficiencyTheorem`. Without hypotheses the development gives the factor $`q^{1/8}`$.
-
-The Python checks in dimension five are cross-checks and are not formalized. The open questions named in the source, such as the quasi-polynomial question, are not addressed.
+- Lemma 3 is proved without the scale function of Willis. Suppose that $`F\cap\psi(E)=1`$, let $`1\ne x\in F`$ and put $`z=\psi^{-1}(x)`$. Then `E` is a union of countably many cosets of the closed centralizers in `E` of the powers $`z^n`$ with $`n\ge1`$. By the Baire category theorem one of these centralizers is open, so $`z^n=1`$ by Fact 4. This contradicts Fact 1.
+- The second part of Lemma 4 is proved with powers of one nontrivial pair $`(x,\psi(x))`$ of the graph. The written proof uses the isomorphisms (1) between the quotients, which are stated separately as `exists_quotient_equiv`.

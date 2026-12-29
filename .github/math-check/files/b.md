@@ -1,26 +1,27 @@
-# Pairwise noncommuting elements of upper unitriangular groups
+# Commensurators of free pro-p groups of different ranks
 
-Fix $`n\ge5`$ and let $`q`$ run through prime powers. Write $`\omega_n(q)`$ for the largest number of pairwise noncommuting elements of $`U_n(q)`$, the group of upper triangular matrices over $`\mathbb F_q`$ with ones on the diagonal. Put $`M=\binom{n-1}2`$.
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
 
-**The asymptotic answer is $`q^M`$ in every fixed dimension. No single polynomial gives the exact answer for all sufficiently large prime powers.** These are the two questions after Question 53 in C. P. Anil Kumar and S. K. Prajapati’s [2016 preprint](https://arxiv.org/pdf/1601.04133v1#page=24). The leading-term question appears as Question 10.9(2) in their [2026 revision](https://arxiv.org/pdf/1601.04133v3#page=28).
+Let $`F_d`$ be the free pro-$`p`$ group of rank $`d\ge2`$. Its commensurator $`\mathrm{Comm}(F_d)`$ consists of the isomorphisms between open subgroups of $`F_d`$, where two of them count as equal if they agree on a smaller open subgroup. Barnea, Ershov, Le Boudec, Reid, Vannacci and Weigel ask in [Question 8](https://arxiv.org/pdf/2507.04120v3#page=54) of their paper when $`\mathrm{Comm}(F_d)`$ and $`\mathrm{Comm}(F_e)`$ are isomorphic as abstract groups, with no topology.
 
-The next term explains why the two answers go together. Let $`\mu(q)`$ be the largest number of pairwise nonorthogonal points in symplectic projective three-space over $`\mathbb F_q`$. We prove
+**Answer.** They are isomorphic exactly when $`(d-1)/(e-1)`$ is an integer power of $`p`$.
 
-```math
- \omega_n(q)=q^M+q^{M-1}
- -(n-3)q^{M-3}\big(q^2+1-\mu(q)\big)+O_n(q^{M-2}).
-```
+For $`p=2`$, ranks 2, 3, 5 and 9 give isomorphic groups and rank 4 gives a different one. The authors expected this answer. They explain why the condition is sufficient and why it is necessary for topological isomorphisms. They also prove the corresponding statement for a countable group built from a discrete free group ([Theorem 10.1](https://arxiv.org/pdf/2507.04120v3#page=41)).
 
-The correction involving $`\mu(q)`$ vanishes for even $`q`$. For odd $`q`$ it eventually exceeds the error in magnitude by a factor growing at least as $`q^{1/4}`$. This uses the [superlinear deficiency bound](https://github.com/1337isnot1337/solved-conjectures/blob/555fcde9793f54d4903abe708f7f5a0ebd2a428a/results/tallini-partial-ovoids/global-gap.md).
+## What is proved
 
-The geometry enters through matrices $`I+X`$ with Jordan block sizes $`n-1`$ and $`1`$ for $`X`$. Certain connected components of their commuting graph reduce to an affine chart of the symplectic space. We count these components exactly. For smaller nilpotency indices we bound the contribution by enlarging a commuting set of polynomials in $`X`$ with maps from its cokernel to its kernel.
+Let $`E`$ be a free pro-$`q`$ group and $`F`$ a free pro-$`p`$ group, both of finite rank at least 2, for primes $`p`$ and $`q`$. The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/free-pro-p-commensurator-rank/PROOF.md) shows that every isomorphism of abstract groups $`\psi:\mathrm{Comm}(E)\to\mathrm{Comm}(F)`$ is conjugation by an isomorphism between an open subgroup of $`E`$ and an open subgroup of $`F`$. This has three consequences.
 
-The result leaves open the exact value in general, eventual polynomiality on even orders alone and the quasi-polynomial question. A quasi-polynomial can use a different polynomial in each residue class.
+* The primes are equal and the ranks satisfy the condition above.
+* Every abstract isomorphism is a homeomorphism, so the abstract group determines the topology.
+* Every automorphism of the abstract group $`\mathrm{Comm}(F)`$ is inner.
 
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the asymptotic formula, the exact count for the largest two indices and the theorem that no single polynomial works. The stronger bound for odd $`q`$, with the factor $`q^{1/4}`$, rests on the superlinear deficiency bound, which has no Lean proof.
+## Idea of the proof
 
-- [Proof and exact count for the largest two indices](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/unitriangular-cliques/proof.md)
-- [Scope, sources and verification](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/unitriangular-cliques/audit.md)
-- [Direct matrix checks in dimension five](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/unitriangular-cliques/check_strata.py)
+Restrict $`\psi`$ to the elements of $`E`$ that it sends into $`F`$, and let $`\overline\Delta\subseteq E\times F`$ be the closure of the graph. A nontrivial closed subgroup of $`F`$ that is commensurated in $`\mathrm{Comm}(F)`$ is open. This leaves two cases. Either $`\overline\Delta`$ is the graph of an isomorphism between open subgroups, or it contains a product $`N_E\times N_F`$ of open subgroups.
 
-OpenAI Codex and Cinna Davis. OpenAI Codex developed the proof and wrote the checks. The tracking issue is https://github.com/1337isnot1337/solved-conjectures/issues/3091 .
+In the second case let $`m`$ be the rank of $`N_E`$. Since the graph is dense in $`N_E\times N_F`$, there are generators $`x_1,\dots,x_m`$ of $`N_E`$ whose images lie in an open subgroup of $`F`$ of rank greater than $`m`$. Only the identity of $`\mathrm{Comm}(E)`$ commutes with all $`x_i`$. The images generate a closed subgroup of infinite index in $`F`$, and some nontrivial element of $`\mathrm{Comm}(F)`$ commutes with all of them. An isomorphism preserves centralizers, so this case is impossible.
+
+## Verification
+
+**Lean status:** full. The theorem, its corollaries and all lemmas are [formalized in Lean](FORMALIZATION.md) without assumptions. There is no external refereeing. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/free-pro-p-commensurator-rank/AUDIT.md) records two independent internal readings and the search for earlier work.
