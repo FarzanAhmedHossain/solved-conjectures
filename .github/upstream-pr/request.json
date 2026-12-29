@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-metric-completions-ind",
-      "title": "Formalize Kulesza's question on metric completions in Lean",
-      "body_file": ".github/upstream-pr/lean-metric-completions-ind.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-turan-conjugacy-class-orders",
+      "title": "Formalize the Erdős–Turán limit law for orders of conjugacy classes in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-turan-conjugacy-class-orders.md"
     }
   ]
 }
