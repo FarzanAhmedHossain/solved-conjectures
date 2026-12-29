@@ -1,63 +1,53 @@
-# Lean formalization: planar graphs need fan blowups of order larger than √n
+# Lean formalization of the constant-weight strong WOM code
 
-The [written theorem](PROOF.md) is proved in Lean in all three of its forms, without hypotheses from the literature.
+The Lean development proves the theorems of the [written proof](PROOF.md): the efficient code, its number of message bits, the capacity, the local labeling and the consequence for low-power cooling codes. No published theorem is assumed. Running time is measured in a small programming language defined in the development, as explained below. It is not stated for Turing machines.
+
+Main source: [ConstantWeightStrongWom.lean](../../lean/Conjectures/ConstantWeightStrongWom.lean). Parts: [programs and running time](../../lean/Conjectures/ConstantWeightStrongWom/PolyTime.lean), [algorithms](../../lean/Conjectures/ConstantWeightStrongWom/Algorithm.lean), [local labeling](../../lean/Conjectures/ConstantWeightStrongWom/Labeling.lean), [correctness](../../lean/Conjectures/ConstantWeightStrongWom/Code.lean), [rate](../../lean/Conjectures/ConstantWeightStrongWom/Rate.lean).
 
 ## Main theorems
 
-All names are in the namespace `PlanarFanBlowups`, in the [main module](../../lean/Conjectures/PlanarFanBlowups.lean).
+All names are in the namespace `ConstantWeightStrongWom`. The functions `messageBits n S W`, `encode n S W A m` and `decode n S W y` are explicit recursive definitions. States and written words are masks, that is lists of `n` Booleans.
 
-- `planar_fan_blowups`: for every real $`c`$ there is $`n_0`$ such that for every $`n\ge n_0`$ some planar graph with $`n`$ vertices is not contained in the $`b`$-blowup of any fan, for any integer $`b\le c\sqrt n`$.
-- `planar_bandwidth`: for every real $`c`$ and all large $`n`$ there is a planar graph $`G`$ with $`n`$ vertices such that $`G-X`$ has bandwidth larger than $`c\sqrt n`$ for every set $`X`$ of at most $`c\sqrt n`$ vertices.
-- `tendsto_fanNumber`: $`\beta(n)/\sqrt n\to\infty`$, where $`\beta(n)`$ is the least $`b`$ such that every planar graph with $`n`$ vertices is contained in the $`b`$-blowup of a fan. The lemma `fanNumber_spec` shows that such a $`b`$ exists.
-- `planar_boundedly_many_centres`: Remark 2 of the written proof. For all $`s`$ and $`c`$ and all large $`n`$ some planar graph with $`n`$ vertices is not contained in the $`b`$-blowup, with $`b\le c\sqrt n`$, of any finite graph that becomes a union of disjoint paths after the deletion of at most $`s`$ vertices.
-- `k5_minor_free_fans`: no constant $`c`$ is such that every graph without a $`K_5`$ minor, on any number $`n\ge1`$ of vertices, is contained in the $`b`$-blowup of a fan for some $`b\le c\sqrt n`$.
+- `efficient_code`: there are three fixed programs and constants `C`, `k` such that for all $`W\le S\le n`$ the first program computes the message length and all label tables, the second computes `encode` and the third computes `decode`, each in time at most $`C(n+1)^k`$. For every state of weight $`S`$ and every message of `messageBits n S W` bits, the written word has weight exactly $`W`$, uses available positions only, and is decoded to the message. The decoder gets $`n,S,W`$ and the written mask, not the state. It is total and always returns `messageBits n S W` bits.
+- `isStrongCode`: the same code satisfies `IsStrongCode`, the definition of a constant-weight strong code by maps on finite subsets of `Fin n`.
+- `card_message_le`: every constant-weight strong code, with any finite message set, has at most $`\binom SW`$ messages.
+- `messageBits_bounds`: for fixed $`0\lt w_x\lt w_s\le 1`$, with $`S=\lfloor w_s n\rfloor`$ and $`W=\lfloor w_x n\rfloor`$, there are a constant $`C`$ and a threshold $`N`$, depending on $`w_s,w_x`$ only, such that for all $`n\ge N`$
+
+```math
+S H_2(W/S)-C\,\frac{n\log_2\log_2 n}{\log_2 n}\le k .
+```
+
+The upper bound $`k\le\log_2\binom SW`$ is proved for every $`n`$. Here $`k`$ is `messageBits n S W`.
+- `messageBits_endpoints`: $`k=0`$ when $`W=0`$ or $`W=S`$, where there is only one message.
+- `rate_tendsto` and `rate_optimal`: $`k/n`$ tends to $`w_sH_2(w_x/w_s)`$, and for every $`\varepsilon\gt 0`$ and all large $`n`$ the rate of every constant-weight strong code with these weights is at most this limit plus $`\varepsilon`$.
+- `local_labeling`: for $`1\le L`$ and $`w\le u\le b\le L`$ one program labels the $`w`$-subsets of $`[b]`$ by $`j=\max(0,\lfloor\log_2(\binom uw/(4L))\rfloor)`$ bits, and every set of at least $`u`$ positions contains $`w`$-subsets with all $`2^j`$ labels. The time is at most $`C\,2^{kL}`$ for constants $`C`$, $`k`$. The program receives $`2^L`$ in unary as part of its input.
+- `efficient_cooling_code`: programs for the low-power cooling code. For every set of $`t`$ forbidden positions the word is zero there and has at most $`w`$ ones, and the decoder does not see the forbidden set. The theorem assumes $`t,w\le n`$, and the time is at most $`C(n+1)^k`$.
+- `isCoolingCode` proves that the code satisfies `IsCoolingCode`, the definition by maps on finite sets, for all $`n,t,w`$. By `setCoolingEncode_eq` it is the same code. By `coolingWeight_min` a weight bound above $`n`$ can be replaced by $`n`$.
+- `card_cooling_message_le`: the two inequalities bounding the size of any cooling code by $`(S+1)\binom SW`$ with $`S=n-t`$ and $`W=\min(w,\lfloor S/2\rfloor)`$.
+- `cooling_rate_tendsto` and `cooling_rate_optimal`: if $`t/n\to\tau\lt 1`$ and $`w/n\to\omega\gt 0`$, the rate tends to $`(1-\tau)H_2(\min(\omega/(1-\tau),1/2))`$, and no family of cooling codes has a larger limiting rate.
 
 **Lean excerpt**
 
 ```lean
-theorem planar_fan_blowups (c : ℝ) : ∃ n₀ : ℕ, ∀ n ≥ n₀, ∃ G : SimpleGraph (Fin n),
-    IsPlanar G ∧ ¬ KrillMinorClass.IsMinor (⊤ : SimpleGraph (Fin 5)) G ∧
-      ¬ KrillMinorClass.IsMinor (completeBipartiteGraph (Fin 3) (Fin 3)) G ∧
-      ∀ p b : ℕ, (b : ℝ) ≤ c * √n → ¬ G.IsContained (blowup (fan p) b)
+theorem messageBits_bounds {wₛ wₓ : ℝ} (h0 : 0 < wₓ) (h1 : wₓ < wₛ) (h2 : wₛ ≤ 1) :
+    (∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+      (⌊wₛ * n⌋₊ : ℝ) * H₂ (⌊wₓ * n⌋₊ / ⌊wₛ * n⌋₊) - C * (n * logb 2 (logb 2 n) / logb 2 n) ≤
+        messageBits n ⌊wₛ * n⌋₊ ⌊wₓ * n⌋₊) ∧
+    ∀ n : ℕ, (messageBits n ⌊wₛ * n⌋₊ ⌊wₓ * n⌋₊ : ℝ) ≤ logb 2 (⌊wₛ * n⌋₊.choose ⌊wₓ * n⌋₊)
 ```
 
-## Definitions
+## What running time means here
 
-- **Planarity.** `IsPlanar G` says that $`G`$ has a straight-line drawing without crossings: different vertices are different points of the plane, no vertex lies on an edge other than its ends, and two different edges meet at most in a common end. The first two theorems also state that the graph has no $`K_5`$ minor and no $`K_{3,3}`$ minor. So they hold for the definition by excluded minors as well. Both properties are proved for the constructed graphs. The general theorems of Fáry and Wagner are neither used nor proved. The number $`\beta(n)`$ is defined with straight-line drawings.
-- **Minors.** `KrillMinorClass.IsMinor` is an existing definition of this repository, with disjoint connected branch sets.
-- **Fans and blowups.** `fan p` is the path on $`p`$ vertices with a centre joined to all of them. `blowup H b` replaces each vertex by a clique on $`b`$ vertices and each edge by all edges between the two cliques. Containment is Mathlib's `SimpleGraph.IsContained`, containment as a subgraph.
-- **Bandwidth.** `bandwidth G` is the least $`k`$ such that the vertices can be numbered bijectively so that numbers of adjacent vertices differ by at most $`k`$.
-- **Unions of disjoint paths.** In Remark 2 this is expressed as containment in a path.
+Mathlib has no practical library for polynomial-time algorithms. The development therefore defines an inductive type `Prog` of programs on finite binary trees. The instructions return the input, a leaf, or the left or right subtree, and test two trees for equality. Programs are combined by pairing, composition, branching, and a loop along the right spine of a tree. A program is a finite term of this type and cannot call Lean functions.
 
-## How the proof differs from the written one
+`Prog.time` charges every instruction the full size of its input plus the full size of its output, as if all data were copied, and charges a loop for every passage. Numbers are encoded in unary, so the encoded input has size $`O(n)`$. A `Prog` bound is thus a bound on a counted number of elementary tree operations. That such programs can be simulated on a Turing machine with polynomial overhead is not formalized.
 
-The written proof takes a compact plane set of Vituškin, Ivanov and Mel’nikov from the literature. It then uses Frostman’s lemma and a compactness argument (Lemma 1). The Lean proof uses none of these. It proves a finite statement instead, `exists_small_image`.
+## Differences from the written construction
 
-For every $`c\ge1`$ and $`\kappa\gt0`$ there is $`L\ge1`$ such that for every $`m\ge1`$ there is a set $`E`$ of $`Lm^2`$ points in an integer square of side $`Lm`$ with two properties. Every square of side $`\rho`$ contains at most $`240\rho m`$ points of $`E`$. Every function to the integers that is $`c`$-Lipschitz for the maximum norm takes at most $`\kappa Lm`$ values on $`E`$.
+The theorems are the same, but some steps of the algorithm were chosen to be easier to verify.
 
-The set is built in two steps.
-
-1. A pattern of $`N`$ cells in an $`N\times N`$ square contains a tree of long rows and columns. The next tree joins three copies of the previous one by long arms. Take a function that changes little between touching cells. The copy with the middle value is avoided by a connected set that joins the other two copies, and the function comes close to this value there too. So after $`k`$ steps there are $`k+1`$ cells with almost the same value, while a square of side $`\rho`$ still contains at most $`20\rho`$ cells.
-2. The pattern is iterated: every cell is replaced by a smaller copy of the whole pattern. In each round the images of $`k`$ cells overlap, so the relative size of the image drops by a fixed factor until it is of order $`c/k`$.
-
-The rest follows the written proof, with other constants. The grid extends beyond the square that contains $`E`$, so the boxes in Lemma 2 are never cut off by the border. The copies of the grid lie in one larger set of grid points, where neighbouring copies may be joined by edges. The pendant vertices are spread evenly over $`E`$.
-
-The proof that there is no $`K_5`$ or $`K_{3,3}`$ minor is not part of the written proof. It uses that every closed walk in the square grid is, modulo two, the boundary of a set of unit squares, and then counts as in Euler’s formula.
-
-## Source files
-
-- [Trees of cells](../../lean/Conjectures/PlanarFanBlowups/Tree.lean): `tree_box`, `tree_multiplicity`, `exists_pattern`.
-- [The iterated set](../../lean/Conjectures/PlanarFanBlowups/Cantor.lean): `exists_small_image`.
-- [Lemma 2](../../lean/Conjectures/PlanarFanBlowups/Good.lean): `good_lipschitz` for part (a), `card_bad_le` for part (b) with the bound on the bad vertices.
-- [Planarity](../../lean/Conjectures/PlanarFanBlowups/Planar.lean): `isPlanar_pendantGrid`.
-- [Excluded minors](../../lean/Conjectures/PlanarFanBlowups/Minors.lean): `not_isMinor_completeGraph`, `not_isMinor_completeBipartiteGraph`.
-- [Blowups and counting](../../lean/Conjectures/PlanarFanBlowups/Cover.lean): `fanCover_blowup`, `fanCover_bandwidth`, `exists_hard_grid`.
-
-## Scope
-
-- The theorem of Vituškin, Ivanov and Mel’nikov and Lemma 1 are not formalized. They are not needed for the results above.
-- The fan and bandwidth forms are each proved directly. For a single graph they are related by `isContained_of_bandwidth` and `exists_bandwidth_le`. If deleting at most $`b`$ vertices leaves bandwidth at most $`b`$, for $`b\ge1`$, then the graph lies in a $`b`$-blowup of a fan. A graph in a $`b`$-blowup of a fan has bandwidth at most $`2b-1`$ after the deletion of at most $`b`$ vertices.
-- The upper bound $`\beta(n)=O(\sqrt n\log^2n)`$ from the literature and Remark 1 on pathwidth four are not formalized. No explicit growth rate is stated.
-- The question about blowups of outerplanar graphs stays open.
-
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+- The written proof minimizes exact conditional expectations with large common denominators. The Lean version uses integer upper bounds for them, rounded at a scale polynomial in $`2^L`$, and takes the first label that does not increase their sum.
+- The block weights are successive differences of $`\lfloor W\sigma/S\rfloor`$, where $`\sigma`$ counts the available positions in the initial blocks. They are again roundings of $`Ws_i/S`$ with sum $`W`$.
+- There are $`\lfloor n/L\rfloor+1`$ blocks, so the last block can be empty.
+- The message length comes from the dynamic program with all values cut off at $`n`$. The proof uses the two bounds it needs for this value. The equality with the minimum displayed in the written proof is not a separate Lean theorem.
+- The entropy comparison uses a direct estimate for $`x\log x`$ in place of the coupling argument.

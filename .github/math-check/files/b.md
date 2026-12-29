@@ -1,26 +1,9 @@
-# Planar graphs need fan blowups of order larger than √n
+# En Gad–Yaakobi–Jiang–Bruck constant-weight strong WOM coding problem
 
-Claude and Cinna Davis · 27 December 2026
+**Lean status:** full. The code, its capacity, the polynomial running time and the result on cooling codes are [formalized in Lean](FORMALIZATION.md). Running time is counted in a small programming language defined in Lean, not on Turing machines.
 
-A *fan* is a path with one more vertex joined to the whole path. A $`b`$-blowup of a graph replaces each vertex by a clique on $`b`$ vertices and each edge by all edges between the two cliques. [Distel, Dujmović, Joret, Micek, Morin and Wood](https://arxiv.org/pdf/2407.05936#page=3) proved that every $`n`$-vertex planar graph is contained in an $`O(\sqrt n\log^2n)`$-blowup of a fan. In other words, one can delete $`O(\sqrt n\log^2n)`$ vertices so that the rest has bandwidth $`O(\sqrt n\log^2n)`$. Square grids show that the order is at least $`\Omega(\sqrt n)`$. The authors call their result best possible, "except possibly for the $`\log^2n`$ factor".
+A deterministic write-once memory encoder attains the known capacity with exact output weight for every state and message. Its decoder reads the written subset alone. Code construction, encoding and decoding take polynomial time. The same construction attains the optimal noiseless asymptotic rate for binary low-power cooling codes. [Original problem, Definition 12 and pp. 4215–4216](https://yaakobi.net.technion.ac.il/files/2015/11/16_RM_Rewriting_IT15.pdf).
 
-**The factor cannot be removed.** For every constant $`c`$ and every large $`n`$ there is an $`n`$-vertex planar graph that is not contained in a $`c\sqrt n`$-blowup of any fan.
+[Proof](PROOF.md) · [Source and priority audit](AUDIT.md) · [Encoder, decoder and tests](verify.py) · [Independent review](https://github.com/1337isnot1337/solved-conjectures/issues/805#issuecomment-7190051549) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/805)
 
-[Question 6.1 of a December 2026 paper](https://arxiv.org/pdf/2612.21399#page=15) asks whether every $`n`$-vertex graph without a $`K_5`$ minor is contained in an $`O(\sqrt n)`$-blowup of some outerplanar graph "or even" of some fan. The theorem answers the part about fans negatively, already for planar graphs. **The part about outerplanar graphs stays open.** So does the exact growth rate, because the proof gives no explicit lower bound beyond $`\sqrt n`$.
-
-This contrasts with [bounded pathwidth](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pathwidth-four-blowups/README.md). Blowups of order $`O(\sqrt n)`$ of graphs of pathwidth four are enough for every proper minor-closed class.
-
-## Idea
-
-After the centre of the fan is removed, a blowup of a path is a function on the vertices that changes by at most one along edges and takes no value too often. So one needs a planar graph on which every such function takes some value often.
-
-1. Vituškin, Ivanov and Mel’nikov found a compact set in the plane that has positive length but whose image under every Lipschitz function to the line has measure zero. By compactness, at a fine enough scale the images are uniformly small.
-2. Attach many pendant vertices to a square grid, with the density given by a measure of linear growth on this set. A function that changes slowly on the grid then sends most pendant vertices to few values.
-3. The centre of the fan can delete $`O(\sqrt n)`$ vertices. Take many disjoint copies of the graph. In one copy few vertices are deleted compared with its side length. Then most of the grid keeps its distances up to a constant factor, and step 2 still applies.
-
-## Proof and checks
-
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/planar-fan-blowups/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/planar-fan-blowups/REVIEW.md).
-
-**Lean status:** full. The theorem is [formalized in Lean](FORMALIZATION.md) without assumptions. The Lean proof replaces the published theorem of Vituškin, Ivanov and Mel’nikov, on which the written proof relies, by a finite construction. The proof uses no computation. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3232).
+If you use this construction, please credit the authors of the work you use and cite both [Cinna Davis’s site](https://itsdavis.com/) and [the specific proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/constant-weight-strong-wom/PROOF.md). Cite [En Gad, Yaakobi, Jiang and Bruck](https://yaakobi.net.technion.ac.il/files/2015/11/16_RM_Rewriting_IT15.pdf) for the model, capacity and open construction problem.
