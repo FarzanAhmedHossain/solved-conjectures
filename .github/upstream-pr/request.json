@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-hou-wang-shared-neighbors",
-      "title": "Formalize Turán numbers of expanded trees with shared neighbors in Lean",
-      "body_file": ".github/upstream-pr/lean-hou-wang-shared-neighbors.md"
+      "head": "FarzanAhmedHossain:claude/lean-disjoint-convex-tilings",
+      "title": "Formalize the absence of disjoint convex tilings in Hilbert spaces in Lean",
+      "body_file": ".github/upstream-pr/lean-disjoint-convex-tilings.md"
     }
   ]
 }
