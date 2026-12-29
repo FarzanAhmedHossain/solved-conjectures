@@ -1,62 +1,68 @@
 # Lean formalization
 
-The Lean development proves the theorem of the [proof for D-sets and quasi-central sets](PROOF.md) and the theorem of the [proof for strongly central sets](STRONG.md). No published theorem is assumed. The density Hales–Jewett theorem, which the first proof cites, is proved in this repository as [`HindmanStraussDensityJ.density_hales_jewett`](../../lean/Conjectures/HindmanStraussDensityJ/DensityHalesJewett.lean).
+The theorem of the [written proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/upe-higher-mixing/PROOF.md) is proved in Lean 4 with Mathlib, for every $`k\ge2`$ and without unproved hypotheses. The sources are
 
-[Main Lean file](../../lean/Conjectures/HindmanStraussLargeness.lean). The other files are in the folder with the same name. All names below are in the namespace `HindmanStraussLargeness`, unless another one is given.
+- [the main module](../../lean/Conjectures/UpeHigherMixing.lean) with Sections 4 to 6 for the subshift and the final theorems,
+- [entropy of covers and UPE](../../lean/Conjectures/UpeHigherMixing/Entropy.lean),
+- [block subshifts](../../lean/Conjectures/UpeHigherMixing/Blocks.lean),
+- [columns and the forbidden pattern](../../lean/Conjectures/UpeHigherMixing/Columns.lean),
+- [the construction of the levels](../../lean/Conjectures/UpeHigherMixing/Construction.lean).
 
-## Definitions
+The definitions of independence sets and IE-tuples, the shift action on a subshift and Lemma 2 come from the [module on independent pairs](../../lean/Conjectures/IndependentPairsMinimal/Defs.lean) and [its main file](../../lean/Conjectures/IndependentPairsMinimal.lean). All other names below are in the namespace `UpeHigherMixing`. The proofs depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-* The positive integers are `ℕ+`. For a rational matrix $`A`$ with finitely many rows and columns, `solPNat A C` is the set $`S_A(C)`$ of the vectors of positive integers that $`A`$ maps to vectors with all entries in $`C`$.
-* `ImagePartitionRegular A` says that for every finite coloring of the positive integers some set $`S_A(C)`$ with $`C`$ a color class is nonempty.
-* Ultrafilters are added as in Mathlib: $`B`$ belongs to $`p+q`$ if the set of all $`s`$ with $`\{t:s+t\in B\}\in q`$ belongs to $`p`$.
-* `IsLeftIdeal`, `IsMinimalLeftIdeal` and `smallestIdeal` are left ideals, minimal left ideals and the union $`K`$ of the minimal left ideals.
-* `IsDSet` and `IsDSetNat` say that a set of vectors or of integers belongs to an idempotent ultrafilter all of whose members have positive upper Banach density. The density is computed with boxes whose sides are all long.
-* `IsQuasiCentral C` says that $`C`$ belongs to an idempotent ultrafilter in the closure of $`K`$. `isQuasiCentral_iff` gives the equivalent form with an idempotent all of whose members are piecewise syndetic.
-* `IsStronglyCentral C` says that every minimal left ideal contains an idempotent ultrafilter that has $`C`$ as a member. `isStronglyCentral_iff` proves that all left ideals may be used instead.
-* `IsPiecewiseSyndetic C` says that finitely many translates of $`C`$ have a thick union. `isPiecewiseSyndetic_iff_boxes` gives the form with large cubes, and `isPiecewiseSyndetic_iff` the form with $`K`$.
-
-## Main theorems
-
-* `largeness_tfae`: a rational matrix is image partition regular exactly if the preimage of each D-set is a D-set, and exactly if the preimage of each quasi-central set is quasi-central. There is no condition on the rank.
-* `strongly_central_iff`: the preimage of each strongly central set is strongly central exactly if all entries are nonnegative and the distinct rows are linearly independent over the rational numbers.
-* `pairs_quasiCentral`: for a quasi-central set $`C`$ the pairs $`(x,y)`$ with $`x`$, $`y`$ and $`x+y`$ in $`C`$ form a quasi-central set. This is the affirmative answer to Question 4.11. `pairs_dSet` is the same statement for D-sets.
-* `pairs_not_stronglyCentral`: for some strongly central set $`C`$ these pairs do not form a strongly central set.
-* `odd_example`: the odd numbers are piecewise syndetic and have positive upper Banach density, but no $`x`$, $`y`$ and $`x+y`$ are all odd. So `pairs_dSet` and `pairs_quasiCentral` need an idempotent.
+## Main theorem
 
 **Lean excerpt**
 
 ```lean
-theorem largeness_tfae (A : Matrix ι κ ℚ) : List.TFAE
-    [ImagePartitionRegular A,
-     ∀ C : Set ℕ+, IsDSetNat C → IsDSet (solPNat A C),
-     ∀ C : Set ℕ+, IsQuasiCentral C → IsQuasiCentral (solPNat A C)]
-
-theorem strongly_central_iff (A : Matrix ι κ ℚ) :
-    (∀ C : Set ℕ+, IsStronglyCentral C → IsStronglyCentral (solPNat A C)) ↔
-      (∀ i j, 0 ≤ A i j) ∧ LinearIndependent ℚ ((↑) : Set.range A → κ → ℚ)
+theorem exists_minimal_subshift (k : ℕ) (hk : 2 ≤ k) :
+    ∃ (X : Subshift (Fin (k + 1)) ℤ) (a : ℕ → ℕ),
+      AddAction.IsMinimal ℤ X.carrier ∧
+      (∀ x : X.carrier, Dense (Set.range fun n : ℕ => (n : ℤ) +ᵥ x)) ∧
+      StrictMono a ∧ (∀ n, 1 ≤ a n) ∧
+      (∀ j, IsOpen (cylinder X j) ∧ (cylinder X j).Nonempty) ∧
+      (∀ x : Fin k → X.carrier, IsIETuple ℤ x) ∧
+      HasUPE (fun x : X.carrier => (1 : ℤ) +ᵥ x) k ∧
+      (∀ n, ⋂ i : Fin (k + 1), {x : X.carrier | ((i * a n : ℕ) : ℤ) +ᵥ x ∈ cylinder X i} = ∅) ∧
+      ¬ HasPositiveIndependenceDensity ℤ (cylinder X) ∧
+      ¬ HasUPE (fun x : X.carrier => (1 : ℤ) +ᵥ x) (k + 1)
 ```
 
-## Displayed assertions of the proof for D-sets and quasi-central sets
+For every $`k\ge2`$ there are a minimal subshift $`X`$ on the letters $`0,\dots,k`$ and integers $`1\le a_0\lt a_1\lt\cdots`$ such that
 
-* `smallestIdeal_subsemigroup` is formula (1), for every compact Hausdorff additive semigroup with continuous right translations.
-* `map_form_mem` is formula (2), for integral forms that are positive at some vector with nonnegative entries.
-* `firstEntries_density` and `firstEntries_quasi` are assertion (3) for first entries matrices. An idempotent whose members have positive upper Banach density, or one in the closure of $`K`$, is the common image under all rows of an idempotent of the same kind.
-* `mem_closure_smallestIdeal` describes the closure of $`K`$ by piecewise syndetic members, and `closure_smallestIdeal_add` shows that it is closed under addition. `density_of_piecewiseSyndetic` proves that piecewise syndetic sets have positive upper Banach density.
-* `common_return` is the step with the Hales–Jewett theorem, formula (7).
+1. every tuple in $`X^k`$ is an IE-tuple, and $`X`$ has UPE of order $`k`$,
+2. for every $`n`$ no point has the letters $`0,1,\dots,k`$ at the places $`0,a_n,\dots,ka_n`$,
+3. $`([0],\dots,[k])`$ does not have positive independence density, and $`X`$ does not have UPE of order $`k+1`$.
 
-## Steps of the proof for strongly central sets
+The cylinders $`[j]`$ are open and nonempty. Every forward orbit is dense, which is the definition of minimality used by Zhang and Zhou.
 
-* `exists_side_idempotent`: every minimal left ideal contains an idempotent on each side of zero under an irrational rotation.
-* `mem_iff_of_sparse`: if $`H`$ satisfies `SparseChanges`, the answer to $`H\in p`$ is constant on each minimal left ideal. `sparseChanges_of_distances` proves this condition when the distances between successive changes of $`H`$ tend to infinity.
-* `isStronglyCentral_signed`: the set in formula (1) of that proof is strongly central.
-* `nonneg_of_strong`, `row_ne_zero_of_strong` and `exists_failure` give the necessity of the two conditions.
-* `IsStronglyCentral.dilate` and `isStronglyCentral_solPNat` give the sufficiency.
+## Consequences
 
-## Differences from the written proofs
+- `problem_7_4_false` negates the statement asked for in Problem 7.4 of [Zhang and Zhou](https://arxiv.org/abs/2611.24665). It holds already for homeomorphisms of compact metrizable spaces.
+- `exists_minimal_hasUPE_not_succ` says that for every $`k\ge2`$ there is a minimal homeomorphism of a compact metrizable space that has UPE of order $`k`$ and not of order $`k+1`$.
+- `exists_minimal_hasUPE_iff_le` sharpens this: such a system can be chosen to have UPE of order $`r`$ exactly for $`1\le r\le k`$. It uses `HasUPE.mono`, that UPE of one order implies UPE of all smaller orders.
+- `not_isIETuple_of_mem_cylinder` is the last sentence of the proof: if $`([0],\dots,[k])`$ does not have positive independence density, as in the example, then a tuple with one point in each of $`[0],\dots,[k]`$ is not an IE-tuple.
 
-* The proof of `largeness_tfae` does not pass to a first entries matrix, so the theorem of Hindman, Leader and Strauss on such matrices is not needed. It uses ranks of the rows of an image partition regular matrix, from `EssentialCrMatrixPreimages.ImagePartitionRegular.exists_layers`. First entries matrices have such ranks as well, which gives assertion (3).
-* The implication for D-sets is `HindmanStraussDensityJ.isDSet_solPNat`. Its proof replaces the limiting proportions on intervals by invariant means.
-* The last step for quasi-central sets does not use the smallest ideal of a finite product. `exists_lift` directly finds a point of the smallest ideal with the prescribed images.
-* In the sufficiency proof the auxiliary ultrafilter on integer vectors is not formed. The sum with $`q`$ is defined as an ultrafilter on the vectors of positive integers.
+## Definitions
 
-Statements about what the cited papers prove or ask are outside the formalization.
+- `Subshift` is Mathlib's type of closed shift-invariant sets of sequences, and `AddAction.IsMinimal` says that every orbit is dense. The action is $`(n\cdot x)_m=x_{n+m}`$, so the map $`\sigma`$ is the action of $`1`$.
+- `IsIndependenceSet`, `HasPositiveIndependenceDensity` and `IsIETuple` are the definitions of Section 1 of the written proof, for actions of any additive group.
+- `coverEntropy T V` is the topological entropy of the cover $`V`$. It is the upper limit of $`\tfrac1n\log N_n`$, where $`N_n`$ (`coverCount`) is the least number of members of the $`n`$-fold join that cover the space. `tendsto_coverEntropy` proves that this is a limit for finite covers. `coverEntropy_id` checks that finite covers have entropy 0 for the identity map.
+- `HasUPE T r` says that every cover by $`r`$ open sets, none of them dense, has positive entropy. `IsEntropyTuple` is the definition of entropy tuples in [Kerr and Li](https://arxiv.org/abs/math/0603585), Section 3. `hasUPE_iff_isEntropyTuple` proves for compact Hausdorff spaces and $`r\ge1`$ that UPE of order $`r`$ holds if and only if every $`r`$-tuple whose entries are not all equal is an entropy tuple.
+
+## The steps of the written proof
+
+- **Lemma 1:** `BlockSystem.exists_window_eq`, `BlockSystem.isMinimal` and `BlockSystem.dense_forward_orbit`, for all block systems over a discrete alphabet.
+- **Lemma 2:** `exists_independenceSet_of_intervals`, with the constant $`d`$. The proof of part 1 uses the version `IndependentPairsMinimal.hasPositiveIndependenceDensity_of_intervals`, whose conclusion does not display the constant.
+- **Section 3:** `Level` with the properties (P) and (Q), `exists_next` for the step and `exists_tower` for the whole sequence. The Lean index $`n`$ of a level is the index $`n+1`$ of the text.
+- **Proposition 3:** the field `IsNext.noPattern`, proved in `exists_next`, for finite concatenations, and `Tower.not_pattern` for the points of the subshift.
+- **Section 5:** `Tower.exists_free_places` is the claim with the lower bound for the set of places, and `Tower.isIETuple` is part 1.
+- **Section 6:** `Tower.coverCount_le_types` is the count, and `Tower.coverEntropy_cylinder` says that the cover by the complements of $`[0],\dots,[k]`$ has entropy $`0`$.
+
+## Differences from the written proof
+
+The written proof translates IE-tuples into entropy tuples by Theorem 3.16 of Kerr and Li. The formalization does not use this theorem and does not prove it in general. It proves the elementary direction, from independence to positive entropy (`hasUPE_of_isIETuple`), which gives UPE of order $`k`$. For order $`k+1`$ the count of Section 6 bounds the number of names of the cover directly, so the entropy is $`0`$, and the lack of positive independence density follows from the elementary direction.
+
+The proof of Proposition 3 cuts the words at the long stretches $`b^D`$ and $`c_\tau^D`$ and treats the pieces separately, where the text distinguishes cases for the position of the pattern. The bound (2) is replaced by an induction for the number of types.
+
+The remark that the example is topologically mixing, which the text takes from Theorem 1.1 of Zhang and Zhou, is not formalized.

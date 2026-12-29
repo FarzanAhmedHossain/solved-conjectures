@@ -1,35 +1,25 @@
-# Hindman–Strauss on matrix preimages of large sets
+# Zhang–Zhou on uniformly positive entropy and threefold mixing
 
-OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
+Claude and Cinna Davis · 27 December 2026
 
-Suppose $`C`$ is a large set of positive integers. How large is the set of pairs $`(x,y)`$ for which $`x`$, $`y`$ and $`x+y`$ all belong to $`C`$?
+A dynamical system is **mixing** if, for any two regions, every sufficiently long waiting time allows an orbit to pass from the first region to the second. It has **uniformly positive entropy** (UPE) if every cover by two open sets, neither of them dense, already produces positive entropy.
 
-The answer depends on the meaning of *large*. If $`C`$ is a D-set, the pairs form a D-set. If $`C`$ is quasi-central, the pairs are quasi-central. But a strongly central $`C`$ can give a set of pairs that fails to be strongly central.
+S. Zhang and X. Zhou proved in November 2026 that a minimal system with UPE is always mixing. They asked whether three regions can be handled as well (Problem 7.4): given open regions $`U_0,U_1,U_2`$, is there for all large waiting times $`a`$ and $`b`$ an orbit that is in $`U_0`$ at time $`0`$, in $`U_1`$ at time $`a`$ and in $`U_2`$ at time $`a+b`$? **The answer is no.**
 
-This answers the [rank problem and Question 4.11 of Hindman and Strauss](https://nyjm.albany.edu/j/2020/26-12p.pdf#page=26). The question about pairs is a special case of two classifications.
+## The result
 
-## Which matrices work?
+For every $`k\ge2`$ there are a minimal subshift on the letters $`0,1,\dots,k`$ and waiting times $`a_1<a_2<\cdots`$ such that
 
-Let $`A`$ be any finite rational matrix with $`u`$ rows and $`v`$ columns. Write $`\mathbb N=\{1,2,\ldots\}`$ and put
-```math
-S_A(C)=\{x\in\mathbb N^v:Ax\in C^u\}.
-```
-We ask when $`S_A(C)`$ inherits a given property for **every** $`C`$ having it.
+* any $`k`$ points that are not all equal carry entropy together (UPE of order $`k`$),
+* no sequence in the system has the letters $`0,1,2,\dots,k`$ at places $`p,\ p+a_n,\ p+2a_n,\dots,\ p+ka_n`$, for any $`n`$,
+* the system does not have UPE of order $`k+1`$.
 
-| Property | Necessary and sufficient condition on $`A`$ |
-| --- | --- |
-| D-set | $`A`$ is image partition regular. |
-| Quasi-central | $`A`$ is image partition regular. |
-| Strongly central | All entries are nonnegative and the distinct rows are linearly independent. |
+The case $`k=2`$ answers the problem, even with equal waiting times $`a=b`$. By the theorem of Zhang and Zhou the example is mixing for two regions. The third point shows that for minimal systems, too, UPE of order $`k`$ does not imply UPE of order $`k+1`$. For systems that are not minimal this was known.
 
-Image partition regularity means that in every finite coloring of the positive integers, some positive integer input gives positive integer outputs of a single color. For the three forms $`x,y,x+y`$ this is Schur’s theorem. The three rows are linearly dependent, which explains the different answer in the last line.
+## How the example works
 
-## Why the answers differ
+The sequences are built from words in levels. Every word has a type, and the type leaves at most $`k`$ of the $`k+1`$ letters possible at each place. Most of a long word consists of shorter words of a single type and a single length, in any order. If the waiting time is a multiple of this length, then the $`k+1`$ places $`p,p+a,\dots,p+ka`$ look at the same place of words of the same type, so at most $`k`$ letters can appear.
 
-The three properties use additive idempotent ultrafilters. A D-set belongs to one whose members all have positive upper Banach density. For quasi-centrality the members must all be piecewise syndetic. For strong centrality one must find a witnessing idempotent in **every** minimal left ideal.
+Other words have to be inserted to make the system minimal and to make every $`k`$ points independent. They are placed far apart inside long constant stretches. At most one of the $`k+1`$ places can fall on an insertion, and among the others two carry the same letter.
 
-The [D-set and quasi-central proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-strauss-largeness/PROOF.md) uses finite words to leave many possible choices for the first variable. The density argument gives a fixed positive proportion of an interval. In the quasi-central argument the choices can vary, but the corresponding limits remain in one compact minimal left ideal.
-
-The [strong centrality proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-strauss-largeness/STRONG.md) uses an irrational rotation. On widely separated intervals, prescribe which side of zero a return must approach. Every minimal left ideal can realize either sign. A relation among the rows lets us choose the signs so that a weighted sum of returns must be an integer strictly between zero and one.
-
-The [sources and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-strauss-largeness/AUDIT.md) give the exact published questions and the scope of the independent internal readings. **Lean status:** full. Both theorems are [formalized in Lean](FORMALIZATION.md) without assumptions.
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/upe-higher-mixing/PROOF.md) is complete apart from a theorem of Kerr and Li that translates entropy into independence. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/upe-higher-mixing/REVIEW.md) describes two independent internal readings, and the [sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/upe-higher-mixing/SOURCES.md) give the exact problem and the literature search. **Lean status:** full. The theorem is [formalized in Lean](FORMALIZATION.md) without assumptions, and without the theorem of Kerr and Li. See [issue 3530](https://github.com/1337isnot1337/solved-conjectures/issues/3530).
