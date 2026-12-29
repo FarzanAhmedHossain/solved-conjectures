@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-continuum-lemniscate-area",
-      "title": "Formalize the lemniscate area estimate for continua in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-continuum-lemniscate-area.md"
+      "head": "FarzanAhmedHossain:claude/lean-gorenstein-four-si",
+      "title": "Formalize Gorenstein Hilbert functions in codimension four in part in Lean",
+      "body_file": ".github/upstream-pr/lean-gorenstein-four-si.md"
     }
   ]
 }
