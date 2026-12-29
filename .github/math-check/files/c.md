@@ -1,34 +1,33 @@
-# Mathematical review and scope
+# Review and sources for Gutev’s question on weak selections
 
-OpenAI Codex and Cinna Davis · 27 December 2026
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3285)
 
-[Issue 3257](https://github.com/1337isnot1337/solved-conjectures/issues/3257) tracks one problem, [Bugeaud 10.41](https://staff.dc.uba.ar/becher/aa/Bugeaud2012.pdf#page=238). Theorem 1 is an elementary answer, including the one-digit endpoint. The other results are quantitative extensions. They are recorded together as one result.
+## Exact target
 
-OpenAI Codex developed and wrote the arguments. Two other Codex sessions independently read each mathematical document at the version below and reported no blocking gap. The same readers participated in some of the different rounds. These were internal mathematical readings. There is no external referee report or experimental input to the proof. A [Lean formalization](FORMALIZATION.md) of Theorem 1 was added later.
+[Question 15 of Gutev, *Extension of hyperspace selections*](https://arxiv.org/abs/2310.19085v2), version 2 of January 2024. The survey attributes it to Question 2 of [*Selection topologies*](https://doi.org/10.1016/j.topol.2015.05.023) (2015). Questions 14 and 16 are quoted from the same survey, which notes that Question 14 is equivalent to Question 15 and that Question 15 is a special case of Question 16. We read the survey in full text and the 2015 paper only through it.
 
-| Document | SHA-256 of the reviewed source | Scope of the two readings |
-| --- | --- | --- |
-| [Theorem 1](https://github.com/1337isnot1337/solved-conjectures/blob/585bfd28a6bc56946435c8b2769114b31574ec71/research/bugeaud-digit-frequencies/README.md) | `1388b324835acee780a6d4693e3f1d5491a40af7835d771de731254a933d9399` | Full proof and book statement |
-| [Theorem 2 and block estimate (3)](https://github.com/1337isnot1337/solved-conjectures/blob/700f1678166ff366a0934e76d13080c47d60524b/research/bugeaud-digit-frequencies/LAW.md) | `6533ec3e49d472c073de3eb34982e55ffd34362c0b3d5bacde24a696ad289370` | Uniform estimates, cited inputs and dimension argument |
-| [Theorems 3–4](https://github.com/1337isnot1337/solved-conjectures/blob/5932d0484813ad17fd006d8200d5deb4b9ea2296/research/bugeaud-digit-frequencies/DIMENSIONS.md) | `f7a91288cb836af475d5b3d0652f428b1785f3e5339f83c74c6f2c43e9d9220e` | Application assuming the separately checked estimate (3) |
-| [Corollary 5](https://github.com/1337isnot1337/solved-conjectures/blob/9014f1a8c6a7abeeb9801976c4db9f65afe48b1f/research/bugeaud-digit-frequencies/LOCAL.md) | `c5ee8a37132616433e89cb8719befe139855c8316dedae708d5bdfeed2afb315` | Local and packing estimates assuming the preceding bounds |
+[Theorem 2](PROOF.md) gives a negative answer to all three questions in ZFC. It does not address the other questions of the survey.
 
-## Issues tested
+## Proof review
 
-**Digit counts and folding.** The denominator range for a generation is delayed by one block. The first nonempty range includes $`q=1`$. At the lower endpoint the forbidden radius is a quarter of the child length. The open upper endpoint makes the spacing strictly greater than the parent length. The readers checked the closed-interval count, telescoping of the rounded counts, zero probabilities and the passage to Hausdorff dimension. For the one-digit case the first fold has odd starting length. In base two with $`t=2`$ it gives $`[0;4,1,1,3]=7/32`$. The later lengths are even. The constant-tail rational used for the lower bound on exceptions is also valid for the largest digit.
+Claude wrote the proof. A separate Codex session that did not develop it read the complete argument in the version with SHA-256 `eabfea69b4269b0a4bb5b3872baca94e1a210032e5c889e1175c7452821a7570` and found no gap. It compared the statement with Questions 14 to 16 and Theorem 4.3 of the survey. It checked these points.
 
-**Uniform exclusion estimate.** The review checked the initial-lattice dependence and derivative norm in [Bénard, He and Zhang, Theorem 1.2](https://arxiv.org/pdf/2508.09076v2#page=4), the bounded changes of coordinates including orientation reversal, and the injectivity bound from independent short vectors. For [the primitive second moment](https://arxiv.org/pdf/2310.03459v5#page=3) at the real place, the only dependent partners are the same and opposite vectors. Positivity removes the opposite sign. The shared edge of adjacent enlarged shells contributes only a thin strip. For lattice dimension two the determinant estimate replaces the independent-pair formula.
+- The cardinal count and the choice of a separate slice for each closed set.
+- That every intersection of separators meets every slice.
+- The passage from separators in $`E`$ to separators in the product, where $`E`$ need not be closed.
+- Both inequalities for the covering dimension.
+- That the lexicographic order is open, and the proof that $`E`$ is a CWS-space.
 
-The distant-pair estimate first covers a hit by cylinders fine enough to resolve its radius. At the later time those cylinders are measurable, so the second cost follows from the simplex estimate even for exceptional intermediate lattices. The reviews checked the two ends of the delayed interval, the exponent of the accumulated errors and the bounded change of probability for paths on which tests are skipped. The open set condition is used for bounded overlap at stopping depths. The images of the attractor need not be disjoint.
+It used the cited theorems of dimension theory and the theorems of Roy and Purisch without checking them, and it did not search for earlier work. The published proof differs from that version in the author line, in Remark 3, which now states only an upper bound for the weight and mentions a related open question, and in one source. This is an internal mathematical review by an AI system. The proof has not been refereed. A [Lean formalization](FORMALIZATION.md) was added later.
 
-**Joint law.** The readers checked that the first-return similarities have the moment and nondegeneracy required by the equidistribution theorem. A vanishing variance would give a potential difference on every edge, which annihilates the flow subspace. A deterministic limiting time change handles dependent excursion lengths and rewards. The coupling uses the common cyclic class, so it covers periodic chains. The upper confinement bound allows translated cubes with offset outside the flow subspace. The lower bound uses a compact inner cube.
+## Earlier work
 
-A prefix followed by an arbitrary continuation can witness rational avoidance even if the continuation later leaves the positive graph. The upper test therefore uses the full closed digit interval. The diameter bound is unchanged. When a word has zero frequency, the bounded-error version permits only finitely many occurrences. For limiting frequencies there can be infinitely many. The marking cost for exceptional blocks vanishes with the frequency tolerance at fixed block length. Multiplicative weights are estimated on the whole suffix to avoid charging its count error separately at every step.
+- P. Roy (1962, 1968) and J. Kulesza (1990) constructed zero-dimensional metrizable spaces of positive covering dimension. The proof uses the existence of one such space.
+- For separable metrizable spaces the two notions of dimension agree, so the question concerns nonseparable spaces.
+- M. Hrušák and I. Martínez-Ruiz (2009) constructed a space with a continuous weak selection that is not weakly orderable. The space constructed here is weakly orderable.
+- The [Topology by Example](https://github.com/DRMacIver/topology-by-example/blob/main/notes/open-problems-survey/metric-dimension-gaps.md) project has formalized zero-dimensional metrizable spaces of every finite covering dimension. Its proof also uses a large set of labels to defeat all closed sets at once. That proof does not discuss selections or orders. The project’s catalogue lists the question of Gutev and Nogura on selections for all closed sets (TBE-OP-2533), which is stronger and is not answered here.
+- The [open-math-swarm](https://github.com/AccelerateHumanity/open-math-swarm/tree/cloud/p15/work/p15/2310_19085_Question_17) project answered Questions 12, 13, 17, 18 and 24 of the same survey. Its counterexample contains a Michael line, so it is not metrizable, and it does not address Questions 14 to 16.
 
-**Local covers.** Norm equivalence controls the perturbations, while the actual volume of the norm ball is retained in the main term. The conditional mass ratio uses two stopping depths and incurs its comparison constant only once. In the count-constrained case, finitely many exceptional blocks among an arbitrary number of blocks give a polynomial covering factor at fixed discrepancy bound. The reviews checked the order of limits and countable decompositions used for packing dimension. The dense example in Corollary 5 rules out the same local-covering conclusion for eventual avoidance.
+## Search for earlier resolutions
 
-## Limits
-
-Problem 10.41 concerns one base. The two quantitative word results assume a strongly connected positive graph and positive entropy. The self-similar theorem assumes full affine span and the open set condition. The rates are asymptotic with the source system or frequencies fixed. The arguments use the stated published theorems and preprints as inputs. Their proofs were not independently certified here. The prior-resolution search is bounded.
-
-The publication uses the same mathematical text. Cross-references between the proof documents point to their published versions. The links and digests in this review retain the research versions read by the reviewers.
+No earlier answer was found on 27 December 2026. The search covered Gutev’s later arXiv papers including his survey of May 2026, the papers that Semantic Scholar lists as citing the 2024 survey, arXiv by topic, DataCite (which includes Zenodo and figshare), general web search, GitHub code and issues, the Hexagon registry, the Topology by Example catalogue and its solutions, the open-math-swarm results, [Topology-Open-Problems](https://github.com/luiscnoguera/Topology-Open-Problems), Google DeepMind’s formal-conjectures, unsolved-science, Kiwi, the campaign’s local indexes of other proof collections, and both branches and the issues of this repository.

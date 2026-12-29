@@ -1,67 +1,67 @@
-# Lean formalization of Theorem 1
+# Lean formalization
 
-The Lean development proves all of Theorem 1 of the [written proof](PROOF.md), which answers Bugeaud's Problem 10.41. It uses no unproved hypotheses. Theorems 2 to 4 and Corollary 5, which concern a fixed constant of bad approximation, are not formalized.
+The two theorems of the [written proof](PROOF.md), the answers to the three questions of Gutev and Remarks 1 and 2 are proved in Lean 4 with Mathlib. No published theorem is assumed. The parts of the cited theorems that the Lean proof needs are proved as well, including the existence of a zero-dimensional metrizable space of positive dimension as in Roy's theorem. Some cited theorems are avoided and are not formalized; see the last two sections.
+
+- Main file: [WeakSelectionsMetrizable.lean](../../lean/Conjectures/WeakSelectionsMetrizable.lean). All names below are in the namespace `WeakSelectionsMetrizable`.
+- Submodules: [Dimension](../../lean/Conjectures/WeakSelectionsMetrizable/Dimension.lean), [Upper](../../lean/Conjectures/WeakSelectionsMetrizable/Upper.lean), [Transversal](../../lean/Conjectures/WeakSelectionsMetrizable/Transversal.lean), [Cuts](../../lean/Conjectures/WeakSelectionsMetrizable/Cuts.lean), [Example](../../lean/Conjectures/WeakSelectionsMetrizable/Example.lean), [Suborderable](../../lean/Conjectures/WeakSelectionsMetrizable/Suborderable.lean), [Selections](../../lean/Conjectures/WeakSelectionsMetrizable/Selections.lean).
 
 ## Definitions
 
-All names are in the namespace `BugeaudDigitFrequencies`.
+- `DimLE X n` says that every finite open cover of the space has a finite open refinement that covers it and in which every point lies in at most $`n+1`$ members. `covDim X` is the least such $`n`$, or $`\infty`$. This is the covering dimension $`\dim`$ of nonempty spaces. The empty space gets the value 0 instead of $`-1`$.
+- `ZeroDim X` says that the clopen sets form a base. Strongly zero-dimensional means `covDim X = 0`. By `covDim_eq_zero_iff_clopen` this holds for a normal space if and only if disjoint closed sets are separated by clopen sets (`ClopenSeparated X`).
+- `TwoSets X` is the family of all sets with one or two points. A family of subsets carries the subspace topology of the Vietoris topology `TopologicalSpace.vietoris` of Mathlib. `IsContSelection F σ` says that `σ S ∈ S` for all `S ∈ F` and that `σ` is continuous. `IsContWeakSelection σ` is the case `F = TwoSets X`.
+- `WeaklyOrderable X` says that there is a linear order whose order topology is contained in the topology of the space.
+- `ExtensionProperty X` is the property in Question 14: every continuous weak selection for a nonempty closed subspace extends to a continuous weak selection for the whole space.
+- `SelLT σ x y` is the relation $`x\lt_\sigma y`$, and `selTopology σ` is the topology $`T_\sigma`$. `IsCWS X` says that the topology is the supremum of the topologies $`T_\sigma`$ for a family of continuous weak selections. Mathlib orders topologies in the opposite way, so the definition contains an infimum.
+- `Suborderable X` says that the space embeds in a linearly ordered space with its order topology. The ordered space may lie in any universe.
 
-- `Bad c x` says that $`q\lvert qx-a\rvert\ge c`$ for every integer $`a`$ and every integer $`q\ge1`$. The set `badSet` contains the numbers for which some positive `c` works.
-- Digits are Mathlib's `Real.digits x b`, computed from floors. A number with two expansions therefore gets the one that does not end in an infinite string of the digit $`b-1`$. Lean indexes the positions from zero.
-- `digitCount b x i n` is the number of occurrences of the digit `i` among the first `n` digits.
-- `freqSet b p` is the set of points of $`[0,1)`$ whose digit frequencies converge to `p`. `clusterSet b p` only asks that `p` be an accumulation point of the frequency vectors.
-- `entropy p` is the sum of `Real.negMulLog (p i)`, with natural logarithms.
-- `constrainedSet b p` is the set of badly approximable points of $`[0,1)`$ whose count errors $`\lvert A_i(n,x)-np_i\rvert`$ are bounded over all $`i`$ and $`n`$, and in which no digit of weight zero appears.
+## Main theorems
 
-The dimension is Mathlib's `dimH`.
-
-## The dimension formula
+**Theorem 1.** `theorem_1`: for every nonempty metrizable space $`X`$ there are a discrete space $`D`$ and a nonempty subspace $`E`$ of $`X\times D^{\mathbb N}`$ such that the projection to $`D^{\mathbb N}`$ is injective on $`E`$ and $`\dim E=\dim X`$. The value $`\infty`$ is allowed.
 
 **Lean excerpt**
 
 ```lean
-theorem dimH_bad_freq (hb : 2 ≤ b) (p : Fin b → ℝ) (hp : ∀ i, 0 ≤ p i) (hs : ∑ i, p i = 1) :
-    dimH (badSet ∩ freqSet b p) = ENNReal.ofReal (entropy p / Real.log b)
+theorem theorem_1 (X : Type u) [TopologicalSpace X] [TopologicalSpace.MetrizableSpace X]
+    [Nonempty X] :
+    ∃ (D : Type u) (_ : TopologicalSpace D) (_ : DiscreteTopology D) (E : Set (X × (ℕ → D))),
+      E.Nonempty ∧ InjOn Prod.snd E ∧ covDim E = covDim X
 ```
 
-This is the boxed formula of Theorem 1, for every base $`b\ge2`$ and every probability vector.
+**Theorem 2.** `theorem_2`: there is a zero-dimensional metrizable space $`E`$ that is weakly orderable, has $`\dim E>0`$ and has a continuous weak selection.
 
-- `dimH_bad_freq_real` gives the same value for all real numbers, with the frequencies taken from the fractional part.
-- `dim_clusterSet_le` proves the upper bound for `clusterSet b p`, without any condition on approximation.
-- `dimH_constrained` gives the same dimension for `constrainedSet b p` when at least two digits have positive weight.
-- `compact_subset_of_two_digits` is the quantitative form under the same assumption. There are numbers $`C`$ and $`k_0`$, depending on $`b`$ and $`p`$ only, such that every integer $`k\ge k_0`$ has a compact set with the following properties. It lies in $`[0,1)`$ and its points satisfy `Bad` with the constant $`b^{-2k}/4`$. All count errors are at most $`k+b`$, and digits of weight zero never appear. Its dimension is at least
+**Lean excerpt**
 
-```math
-\frac{H(p)}{\log b}-C\,\frac{\log k}{k}.
+```lean
+theorem theorem_2 : ∃ (E : Type) (_ : TopologicalSpace E),
+    TopologicalSpace.MetrizableSpace E ∧ ZeroDim E ∧ WeaklyOrderable E ∧ 0 < covDim E ∧
+      ∃ σ : TwoSets E → E, IsContWeakSelection σ
 ```
 
-- `dimH_freqSet` and `dimH_bad_clusterSet` give the same dimension for `freqSet b p` without a condition on approximation, and for badly approximable points with accumulation point `p`. `dimH_bad_simply_normal` is the case of equal frequencies, where the dimension is one.
-- `tendsto_dimH_bad_const` states that the dimension for the constant $`1/(n+1)`$ of bad approximation tends to $`H(p)/\log b`$. It gives no rate.
+`WeaklyOrderable.exists_weakSelection`, `WeaklyOrderable.exists_finiteSelection` and `WeaklyOrderable.exists_compactSelection` give continuous selections for every weakly orderable space, on the sets with one or two points, on all nonempty finite sets and on all nonempty compact sets.
 
-## A distribution on one digit
+**The questions of Gutev.** `question_15`, `question_14` and `question_16` are the negations of the three universal statements, for spaces in `Type`. The survey assumes that all spaces are infinite. The example is infinite by `infinite_of_covDim_pos`, and `single_example` states all its properties for one space.
 
-- `dimH_point_mass` states that the dimension is zero when a digit $`d`$ has frequency one.
-- `exceptions_lower` takes a badly approximable $`x`$ in $`[0,1)`$. It gives a number $`C`$, depending on $`x`$ and $`b`$, such that $`n-A_d(n,x)\ge\log_2n-C`$ for every digit $`d`$ and every $`n\ge1`$.
-- `point_mass_examples` states that, for each digit $`d`$, uncountably many badly approximable numbers with frequency one for $`d`$ satisfy $`\lvert n-A_d(n,x)-\log_2n\rvert\le2`$ for all $`n\ge1`$.
-- `uncountable_examples` adds that these numbers can share the constant of bad approximation $`1/(16b^2(b-1)^2)`$.
+- `question_14_general`: a zero-dimensional weakly orderable Hausdorff space with the extension property is strongly zero-dimensional.
+- `WeaklyOrderable.isCWS`: a zero-dimensional weakly orderable Hausdorff space is a CWS-space.
+- `Suborderable.covDim_eq_zero`: a suborderable space in which any two points are separated by a clopen set has covering dimension 0.
+- `question_16_example`: one zero-dimensional metrizable space that is weakly orderable, is a CWS-space and is not suborderable.
 
-## Differences from the written argument
+**Remarks.** `remark_1`: for every nonempty zero-dimensional metrizable space there is a nonempty zero-dimensional weakly orderable metrizable space of the same dimension. `remark_2`: there is a zero-dimensional metrizable space of positive dimension with a sequence of clopen partitions that separates its points. `covDim_eq_zero_of_partitions`: a space with a sequence of clopen partitions whose members together form a base has covering dimension 0.
 
-- **Upper bound.** The blocks are weighted by a strictly positive product law close to `p`. This replaces the count of types and the continuity of entropy.
-- **Mass distribution.** Lebesgue measure on $`[0,1)`$ is carried to the compact set through base-$`M`$ digits, where $`M`$ is the number of children kept at each node. The mass distribution principle is proved for this measure.
-- **Folding.** The examples come from the recursion $`P/Q\mapsto P/Q\pm1/(tQ^2)`$ of the written proof, with the same sign at every step. An invariant on residues modulo $`Q`$ is preserved by each step and replaces the continued fraction expansions. No theorem on partial quotients is needed.
+## How the cited theorems are handled
 
-## What is not covered
+- *Theorem on partitions* [En, Theorem 3.2.6]. `dimLE_iff_separators` proves it for normal spaces.
+- *Subspace and product theorems.* Only one consequence is needed, and `DimLE.of_isInducing` proves it: if $`X`$ is metrizable and $`\dim X\le n`$, then every subspace of $`X\times D^{\mathbb N}`$ has dimension at most $`n`$. The proof uses Dowker's theorem on arbitrary open covers (`DimLE.fineCover`) and a criterion of Vopěnka by sequences of covers (`DimSeq.dimLE`).
+- *The spaces of Roy and Kulesza.* `exists_zeroDim_not_separated` constructs a nonempty metrizable space with a base of clopen sets in which two disjoint closed sets are not separated by a clopen set. It is not Roy's space. It is a variant of the space in [the note on completions](../metric-completions-ind/PROOF.md) for $`n=1`$, with the real line in place of the interval.
+- *Question 14.* The written proof cites Theorem 4.3 of Gutev's survey and a theorem of Herrlich. The Lean proof does not use them. For disjoint closed sets $`A,B`$ and a point $`q`$ outside both, it extends a weak selection for $`A\cup\{q\}\cup B`$ with $`A\lt q\lt B`$. The extension separates $`A`$ and $`B`$ by a set whose boundary lies in $`\{q\}`$, and a small clopen neighbourhood of $`q`$ removes the boundary.
+- *Question 16.* The proposition of Purisch is proved in `Suborderable.lean`. For the CWS property the written proof uses one order for every clopen set and point. The Lean proof uses two orders that are reversed on the complement of the clopen set.
 
-The Lean development does not contain the block estimate (3) or Theorem 2 on self-similar sets in the [fractal theorem](LAW.md). It does not contain Theorems 3 and 4 in the [joint dimension law](DIMENSIONS.md), or Corollary 5 on [local covers](LOCAL.md). Those proofs use published results on effective equidistribution in the space of lattices, which are not in Mathlib. They are not assumed anywhere in this development.
+## Differences and limits
 
-## Source
+- In Theorem 1 the written proof uses the cardinal equation $`\kappa^{\aleph_0}=2^\kappa`$. The Lean proof constructs $`D`$ from iterated power sets and proves directly that the power set of $`D`$ injects into $`D^{\mathbb N}`$ (`exists_big`). It reserves a slice for every closed set, not only for the intersections of separators, and so $`E`$ meets every closed set that meets all slices.
+- The written proof of Theorem 2 mentions $`\dim E=1`$, because the spaces of Roy and Kulesza have dimension 1. The Lean theorem states $`\dim E>0`$, as in the statement of Theorem 2.
+- Remark 3 is not formalized. It describes the weight of the space and cites a theorem on complete metrizability to explain why an open question of Gutev and Nogura is not answered.
+- Theorem 4.3 of the survey, Herrlich's theorem and the general theorem of García-Ferreira, Miyazaki, Nogura and Tomita are not formalized as separate statements.
 
-- [Main statements](../../lean/Conjectures/BugeaudDigitFrequencies.lean)
-- [Digits and prefixes](../../lean/Conjectures/BugeaudDigitFrequencies/Basic.lean)
-- [Upper bound](../../lean/Conjectures/BugeaudDigitFrequencies/Upper.lean)
-- [Orderings of a block and the four deletions](../../lean/Conjectures/BugeaudDigitFrequencies/Counting.lean)
-- [Dimension of the tree](../../lean/Conjectures/BugeaudDigitFrequencies/Tree.lean)
-- [Lower bound](../../lean/Conjectures/BugeaudDigitFrequencies/Lower.lean)
-- [Folding invariant](../../lean/Conjectures/BugeaudDigitFrequencies/Folding.lean)
-- [One digit](../../lean/Conjectures/BugeaudDigitFrequencies/OneDigit.lean)
+The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
