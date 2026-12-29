@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-gorenstein-four-si",
-      "title": "Formalize Gorenstein Hilbert functions in codimension four in part in Lean",
-      "body_file": ".github/upstream-pr/lean-gorenstein-four-si.md"
+      "head": "FarzanAhmedHossain:claude/lean-normality-beyond-pisot",
+      "title": "Formalize pointwise normality in arbitrary real bases in Lean",
+      "body_file": ".github/upstream-pr/lean-normality-beyond-pisot.md"
     }
   ]
 }
