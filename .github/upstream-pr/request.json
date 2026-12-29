@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-planar-fan-blowups",
-      "title": "Formalize the lower bound for fan blowups of planar graphs in Lean",
-      "body_file": ".github/upstream-pr/lean-planar-fan-blowups.md"
+      "head": "FarzanAhmedHossain:claude/lean-constant-weight-strong-wom",
+      "title": "Formalize constant-weight strong write-once memory codes in Lean",
+      "body_file": ".github/upstream-pr/lean-constant-weight-strong-wom.md"
     }
   ]
 }
