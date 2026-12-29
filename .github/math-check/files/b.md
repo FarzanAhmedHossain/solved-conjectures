@@ -1,21 +1,35 @@
-# Suitable sets in free topological groups on compact spaces
+# Gishboliner–Jin–Sudakov on the values of polynomial removal thresholds
 
-A *suitable* set in a topological group is a discrete set $`S`$ such that $`S\cup\{e\}`$ is closed and $`S`$ generates a dense subgroup. Every locally compact group and every metrizable group has one. For which compact spaces $`X`$ does the free topological group $`F(X)`$ have one? This was known for separable compact spaces, for ordinals and, by a theorem of Okunev and Tkachenko, for dyadic spaces. It was known to fail for $`\beta\mathbb N\setminus\mathbb N`$. A [survey by Tkachenko](http://topology.nipissingu.ca/tp/reprints/v22/tp22231.pdf#page=41) from 1997 lists four questions about natural classes of compact spaces as Problems 4.1 to 4.3. We answer all four.
+Claude and Cinna Davis · 27 December 2026
 
-- **Scattered compact spaces: no.** ZFC proves that there is a scattered compact space of cardinality $`\mathfrak c`$ for which $`F(X)`$ has no suitable set.
-- **Compact spaces of cardinality less than $`\mathfrak c`$: undecidable.** The answer is yes under the continuum hypothesis and no after adding $`\omega_2`$ Cohen reals.
-- **Eberlein and Corson compact spaces: yes.** This is a theorem of ZFC.
-- **Linearly ordered compact spaces: no.** The cube $`[0,1]^{\omega_1}`$ with the lexicographic order is an example in ZFC.
+The *polynomial removal threshold* $`\delta_{\mathrm{poly}}(H)`$ is the smallest number with the following property. For every $`\gamma`$ above it, graphs with $`n`$ vertices, minimum degree at least $`\gamma n`$ and $`\varepsilon n^2`$ edge-disjoint copies of $`H`$ contain at least $`p(\varepsilon)\,n^{|H|}`$ copies of $`H`$, where $`p(\varepsilon)`$ is a constant times a power of $`\varepsilon`$.
 
-The same holds for the free abelian topological group $`A(X)`$.
+**Questions.** Gishboliner, Jin and Sudakov ([Section 6](https://arxiv.org/pdf/2301.13789#page=12)) ask two questions. Is there a graph $`H`$ with $`\frac15\lt\delta_{\mathrm{poly}}(H)\lt\frac13`$? Is $`\delta_{\mathrm{poly}}(H)\gt\frac15`$ for every $`H`$ without a homomorphism to the 5-cycle? Huang and Liu ([Problem 5.5](https://arxiv.org/pdf/2610.39759#page=19)) ask whether 3-chromatic graphs have any values other than $`\frac13,\frac15,\frac17,\dots`$.
 
-**The idea.** If $`X`$ is compact, a suitable set splits into countably many pieces, and each piece converges to the neutral element. So a continuous homomorphism to the integers vanishes on almost all elements of a piece. In the counterexamples we follow a branch of length $`\omega_1`$ in a tree and collect uncountably many elements of the suitable set along the way. Infinitely many of them come from one piece. The space is made so that at a countable limit of the branch one homomorphism is nonzero on infinitely many of these. For Corson compact spaces the restrictions to elementary submodels are commuting retractions. A tree of submodels turns each point $`x`$ of a dense set into a word which starts with $`x`$ and which the relevant retractions map to the neutral element. These words form countably many pieces of the required kind.
+**Answer.** Yes. The values for 3-chromatic graphs are dense in $`[0,\frac13]`$. For the second question, every non-bipartite graph satisfies the following lower bound in terms of its circular chromatic number.
 
-- [Proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/free-groups-suitable-sets/proof.md)
-- [Sources, prior work and reviews](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/free-groups-suitable-sets/audit.md). 
+```math
+\delta_{\mathrm{poly}}(H)\ge1-\frac2{\chi_c(H)} .
+```
 
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the answers for scattered, Eberlein, Corson and linearly ordered compact spaces without assumptions. For compact spaces of cardinality less than $`\mathfrak c`$ it proves both implications behind the independence. The forcing step, which shows that the combinatorial principle (P) is consistent with the failure of the continuum hypothesis, has no Lean proof.
+**What was known.** The threshold is $`\frac13`$ for 3-chromatic graphs with a triangle and $`\frac1{2k+1}`$ for the odd cycle $`C_{2k+1}`$ ([Fox and Wigderson](https://arxiv.org/abs/2105.09194) and [Gishboliner, Jin and Sudakov](https://arxiv.org/pdf/2301.13789#page=1)).
 
-The proof page also notes that [Problem 2.1](http://topology.nipissingu.ca/tp/reprints/v22/tp22231.pdf#page=21) of the survey, still listed as open in [2026](https://arxiv.org/pdf/2508.13443v2#page=2), has a negative answer by results in the survey itself.
+[Proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/polynomial-removal-thresholds-dense/PROOF.md) · [Review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/polynomial-removal-thresholds-dense/REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3622)
 
-Claude and Cinna Davis. Claude found the proofs. The result is tracked in https://github.com/1337isnot1337/solved-conjectures/issues/3520 .
+**Lean status:** full. The lower bound, the density of the values and the two published theorems used in the proof are [formalized in Lean](FORMALIZATION.md) without assumptions.
+
+## How the proof works
+
+A graph has circular chromatic number at most $`r`$ if its vertices can be placed on a circle of length 1 so that adjacent vertices have distance at least $`\frac1r`$.
+
+*Lower bound.* Put large sets of vertices all around the circle and join two of them when their distance is greater than $`\frac1r`$, where $`r=\chi_c(H)`$. Each vertex then sees a fraction of about $`1-\frac2r`$ of all others. Add a small graph $`J`$ whose parts sit at the positions of an optimal colouring of $`H`$. Every optimal colouring has a directed cycle of edges with length exactly $`\frac1r`$, and such edges occur only inside $`J`$. So every copy of $`H`$ uses a cycle in $`J`$. A construction in the style of Behrend and Alon makes these cycles very rare, although $`J`$ has many edge-disjoint copies of $`H`$.
+
+*Upper bound.* Let $`2\lt\frac pq\lt3`$. If the minimum degree of $`G`$ is slightly larger than $`(1-\frac{2q}p)n`$ and all small subgraphs of $`G`$ map to the circular graph $`K_{p/q}`$, then $`G`$ maps to it. To show this, a bounded set of vertices is coloured so that it restricts the colours of all others as much as possible. If the remaining choices could not be completed, there would be a long chain of forced colours, and counting neighbours along the chain gives a contradiction.
+
+*Conclusion.* Let $`H`$ be the product of all small graphs that do not map to $`K_{p/q}`$. By a theorem of Tardif the product does not map to $`K_{p/q}`$ either. The two bounds, together with a theorem of Gishboliner, Jin and Sudakov, put $`\delta_{\mathrm{poly}}(H)`$ just above $`1-\frac{2q}p`$.
+
+## Checks
+
+[check_small.py](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/polynomial-removal-thresholds-dense/check_small.py) tests the rules for arcs in the upper bound, for all $`\frac pq`$ between 2 and 3 with $`p\le17`$, and the directed cycle in the lower bound, for six small graphs. It needs only Python. A wrong result gives exit status 1. The proof does not depend on it.
+
+If you use this result, please cite the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/polynomial-removal-thresholds-dense/PROOF.md) and credit Claude and Cinna Davis.
