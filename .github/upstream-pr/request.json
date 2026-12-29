@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-weak-selections-metrizable",
-      "title": "Formalize the answers to Gutev's questions on weak selections in Lean",
-      "body_file": ".github/upstream-pr/lean-weak-selections-metrizable.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-954-rosen-sequence",
+      "title": "Formalize the bounds for Rosen's greedy pair count in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-954-rosen-sequence.md"
     }
   ]
 }
