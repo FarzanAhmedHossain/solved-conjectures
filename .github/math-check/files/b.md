@@ -1,21 +1,31 @@
-# Chen’s diameter bound for neighbor counts
+# Kulesza’s question on completions of metric spaces
 
-**Unranked supplement.** The five-cycle in [Armchair Mathematics, entry 213](https://github.com/incrediblecrab/armchair-mathematics/blob/b5804d120e6abf0aaed63abdfcc23c15189210b3/results/arxiv-sweeps/paper-check.md#L58) already refuted the reading with an arbitrary label on an empty distance layer. The theorem here gives a positive bound for actual intersection numbers and for labels at most the maximum degree. The catalogue gives no new solved-conjecture credit for the empty-layer example.
+Claude and Cinna Davis · 27 December 2026
 
-**The diameter is at most $`C_s k/c`$.** The [proof](PROOF.md) gives this bound for every connected $`(s,c,a,k)`$-graph with $`2\le c\le k`$ and $`a\le c`$. Here $`k`$ is the maximum degree, the girth is $`2s-1`$ or $`2s`$, and there are $`c`$ choices for a step toward a vertex at distance $`s`$ and $`a`$ choices to stay at the same distance from a vertex at distance $`s-1`$.
+A metric space has *small inductive dimension* ind = 0 if every point has arbitrarily small neighbourhoods that are both open and closed. The rational numbers have ind = 0, and so do the irrational numbers, which form a completely metrizable space that contains a copy of the rationals. So the rationals can be completed without raising the dimension. John Kulesza [asked](https://doi.org/10.1016/B978-044452208-5/50067-3) in 2007, in the book *Open Problems in Topology II*, whether this can fail:
 
-For $`s\ge3`$ and $`c\ge3`$ we obtain the stronger estimate
+> Is there a real metric space which has no completion preserving its ind?
 
-```math
- \mathop{\mathrm{diam}}G=O_s\!\left(\frac{\log k}{\log c}\right).
-```
+Here *real* means that no extra set-theoretic assumption is used. Kulesza called this one of two fundamental problems on nonseparable metric spaces that remain largely unsolved. Stanisław Mrówka had found such a space in [1997](https://doi.org/10.1090/S0002-9939-97-04132-4) under a hypothesis that needs a large cardinal. Under the continuum hypothesis his space does have a completion with ind = 0.
 
-For instance, at fixed $`s\ge3`$ the diameter is bounded independently of $`k`$ when $`c\ge3`$ and $`c\ge k^\varepsilon`$ for a fixed $`\varepsilon\gt0`$. We need no intersection numbers at larger distances.
+**The answer is yes.** For every $`n`$ there is a metrizable space with ind = 0 such that every completion contains a copy of the cube $`[0,1]^n`$. There is also a single metrizable space with ind = 0 such that no completion has finite ind.
 
-The proof averages over the ball of radius $`s-1`$. At adjacent centers the comparison reduces to matching paths starting away from the central edge. The sum of the squared matching coefficients controls the variance over the neighbors of each vertex. Allowing up to $`s-1`$ extra steps of ordinary random walk at each iteration removes the need for a degree restriction relative to $`a`$.
+## Idea
 
-This proves the estimate of [Chen, Conjecture 3.4](https://arxiv.org/pdf/2610.36620v2#page=14) with $`c`$ interpreted as a neighbor count. If no pair is at distance $`s`$, the [empty-layer observation](PROOF.md#statement) also handles the reading allowing unbounded labels $`c`$. Chen already obtained the requested bound at $`s=2`$ and several logarithmic ranges at larger scales. [Terwilliger’s general finiteness conjecture](https://github.com/1337isnot1337/solved-conjectures/issues/1666) remains open for $`a\gt c`$ in general.
+1. Attach labels to the points of the cube, taken from a very large set. Two points of the new space can only be close if some of their labels agree exactly. Where a label agrees exactly, the cube can be cut, and this gives small clopen sets. So the new space has ind = 0.
+2. On the boundary of the region where a label is in use, only labels from a special set $`B`$ are allowed. Elsewhere, only labels outside $`B`$ are allowed.
+3. A completion corresponds to a set $`G`$ around the new space that is an intersection of countably many open sets. Its complement is a union of countably many closed sets.
+4. The set $`B`$ is chosen by a diagonal argument. For every system of closed sets that misses the space, there is one label outside $`B`$ that avoids all of them, for all points of the cube at the same time. Choosing the labels one after the other gives a full copy of the cube inside $`G`$.
 
-[Sources and author checks](REVIEW.md) · [Finite tests](check.py) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/1775). No independent mathematical review or external refereeing.
+## Relation to earlier work
 
-**Lean status:** full. The theorem with its constants, the logarithmic bound and the empty-layer observation are [formalized in Lean](FORMALIZATION.md) without assumptions.
+The construction is a variant of one by Lucas Wiman and Codex in the [Topology by Example](https://github.com/DRMacIver/topology-by-example/blob/main/notes/open-problems-survey/metric-dimension-gaps.md) project from December 2026. They answered the other fundamental problem of Kulesza, on the size of the gap between the covering dimension and ind. Their argument finds copies of the cube in every open set around the space. The new step here handles countable intersections of open sets, which is what completions need. The [proof](PROOF.md) lists what is taken from their work.
+
+## Proof and checks
+
+- [Full proof](PROOF.md).
+- [Review and sources](REVIEW.md).
+
+The proof works in ZFC and uses no computation.
+
+**Lean status:** full. The theorem, its corollary and the answer to the question are [formalized in Lean](FORMALIZATION.md) without assumptions. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3302).

@@ -1,97 +1,67 @@
-# Lean formalization of the diameter bound for neighbor counts
+# Lean formalization
 
-Lean proves the theorem of the [written proof](PROOF.md) in full, with the stated constants. No published theorem is assumed. The regularity reduction and the bound at $`s=2`$ for $`a\le c`$, which the written proof cites, are proved in the development. For graphs with two degrees, a variance estimate proved here replaces the cited logarithmic theorem and gives the same final bounds.
+The written results of the [proof](PROOF.md) are formalized completely in Lean 4 with Mathlib. No published theorem is assumed. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-The main file is [ChenDiameterConjecture.lean](../../lean/Conjectures/ChenDiameterConjecture.lean). All names below are in the namespace `ChenDiameterConjecture`.
+The main file is [MetricCompletionsInd.lean](../../lean/Conjectures/MetricCompletionsInd.lean). All names below are in the namespace `MetricCompletionsInd`.
 
-## The class of graphs
+## Main theorems
 
-`IsLocalGraph G s c a k` says that `G` is a connected simple graph with a vertex of degree $`k`$ and no vertex of larger degree, that its girth is $`2s-1`$ or $`2s`$, and that for all vertices $`x,y`$
-
-* if $`d(x,y)=s`$, then exactly $`c`$ neighbors of $`x`$ are at distance $`s-1`$ from $`y`$;
-* if $`d(x,y)=s-1`$, then exactly $`a`$ neighbors of $`x`$ are at distance $`s-1`$ from $`y`$.
-
-Distance, girth and diameter are those of Mathlib. The graph may be infinite, with finite neighborhoods. Mathlib’s `diam` is zero when distances are unbounded, so each theorem also states `G.ediam ≠ ⊤`, which says that the diameter is finite.
-
-**Lean excerpt**
-
-```lean
-structure IsLocalGraph (G : SimpleGraph V) [G.LocallyFinite] (s c a k : ℕ) : Prop where
-  connected : G.Connected
-  degree_le : ∀ v, G.degree v ≤ k
-  exists_degree : ∃ v, G.degree v = k
-  girth_eq : G.girth = 2 * s - 1 ∨ G.girth = 2 * s
-  count_c : ∀ x y, G.dist x y = s → #{z ∈ G.neighborFinset x | G.dist z y = s - 1} = c
-  count_a : ∀ x y, G.dist x y = s - 1 → #{z ∈ G.neighborFinset x | G.dist z y = s - 1} = a
-```
-
-## Diameter bounds
-
-Each bound assumes $`a\le c`$.
-
-| Theorem | Range | Bound |
-|---|---|---|
-| `IsLocalGraph.diam_le_linear` | $`s\ge2`$, $`2\le c\le k`$ | $`2^{25}(s-1)^3k/c`$ |
-| `IsLocalGraph.diam_le_linear_of_exists` | $`s\ge2`$, $`c\ge2`$, some pair at distance $`s`$ | $`2^{25}(s-1)^3k/c`$ |
-| `IsLocalGraph.diam_le_log` | $`s\ge3`$, $`3\le c\le k`$ | $`2^{25}(s-1)^3\log k/\log c`$ |
-| `IsLocalGraph.diam_le_log_large` | the same, with $`k\ge2^{24}(s-1)^2`$ | $`134(s-1)\log k/\log c`$ |
-| `IsLocalGraph.diam_le_elementary` | $`s\ge2`$, $`c\ge2`$ | $`2(s-1)k`$ |
-| `IsLocalGraph.diam_le_two` | $`s=2`$, $`c\ge2`$ | $`2k/c+1`$ |
+| Text | Lean name | Statement |
+| --- | --- | --- |
+| Theorem 1 | `theorem_1` | For every natural number $`n`$ there is a metrizable space $`Y`$ with ind = 0 and covering dimension $`n`$. Every completely metrizable space that contains $`Y`$ as a subspace contains a copy of the cube $`[0,1]^n`$. |
+| Corollary 2, for all completely metrizable spaces around $`Y`$ | `corollary_2` | There is a metrizable space $`Y`$ with ind = 0 such that every completely metrizable space $`Z`$ that contains $`Y`$ has infinite ind and contains a copy of every finite-dimensional separable metrizable space. |
+| Corollary 2, for completions | `corollary_2_completions` | The same for every complete metric space $`Z`$ with a dense embedding of $`Y`$. |
+| Remark after Corollary 2 | `spaceY_one_completions` | No completion of the space $`Y_1`$ preserves ind. |
+| The completion of the space in Corollary 2 | `ind_completion_sumY`, `covDim_sumY` | For every metric that gives its topology, the metric completion has infinite ind. The space itself has infinite covering dimension. |
+| Question 2 of Kulesza | `kulesza_question_2` | There is a metric space with ind = 0 such that no completion has the same ind. |
 
 **Lean excerpt**
 
 ```lean
-theorem IsLocalGraph.diam_le_linear (H : IsLocalGraph G s c a k)
-    (hs : 2 ≤ s) (hc : 2 ≤ c) (hck : c ≤ k) (hac : a ≤ c) :
-    G.ediam ≠ ⊤ ∧ (G.diam : ℝ) ≤ 2 ^ 25 * ((s : ℝ) - 1) ^ 3 * (k / c)
-
-theorem IsLocalGraph.diam_le_log (H : IsLocalGraph G s c a k)
-    (hs : 3 ≤ s) (hc : 3 ≤ c) (hck : c ≤ k) (hac : a ≤ c) :
-    G.ediam ≠ ⊤ ∧
-      (G.diam : ℝ) ≤ 2 ^ 25 * ((s : ℝ) - 1) ^ 3 * (Real.log k / Real.log c)
+theorem theorem_1 (n : ℕ) : ∃ (Y : Type) (_ : TopologicalSpace Y),
+    TopologicalSpace.MetrizableSpace Y ∧ smallInductiveDimension Y = 0 ∧ covDim Y = n ∧
+      ∀ (Z : Type u) [TopologicalSpace Z] [TopologicalSpace.IsCompletelyMetrizableSpace Z]
+        (e : Y → Z), IsEmbedding e → ∃ g : Cube n → Z, IsEmbedding g
 ```
 
-`exists_linear_constant` states the linear bound with the constant chosen before the graph, as in the conjecture, for $`c\le k`$. `IsLocalGraph.diam_le_of_rpow_le` is the bound $`2^{25}(s-1)^3/\varepsilon`$ when $`s,c\ge3`$, $`a\le c\le k`$ and $`c\ge k^\varepsilon`$. The cycles of length $`2s`$ are an example with a pair at distance $`s`$ (`even_cycle_isLocalGraph`, `even_cycle_diam`).
+The text assumes $`n\ge1`$. The Lean theorem also includes the trivial case $`n=0`$.
 
-## The empty layer
+## Definitions
 
-`cycle_isLocalGraph` shows that the cycle of length $`2s-1`$ satisfies the conditions with $`a=1`$, $`k=2`$ and every $`c`$, and `cycle_diam` that its diameter is $`s-1`$. `no_linear_bound_without_le` concludes that for each $`s\ge2`$ no constant $`C`$ gives the bound $`Ck/c`$ when $`c\le k`$ is dropped. `IsLocalGraph.le_of_dist_eq` proves $`c\le k`$ whenever the distance $`s`$ occurs.
+- The small inductive dimension is `smallInductiveDimension` from Mathlib. It is defined recursively by a base of open sets whose boundaries have smaller dimension. The empty space has the value `⊥`, and a space without finite dimension has the value `⊤`.
+- The covering dimension is `WeakSelectionsMetrizable.covDim`, defined by finite open covers and their finite open refinements. The empty space has the value 0 here instead of −1. This does not affect the theorems. It is reused from the [formalization on weak selections](../../lean/Conjectures/WeakSelectionsMetrizable/Dimension.lean).
+- A subspace is modelled by an embedding (`IsEmbedding`). A completion of $`Y`$ is a complete metric space $`Z`$ with a dense embedding of $`Y`$ (`IsDenseEmbedding`). The metric of $`Z`$ only has to give the topology of $`Y`$, as in the text.
+- In Corollary 2 a separable metrizable space is called finite-dimensional if its covering dimension or its small inductive dimension is finite. The Lean statement covers both cases.
 
-## The numbered equations
+## Lemmas of the text
 
-The Lean statements keep $`h`$ unnormalized and multiply out denominators. Write $`t=s-1`$. The structure `Core G t c a` records the local facts that follow from the girth and the two counts.
+| Text | Lean name | Source |
+| --- | --- | --- |
+| Lemma 1 | `lemma_1` | [Cuts.lean](../../lean/Conjectures/MetricCompletionsInd/Cuts.lean) |
+| Lemma 2 | `lemma_2` | [Cuts.lean](../../lean/Conjectures/MetricCompletionsInd/Cuts.lean) |
+| Lemmas 3, 4, 5 and 6 | `CutSystem.lemma_3`, `CutSystem.lemma_4`, `CutSystem.lemma_5`, `CutSystem.lemma_6` | [Space.lean](../../lean/Conjectures/MetricCompletionsInd/Space.lean) |
+| Section 6, upper bound | `CutSystem.dimLE_preimage`, `CutSystem.dimLE_Y` | [CoveringDimension.lean](../../lean/Conjectures/MetricCompletionsInd/CoveringDimension.lean) |
+| Section 6, lower bound | `CutSystem.not_dimLE_Y` | [CoveringDimension.lean](../../lean/Conjectures/MetricCompletionsInd/CoveringDimension.lean) |
 
-| Written proof | Lean |
-|---|---|
-| (1) | `Core.transport` and `Core.ball_sub`, with the contraction in `Core.ballAvg_contract` |
-| (2) | `Core.inner_regular` and `Core.sum_shell` |
-| (3) | `Core.norm_shell_regular` and `Core.norm_shell_le` |
-| (4) | `Core.transport_sum` |
-| (5) | `Core.sum_sq_coeff` and `Core.sum_sq_coeff_le` |
-| (6) | `Core.row_sum`, `Core.total_row_sum` and `Core.norm_row_sum_le` |
-| (7) | `IsLocalGraph.variance_estimate`, and `Core.localSD_ballAvg` without suprema |
+Lemmas 3 to 6 are proved for every space with finitely many sequences of cuts as in Lemma 1. Lemmas 4 and 5 need compactness, and Lemma 5 also needs a nonempty space. The cube has such sequences by Lemma 1 (`nonempty_cutSystem`).
 
-Equation (7) is proved for bounded $`f`$ on regular graphs with $`s\ge3`$, $`2\le c\le k`$, $`a\le c`$ and $`k\ge s`$. The version without suprema does not need $`f`$ to be bounded.
+## Published theorems that are proved
 
-## Where the Lean proof differs
+| Theorem | Lean name | Source |
+| --- | --- | --- |
+| Lavrentieff | `lavrentieff` | [Lavrentieff.lean](../../lean/Conjectures/MetricCompletionsInd/Lavrentieff.lean) |
+| Poincaré and Miranda | `poincare_miranda` | [CubeDimension.lean](../../lean/Conjectures/MetricCompletionsInd/CubeDimension.lean) |
+| The cube $`[0,1]^n`$ has ind and covering dimension $`n`$ | `ind_cube`, `covDim_cube` | [CubeDimension.lean](../../lean/Conjectures/MetricCompletionsInd/CubeDimension.lean) |
+| A metrizable union of $`n+1`$ subspaces of covering dimension 0 has covering dimension at most $`n`$ | `dimLE_of_decomposition` | [Decomposition.lean](../../lean/Conjectures/MetricCompletionsInd/Decomposition.lean) |
+| Menger and Nöbeling: a separable metrizable space of covering dimension at most $`d`$ embeds in $`[0,1]^{2d+1}`$ | `menger_nobeling` | [Embedding.lean](../../lean/Conjectures/MetricCompletionsInd/Embedding.lean) |
 
-* **Regularity.** `IsLocalGraph.regular_or_two_degrees` applies when the distance $`s`$ occurs and $`c\ge2`$. The graph is $`k`$-regular, or $`a=0`$, $`s`$ is odd and there are two degrees, both at least $`c`$, that differ across every edge. The proof first shows by weighted counting that vertices at distance $`s-1`$ have equal degrees.
-* **Scale two.** `Core.dist_le_scale_two` compares the neighbor sums of a Lipschitz function at two vertices at distance two by transport through one common neighbor. The terms at the other $`c-1`$ common neighbors nearly cancel.
-* **Two degrees.** The written proof cites a logarithmic theorem for $`a=0`$. `Core.localSD_sphAvg` proves the analogue of (7) for averages over spheres of the even radius $`s-1`$. It leads to the constants in the table above. The intermediate bound $`23(s-1)\log k/\log c`$, which the written proof derives from the citation for this case, is not formalized.
-* **Iteration.** `dist_le_log_of_contraction` treats both cases. It compares values at distance two directly in place of the final lazy walk step.
-* **Small cases.** The elementary bound is proved without regularity.
+The theorem of Poincaré and Miranda is derived from the [smooth fixed point theorem](../../lean/Conjectures/CompactPerfectSetSquare/SmoothFixedPoint.lean) that was already in this repository. The cuts of the line and the diagonal argument for the labels are reused from the formalization on weak selections.
 
-## Files
+## Differences from the text
 
-* [Basic.lean](../../lean/Conjectures/ChenDiameterConjecture/Basic.lean): definitions, consequences of the girth, equal degrees at distance $`s-1`$.
-* [Transport.lean](../../lean/Conjectures/ChenDiameterConjecture/Transport.lean): equation (1) and the elementary bound.
-* [Degrees.lean](../../lean/Conjectures/ChenDiameterConjecture/Degrees.lean): the regularity reduction and sphere sizes.
-* [Branches.lean](../../lean/Conjectures/ChenDiameterConjecture/Branches.lean): the identities in (2) to (6).
-* [Variance.lean](../../lean/Conjectures/ChenDiameterConjecture/Variance.lean): the inequalities in (3), (5) and (6), and equation (7).
-* [TwoDegrees.lean](../../lean/Conjectures/ChenDiameterConjecture/TwoDegrees.lean): sphere averages for $`a=0`$.
-* [Iteration.lean](../../lean/Conjectures/ChenDiameterConjecture/Iteration.lean) and [Commute.lean](../../lean/Conjectures/ChenDiameterConjecture/Commute.lean): the iteration and the commutation of the averages.
-* [ScaleTwo.lean](../../lean/Conjectures/ChenDiameterConjecture/ScaleTwo.lean): the bound at $`s=2`$.
-* [Diameter.lean](../../lean/Conjectures/ChenDiameterConjecture/Diameter.lean): all distance bounds.
-* [EmptyLayer.lean](../../lean/Conjectures/ChenDiameterConjecture/EmptyLayer.lean): the odd cycles.
+1. The hedgehog with spines indexed by $`C`$ is realized inside the Hilbert space $`\ell^2(C)`$. The point $`t\cdot c`$ is the vector with the entry $`t`$ at $`c`$ and zeros elsewhere. The ambient space $`E`$ has this Hilbert space as a factor in place of the hedgehog.
+2. The text derives the lower bound for the covering dimension of $`Y_n`$ from the theorem of Katětov and Morita on completions. The Lean proof does not use this theorem and does not contain it. It takes separators in $`Y_n`$, extends them to open sets of $`E`$, and applies Lemma 6 and the theorem of Poincaré and Miranda.
+3. In the upper bound the partitions of Section 6 are indexed by the members of a countable base of clopen sets instead of a partition of each cut into clopen sets.
+4. Lemma 2 is stated as in the text. When it is applied to the index set $`P_k`$, one additional point is added to this set, so that it is visibly nonempty.
 
-The proofs contain no `sorry`. They use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+Section 7 of the text describes earlier work and is not part of the formalization.
