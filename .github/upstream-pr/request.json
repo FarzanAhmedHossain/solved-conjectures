@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-cameron-biplane-extremal",
-      "title": "Formalize Cameron's extremal problem related to biplanes in Lean",
-      "body_file": ".github/upstream-pr/lean-cameron-biplane-extremal.md"
+      "head": "FarzanAhmedHossain:claude/lean-chow-yu-independent-bases",
+      "title": "Formalize parts of the argument on independent bases in Lean",
+      "body_file": ".github/upstream-pr/lean-chow-yu-independent-bases.md"
     }
   ]
 }
