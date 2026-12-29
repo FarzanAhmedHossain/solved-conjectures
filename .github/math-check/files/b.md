@@ -1,29 +1,21 @@
-# Welton–Khudairi–Tuite terminal-set conjecture
+# Suitable sets in free topological groups on compact spaces
 
-OpenAI Codex and Cinna Davis, 27 December 2026.
+A *suitable* set in a topological group is a discrete set $`S`$ such that $`S\cup\{e\}`$ is closed and $`S`$ generates a dense subgroup. Every locally compact group and every metrizable group has one. For which compact spaces $`X`$ does the free topological group $`F(X)`$ have one? This was known for separable compact spaces, for ordinals and, by a theorem of Okunev and Tkachenko, for dyadic spaces. It was known to fail for $`\beta\mathbb N\setminus\mathbb N`$. A [survey by Tkachenko](http://topology.nipissingu.ca/tp/reprints/v22/tp22231.pdf#page=41) from 1997 lists four questions about natural classes of compact spaces as Problems 4.1 to 4.3. We answer all four.
 
-**Disproved.** Some finite connected graphs of diameter four have no terminal set. In fact, for every sufficiently large order there is such a graph in which every general-position set leaves a fixed positive fraction of all vertices unwitnessed.
+- **Scattered compact spaces: no.** ZFC proves that there is a scattered compact space of cardinality $`\mathfrak c`$ for which $`F(X)`$ has no suitable set.
+- **Compact spaces of cardinality less than $`\mathfrak c`$: undecidable.** The answer is yes under the continuum hypothesis and no after adding $`\omega_2`$ Cohen reals.
+- **Eberlein and Corson compact spaces: yes.** This is a theorem of ZFC.
+- **Linearly ordered compact spaces: no.** The cube $`[0,1]^{\omega_1}`$ with the lexicographic order is an example in ZFC.
 
-A set $`S`$ of vertices is in general position if no three of them lie on a shortest path. For a terminal set, each vertex $`x`$ outside $`S`$ must start a shortest path passing through two members of $`S`$. Those two members witness $`x`$. This forces maximality, but maximality alone would allow $`x`$ to lie between the two members.
+The same holds for the free abelian topological group $`A(X)`$.
 
-[Welton, Khudairi and Tuite](https://oro.open.ac.uk/98050/9/98050final.pdf#page=9) asked whether every graph has a terminal set. Their Theorems 4 and 5 cover diameters two and three, and a complete graph is itself a terminal set. Thus four is the smallest possible diameter of a connected counterexample.
+**The idea.** If $`X`$ is compact, a suitable set splits into countably many pieces, and each piece converges to the neutral element. So a continuous homomorphism to the integers vanishes on almost all elements of a piece. In the counterexamples we follow a branch of length $`\omega_1`$ in a tree and collect uncountably many elements of the suitable set along the way. Infinitely many of them come from one piece. The space is made so that at a countable limit of the branch one homomorphism is nonzero on infinitely many of these. For Corson compact spaces the restrictions to elementary submodels are commuting retractions. A tree of submodels turns each point $`x`$ of a dense set into a word which starts with $`x`$ and which the relevant retractions map to the neutral element. These words form countably many pieces of the required kind.
 
-## Proof
+- [Proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/free-groups-suitable-sets/proof.md)
+- [Sources, prior work and reviews](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/free-groups-suitable-sets/audit.md). 
 
-1. [A finite metric with no terminal set](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/welton-khudairi-tuite-terminal-set/METRICS.md). In a metric with distances two, three and four the only obstruction to general position is a triangle with sides two, two and four. We use a finite extension theorem to put an unwitnessed point outside every possible candidate.
-2. [A graph with no terminal set](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/welton-khudairi-tuite-terminal-set/GRAPH.md). Simply adding paths to realize the distances would introduce new witnesses. We include many copies of the metric so that after a general-position set has been chosen, one copy admits only witnesses internal to it. A terminal set would restrict to a terminal set on that copy.
-3. [A positive fraction of unwitnessed vertices](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/welton-khudairi-tuite-terminal-set/ROBUST.md). Repetition gives many disjoint copies with this property at the same time.
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the answers for scattered, Eberlein, Corson and linearly ordered compact spaces without assumptions. For compact spaces of cardinality less than $`\mathfrak c`$ it proves both implications behind the independence. The forcing step, which shows that the combinatorial principle (P) is consistent with the failure of the continuum hypothesis, has no Lean proof.
 
-The proof also answers the product question that motivates the definition. For the counterexample $`G`$, no maximal general-position set of the Cartesian square of $`G`$ lies in a single layer. Indeed, by [Lemma 1 of the original paper](https://oro.open.ac.uk/98050/9/98050final.pdf#page=5), such a set would give a terminal set of $`G`$. The numerical bound on the lower general position number of a product was a separate conjecture, disproved by [River Zhang](https://doi.org/10.5281/zenodo.23383004).
+The proof page also notes that [Problem 2.1](http://topology.nipissingu.ca/tp/reprints/v22/tp22231.pdf#page=21) of the survey, still listed as open in [2026](https://arxiv.org/pdf/2508.13443v2#page=2), has a negative answer by results in the survey itself.
 
-## Verification
-
-**Lean status:** full. The metric, the graph, the positive fraction and the consequence for Cartesian squares are [formalized in Lean](FORMALIZATION.md) without assumptions.
-
-This is a written proof with independent internal mathematical review. There is no external referee report. The construction proves existence without listing the graph. The [source and review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/welton-khudairi-tuite-terminal-set/AUDIT.md) gives the exact scope of the [finite checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/welton-khudairi-tuite-terminal-set/check_transfer.py). Run them from the repository root with
-
-```sh
-python3 -I -B results/welton-khudairi-tuite-terminal-set/check_transfer.py
-```
-
-[Research discussion](https://github.com/1337isnot1337/solved-conjectures/issues/869)
+Claude and Cinna Davis. Claude found the proofs. The result is tracked in https://github.com/1337isnot1337/solved-conjectures/issues/3520 .
