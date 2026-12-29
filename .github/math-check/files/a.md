@@ -1,67 +1,58 @@
-# Lean formalization
+# Lean formalization of the five-fourths bound for Rosen's pair count
 
-The two theorems of the [written proof](PROOF.md), the answers to the three questions of Gutev and Remarks 1 and 2 are proved in Lean 4 with Mathlib. No published theorem is assumed. The parts of the cited theorems that the Lean proof needs are proved as well, including the existence of a zero-dimensional metrizable space of positive dimension as in Roy's theorem. Some cited theorems are avoided and are not formalized; see the last two sections.
+The Lean proof covers every bound stated on the result page and in the written proof. It has no unproved hypotheses. The fourth-root estimate of Erdős problem 954 and the limit of $`R(n)/n`$ are open, and nothing is claimed about them.
 
-- Main file: [WeakSelectionsMetrizable.lean](../../lean/Conjectures/WeakSelectionsMetrizable.lean). All names below are in the namespace `WeakSelectionsMetrizable`.
-- Submodules: [Dimension](../../lean/Conjectures/WeakSelectionsMetrizable/Dimension.lean), [Upper](../../lean/Conjectures/WeakSelectionsMetrizable/Upper.lean), [Transversal](../../lean/Conjectures/WeakSelectionsMetrizable/Transversal.lean), [Cuts](../../lean/Conjectures/WeakSelectionsMetrizable/Cuts.lean), [Example](../../lean/Conjectures/WeakSelectionsMetrizable/Example.lean), [Suborderable](../../lean/Conjectures/WeakSelectionsMetrizable/Suborderable.lean), [Selections](../../lean/Conjectures/WeakSelectionsMetrizable/Selections.lean).
+Main module: [Erdos954RosenSequence.lean](../../lean/Conjectures/Erdos954RosenSequence.lean). All names below are in the namespace `Erdos954RosenSequence`.
 
 ## Definitions
 
-- `DimLE X n` says that every finite open cover of the space has a finite open refinement that covers it and in which every point lies in at most $`n+1`$ members. `covDim X` is the least such $`n`$, or $`\infty`$. This is the covering dimension $`\dim`$ of nonempty spaces. The empty space gets the value 0 instead of $`-1`$.
-- `ZeroDim X` says that the clopen sets form a base. Strongly zero-dimensional means `covDim X = 0`. By `covDim_eq_zero_iff_clopen` this holds for a normal space if and only if disjoint closed sets are separated by clopen sets (`ClopenSeparated X`).
-- `TwoSets X` is the family of all sets with one or two points. A family of subsets carries the subspace topology of the Vietoris topology `TopologicalSpace.vietoris` of Mathlib. `IsContSelection F σ` says that `σ S ∈ S` for all `S ∈ F` and that `σ` is continuous. `IsContWeakSelection σ` is the case `F = TwoSets X`.
-- `WeaklyOrderable X` says that there is a linear order whose order topology is contained in the topology of the space.
-- `ExtensionProperty X` is the property in Question 14: every continuous weak selection for a nonempty closed subspace extends to a continuous weak selection for the whole space.
-- `SelLT σ x y` is the relation $`x\lt_\sigma y`$, and `selTopology σ` is the topology $`T_\sigma`$. `IsCWS X` says that the topology is the supremum of the topologies $`T_\sigma`$ for a family of continuous weak selections. Mathlib orders topologies in the opposite way, so the definition contains an infimum.
-- `Suborderable X` says that the space embeds in a linearly ordered space with its order topology. The ordered space may lie in any universe.
+`rosen` is built by the greedy rule. It starts with $`0,1`$ and appends the least $`n`$ for which fewer than $`n`$ pairs of the terms so far have sum at most $`n`$. `pairCount a m n` counts the pairs $`0\le i\le j\le m`$, $`1\le j`$, with $`a_i+a_j\le n`$. The definitions follow the [Formal Conjectures statement of problem 954](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/954.lean). `R n` is the number of all pairs with sum at most $`n`$ in the infinite sequence, defined as the cardinality of a set of index pairs. `R_eq_pairCount` shows that it equals the finite count `pairCount rosen n n`.
+
+`IsGreedy a` states the rule for an arbitrary sequence. `rosen_isGreedy` proves it for `rosen`, and `IsGreedy.eq_rosen` proves that no other sequence obeys it. `rosen_initial` proves that the sequence begins 0, 1, 3, 5, 9, 13, 17, 24, 31, 38, 45, 53, and `R_six` that $`R(6)=7`$. `rosen_succ` states the greedy rule in the wording of the question.
 
 ## Main theorems
 
-**Theorem 1.** `theorem_1`: for every nonempty metrizable space $`X`$ there are a discrete space $`D`$ and a nonempty subspace $`E`$ of $`X\times D^{\mathbb N}`$ such that the projection to $`D^{\mathbb N}`$ is injective on $`E`$ and $`\dim E=\dim X`$. The value $`\infty`$ is allowed.
-
 **Lean excerpt**
 
 ```lean
-theorem theorem_1 (X : Type u) [TopologicalSpace X] [TopologicalSpace.MetrizableSpace X]
-    [Nonempty X] :
-    ∃ (D : Type u) (_ : TopologicalSpace D) (_ : DiscreteTopology D) (E : Set (X × (ℕ → D))),
-      E.Nonempty ∧ InjOn Prod.snd E ∧ covDim E = covDim X
+theorem rosen_five_fourths (n : ℕ) : n ≤ R n ∧ (R n : ℝ) ≤ 5 / 4 * n
+
+theorem IsGreedy.five_fourths {a : ℕ → ℕ} (h : IsGreedy a) (n : ℕ) :
+    n ≤ pairCount a n n ∧ 4 * pairCount a n n ≤ 5 * n
+
+theorem R_le (n : ℕ) : (R n : ℝ) ≤ 1.247 * n + 3 * √n
+
+theorem limsup_R_div_le :
+    Filter.limsup (fun n : ℕ => (R n : ℝ) / n) Filter.atTop ≤ 1.247
 ```
 
-**Theorem 2.** `theorem_2`: there is a zero-dimensional metrizable space $`E`$ that is weakly orderable, has $`\dim E>0`$ and has a continuous weak selection.
+The first is the theorem of the written proof. The third holds at every natural number, while the written proof states it above its finite cutoff.
 
-**Lean excerpt**
+## Numbered steps of the written proof
 
-```lean
-theorem theorem_2 : ∃ (E : Type) (_ : TopologicalSpace E),
-    TopologicalSpace.MetrizableSpace E ∧ ZeroDim E ∧ WeaklyOrderable E ∧ 0 < covDim E ∧
-      ∃ σ : TwoSets E → E, IsContWeakSelection σ
-```
+Here `A n` is the number of positive terms up to $`n`$ and `J s` is the weighted sum of $`\sqrt s-\sqrt{a_i}`$ over the positive terms up to $`s`$.
 
-`WeaklyOrderable.exists_weakSelection`, `WeaklyOrderable.exists_finiteSelection` and `WeaklyOrderable.exists_compactSelection` give continuous selections for every weakly orderable space, on the sets with one or two points, on all nonempty finite sets and on all nonempty compact sets.
+| Written step | Lean theorems |
+| --- | --- |
+| (1), the bound | `rosen_five_fourths` |
+| (2), contacts | `rosen_strictMono`, `le_R`, `R_rosen` |
+| Triangular bounds and superadditivity | `two_mul_rosen_le`, `increment`, `rosen_superadd` |
+| (3), elementary bounds for the count | `A_le_two_sqrt`, `sqrt_le_A` |
+| (4), weighted lower bound, all real $`s\ge0`$ | `weighted_lower` |
+| Second form of $`J`$ and the explicit estimate before (4), $`s\ge4`$ | `J_eq_integral`, `J_lower_explicit` |
+| (5), windows $`(x,x+h]`$ with $`x\ge h`$ | `window_bound` |
+| (6), improved count, all real $`t\ge0`$ | `A_bound` |
+| New sums after a contact | `R_sub_le`, `R_le` |
+| Limiting factor 1.247 | `eventually_R_div_le`, `limsup_R_div_le` |
 
-**The questions of Gutev.** `question_15`, `question_14` and `question_16` are the negations of the three universal statements, for spaces in `Type`. The survey assumes that all spaces are infinite. The example is infinite by `infinite_of_covDim_pos`, and `single_example` states all its properties for one space.
+## The finite check
 
-- `question_14_general`: a zero-dimensional weakly orderable Hausdorff space with the extension property is strongly zero-dimensional.
-- `WeaklyOrderable.isCWS`: a zero-dimensional weakly orderable Hausdorff space is a CWS-space.
-- `Suborderable.covDim_eq_zero`: a suborderable space in which any two points are separated by a clopen set has covering dimension 0.
-- `question_16_example`: one zero-dimensional metrizable space that is weakly orderable, is a CWS-space and is not suborderable.
+The written proof checks two inequalities by computer up to 16,000,000. The Lean proof needs them only up to 1,000,000. The reason is a change in the argument for (4). If (4) holds up to $`S`$, then (5) holds for widths up to $`S`$ and (6) holds up to $`2S`$. Using the factor 1.93 from (6) in place of 2 in the integral estimate gives (4) up to $`2S`$ whenever $`S\ge10^6`$. So (4) spreads by doubling from the finite range to all real numbers. This is `Weight.double`.
 
-**Remarks.** `remark_1`: for every nonempty zero-dimensional metrizable space there is a nonempty zero-dimensional weakly orderable metrizable space of the same dimension. `remark_2`: there is a zero-dimensional metrizable space of positive dimension with a sequence of clopen partitions that separates its points. `covDim_eq_zero_of_partitions`: a space with a sequence of clopen partitions whose members together form a base has covering dimension 0.
+[Table.lean](../../lean/Conjectures/Erdos954RosenSequence/Table.lean) lists 1593 numbers and evaluates two checks with `decide +kernel`. One stores twice the pair counts of the list at all integers up to 1,000,000 as the digits of a large number and compares them with multiples of their arguments. The other verifies (4) at each listed number and at the cutoff with integer square roots. [TableFacts.lean](../../lean/Conjectures/Erdos954RosenSequence/TableFacts.lean) proves what the checks mean. `T_eq_table` in [Prefix.lean](../../lean/Conjectures/Erdos954RosenSequence/Prefix.lean) then proves that the listed numbers are exactly the terms up to 1,000,000. The list is not assumed to be correct.
 
-## How the cited theorems are handled
+The Lean development does not replay the Python run up to 16,000,000 or prove its printed statistics, such as the largest observed ratio.
 
-- *Theorem on partitions* [En, Theorem 3.2.6]. `dimLE_iff_separators` proves it for normal spaces.
-- *Subspace and product theorems.* Only one consequence is needed, and `DimLE.of_isInducing` proves it: if $`X`$ is metrizable and $`\dim X\le n`$, then every subspace of $`X\times D^{\mathbb N}`$ has dimension at most $`n`$. The proof uses Dowker's theorem on arbitrary open covers (`DimLE.fineCover`) and a criterion of Vopěnka by sequences of covers (`DimSeq.dimLE`).
-- *The spaces of Roy and Kulesza.* `exists_zeroDim_not_separated` constructs a nonempty metrizable space with a base of clopen sets in which two disjoint closed sets are not separated by a clopen set. It is not Roy's space. It is a variant of the space in [the note on completions](../metric-completions-ind/PROOF.md) for $`n=1`$, with the real line in place of the interval.
-- *Question 14.* The written proof cites Theorem 4.3 of Gutev's survey and a theorem of Herrlich. The Lean proof does not use them. For disjoint closed sets $`A,B`$ and a point $`q`$ outside both, it extends a weak selection for $`A\cup\{q\}\cup B`$ with $`A\lt q\lt B`$. The extension separates $`A`$ and $`B`$ by a set whose boundary lies in $`\{q\}`$, and a small clopen neighbourhood of $`q`$ removes the boundary.
-- *Question 16.* The proposition of Purisch is proved in `Suborderable.lean`. For the CWS property the written proof uses one order for every clopen set and point. The Lean proof uses two orders that are reversed on the complement of the clopen set.
+## Verification
 
-## Differences and limits
-
-- In Theorem 1 the written proof uses the cardinal equation $`\kappa^{\aleph_0}=2^\kappa`$. The Lean proof constructs $`D`$ from iterated power sets and proves directly that the power set of $`D`$ injects into $`D^{\mathbb N}`$ (`exists_big`). It reserves a slice for every closed set, not only for the intersections of separators, and so $`E`$ meets every closed set that meets all slices.
-- The written proof of Theorem 2 mentions $`\dim E=1`$, because the spaces of Roy and Kulesza have dimension 1. The Lean theorem states $`\dim E>0`$, as in the statement of Theorem 2.
-- Remark 3 is not formalized. It describes the weight of the space and cites a theorem on complete metrizability to explain why an open question of Gutev and Nogura is not answered.
-- Theorem 4.3 of the survey, Herrlich's theorem and the general theorem of García-Ferreira, Miyazaki, Nogura and Tomita are not formalized as separate statements.
-
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The proof uses only the axioms `propext`, `Classical.choice` and `Quot.sound`. It has no `sorry` and no native computation. Build it from the `lean` directory with `lake build Conjectures.Erdos954RosenSequence`.
