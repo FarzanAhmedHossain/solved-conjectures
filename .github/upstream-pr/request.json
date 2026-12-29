@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-pathwidth-four-blowups",
-      "title": "Formalize blowups of graphs of pathwidth four in Lean",
-      "body_file": ".github/upstream-pr/lean-pathwidth-four-blowups.md"
+      "head": "FarzanAhmedHossain:claude/lean-free-pro-p-perfect-automorphisms",
+      "title": "Formalize the determinants on commensurators of free pro-p groups in Lean",
+      "body_file": ".github/upstream-pr/lean-free-pro-p-perfect-automorphisms.md"
     }
   ]
 }
