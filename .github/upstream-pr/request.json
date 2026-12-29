@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-hindman-strauss-largeness",
-      "title": "Formalize matrix preimages of large sets in Lean",
-      "body_file": ".github/upstream-pr/lean-hindman-strauss-largeness.md"
+      "head": "FarzanAhmedHossain:claude/lean-upe-higher-mixing",
+      "title": "Formalize uniformly positive entropy without threefold mixing in Lean",
+      "body_file": ".github/upstream-pr/lean-upe-higher-mixing.md"
     }
   ]
 }
