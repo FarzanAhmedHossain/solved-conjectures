@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-bugeaud-digit-frequencies",
-      "title": "Formalize the answer to Bugeaud's Problem 10.41 in Lean",
-      "body_file": ".github/upstream-pr/lean-bugeaud-digit-frequencies.md"
+      "head": "FarzanAhmedHossain:claude/lean-weak-selections-metrizable",
+      "title": "Formalize the answers to Gutev's questions on weak selections in Lean",
+      "body_file": ".github/upstream-pr/lean-weak-selections-metrizable.md"
     }
   ]
 }
