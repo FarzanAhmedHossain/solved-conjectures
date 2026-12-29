@@ -1,72 +1,43 @@
-# Hou–Wang’s expanded trees with shared minimum-degree neighbors
+# No Hilbert space has a disjoint tiling by convex bodies
 
-OpenAI Codex and Cinna Davis
+Claude and [Cinna Davis](https://itsdavis.com/) · 27 December 2026
 
-For each fixed uniformity $`r\ge4`$ and every tree $`T`$ whose smaller color class has odd minimum degree $`k\ge3`$ with two minimum-degree vertices sharing a neighbor, we determine the **exact Turán number and every extremal family** for all sufficiently large orders in [Hou and Wang, Problem 4.1(b)](https://arxiv.org/pdf/2610.15447v1#page=26).
+**No Hilbert space, separable or not, is the union of two or more pairwise disjoint closed convex sets with nonempty interior. This answers [Problem 6.2](https://arxiv.org/pdf/2505.04267v1.pdf#page=23) of De Bernardi, Russo and Somaglia, a question that goes back to Klee in 1981.**
 
-## The tree and the two constructions
+The problem asks: "Does there exists a disjoint tiling by bounded convex bodies in $`\ell_2(\mathfrak c)`$?" Klee had asked in [Question 3.4](https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0257/LOG_0043.pdf#page=9) whether every normed space of density at least $`2^{\aleph_0}`$ has a covering by pairwise disjoint closed convex proper subsets with nonempty interior. The answer to both is no. The tiles do not have to be bounded, and the same holds in every weakly compactly generated Banach space, for example in every reflexive space and in $`c_0(\Gamma)`$.
 
-Fix a tree $`T`$ with bipartition $`A,B`$, where $`a=|A|\le |B|`$. Write
+## What was known
 
-```math
-k=\min_{v\in A}\deg_T(v),\qquad
-A_0=\{v\in A:\deg_T(v)=k\},\qquad
-B_0=\{y\in B:|N_T(y)\cap A_0|\ge2\}.
-```
+- Klee tiled $`\ell_1(\Gamma)`$ by pairwise disjoint balls of radius 1 for every $`\Gamma`$ with $`\Gamma^\omega=\Gamma`$, for example for $`|\Gamma|=\mathfrak c`$.
+- He also showed that a topological vector space of density below $`2^{\aleph_0}`$ has no disjoint tiling by convex sets. This is a counting argument on a line, and it stops at density $`\mathfrak c`$.
+- De Bernardi, Russo and Somaglia tiled $`\ell_2(\Gamma)`$ for the same $`\Gamma`$ by translates of one bounded convex body. Their tiles touch, and they asked whether tiles in a Hilbert space can be disjoint.
+- Klee stated, with the proof omitted, that uniformly rotund and uniformly smooth spaces have no covering by pairwise disjoint balls. So for balls the Hilbert case was known. Convex bodies in general are the new part.
+- De Bernardi and Veselý proved that no normed space has a disjoint tiling by Fréchet smooth bodies.
 
-Assume $`k\ge3`$ is odd and $`B_0\ne\varnothing`$. Put
+## The theorem
 
-```math
-b=\min_{y\in B_0}\deg_T(y)-2,\qquad
-q=a-1,\qquad d=k-1,\qquad l=d/2 .
-```
+Take any tiling of a weakly compactly generated Banach space by convex bodies, and let $`S`$ be the union of the boundaries of the tiles. Then near a dense set of points of $`S`$ the tiling is as simple as possible. There $`S`$ is a flat piece of a hyperplane with one tile on each side.
 
-Then $`0\le b\le q-1`$. Fix $`r\ge4`$. The expansion $`T^{(r)}`$ adds $`r-2`$ new vertices to each tree edge, different for every edge and disjoint from the tree.
+This has two consequences.
 
-Choose a set $`W`$ of $`q`$ vertices among $`n`$ and write $`N=n-q`$. For a graph $`H`$ on a set $`S`$ outside $`W`$, let $`\mathcal I(H)`$ consist of the nonempty subsets of $`S`$ inducing a graph without isolated vertices in $`H`$. Off $`W`$ include every $`r`$-set whose intersection with $`S`$ belongs to $`\mathcal I(H)`$. The size of this family is
+1. Some tiles always touch, so there is no disjoint tiling.
+2. Some tiles always have a flat piece on their boundary, so there is no tiling by rotund bodies in dimension 2 or more. For separable spaces this is a theorem of Klee, Maluta and Zanco.
 
-```math
-f_H(N)=\sum_{I\in\mathcal I(H)}\binom{N-|S|}{r-|I|},
-```
+It also gives a second proof of a [remark of Klee](https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0257/LOG_0043.pdf#page=10): in a Hilbert space, a Chebyshev set whose points are all isolated is a single point.
 
-with out-of-range binomial coefficients zero. The two core graphs are those of [Hou and Wang, Construction A](https://arxiv.org/pdf/2610.15447v1#page=3).
+## How the proof works
 
-* For $`H_1`$ start with $`K_{d,d}`$, delete a matching of size $`l`$ and join all its endpoints to one new vertex. This graph is $`d`$-regular on $`2k-1`$ vertices.
-* For $`H_2`$ take two disjoint copies of $`K_k`$. This graph is $`d`$-regular on $`2k`$ vertices.
+Suppose that near some point of $`S`$ every point of $`S`$ has infinitely many tiles arbitrarily close to it.
 
-**Family 1.** Use $`H_1`$ off $`W`$ and include every $`r`$-set meeting $`W`$.
+1. **A fast sequence.** Choose different tiles $`C_1,C_2,\dots`$ and points $`k_j`$ on their boundaries that converge quickly to a point $`k_\infty`$. Choose each $`k_j`$ so that $`C_j`$ is smooth there, with outer normal $`\nu_j`$.
+2. **The limit tile.** A tile that contains $`k_\infty`$ has an interior point $`k_\infty+u`$. It does not overlap $`C_j`$, and near $`k_j`$ the tile $`C_j`$ looks like a half-space. So $`\nu_j(u)`$ stays above a positive constant for all large $`j`$.
+3. **Steering.** Let $`w`$ be a vector with $`\nu_j(w)\gt0`$. Walk from a point of the next tile in the direction $`-w`$. The tile $`C_j`$ is soon in the way, so we leave the next tile, and at the exit its normal is negative on $`w`$. In this way every $`w`$ in a countable set $`D`$ gets $`\nu_j(w)\le0`$ infinitely often.
+4. **Contradiction.** Weak compactness gives a point in the closed span of $`D`$ where all $`\nu_j`$ take the same values as at $`u`$. A nearby $`w\in D`$ has $`\nu_j(w)\gt0`$ for all large $`j`$.
 
-**Family 2**, available for $`b\ge1`$. Use $`H_2`$ off $`W`$. On $`W`$ choose any graph $`J`$ of maximum degree at most $`b-1`$ with $`\lfloor q(b-1)/2\rfloor`$ edges. Include every $`r`$-set meeting $`W`$ with just the following exceptions. Omit an $`r`$-set if it meets $`W`$ in exactly two vertices, the pair is absent from $`J`$, and the set misses $`S`$ entirely.
+[PROOF.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/disjoint-convex-tilings/PROOF.md) contains the full proof. Sources and the prior-art search are in [SOURCES.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/disjoint-convex-tilings/SOURCES.md), and the independent readings are recorded in [REVIEW.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/disjoint-convex-tilings/REVIEW.md).
 
-Such graphs $`J`$ exist. In cyclic order join vertices at distances one through $`\lfloor(b-1)/2\rfloor`$. If $`b-1`$ is odd, add a matching of size $`\lfloor q/2\rfloor`$ at distance $`\lfloor q/2\rfloor`$. At odd $`q`$ these last possible edges form a cycle, and at even $`q`$ they are diameters.
+## Scope
 
-## Theorem
+The proof needs a complete space and weak compactness. It does not decide which other Banach spaces have disjoint tilings. The tiles must be convex. For star-shaped tiles the question is different, and it stays open here.
 
-Let $`D(n)=\binom nr-\binom Nr`$. For $`b\ge1`$ put
-
-```math
-c=\binom q2-\left\lfloor q(b-1)/2\right\rfloor
-  =\left\lceil q(q-b)/2\right\rceil .
-```
-
-For all sufficiently large $`n`$,
-
-```math
-\mathop{\mathrm{ex}}_r(n,T^{(r)})=
-\begin{cases}
-D(n)+f_{H_1}(N) & b=0\text{ or }c\ge l,
-\\ D(n)+f_{H_2}(N)-c\binom{N-2k}{r-2} & b\ge1\text{ and }c\lt l .
-\end{cases}
-```
-
-All extremizers in the first case are copies of Family 1. In the second case they are copies of Family 2 with the choices of $`J`$ above, up to relabeling.
-
-The number $`c`$ counts excluded pairs in $`W`$. Switching from $`H_1`$ to $`H_2`$ gains $`l`$ pairs off $`W`$. When $`c=l`$, the counts of three-element intersections decide the comparison in favor of Family 1. For example, if $`a=3`$ and $`b=1`$ then $`c=1`$. Family 1 wins for $`k=3`$, and Family 2 wins for every odd $`k\ge5`$.
-
-In Family 2 every set containing at least three vertices of $`W`$ is present, and every set meeting both $`W`$ and $`S`$ is present. These additions to the lower bound in [Theorem 1.4](https://arxiv.org/pdf/2610.15447v1#page=6) remain $`T^{(r)}`$-free because any embedding uses all $`2k`$ vertices of $`S`$ on two disjoint stars.
-
-[Proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hou-wang-shared-neighbors/PROOF.md) · [Pair counting lemma](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hou-wang-shared-neighbors/PAIRS.md) · [Sources and review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hou-wang-shared-neighbors/AUDIT.md) · [Finite checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hou-wang-shared-neighbors/check.py) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3164)
-
-**Verification.** Independently reviewed written proof within the project. The finite checks are supplementary.
-
-**Lean status:** full. The Turán number and all extremal families are [formalized in Lean](FORMALIZATION.md) without assumptions.
+**Lean status:** full. All numbered statements are [formalized in Lean](FORMALIZATION.md) without assumptions. The Lean proof avoids the two published theorems used by the written proof, which uses no computation. The written proof relies on the factorization theorem of Davis, Figiel, Johnson and Pełczyński and on the fact that continuous convex functions on reflexive spaces are Fréchet differentiable on a dense set. For Hilbert spaces only the second fact is needed. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3418).

@@ -1,60 +1,80 @@
-# Lean formalization of the shared-neighbor theorem
+# Lean formalization
 
-The Lean module proves the full written theorem: the exact Turán number of the expansion $`T^{(r)}`$ and every extremal family, for each fixed $`r\ge4`$ and all sufficiently large $`n`$. No published theorem is assumed. The main statements are `HouWangSharedNeighbors.extremizers` and `HouWangSharedNeighbors.turan_number`.
+Every numbered statement of [PROOF.md](PROOF.md) is proved in Lean 4 with Mathlib, and so are Remarks 1 and 2 except for the point named under "What is not covered". No published theorem is assumed. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-[Lean source](../../lean/Conjectures/HouWangSharedNeighbors.lean) · [Definitions](../../lean/Conjectures/HouWangSharedNeighbors/Defs.lean)
+The main module is [DisjointConvexTilings.lean](../../lean/Conjectures/DisjointConvexTilings.lean). All names below are in the namespace `DisjointConvexTilings`.
 
-## Setting
-
-The tree is a `SimpleGraph (Fin m)` satisfying `IsTree`, with a decidable adjacency relation. The set `A` is one color class: each edge has exactly one endpoint in `A`. The hypotheses say that the minimum degree over `A` is the odd number $`k\ge3`$, and that $`b+2`$ is the least degree of a vertex outside `A` with at least two neighbors in `A` of degree $`k`$. In particular such a vertex exists. The statements include the written assumption that `A` is the smaller class, as `2 * A.card ≤ m`, but the proof does not use it.
-
-* `Free T r F` says that `F` is an $`r`$-uniform family on $`n`$ points without a copy of the expansion. A copy is given by an injective placement of the tree vertices and an injective placement of $`r-2`$ private vertices for each edge, with disjoint ranges.
-* `Core k second` is adjacency in the two core graphs. For `second = true` it is two disjoint copies of $`K_k`$. For `second = false` it is $`K_{d,d}`$ with $`d=k-1`$, less a matching of size $`l=d/2`$ whose endpoints are joined to one new vertex.
-* `Construction r q k b second F` says that `F` is a copy of Family 1 (`second = false`) or Family 2 (`second = true`), for some set `W` of $`q`$ points, some placement of the core graph off `W` and, in Family 2, some graph `J` on `W` with $`\lfloor q(b-1)/2\rfloor`$ edges and maximum degree at most $`b-1`$.
-* `offSize r k second N` is the number $`f_H(N)`$ of the written theorem. It is the sum of $`\binom{N-|S|}{r-|I|}`$ over the nonempty sets $`I`$ of at most $`r`$ core vertices that induce a graph without isolated vertices, where $`S`$ is the vertex set of the core graph.
-
-## Theorems
+## The theorem for Hilbert spaces
 
 **Lean excerpt**
 
 ```lean
-theorem extremizers (r m k b : ℕ) (hr : 4 ≤ r) (hk : 3 ≤ k) (ho : Odd k)
-    (T : SimpleGraph (Fin m)) [DecidableRel T.Adj] (A : Finset (Fin m))
-    (ht : T.IsTree) (_ha : 2 * A.card ≤ m)
-    (hp : ∀ x y, T.Adj x y → (x ∈ A ↔ y ∉ A))
-    (hd : IsLeast {u : ℕ | ∃ x ∈ A, T.degree x = u} k)
-    (hb : IsLeast {u : ℕ | ∃ y, Shared T A k y ∧ T.degree y = u} (b + 2)) :
-    let q := A.card - 1
-    let c := q.choose 2 - q * (b - 1) / 2
-    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ F : Family n,
-      (Free T r F ∧ ∀ G : Family n, Free T r G → G.card ≤ F.card) ↔
-        Construction r q k b (decide (1 ≤ b ∧ c < (k - 1) / 2)) F
+variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+
+theorem hilbert_no_disjointTiling (T : Set (Set E)) : ¬ IsDisjointTiling T
 ```
 
-The largest families are exactly the copies of Family 2 if $`b\ge1`$ and $`c\lt l`$, and exactly the copies of Family 1 otherwise. For $`b=0`$ the value of $`c`$ in Lean plays no role.
+No real Hilbert space, separable or not, is the union of two or more pairwise disjoint closed convex sets with nonempty interior. The theorem `l2_no_disjointTiling` states this for the space of square summable families over any index set, and `l2_continuum_no_disjointTiling` states it for the index set of real numbers, which answers Problem 6.2 of De Bernardi, Russo and Somaglia. The tiles may be unbounded.
 
-`turan_number` has the same hypotheses. For all large $`n`$ the greatest size of a family satisfying `Free T r` is
+The theorem `hilbert_no_simple_covering` answers the second part of Klee's Question 3.4 for Hilbert spaces: they have no covering by pairwise disjoint closed convex proper subsets with nonempty interior. By `l2_card_le_of_dense` every dense subset of the space over the index set $`\Gamma`$ has at least $`\lvert\Gamma\rvert`$ elements, so the density condition in that question holds for the index set of real numbers.
 
-```math
-\binom nr-\binom{n-q}r+
-\begin{cases}
-f_{H_2}(n-q)-c\binom{n-q-2k}{r-2} & b\ge1\text{ and }c\lt l,
-\\ f_{H_1}(n-q) & \text{otherwise.}
-\end{cases}
-```
+## Definitions
 
-`classification` combines both statements and shows that the winning construction exists for all large $`n`$. `parameter_bound` proves $`b\le q-1`$. `excluded_pairs` proves $`c=\lceil q(q-b)/2\rceil`$ for $`1\le b\le q`$.
+They are in [Basic.lean](../../lean/Conjectures/DisjointConvexTilings/Basic.lean).
 
-## Proof
+| Lean name | Meaning |
+| --- | --- |
+| `IsConvexBody C` | `C` is closed and convex and has nonempty interior |
+| `IsTiling T` | `T` contains at least two sets, all are convex bodies, they cover the space, and their interiors are pairwise disjoint |
+| `IsDisjointTiling T` | a tiling whose tiles are pairwise disjoint |
+| `boundarySet T` | the union $`S`$ of the boundaries of the tiles |
+| `IsRegularPoint T x` | `x` is in the boundary set, and some neighbourhood of `x` meets only finitely many tiles |
+| `IsRotund C` | `C` is a convex body whose boundary contains no segment of positive length |
+| `IsWeaklyCompact K` | the image of `K` in Mathlib's `WeakSpace` is compact |
+| `IsWCG X` | the closed linear span of some weakly compact set is the whole space |
+| `IsFlatPoint T x` | some open neighbourhood of `x` meets exactly two tiles, and in it the boundary set agrees with a closed hyperplane (defined in [Corollaries.lean](../../lean/Conjectures/DisjointConvexTilings/Corollaries.lean)) |
 
-The formal proof follows the written one, with these published inputs replaced by direct proofs.
+## Statement by statement
 
-* Stability of the set `W` is `stability` in [Stability.lean](../../lean/Conjectures/HouWangSharedNeighbors/Stability.lean). It counts members by spanning stars of rich pairs instead of citing Füredi and Jiang.
-* The edge bound for graphs with bounded degree and matching number, with the structure near equality, is in [GraphBound.lean](../../lean/Conjectures/HouWangSharedNeighbors/GraphBound.lean). It uses the Tutte–Berge barrier already in the shared package.
-* The minimum number of triangles in a $`2l`$-regular graph on $`4l+1`$ vertices and the uniqueness of the first core graph are proved in [Triangles.lean](../../lean/Conjectures/HouWangSharedNeighbors/Triangles.lean) and [Uniqueness.lean](../../lean/Conjectures/HouWangSharedNeighbors/Uniqueness.lean).
+`X` is a real Banach space in all rows.
 
-The pair counting lemma of the written proof corresponds to `counting_lemma` in [CountingLemma.lean](../../lean/Conjectures/HouWangSharedNeighbors/CountingLemma.lean). There a pair or triple $`P`$ is rich if no set of at most $`L`$ points meets $`E\setminus P`$ for every member $`E`$ containing $`P`$. The text asks instead for a large matching in the link, which is the same condition up to constant factors in the threshold. The Lean lemma does not need the upper bound $`U\le M`$, and its bounded constants are existential. The graphs `J` come from sum classes modulo an odd number in [InnerGraph.lean](../../lean/Conjectures/HouWangSharedNeighbors/InnerGraph.lean), which replaces the cyclic construction of the text. The case comparison of Section 7, including the tie $`c=l`$, is `compare` in [Cores.lean](../../lean/Conjectures/HouWangSharedNeighbors/Cores.lean).
+| Written statement | Lean theorem | Content |
+| --- | --- | --- |
+| Theorem 1 | `regularPoints_dense` | In a weakly compactly generated space the regular points of every tiling are dense in the boundary set. |
+| Corollary 2 | `flatPoints_dense` | There is a dense and relatively open subset of the boundary set that consists of flat points. |
+| Corollary 3 | `no_disjointTiling`, `exists_common_point` | A weakly compactly generated space has no disjoint tiling. The second form says the same without the definitions of this module. |
+| Corollary 4 | `no_rotundTiling` | A weakly compactly generated space of dimension at least 2 has no tiling by rotund bodies. |
+| Corollary 5 | `chebyshev_isolated` | A Chebyshev set in a Hilbert space all of whose points are isolated consists of one point. |
+| Lemma 6 | `exists_smooth_point`, `exists_smoothPair` | Smooth boundary points exist in every open set that meets the boundary, for any weakly compact set of directions, and for a sequence of such sets at once. |
+| Lemma 7 | `exists_representative` | The representation lemma. The symmetry of the weakly compact convex set is not needed. |
+| Remark 1 | `ell1_disjointTiling_balls`, `ell1_disjointTiling_rotund`, `ell1_conclusions_fail` | See below. |
+| Remark 2 | `no_disjoint_seminorm_balls` | A weakly compactly generated space is not the union of two or more pairwise disjoint closed balls of positive radius of an equivalent norm. The Lean statement holds for every continuous seminorm. |
 
-## Scope
+The introduction of the written proof names three classes of examples. They are proved in `isWCG_of_reflexive`, `isWCG_of_separable` and `isWCG_c0`. Hilbert spaces are covered by `isWCG_hilbert`.
 
-The threshold for $`n`$ is existential, as in the written theorem. The lower bound of Hou and Wang that the written result improves is not stated separately. The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+**Remark 1.** Let $`\Gamma`$ be an infinite set with $`|\Gamma|^{\aleph_0}=|\Gamma|`$. Lean proves that $`\ell_1(\Gamma)`$ has a disjoint tiling by closed balls of radius 1, which is Klee's theorem, and a disjoint tiling by bounded rotund bodies. For the second tiling the conclusions of Theorem 1 and of Corollaries 2, 3 and 4 all fail. The theorem `mk_real_power` shows that the set of real numbers satisfies the condition on $`\Gamma`$.
+
+## Differences from the written proof
+
+- **No factorization theorem and no Asplund spaces.** The written proof of Lemma 6 cites the theorem of Davis, Figiel, Johnson and Pełczyński and the differentiability of convex functions on reflexive spaces. The Lean proof uses neither. It shows directly, in `Sublin.dense_smooth`, that a continuous gauge is differentiable uniformly in the directions of a weakly compact set at the points of a dense set. The argument passes to a separable subset. There the weakly compact set of directions is metrizable, so the functionals restricted to it lie in a separable space of continuous functions, and Baire's theorem gives the claim.
+- **Sets of directions.** In place of the sets $`nK`$ the proof of Theorem 1 uses iterated sumsets of the balanced hull of a generating weakly compact set (`dirs`). They are weakly compact but need not be convex, so the theorem of Krein and Šmulian is not needed.
+- **Lemma 7 in the proof of Theorem 1.** Since these sets need not be convex, Theorem 1 uses the variant `exists_mem_codeSpan`. It approximates values on finitely many functionals and takes a weak cluster point. Lemma 7 itself is proved separately.
+- **Steering directions.** The countable set of directions is coded by finite lists of rational multiples of chosen vectors, and each code is used infinitely often.
+
+## What is not covered
+
+- Remark 1 also cites the theorem of De Bernardi and Veselý that $`\ell_1(\Gamma)`$ has a disjoint tiling by bounded *locally uniformly rotund* bodies. The Lean tiling consists of bounded rotund bodies. This is enough for the failure of Corollary 4.
+- Remarks 3 and 4 are comments on the proof and have no Lean counterpart.
+- The history and the results of other authors in README.md and SOURCES.md are not formalized, apart from Corollary 5 and the tiling by balls in Remark 1.
+
+## Source files
+
+- [Basic.lean](../../lean/Conjectures/DisjointConvexTilings/Basic.lean): definitions and weakly compact sets
+- [Smooth.lean](../../lean/Conjectures/DisjointConvexTilings/Smooth.lean): Lemma 6
+- [Directions.lean](../../lean/Conjectures/DisjointConvexTilings/Directions.lean): sets of directions and Lemma 7
+- [Main.lean](../../lean/Conjectures/DisjointConvexTilings/Main.lean) and [TheoremOne.lean](../../lean/Conjectures/DisjointConvexTilings/TheoremOne.lean): Theorem 1
+- [Corollaries.lean](../../lean/Conjectures/DisjointConvexTilings/Corollaries.lean): Corollaries 2 to 4 and Remark 2
+- [Examples.lean](../../lean/Conjectures/DisjointConvexTilings/Examples.lean): examples, Hilbert spaces and Corollary 5
+- [EllOne.lean](../../lean/Conjectures/DisjointConvexTilings/EllOne.lean) and [EllOneRotund.lean](../../lean/Conjectures/DisjointConvexTilings/EllOneRotund.lean): Remark 1
+
+To check everything, run `lake build Conjectures.DisjointConvexTilings` in the `lean` directory.
