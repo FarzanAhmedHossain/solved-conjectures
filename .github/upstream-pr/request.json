@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-free-pro-p-perfect-automorphisms",
-      "title": "Formalize the determinants on commensurators of free pro-p groups in Lean",
-      "body_file": ".github/upstream-pr/lean-free-pro-p-perfect-automorphisms.md"
+      "head": "FarzanAhmedHossain:claude/lean-bbk-nonnegative-numerators",
+      "title": "Formalize nonnegative numerators for q-products in part in Lean",
+      "body_file": ".github/upstream-pr/lean-bbk-nonnegative-numerators.md"
     }
   ]
 }
