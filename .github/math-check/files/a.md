@@ -1,60 +1,62 @@
-# Lean formalization of the shared-neighbor theorem
+# Lean formalization: PS ear decompositions and pure O-sequences
 
-The Lean module proves the full written theorem: the exact Turán number of the expansion $`T^{(r)}`$ and every extremal family, for each fixed $`r\ge4`$ and all sufficiently large $`n`$. No published theorem is assumed. The main statements are `HouWangSharedNeighbors.extremizers` and `HouWangSharedNeighbors.turan_number`.
+The Lean development proves the theorems of [PROOF.md](PROOF.md), [SPHERE.md](SPHERE.md), [THRESHOLDS.md](THRESHOLDS.md) and [VARIABLES.md](VARIABLES.md). It disproves Conjecture 10 of Klee and Nugent in every dimension at least five. No published theorem is assumed.
 
-[Lean source](../../lean/Conjectures/HouWangSharedNeighbors.lean) · [Definitions](../../lean/Conjectures/HouWangSharedNeighbors/Defs.lean)
+Source: [main file](../../lean/Conjectures/PsEarPurity.lean) and [definitions](../../lean/Conjectures/PsEarPurity/Defs.lean). All names below are in the namespace `PsEarPurity`.
 
-## Setting
+## Definitions
 
-The tree is a `SimpleGraph (Fin m)` satisfying `IsTree`, with a decidable adjacency relation. The set `A` is one color class: each edge has exactly one endpoint in `A`. The hypotheses say that the minimum degree over `A` is the odd number $`k\ge3`$, and that $`b+2`$ is the least degree of a vertex outside `A` with at least two neighbors in `A` of degree $`k`$. In particular such a vertex exists. The statements include the written assumption that `A` is the smaller class, as `2 * A.card ≤ m`, but the proof does not use it.
+The definitions follow Sections 1.1 to 1.3 of [Klee and Nugent's preprint](https://arxiv.org/abs/1811.04059v1). Throughout, $`d`$ is the dimension of the complex plus one.
 
-* `Free T r F` says that `F` is an $`r`$-uniform family on $`n`$ points without a copy of the expansion. A copy is given by an injective placement of the tree vertices and an injective placement of $`r-2`$ private vertices for each edge, with disjoint ranges.
-* `Core k second` is adjacency in the two core graphs. For `second = true` it is two disjoint copies of $`K_k`$. For `second = false` it is $`K_{d,d}`$ with $`d=k-1`$, less a matching of size $`l=d/2`$ whose endpoints are joined to one new vertex.
-* `Construction r q k b second F` says that `F` is a copy of Family 1 (`second = false`) or Family 2 (`second = true`), for some set `W` of $`q`$ points, some placement of the core graph off `W` and, in Family 2, some graph `J` on `W` with $`\lfloor q(b-1)/2\rfloor`$ edges and maximum degree at most $`b-1`$.
-* `offSize r k second N` is the number $`f_H(N)`$ of the written theorem. It is the sum of $`\binom{N-|S|}{r-|I|}`$ over the nonempty sets $`I`$ of at most $`r`$ core vertices that induce a graph without isolated vertices, where $`S`$ is the vertex set of the core graph.
+* A simplicial complex is the finite set of its faces, a `Finset (Finset V)`, and contains the empty face.
+* `IsPSSphere d S` says that $`S`$ is a join of boundaries of simplices on disjoint nonempty vertex sets, and that every facet has $`d`$ vertices. The boundary of a simplex with one vertex is the complex whose only face is the empty set.
+* `IsPSBall d E bd` says that $`E`$ is the join of a simplex on a nonempty set with such a sphere, that `bd` is obtained by replacing the simplex by its boundary, and that every facet of $`E`$ has $`d`$ vertices. The lemma `IsPSBall.boundary_unique` shows that the ball determines `bd`.
+* `HasEars d t Δ` says that $`\Delta`$ is a PS sphere followed by exactly $`t`$ PS balls, where each ball meets the union of the earlier pieces exactly in its boundary. `IsPSEarDecomposable d Δ` says that this holds for some $`t`$.
+* `hVector d Δ j` is the h-number given by the usual alternating sum of face numbers.
+* `IsPureOSequence d h` says that $`(h_0,\ldots,h_d)`$ counts by degree the monomials of a nonempty finite set in finitely many variables that is closed under divisors and whose maximal members all have degree $`d`$.
+* `CircuitElimination Δ` is the circuit elimination property for the minimal nonfaces of $`\Delta`$ on its vertex set.
 
-## Theorems
+## Counterexamples
+
+* `not_kleeNugentConjecture`: the statement `KleeNugentConjecture`, that every PS ear-decomposable complex has a pure h-vector, is false.
+* `exists_counterexample`: for every $`d\ge6`$ there is a complex with $`d+4`$ vertices and an ear decomposition with two balls whose h-vector is not a pure O-sequence. The theorem also gives $`h_0,h_1,h_2=1,4,9`$ and $`h_{d-3},\ldots,h_d=11,10,6,3`$ for $`d=6`$ and $`12,10,6,3`$ for $`d\ge7`$, and the failure of circuit elimination.
+* `exists_counterexample_six`: for $`d=6`$ the complex has ten vertices and the h-vector is $`(1,4,9,11,10,6,3)`$.
+* `exists_counterexample_three_variables`: for every $`d\ge7`$ there is such a complex with $`d+3`$ vertices and two balls. Its h-vector begins with $`1,3,6,7,8`$ and ends with $`7,5,3`$. Circuit elimination fails here too.
+* `exists_counterexample_seven`: for $`d=7`$ the complex has ten vertices and the h-vector is $`(1,3,6,7,8,7,5,3)`$.
+
+The complexes are those of the written proofs, on the vertices $`0,1,2,\ldots`$. The h-polynomials are proved in `hVector_exampleFour` and `hVector_exampleThree`.
+
+The two purity obstructions are separate theorems about arbitrary vectors, `not_isPureOSequence_four` and `not_isPureOSequence_three`.
 
 **Lean excerpt**
 
 ```lean
-theorem extremizers (r m k b : ℕ) (hr : 4 ≤ r) (hk : 3 ≤ k) (ho : Odd k)
-    (T : SimpleGraph (Fin m)) [DecidableRel T.Adj] (A : Finset (Fin m))
-    (ht : T.IsTree) (_ha : 2 * A.card ≤ m)
-    (hp : ∀ x y, T.Adj x y → (x ∈ A ↔ y ∉ A))
-    (hd : IsLeast {u : ℕ | ∃ x ∈ A, T.degree x = u} k)
-    (hb : IsLeast {u : ℕ | ∃ y, Shared T A k y ∧ T.degree y = u} (b + 2)) :
-    let q := A.card - 1
-    let c := q.choose 2 - q * (b - 1) / 2
-    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ F : Family n,
-      (Free T r F ∧ ∀ G : Family n, Free T r G → G.card ≤ F.card) ↔
-        Construction r q k b (decide (1 ≤ b ∧ c < (k - 1) / 2)) F
+theorem not_isPureOSequence_four {d : ℕ} (hd : 6 ≤ d) {h : ℕ → ℤ} (h1 : h 1 = 4) (h2 : h 2 = 9)
+    (hc : h (d - 3) ≤ 11 ∨ 7 ≤ d ∧ h (d - 3) ≤ 12) (hb : h (d - 2) = 10) (ha : h (d - 1) = 6)
+    (ht : h d = 3) : ¬ IsPureOSequence d h
 ```
 
-The largest families are exactly the copies of Family 2 if $`b\ge1`$ and $`c\lt l`$, and exactly the copies of Family 1 otherwise. For $`b=0`$ the value of $`c`$ in Lean plays no role.
+Their proof differs from the written one. It uses the same facts about three monomials of degree $`d`$: two of them share at most one divisor of degree $`d-1`$, and a monomial with $`k`$ new divisors of that degree has a bounded number of new divisors of degree $`d-2`$. The case distinction over supports is replaced by a finite check over exponents cut off at two or four, which the kernel evaluates. For four variables the check leaves the remaining possibilities of the written proof, and the count in degree $`d-3`$ then follows as there.
 
-`turan_number` has the same hypotheses. For all large $`n`$ the greatest size of a family satisfying `Free T r` is
+## Positive results
+
+* `isPureOSequence_of_boundaries_in_sphere`: if the boundary of every ball lies in the initial sphere, the h-vector is a pure O-sequence, for any number of balls.
+* `HasEars.isPureOSequence_of_le_one` and `two_le_of_not_isPureOSequence`: with at most one ball the h-vector is pure, so a counterexample needs at least two.
+* `isPureOSequence_of_card_vertices_le`: if there are at most $`d+2`$ vertices, the h-vector is pure, for any number of balls. By `add_three_le_of_not_isPureOSequence` a counterexample has at least $`d+3`$ vertices.
+* `exists_multipartite_of_card_vertices_eq`: with exactly $`n=d+2`$ vertices, the vertex set has a partition into $`r\ge2`$ parts $`B_1,\ldots,B_r`$ such that the faces are the sets of vertices whose complement lies in no part, and
 
 ```math
-\binom nr-\binom{n-q}r+
-\begin{cases}
-f_{H_2}(n-q)-c\binom{n-q-2k}{r-2} & b\ge1\text{ and }c\lt l,\\
-f_{H_1}(n-q) & \text{otherwise.}
-\end{cases}
+(1-t)^2\sum_{j=0}^d h_jt^j=1-\sum_{i=1}^r t^{n-|B_i|}+(r-1)t^n.
 ```
 
-`classification` combines both statements and shows that the winning construction exists for all large $`n`$. `parameter_bound` proves $`b\le q-1`$. `excluded_pairs` proves $`c=\lceil q(q-b)/2\rceil`$ for $`1\le b\le q`$.
+* `exists_matroid_of_card_vertices_eq`: a complex with exactly $`d+2`$ vertices is the complex of independent sets of a matroid on its vertex set whose dual has rank two.
+* `HasEars.isPureOSequence_of_two`: with exactly two balls the h-vector is pure if $`d\le5`$ or if there are at most nine vertices.
+* `sharp_thresholds`: every counterexample with exactly two balls has $`d\ge6`$ and at least ten vertices, and there is one with $`d=6`$ and ten vertices.
 
-## Proof
+The threshold theorem follows the structural reduction of the written proof (`two_balls_cases`). The remaining numerical profiles are enumerated in Lean and matched with 207 of the 225 published triples of monomials. The other 18 triples have two variables. They are not needed because the theorem on at most $`d+2`$ vertices covers that case. As in the written proof, there is no claim about size thresholds for three or more balls.
 
-The formal proof follows the written one, with these published inputs replaced by direct proofs.
+## Checks and scope
 
-* Stability of the set `W` is `stability` in [Stability.lean](../../lean/Conjectures/HouWangSharedNeighbors/Stability.lean). It counts members by spanning stars of rich pairs instead of citing Füredi and Jiang.
-* The edge bound for graphs with bounded degree and matching number, with the structure near equality, is in [GraphBound.lean](../../lean/Conjectures/HouWangSharedNeighbors/GraphBound.lean). It uses the Tutte–Berge barrier already in the shared package.
-* The minimum number of triangles in a $`2l`$-regular graph on $`4l+1`$ vertices and the uniqueness of the first core graph are proved in [Triangles.lean](../../lean/Conjectures/HouWangSharedNeighbors/Triangles.lean) and [Uniqueness.lean](../../lean/Conjectures/HouWangSharedNeighbors/Uniqueness.lean).
+All finite checks are evaluated by the Lean kernel. The theorems named above depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-The pair counting lemma of the written proof corresponds to `counting_lemma` in [CountingLemma.lean](../../lean/Conjectures/HouWangSharedNeighbors/CountingLemma.lean). There a pair or triple $`P`$ is rich if no set of at most $`L`$ points meets $`E\setminus P`$ for every member $`E`$ containing $`P`$. The text asks instead for a large matching in the link, which is the same condition up to constant factors in the threshold. The Lean lemma does not need the upper bound $`U\le M`$, and its bounded constants are existential. The graphs `J` come from sum classes modulo an odd number in [InnerGraph.lean](../../lean/Conjectures/HouWangSharedNeighbors/InnerGraph.lean), which replaces the cyclic construction of the text. The case comparison of Section 7, including the tie $`c=l`$, is `compare` in [Cores.lean](../../lean/Conjectures/HouWangSharedNeighbors/Cores.lean).
-
-## Scope
-
-The threshold for $`n`$ is existential, as in the written theorem. The lower bound of Hou and Wang that the written result improves is not stated separately. The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+Not formalized: the Python programs. Stanley's conjecture on matroids is not addressed.
