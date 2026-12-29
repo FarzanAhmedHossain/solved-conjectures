@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-polynomial-removal-thresholds-dense",
-      "title": "Formalize the values of polynomial removal thresholds in Lean",
-      "body_file": ".github/upstream-pr/lean-polynomial-removal-thresholds-dense.md"
+      "head": "FarzanAhmedHossain:claude/lean-queffelec-continued-fraction-normal",
+      "title": "Formalize normal continued fractions with sparse digits in part in Lean",
+      "body_file": ".github/upstream-pr/lean-queffelec-continued-fraction-normal.md"
     }
   ]
 }
