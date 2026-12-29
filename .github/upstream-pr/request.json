@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-hegarty-essential-subsets",
-      "title": "Formalize the combinatorial part of Hegarty's essential-subset estimate in Lean",
-      "body_file": ".github/upstream-pr/lean-hegarty-essential-subsets.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-450-divisor-windows",
+      "title": "Formalize the quantitative bounds for Erdős 450 in part in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-450-divisor-windows.md"
     }
   ]
 }
