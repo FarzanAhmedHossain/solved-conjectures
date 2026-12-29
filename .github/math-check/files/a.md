@@ -1,116 +1,68 @@
-# Lean formalization of the mean minimum of shifted divisor functions
+# Lean formalization of the results on removal thresholds
 
-The module `Conjectures.HallTenenbaumMinimum` formalizes the [proof](PROOF.md) and the
-[comparison theorem](SIEVE.md) without unproved hypotheses. Every statement below is proved,
-and its axioms are only `propext`, `Classical.choice` and `Quot.sound`. The classical inputs
-are proved too: the Mertens estimates, the grouped Bonferroni sieve, the Chinese remainder
-counts and the Stirling point-mass bounds.
+The module [FoxWigdersonRemovalThresholds](../../lean/Conjectures/FoxWigdersonRemovalThresholds.lean) proves every numbered statement of [PROOF.md](PROOF.md) and [SPECTRUM.md](SPECTRUM.md). There are no assumed theorems: of the published results that the two texts cite, everything that the Lean proofs need is proved in the module; see the last section. All names below are in the namespace `FoxWigdersonRemovalThresholds`.
 
-[Lean source](../../lean/Conjectures/HallTenenbaumMinimum.lean) ·
-[Submodules](../../lean/Conjectures/HallTenenbaumMinimum)
+## Definitions
 
-## The conjecture
+The definitions are in [Defs](../../lean/Conjectures/FoxWigdersonRemovalThresholds/Defs.lean).
 
-`HallTenenbaumMinimum.hall_tenenbaum_conjecture k hk` states that for every $`k\ge1`$ there are
-$`c,C>0`$ and $`x_0`$ such that for all real $`x\ge x_0`$
+- `linRemovalThreshold H` and `fwPolyRemovalThreshold H` follow Definition 1.4 of Fox and Wigderson. `fwDensity ε H γ` is the supremum of the numbers $`\delta\in[0,1]`$ such that every graph with $`n`$ vertices, minimum degree at least $`\gamma n`$ and at most $`\delta n^h`$ copies of $`H`$ can be made $`H`$-free by deleting at most $`\varepsilon n^2`$ edges. Copies are injective homomorphisms. The thresholds are the infima of the $`\gamma\in[0,1]`$ for which some $`\mu\gt0`$ has $`\delta(\varepsilon,H;\gamma)\ge\mu\varepsilon`$, respectively $`\delta(\varepsilon,H;\gamma)\ge\mu\varepsilon^{1/\mu}`$, for all $`\varepsilon\in(0,1)`$.
+- `PolynomialRemovalThresholdsDense.polyRemovalThreshold` is the form of the polynomial threshold with edge-disjoint copies. `fwPolyRemovalThreshold_eq` proves that both forms agree for every graph with an edge.
+- `chromaticThreshold H` is the infimum of the $`\gamma\ge0`$ for which the chromatic number is bounded on the $`H`$-free graphs with minimum degree at least $`\gamma n`$. `K123HomThreshold.homThreshold H` is the infimum of the $`\gamma\ge0`$ for which one finite $`H`$-free graph receives a homomorphism from all of them.
+- `IsCriticalEdge`, `IsNearAcyclic` and `IsRNearAcyclic` are the notions of the first text.
 
-```math
-c\,x(\log x)^{k(2^{1/k}-1)}(\log\log x)^{-(k-1)/2}
-\le\sum_{1\le n\le x}\min_{0\le j\lt k}\tau(n+j)
-\le C\,x(\log x)^{k(2^{1/k}-1)}(\log\log x)^{-(k-1)/2}.
-```
+## The first text
 
-Here $`\tau(m)`$ is `m.divisors.card`, the minimum is `(range k).inf'`, the sum runs over
-`Icc 1 ⌊x⌋₊` and the powers are real powers. The two halves are `hall_tenenbaum_lower` and
-`hall_tenenbaum_upper`; `gammaK k` is the exponent $`k(2^{1/k}-1)`$.
+- **Theorem 1** is `chromaticThreshold_le_linRemovalThreshold`: $`\delta_\chi(H)\le\delta_{\text{lin-rem}}(H)`$ for every finite graph $`H`$. `sixth_order_impossible` is the consequence for the sixth order. `threshold_constraints` states it together with the two trivial inequalities $`\delta_\chi\le\delta_{\text{hom}}`$ and $`\delta_{\text{poly-rem}}\le\delta_{\text{lin-rem}}`$. By Theorem 2 these three inequalities are the only restrictions on the strict orders.
+- **Theorem 2** is `theorem_2`: each of the other five strict orders occurs.
+- **Proposition 3** is `le_linRemovalThreshold_of_not_near`, with $`r=p+3`$.
+- **Lemma 4** is `lemma_4`, without the assumption on the chromatic number.
+- **Lemma 5** is `lemma_5`.
+- **Lemma 6** is `lemma_6`: two disjoint copies of the graph `pathStars` have chromatic number 3 and the thresholds $`\frac15,\frac13,\frac12`$.
 
-`two_consecutive` is the example of the landing page: $`\sum_{n\le x}\min(\tau(n),\tau(n+1))`$
-lies between constant multiples of $`x(\log x)^{2\sqrt2-2}/\sqrt{\log\log x}`$.
+Lemmas 5 and 6 use `polyRemovalThreshold`. `fwPolyRemovalThreshold_sum` and `fwPolyRemovalThreshold_pathStars` give the same for `fwPolyRemovalThreshold`.
 
-`blockMin_upper k hk` is the upper bound in the exact form of the prove2me statement of this
-target, with a copy `blockMin` of its definition:
+There are two small differences in the examples. The graph `pathStars` has two new vertices for every triple of vertices of $`P_c`$, given as a map from three indices (entries may repeat, and each order counts separately), and not only for the mixed triples; the maps that are not such triples give isolated vertices. The first base graph for Theorem 2 consists of two disjoint five-cycles, whose thresholds $`0,\frac15,\frac12`$ are `thresholds_two_five_cycles`. The value $`\frac14`$ of the linear removal threshold of a single five-cycle is not formalized.
 
 **Lean excerpt**
 
 ```lean
-∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, ∀ x : ℕ, N ≤ x →
-  (∑ n ∈ Finset.Icc 1 x, (blockMin k n hk : ℝ)) ≤
-    C * x * Real.log x ^ ((k : ℝ) * ((2 : ℝ) ^ (1 / (k : ℝ)) - 1)) /
-      Real.log (Real.log x) ^ (((k : ℝ) - 1) / 2)
+theorem chromaticThreshold_le_linRemovalThreshold (H : SimpleGraph W) :
+    chromaticThreshold H ≤ linRemovalThreshold H
 ```
 
-## The general theorem of the proof
+## The second text
 
-`MultData f b B` says that each `f i : ArithmeticFunction ℝ` is multiplicative, $`b_i>1`$,
-$`f_i(p)=b_i`$ and $`1\le f_i(p^\nu)\le B(\nu+1)^B`$ for all primes $p$ and $`\nu\ge1`$. The
-shifts are an injective `h : ι → ℤ`, and the summand at $n$ is evaluated at
-`((n : ℤ) + h i).toNat`, which is $`n+h_i`$ for the integers concerned. The sum over
-`Ioc ⌊x⌋₊ ⌊x + y⌋₊` is the sum over the integers $`x\lt n\le x+y`$.
+The graph with vertex set `SpecVertex m i` called `specGraph m i` is $`H_i`$ for $`r=m+4`$. It is built from the Vega graph `vega i`, the blow-up `tripleBlowup`, the graph `gadget` and the join `joinClique`. The vertex `inl j` of `vega i` is the vertex $`j+1`$ of the text, and `vega_gg_iff_modEq` describes the edges between these vertices by differences modulo $`3i-1`$.
 
-`minimum_theorem` is Theorem (3) of the proof. For $`\delta>0`$ and any $`u>0`$ solving
-equation (2) for $`a_i=\log b_i`$ (`tiltSum`), there are $`c,C>0`$ and $`x_0`$ with, for all
-$`x\ge x_0`$ and $`x^\delta\le y\le x`$,
+- **Theorem 1** is `spectrum_theorem_1`: for $`r\ge4`$ and all $`i\ge2`$ the graph $`H_i`$ has chromatic number $`r`$, a critical edge and a linear removal threshold greater than $`\lambda_r`$, and these thresholds tend to $`\lambda_r`$. `infinite_linSpectrum` states that infinitely many values occur, and `accPt_linSpectrum` that $`\lambda_r`$ is an accumulation point of the values.
+- **Lemma 2** consists of `vega_cliqueFree`, `vega_common`, `vega_twinFree`, `vega_connected` and `vega_five`.
+- **Lemma 3** consists of `sum_vegaWeight`, `le_sum_vegaWeight` and `third_lt_ratio`.
+- **Lemma 4** is `card_le_of_catProd_hom`.
+- **Lemma 5** consists of `chromaticNumber_critGraph` and `chromaticNumber_critGraph_delete` for (a), `critGraph_hom` for (b) and `critGraph_hom_inr` for (c). `isTriConnected_vegaTriple` proves that the graphs $`J_i`$ satisfy the assumptions.
+- **Proposition 6** is `prop_6` together with `lt_specRatio`. `specRatio_four_two` is the value $`\frac{38}{63}`$ for $`r=4`$ and $`i=2`$.
+- **Lemma 7** is `lemma_7` and **Proposition 8** is `prop_8`, both with $`r=p+3`$ for every $`p\ge0`$. In Proposition 8 the number $`M`$ depends only on $`p`$ and $`\alpha`$.
+- **Theorem 9** is `spectrum_theorem_9`. The smaller graph is an induced subgraph of the larger one.
 
-```math
-c\,y(\log x)^\gamma(\log\log x)^{-(s-1)/2}
-\le\sum_{x\lt n\le x+y}\min_i f_i(n+h_i)
-\le C\,y(\log x)^\gamma(\log\log x)^{-(s-1)/2},
+**Lean excerpt**
+
+```lean
+theorem infinite_linSpectrum {r : ℕ} (hr : 4 ≤ r) : (linSpectrum r).Infinite
 ```
 
-where $`s`$ is the number of $i$ with $`a_i\lt u`$ (`active`) and $`\gamma`$ is `gammaExp`.
-`exists_unique_tilt` shows that (2) has exactly one positive solution.
-`tau_powers_theorem` is the case $`f_i=\tau^{c_i}`$ with $`c_i>0`$, using `tauPow`, and
-`all_tau_theorem` is the case of $k$ copies of $`\tau`$, with $`s=k`$ and
-$`\gamma=k(2^{1/k}-1)`$ (`tilt_tau`).
+## Cited theorems
 
-The evaluation of the expectation is `tilt_identity` (the identity (5), term by term),
-`tilt_identity_mean` (the identity (5) for the expectations),
-`mean_exp_min_upper`, `mean_exp_min_lower` and `mean_exp_min_bounds`. The point-mass
-estimates are `pmass_le` and `pmass_ge`.
+These published results are proved in the module.
 
-## The comparison theorem
+- Theorem A of the second text (Fox and Wigderson) is `exists_heavy_edge`, with cliques counted as ordered tuples.
+- Theorem B of the second text (Goddard and Lyle) is `goddard_lyle`.
+- Theorem C of the second text (Łuczak) is `Luczak.exists_target`.
+- Lemma D is used in the form `copies_through`, which counts copies of a graph with some prescribed vertices.
 
-`TestFunction F D` says that $F$ is nonnegative and nondecreasing in each coordinate and
-satisfies $`F(2v)\le DF(v)`$, all on vectors with coordinates at least $1$; this models
-$`F:[1,\infty)^k\to[0,\infty)`$. `poissonMean (fun _ => L) G` is
-$`\sum_m\prod_i e^{-L}L^{m_i}/m_i!\,G(m)`$, the expectation $`\mathbb E\,G(Z)`$ for independent Poisson
-variables of mean $L$, and `powFn F b m` is $`F(b^m)`$. The series converges for every test
-function and $`L\ge0`$ (`summable_powFn`).
+For the first text only the parts that are needed are proved:
 
-`comparison_theorem hf hh hδ D` is (1) of the comparison: constants $`c,C>0`$ and $`x_0`$,
-depending only on the data, such that for every `F` with `TestFunction F D`, every
-$`x\ge x_0`$ and every $`x^\delta\le y\le x`$, the sum of
-$`F(f_1(n+h_1),\ldots,f_k(n+h_k))`$ over $`x\lt n\le x+y`$ lies between $`cy`$ and $`Cy`$
-times $`\mathbb E\,F(b^Z)`$ with $`L=\log\log x`$. It is assembled from `lower_comparison`
-(Section 2) and `upper_comparison` (Sections 3 and 4), which take nonnegative shifts and any
-interval $`(u,v]`$ of length at least $`x^\delta`$, with all shifted integers at most $`x^2`$
-in the upper bound.
+- the upper bounds of Allen, Böttcher, Griffiths, Kohayakawa and Morris for the chromatic threshold, and the lower bound $`\frac13`$ for a class of graphs that contains the graph of Lemma 6 (`third_le_chromaticThreshold`);
+- the lower bounds for the linear removal threshold that Theorem 1 needs, namely $`\frac{r-3}{r-2}`$ in general (`le_linRemovalThreshold_general`, weaker than the bound $`\frac{3r-8}{3r-5}`$ of Gishboliner, Jin and Sudakov, which is not formalized) and $`\frac{r-2}{r-1}`$ without a critical edge (`le_linRemovalThreshold_of_no_critical`), and the value $`\frac12`$ for two disjoint copies of a graph with chromatic number 3 (`linRemovalThreshold_double`);
+- the value $`\frac15`$ of the polynomial removal threshold for graphs that contain a five-cycle and map to it (`polyRemovalThreshold_eq_fifth`).
 
-The statements of Section 1 are `growth_bound` (equation (2), for $`D\ge1`$),
-`TestFunction.eq_zero_of_one`, `growth_powFn` (the bound
-$`F(b^m)\le A\,F(\mathbf1)e^{C\sum m_i}`$ with $`A=2^\ell\ge D`$) and `crude_bound` (for nonzero
-arguments $`N_i\le x^2`$ the summand is $`O_\varepsilon(x^\varepsilon)F(\mathbf1)`$). `sieve_estimate` is the sieve estimate (3): one
-residue class modulo $`d\le x^{\delta/4}`$, sets `A p` of $`1\le\rho_p\le k`$ forbidden
-residues at primes $`2k\lt p\le z`$ coprime to $d$, $`z^U\le x`$, and an interval of length at
-least $`x^\delta`$. Its count lies between constant multiples of
-$`((v-u)/d)\prod_p(1-\rho_p/p)`$. It follows from the grouped sieve `sieve_two_sided`.
-`sieve_estimate_real` is the same estimate for the integers $`x\lt n\le x+y`$ with real
-$`y\ge x^\delta`$, real $`2\le z\le x^{1/U}`$ and main term $`(y/d)\prod_p(1-\rho_p/p)`$.
-
-## Differences from the written text
-
-- The upper half of (1) does not use dyadic summation. The upper comparison is applied
-  directly to $`(\sqrt x,x]`$, since it only needs the shifted integers to be at most
-  $`x^2`$, and `crude_bound` bounds the integers up to $`\sqrt x`$ by $`O(x^{3/4})`$. The
-  lower half uses the interval $`(x/2,x]`$.
-- Any $`\delta>0`$ is allowed, and the doubling constant $D$ is any real number. The written
-  restriction $`\delta\le1`$ is not needed, and $`D\ge1`$ is assumed only in `growth_bound`.
-- In the sieve estimate the prescribed class is $`n\equiv a\pmod d`$, written
-  `n % d = a % d`, and the forbidden classes at $p$ are a set of residues below $p$.
-
-## Reused Lean
-
-The module reuses `Erdos301Density.Sieve`, `Erdos301Density.Bonferroni` and
-`Erdos301Density.Mertens` for the Mertens estimates and sieve products,
-`Erdos450DivisorWindows.Sieve` and `ErdosHananiSignedCesaro.Cells` for divisor bounds, and
-Mathlib's Stirling formula.
+The full formula for the chromatic threshold, the theorem that the linear removal threshold has exactly three values for chromatic number 3, and the polynomial removal thresholds of longer odd cycles are not formalized. The scope remarks and the finite computer checks of the two texts are not part of the formalization either.

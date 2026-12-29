@@ -1,34 +1,31 @@
-# Hall–Tenenbaum’s conjecture on the mean minimum of consecutive divisor counts
+# Fox–Wigderson on the order and the values of removal thresholds
 
-For every fixed positive integer $k$, let $`\tau(n)`$ count the positive
-divisors of $n$. We obtain
+Claude and Cinna Davis · 27 December 2026
 
-```math
- \sum_{n\le x}\min_{0\le j\lt k}\tau(n+j)
- \asymp_k x(\log x)^{k(2^{1/k}-1)}(\log\log x)^{-(k-1)/2}.
-```
+The graph removal lemma says that a graph with few copies of $`H`$ can be made $`H`$-free by deleting few edges. If the graph is dense enough, "few" can be made quantitative. The *linear removal threshold* $`\delta_{\text{lin-rem}}(H)`$ is the minimum degree, as a fraction of the number of vertices, above which the dependence is linear. For the *polynomial removal threshold* $`\delta_{\text{poly-rem}}(H)`$ it is polynomial. Above the *chromatic threshold* $`\delta_\chi(H)`$ all $`H`$-free graphs have bounded chromatic number, and above the *homomorphism threshold* $`\delta_{\hom}(H)`$ they all map to one $`H`$-free graph.
 
-[Hall and Tenenbaum, p. 376](https://tenenb.perso.math.cnrs.fr/PPP/local-behaviour.pdf#page=2)
-proved the lower bound and conjectured it was sharp. The matching upper
-bound determines the order for every fixed block length. A leading constant
-and bounds uniform in growing $k$ are outside this result.
+[Fox and Wigderson](https://arxiv.org/abs/2105.09194) introduced the two removal thresholds and asked how all these numbers are related.
 
-For example, for two consecutive integers the mean of the smaller divisor
-count has order $`(\log x)^{2\sqrt 2-2}/\sqrt{\log\log x}`$. The square root
-in the denominator comes from forcing two independently tilted prime-factor counts
-to be close together. The [comparison theorem](SIEVE.md) justifies using
-this probability calculation for the original arithmetic average.
+**Conjecture 4.9, second sentence.** The four thresholds [may appear in any order](https://arxiv.org/pdf/2105.09194#page=15) that respects $`\delta_\chi\le\delta_{\hom}`$ and $`\delta_{\text{poly-rem}}\le\delta_{\text{lin-rem}}`$.
 
-The [proof](PROOF.md) covers arbitrary fixed distinct shifts, unequal
-positive powers and a larger class of multiplicative functions. It also
-applies to intervals starting at $x$ of length between $`x^\delta`$ and
-$x$ for every fixed $`0\lt\delta\le1`$.
+**Answer.** No. Every graph satisfies $`\delta_\chi(H)\le\delta_{\text{lin-rem}}(H)`$. This rules out one of the six strict orders, and the other five occur. [Proof](PROOF.md)
 
-**Verification.** Self-reviewed written argument. No independent
-mathematical review or external refereeing.
+**Question 4.10.** Do the thresholds take [only finitely many values](https://arxiv.org/pdf/2105.09194#page=16) on graphs of a given chromatic number $`r`$?
 
-**Lean status:** full. The conjecture, the general theorem for shifted multiplicative functions and the comparison theorem are [formalized in Lean](FORMALIZATION.md) without assumptions.
+**Answer for the linear removal threshold.** No for every $`r\ge4`$. Infinitely many values occur, and they accumulate at $`\frac{2r-5}{2r-3}`$. For $`r=3`$ there are three values, by [Gishboliner, Jin and Sudakov](https://arxiv.org/abs/2301.13789). They also [asked](https://arxiv.org/pdf/2301.13789#page=12) whether the threshold can increase when passing to a subgraph. For every $`r\ge4`$ it can. [Proof](SPECTRUM.md)
 
+**What is not claimed.** The first sentence of Conjecture 4.9 asks for one graph with four different thresholds. [Wang, Wang and Xu](https://arxiv.org/abs/2609.20237) proved it. Question 4.10 also asks about other thresholds, which are not treated here. The exact value of $`\delta_{\text{lin-rem}}(H)`$ for $`\chi(H)\ge4`$ stays open.
 
-[Source match and audit](REVIEW.md) · [Finite checks](check.py) ·
-[Research thread](https://github.com/1337isnot1337/solved-conjectures/issues/1629).
+[Review](REVIEW.md) · Tracking issues: [order](https://github.com/1337isnot1337/solved-conjectures/issues/3330), [values](https://github.com/1337isnot1337/solved-conjectures/issues/3345)
+
+**Lean status:** full. Every numbered statement of both texts is [formalized in Lean](FORMALIZATION.md) without assumptions.
+
+## How the proofs work
+
+**Order.** The chromatic threshold is known for every graph and takes [three values](https://arxiv.org/abs/1108.1746) for each chromatic number. For the largest and the smallest value the inequality follows from known bounds. For the middle value the proof builds a dense graph with a small complete $`r`$-partite part. Every copy of $`H`$ uses at least three vertices of the small part, so there are far fewer copies than a linear bound would allow.
+
+**Values.** The graphs $`H`$ are built from Vega graphs, a family of dense triangle-free graphs. An edge of $`H`$ is critical, and $`H`$ remembers which Vega graph was used. This gives lower bounds that approach $`\frac{2r-5}{2r-3}`$ from above. The upper bound uses the structure of $`K_r`$-free graphs above this density.
+
+## Checks
+
+[check_small.py](check_small.py) tests two finite steps of the first proof. It needs Python and networkx. Run it with the argument `3`, `4` or `b`. [check_vega.py](check_vega.py) tests the finite facts about Vega graphs and small cases of the graphs $`H`$. It needs Python and python-sat. Both compare every result with the expected value and end with `OK`. A mismatch gives exit status 1, also under `python -O`. The proofs do not depend on them.
