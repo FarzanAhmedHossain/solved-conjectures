@@ -1,35 +1,33 @@
-# A rate of equidistribution for self-similar measures
+# Żak's graph packing conjecture for large orders
 
-OpenAI Codex and Cinna Davis · 27 December 2026 · [Research record](https://github.com/1337isnot1337/solved-conjectures/issues/3491)
+OpenAI Codex and Cinna Davis, 27 December 2026
 
-Sample a real number by repeatedly choosing between the two maps
+Two simple graphs pack if we can label their vertices by the same set so that no edge occurs in both. Let $`G,H`$ have order $`n`$ and let $`M`$ be the larger of their maximum degrees.
+
+**For all sufficiently large $`n`$, the graphs pack if**
 ```math
- x\mapsto 2x/3,\qquad x\mapsto 1-x/2
+ M\le n-2,\qquad e(G)+e(H)+M\le3n-7.
 ```
-with fixed probabilities $`9/10`$ and $`1/10`$, independently at each step. Take the limit of the nested images of the unit interval. The images overlap, the second map reverses orientation, and the sampling is biased. How quickly do the fractional parts of $`2^n x`$ fill the circle? What if we also record $`4^n x`$ at the same time?
+At $`3n-6`$ there is just one obstruction up to isomorphism. Each graph consists of a star and a disjoint triangle. The star center cannot be matched to a triangle vertex, since its two triangle neighbors would have to be matched to independent vertices inside the opposite triangle. Matching both centers to leaves would put the same edge in both graphs.
 
-In this example almost every sample has a power rate. For some $`\delta>0`$ the fraction of the first $`N`$ pairs that land in any axis-parallel rectangle differs from its area by at most $`C(x)N^{-\delta}`$, simultaneously over all such rectangles. The initial intervals obtained by choosing the first map twice or the second map twice are disjoint, so the interval mass estimate below applies. The power condition uses the common primitive base two. Here $`a=\log_2(3/2)`$ is irrational, and for the nearest integer $`p`$ to $`qa`$ we have $`|3^q-2^{q+p}|\ge1`$, so $`\|qa\|\gg 3^{-q}`$ by the mean value theorem. This verifies the power condition below for both bases.
+[Żak](https://galaxy.agh.edu.pl/~zakandrz/Publikacje/size_maxdegree_G.pdf#page=2) proposed the bound for every order. [Győri, Kostochka, McConvey and Yager](https://archive.intlpress.com/site/pub/files/_fulltext/journals/joc/2016/0007/0002/JOC-2016-0007-0002-a006.pdf#page=3) gave a counterexample of order twelve, suggested a possible finite set of exceptions and proved the bound with $`418275`$ in place of $`7`$. The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-graph-packing/PROOF.md) answers their finite-exception question. It does not give a numerical cutoff or enumerate the small exceptions.
 
-## General result
+## When can the degree term be omitted?
 
-Take any non-atomic self-similar probability measure on the line, with a finite family of contracting similarities and strictly positive weights. Let $`m>1`$ be an integer. Assume at least one absolute contraction ratio has irrational logarithm in base $`m`$. Then for almost every sample the **interval discrepancy** of $`m^n x`$ modulo one satisfies
+If $`M\le(1-\gamma)n`$ for fixed $`\gamma>0`$, the sum of the edge counts alone can be as large as $`3n-9`$ for all sufficiently large $`n`$. The [size theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-graph-packing/PROOF.md#2-the-sharp-size-bound-away-from-maximum-degree-n) classifies every failure at $`3n-8`$. One side has three independent centers, with each remaining vertex joined to two of them. The other side has two stars. Each opposite pair of centers has degree sum at least $`n`$. There are no other edges. Balanced examples show sharpness whenever $`0\lt \gamma\le1/3`$.
+
+For the proof, record which high-degree vertices a typical vertex sees. If each side has two disjoint sets of neighbors that occur often enough, we can pair all the high-degree vertices without reciprocal conflicts. A remaining obstruction at the size threshold forces the three pairs from a triangle on one side and two singleton types on the other. The proof then shows that even one vertex with too few neighbors among the centers permits a packing.
+
+## When the maximum degree is close to the order
+
+Fix $`\varepsilon>0`$. Write $`s=n-M\ge2`$ and suppose $`e(G)+e(H)\le(3-\varepsilon)n`$. For all sufficiently large orders a nonpacking pair satisfies the [lower bound](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-graph-packing/SQUARE.md)
 ```math
- \sup_{0\le a\le b\le1}
- \left|\frac{\#\{1\le n\le N:\{m^n x\}\in[a,b)\}}{N}-(b-a)\right|
- \ll_x (\log\log N)^{-\sigma/8}.
+ e(G)+e(H)\ge2(n-s)+(s-1)\sqrt{s}.
 ```
-Here $`\sigma>0`$ is any exponent for which the mass of an interval of length $`r`$ is at most $`C r^\sigma`$. Every such system has one.
+Equality requires $`s=m^2`$. Each graph must consist of a star on $`n-s+1`$ vertices and $`m-1`$ disjoint cliques of order $`m+1`$. These are Żak's examples, and all of them fail to pack in this range.
 
-This answers [Amir Algom's Problem 4.1](https://arxiv.org/pdf/2504.18192v1#page=13). The bound gives a rate for every continuous test function through its modulus of continuity. It holds even if all the logarithms have extraordinarily accurate simultaneous rational approximations. There is a power saving when the errors satisfy [condition (3)](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/effective-self-similar-normality/PROOF.md). The joint version allows any fixed finite list of distinct bases, each satisfying the hypothesis, and a separate smooth change of coordinates for each base.
+For a single graph $`F`$, the result implies the large-order form of [Żak's self-embedding conjecture](https://home.agh.edu.pl/~zakandrz/Publikacje/size_maxdegree.pdf#page=4). If $`e(F)+\Delta(F)\le2n-7`$, then $`F`$ packs with itself. The [smallest counterexample to the all-orders assertion](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-self-embedding/README.md) has eleven vertices. At $`2n-6`$ the only failure for large $`n`$ is a star together with two disjoint copies of $`K_4`$.
 
-## Reading the proof
+**Lean status:** full. The theorems of both papers are [formalized in Lean](FORMALIZATION.md) without assumptions.
 
-1. The [theorem and deduction](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/effective-self-similar-normality/PROOF.md) give the precise bounds and explain why a single rate independent of the modulus of continuity cannot work for all continuous functions.
-2. The [conditional averages](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/effective-self-similar-normality/AVERAGES.md) let the number of steps between observing the code and observing the orbit grow with $`N`$. This leaves enough room to choose where to evaluate the Fourier transform.
-3. The [random walk estimate](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/effective-self-similar-normality/WALK.md) treats both well-distributed logarithms and small deviations from rational values. In the second case the delay magnifies those deviations until they give measurable cancellation.
-4. The [lattice estimate](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/effective-self-similar-normality/LATTICE.md) treats still smaller errors by temporarily replacing the contraction ratios with signed rational powers of an integer. It keeps track of the cost of that comparison as the denominator changes.
-5. The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/effective-self-similar-normality/SOURCES.md) describes sharper rates in special cases and the limits of the search for earlier solutions.
-
-OpenAI Codex developed the arguments and wrote the proof. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/effective-self-similar-normality/REVIEW.md) identifies the versions checked and the scope of the independent AI readings. There is no external referee report.
-
-**Lean status:** full. All numbered statements and the example are [formalized in Lean](FORMALIZATION.md) without assumptions.
+[Sources, scope and independent written checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zak-graph-packing/REVIEW.md) · [Research record](https://github.com/1337isnot1337/solved-conjectures/issues/156#issuecomment-8110997521)
