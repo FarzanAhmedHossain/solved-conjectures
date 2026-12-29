@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-welton-khudairi-tuite-terminal-set",
-      "title": "Formalize the terminal-set counterexample in Lean",
-      "body_file": ".github/upstream-pr/lean-welton-khudairi-tuite-terminal-set.md"
+      "head": "FarzanAhmedHossain:claude/lean-free-groups-suitable-sets",
+      "title": "Formalize suitable sets in free topological groups in part in Lean",
+      "body_file": ".github/upstream-pr/lean-free-groups-suitable-sets.md"
     }
   ]
 }
