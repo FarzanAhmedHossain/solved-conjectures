@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-disjoint-convex-tilings",
-      "title": "Formalize the absence of disjoint convex tilings in Hilbert spaces in Lean",
-      "body_file": ".github/upstream-pr/lean-disjoint-convex-tilings.md"
+      "head": "FarzanAhmedHossain:claude/lean-hilbert-renorming-packing-constant",
+      "title": "Formalize packing constants of renormed Hilbert space in Lean",
+      "body_file": ".github/upstream-pr/lean-hilbert-renorming-packing-constant.md"
     }
   ]
 }
