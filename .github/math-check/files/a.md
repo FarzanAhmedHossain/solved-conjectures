@@ -1,74 +1,141 @@
-# Lean formalization of the prescribed Mahler and Koksma exponents
+# Lean formalization of the finite core of Hegarty's essential-subset estimate
 
-The [Lean source](../../lean/Conjectures/CantorMahlerKoksma.lean) proves the theorem and example of the [finite-degree text](PROOF.md) and the theorem and example of the [all-degree text](ALLDEGREES.md). No hypothesis stands in for a published result. All names below are in the namespace `CantorMahlerKoksma`.
+The target is [Hegarty's Conjecture 1.3](https://arxiv.org/pdf/0807.0463v1#page=3), proved in the [written proof](proof.md) as the [prime-sum estimate](README.md#stronger-estimates) $`E(h,k)=V_k(h)+O_k(V_k(h)^{1-\delta_k})`$. The Lean module proves the combinatorial and number-theoretic part of [proof.md](proof.md) without hypotheses. It also proves the reduction of $`E(h,k)`$ to a prime budget problem: with $`S(h,k)`$ the largest number of distinct primes $`q>k`$ whose minimum diameters satisfy $`\sum D_k(q)\le h-1`$, it shows
+
+```math
+S(h,k)\le E(h,k)\le S(h,k)+k+K_k\,h^{(2k-1)/(2k+1)}
+```
+
+for every $`k\ge2`$ and $`h\ge1`$. The asymptotic evaluation of $`S(h,k)`$ is not formalized. It needs the [diameter estimate](diameter.md), which uses simplex coverings and effective Hecke equidistribution, and the prime number theorem with Cipolla's inversion ([expansion.md](expansion.md)). So Hegarty's asymptotic formula itself, and the expansion of $`E(h,k)`$, are not proved in Lean. No cited published theorem is assumed as a hypothesis anywhere: the module stops before those inputs are needed.
+
+- [Main module](../../lean/Conjectures/HegartyEssentialSubsets.lean)
+- [Definitions and the Erdős–Graham criterion](../../lean/Conjectures/HegartyEssentialSubsets/Defs.lean)
+- [Prime witnesses and representations](../../lean/Conjectures/HegartyEssentialSubsets/Witness.lean)
+- [The disjoint part](../../lean/Conjectures/HegartyEssentialSubsets/Upper.lean), [counting and overlaps](../../lean/Conjectures/HegartyEssentialSubsets/Count.lean) and [the crowded part](../../lean/Conjectures/HegartyEssentialSubsets/Crowded.lean)
+- [Chinese remainder lifts](../../lean/Conjectures/HegartyEssentialSubsets/Lower.lean), [the exact order of the construction](../../lean/Conjectures/HegartyEssentialSubsets/LowerOrder.lean) and [the lower bound](../../lean/Conjectures/HegartyEssentialSubsets/LowerMain.lean)
+- [The prime budget sandwich](../../lean/Conjectures/HegartyEssentialSubsets/Sandwich.lean)
+- [Algebraic steps of the gap theorem](../../lean/Conjectures/HegartyEssentialSubsets/Gaps.lean) and [of the interval theorem](../../lean/Conjectures/HegartyEssentialSubsets/Intervals.lean)
+
+All names below are in the namespace `HegartyEssentialSubsets`.
 
 ## Definitions
-
-The [definitions module](../../lean/Conjectures/CantorMahlerKoksma/Defs.lean) contains the following.
-
-* `height P` is the largest absolute coefficient of an integer polynomial. `intMinpoly α` is the primitive integer multiple of the rational minimal polynomial of a real number, and `algHeight α` is its height.
-* `wExp n ξ` and `wStar n ξ` are $`w_n(\xi)`$ and $`w_n^*(\xi)`$. They are suprema in the extended reals of the real exponents for which infinitely many integer polynomials, or real algebraic numbers, of degree at most $`n`$ satisfy the inequalities of the text.
-* `eExp n ξ` and `eStar n ξ` are $`e_n(\xi)`$ and $`e_n^*(\xi)`$, with primitive irreducible polynomials and algebraic numbers of degree exactly $`n`$.
-* `digitSet b A` is the set $`K`$ of sums $`\sum_{i\ge1}a_ib^{-i}`$ with digits in $`\mathcal A`$. `DigitCondition b A c` is condition (1) of the finite-degree text.
-* `packingDim` is the packing dimension of a set of real numbers. It comes from the packing premeasure, with disjoint closed balls centred in the set, and from countable covers. The Hausdorff dimension is Mathlib's `dimH`.
-
-## Finitely many degrees
-
-`prescribed_exponents` is the theorem with the explicit condition (4). Let $`D\ge2`$, $`\Delta_1=0`$ and $`0\le\Delta_k\lt 2(k-1)/k`$ for $`2\le k\le D`$. With the parameters $`u_k,A_k,p_k,R_k`$ of the text (`uPar`, `aPar`, `pPar`, `rPar`), suppose that every $`V_i`$ with $`i\le D`$ exceeds
-
-```math
-\max\left\{2D,\ \max_{1\le k\le D}\left(k-1+\frac{D A_k}{p_k}\right)\right\}.
-```
-
-Then a set $`E\subseteq K`$ of transcendental numbers satisfies
-
-```math
-\dim_{\mathrm H}E\ \ge\ \frac{\log\lvert\mathcal A\rvert}{\log b}\min_{1\le k\le D}\frac{u_k}{2R_k}\ >\ 0,
-```
-
-and every $`\xi\in E`$ has, for all $`1\le k\le D`$,
-
-```math
-\begin{aligned}
-e_k^*(\xi)&=V_k, & e_k(\xi)&=V_k+\Delta_k,
-\\ w_k^*(\xi)&=\max_{i\le k}V_i, & w_k(\xi)&=\max_{i\le k}(V_i+\Delta_i).
-\end{aligned}
-```
-
-* `prescribed_exponents_of_large` has a threshold chosen before the base, the digit set and the $`V_i`$. It depends only on $`D`$ and the differences.
-* `prescribed_exponents_monotone` gives $`w_k^*=V_k`$ and $`w_k=V_k+\Delta_k`$ when both lists are nondecreasing.
-
-## The middle-third Cantor set
-
-* `cantor_digitDiffs` and `cantor_digitCondition` show that $`c=2`$ gives $`\mathcal D=\{-1,0,1\}`$ and satisfies condition (1).
-* `digitSet_eq_cantorSet` identifies the digit set with Mathlib's `cantorSet`.
-* `cantor_quadratic_difference` realizes every $`w_2-w_2^*`$ in $`[0,1)`$ on a subset of positive Hausdorff dimension.
-* `cantor_example` gives $`w_1=w_1^*=100`$, $`w_2^*=101`$ and $`w_2=203/2`$ on a set of transcendental numbers of dimension at least $`(\log2/\log3)/1224`$. `example_params` computes the threshold $`97`$, $`R_1=101/2`$, $`R_2=306`$ and the factor $`1/1224`$.
-* `cantor_unequal` answers the existence question in Bugeaud's Problem 10.38, already in degree two. `dimH_cantor_unequal_pos` says that the transcendental points of the Cantor set with $`w_2\ne w_2^*`$ have positive Hausdorff dimension.
-* `cantor_unequal_every_degree` gives one transcendental point of the Cantor set with $`w_n\ne w_n^*`$ for all $`n\ge2`$.
 
 **Lean excerpt**
 
 ```lean
-theorem cantor_unequal : ∃ ξ ∈ cantorSet, Transcendental ℚ ξ ∧ wExp 2 ξ ≠ wStar 2 ξ
+def IsSumOf (A : Set ℕ) (d n : ℕ) : Prop :=
+  ∃ s : Multiset ℕ, card s = d ∧ (∀ x ∈ s, x ∈ A) ∧ s.sum = n
+
+def OrderAtMost (A : Set ℕ) (h : ℕ) : Prop := ∃ N, ∀ n ≥ N, IsSumOf A h n
+
+def IsBasis (A : Set ℕ) : Prop := ∃ h, OrderAtMost A h
+
+def HasExactOrder (A : Set ℕ) (h : ℕ) : Prop :=
+  OrderAtMost A h ∧ ∀ h' < h, ¬ OrderAtMost A h'
+
+def IsEssential (A : Set ℕ) (Y : Finset ℕ) : Prop :=
+  (↑Y : Set ℕ) ⊆ A ∧ ¬ IsBasis (A \ ↑Y) ∧ ∀ Z ⊂ Y, IsBasis (A \ ↑Z)
+
+def CoversWithin {N : ℕ} (S : Finset (ZMod N)) (t : ℕ) : Prop :=
+  ∀ x : ZMod N, ∃ s : Multiset (ZMod N), card s ≤ t ∧ (∀ a ∈ s, a ∈ S) ∧ s.sum = x
+
+noncomputable def minDiam (k N : ℕ) : ℕ :=
+  sInf {t | ∃ S : Finset (ZMod N), S.card = k ∧ (0 : ZMod N) ∉ S ∧ CoversWithin S t}
 ```
 
-## All degrees
+`OrderAtMost A h` says that every large integer is a sum of exactly $`h`$ members of $`A`$, with repetition. `HasExactOrder A h` adds that $`h`$ is least, so a set of positive integers with `HasExactOrder A h` is an integer basis of order $`h`$. `IsEssential A Y` is Hegarty's notion: $`Y`$ is a finite subset of $`A`$ whose removal leaves no basis of any order, and it is minimal with this property. `minDiam k N` is $`D_k(N)`$, the least $`t`$ such that some $`k`$ nonzero residues modulo $`N`$ represent every residue as a sum of at most $`t`$ of them.
 
-`prescribed_all_degrees` is the all-degree theorem. Let $`0\lt u\le1/2`$ and $`s=\log\lvert\mathcal A\rvert/\log b`$. Suppose $`V_k\ge4096k^3/(us)`$ for all $`k\ge1`$, $`\Delta_1=0`$, and $`0\le k\Delta_k/(k-1)\lt2/(1+u)`$ for all $`k\ge2`$. Then a set $`E\subseteq K`$ of transcendental numbers has Hausdorff dimension zero and packing dimension $`s`$, and the four formulas above hold on $`E`$ in every degree $`k\ge1`$.
+**Lean excerpt**
 
-`cantor_all_degrees` is the example $`w_k^*=30000k^3`$ and $`w_k=30000k^3+3(k-1)/(2k)`$ on the middle-third set. It also states $`w_k^*\lt w_k`$ for $`k\ge2`$.
+```lean
+def PrimeWitness (A : Set ℕ) (Y : Finset ℕ) (p r : ℕ) : Prop :=
+  p.Prime ∧ (∀ a ∈ A \ ↑Y, a ≡ r [MOD p]) ∧ ∀ y ∈ Y, ¬ y ≡ r [MOD p]
 
-`radical_form_lower` in the [Hermite–Padé module](../../lean/Conjectures/CantorMahlerKoksma/HermitePade.lean) is estimate (3) of the all-degree text.
+noncomputable def primeBudget (h k : ℕ) : ℕ :=
+  sSup {s | ∃ q : Fin s → ℕ, Function.Injective q ∧ (∀ i, (q i).Prime ∧ k < q i) ∧
+    ∑ i, minDiam k (q i) ≤ h - 1}
 
-## Differences between the written and formal proofs
+def essentialSets (A : Set ℕ) (k : ℕ) : Set (Finset ℕ) := {Y | IsEssential A Y ∧ Y.card = k}
 
-The statements of the theorems and examples agree with the texts. The Lean proofs differ in these steps.
+noncomputable def E (h k : ℕ) : ℕ :=
+  sSup {n | ∃ A : Set ℕ, (∀ a ∈ A, 0 < a) ∧ HasExactOrder A h ∧ (essentialSets A k).ncard = n}
+```
 
-* Both theorems use the algebraic numbers of the all-degree text, with the extra factor $`B=1+b^z`$. The finite-degree text has no such factor.
-* The digit corrections come from one lemma on Laurent polynomials in three powers of the base.
-* In all degrees the digits between stages are left free. A Borel–Cantelli argument for the uniform measure replaces the choice of retained words. The degree at stage $`j`$ is one plus the exponent of two in $`j`$, without the truncation used in the text.
-* Hausdorff dimension zero follows from covers by digit prefixes at the stages of one recurring degree, not from the count of polynomial roots.
-* The products of polynomials needed for $`w_n`$ are handled by the Mahler measure, not by compactness.
+`primeBudget h k` is $`S(h,k)`$. The written proof uses $`V_k(h)`$, defined through $`\rho_k\sum p_i^{1/k}\le h`$; the step from $`S(h,k)`$ to $`V_k(h)`$ is exactly the part that needs the diameter estimate and the prime number theorem. `E h k` is Hegarty's $`E(h,k)`$. Since `ncard` is $`0`$ on infinite sets, `E_bounds` below also proves that the relevant sets of essential subsets are finite, so the definition counts them correctly.
 
-The numbered estimates inside the written proofs, other than estimate (3) above, have formal counterparts in the submodules only where the Lean proof needs them, and their constants and form can differ. The right endpoint $`\Delta_k=2(k-1)/k`$ is outside both the text and the formalization.
+## Results
+
+| Lean theorem | Statement | Source |
+|---|---|---|
+| `isBasis_diff_iff` | If $`hA`$ is cofinite and $`Y`$ is finite, $`A\setminus Y`$ is a basis if and only if it meets at least two residue classes modulo every prime. | Erdős–Graham criterion, used in [proof.md](proof.md#a-prime-for-each-essential-set) |
+| `exists_primeWitness` | Every essential set $`Y`$ has a prime $`p`$ and a residue $`r`$ such that $`A\setminus Y`$ lies in the class $`r`$ and no member of $`Y`$ does. | [A prime for each essential set](proof.md#a-prime-for-each-essential-set) |
+| `eq_of_primeWitness` | Two essential sets of an infinite set with the same witness prime are equal. | same section |
+| `exists_rep_vector` | Simultaneous representation of residues by at most $`h-1`$ members of the union of essential sets, after a shift by a fixed $`a_0`$. | same section |
+| `disjoint_cost` | For pairwise disjoint essential sets of size at most $`k`$ with distinct witness primes $`p_i>k`$, $`\sum D_k(p_i)\le h-1`$. | [The disjoint part](proof.md#the-disjoint-part) |
+| `prod_le_choose` | When $`hA`$ is cofinite and the finite sets $`Y_i`$ have prime witnesses with distinct primes and union of size $`m`$, the product of the primes is at most $`\binom{h-1+m}{m}`$. | [How many sets can overlap?](proof.md#how-many-sets-can-overlap) |
+| `overlap_bound` | If each of $`b`$ sets of size at most $`k`$ meets another one, their union has size $`m`$ with $`2m+b\le2kb`$. | same section |
+| `essential_family_bound` | Any finite family $`F`$ of essential sets of size at most $`k`$ splits into a crowded part $`C`$ with the two bounds above, a pairwise disjoint part $`R`$ with $`\sum D_k(q)\le h-1`$, and at most $`k`$ others. | [proof.md](proof.md) |
+| `crowded_power_bound` | From $`2m+b\le2kb`$ and $`b!\le\binom{n+m}{m}`$: $`b\le K(n+1)^{(2k-1)/(2k+1)}`$. | same section |
+| `essential_family_bound_power` | $`\lvert F\rvert\le k+Kh^{(2k-1)/(2k+1)}+\lvert R\rvert`$ with $`R`$ as above. | same section |
+| `construction` | The Chinese remainder construction with residue sets $`T_j`$ of exact covering radius $`e_j`$, $`\sum e_j=h-1`$, has exact order $`h`$, and its lifts are pairwise disjoint essential sets. | [Lower bound at every exact order](proof.md#lower-bound-at-every-exact-order) |
+| `lower_construction` | Distinct primes $`q_1,\dots,q_s>k`$ with $`\sum D_k(q_i)\le h-1`$ give a set of positive integers of exact order $`h`$ with $`s`$ distinct essential sets of size exactly $`k`$. | same section |
+| `essential_sandwich`, `E_bounds` | The displayed sandwich $`S(h,k)\le E(h,k)\le S(h,k)+k+Kh^{(2k-1)/(2k+1)}`$, with the upper bound for all orders at most $`h`$ and all sizes at most $`k`$. | [proof.md](proof.md) and the [stronger estimates](README.md#stronger-estimates) |
+| `minDiam_le_pred`, `primeBudget_le`, `one_le_primeBudget`, `one_le_E` | For $`1\le k\lt q`$, $`D_k(q)\le q-1`$ and $`S(h,k)\le h-1`$. If $`k\ge2`$ and some prime $`q`$ satisfies $`k\lt q\le h`$, then $`E(h,k)\ge1`$. | Checks of the definitions |
+| `gap_quadratic_identity`, `three_mul_le_sq` | For an L-shaped diagram, $`n^2-cn+c^2-3p=Q(l-2y-c,h-2y-c)`$ with $`Q(u,v)=u^2-uv+v^2`$, hence $`3p\le n^2`$ when $`0\le c\le n`$. | [gaps.md](gaps.md) |
+| `dvd_of_dvd_loesch`, `even_padicValNat_loesch` | A prime $`q\equiv2\pmod3`$ dividing $`Q(u,v)`$ divides $`u`$ and $`v`$, so it divides every positive value of $`Q`$ to an even power. | [gaps.md](gaps.md) |
+| `minimal_diagram`, `ceil_sqrt_three_p`, `shift_identity`, `shift_identity_at` | The minimal diagram for $`p=3a^2-b^2`$, the equality $`\lceil\sqrt{3p}\rceil=3a`$ when $`4b^2\le a`$, and the shift identities. | [gaps.md](gaps.md) |
+| `eq_succ_of_sq_eq`, `two_step_identity`, `two_step_inequalities`, `mixed_radix_telescope` | $`n^2-4p`$ is a square only for $`n=p+1`$; the cell count, length and inequalities of the two-step diagram; the telescoping identity of the mixed-radix construction. | [intervals.md](intervals.md) |
+
+The main statements are the following.
+
+**Lean excerpt**
+
+```lean
+theorem isBasis_diff_iff {A : Set ℕ} {h : ℕ} (hA : OrderAtMost A h) (Y : Finset ℕ) :
+    IsBasis (A \ ↑Y) ↔ ∀ p, p.Prime → ∀ r, ∃ b ∈ A \ ↑Y, ¬ b ≡ r [MOD p]
+
+theorem exists_primeWitness {A : Set ℕ} {h : ℕ} (hA : OrderAtMost A h) {Y : Finset ℕ}
+    (hY : IsEssential A Y) : ∃ p r, PrimeWitness A Y p r
+
+theorem essential_family_bound_power {k : ℕ} (hk : 2 ≤ k) : ∃ K : ℝ, 0 < K ∧
+    ∀ (A : Set ℕ) (h : ℕ), OrderAtMost A h → ∀ F : Finset (Finset ℕ),
+      (∀ Y ∈ F, IsEssential A Y ∧ Y.card ≤ k) →
+      ∃ (R : Finset (Finset ℕ)) (q : Finset ℕ → ℕ),
+        (F.card : ℝ) ≤ k + K * (h : ℝ) ^ ((2 * k - 1 : ℝ) / (2 * k + 1)) + R.card ∧
+        R ⊆ F ∧ (↑R : Set (Finset ℕ)).PairwiseDisjoint id ∧
+        (∀ Y ∈ R, (q Y).Prime ∧ k < q Y) ∧ Set.InjOn q R ∧
+        ∑ Y ∈ R, minDiam k (q Y) ≤ h - 1
+
+theorem lower_construction {h k s : ℕ} (hk : 1 ≤ k) (hh : 1 ≤ h) (q : Fin s → ℕ)
+    (hq : ∀ i, (q i).Prime ∧ k < q i) (hinj : Function.Injective q)
+    (hsum : ∑ i, minDiam k (q i) ≤ h - 1) :
+    ∃ A : Set ℕ, (∀ a ∈ A, 0 < a) ∧ HasExactOrder A h ∧
+      ∃ F : Finset (Finset ℕ), F.card = s ∧ ∀ Y ∈ F, IsEssential A Y ∧ Y.card = k
+
+theorem essential_sandwich {k : ℕ} (hk : 2 ≤ k) : ∃ K : ℝ, 0 < K ∧ ∀ h : ℕ, 1 ≤ h →
+    (∃ A : Set ℕ, (∀ a ∈ A, 0 < a) ∧ HasExactOrder A h ∧
+      ∃ F : Finset (Finset ℕ), F.card = primeBudget h k ∧
+        ∀ Y ∈ F, IsEssential A Y ∧ Y.card = k) ∧
+    ∀ A : Set ℕ, OrderAtMost A h → ∀ F : Finset (Finset ℕ),
+      (∀ Y ∈ F, IsEssential A Y ∧ Y.card ≤ k) →
+      (F.card : ℝ) ≤ primeBudget h k + k + K * (h : ℝ) ^ ((2 * k - 1 : ℝ) / (2 * k + 1))
+
+theorem E_bounds {k : ℕ} (hk : 2 ≤ k) : ∃ K : ℝ, 0 < K ∧ ∀ h : ℕ, 1 ≤ h →
+    (∀ A : Set ℕ, OrderAtMost A h → (essentialSets A k).Finite) ∧
+    primeBudget h k ≤ E h k ∧
+    (E h k : ℝ) ≤ primeBudget h k + k + K * (h : ℝ) ^ ((2 * k - 1 : ℝ) / (2 * k + 1))
+```
+
+The upper bound in [proof.md](proof.md) bounds the crowded part by $`h^{(2k-1)/(2k+1)}`$ up to a constant and then compares the disjoint part with $`V_k(h)`$ through the diameter estimate. The Lean statement keeps the disjoint part as the explicit sum $`\sum D_k(q)\le h-1`$, which is the form the diameter estimate is applied to. The lower bound uses, for each prime, an optimal set of $`k`$ residues for $`D_k(q_i)`$ and, when $`\sum D_k(q_i)\lt h-1`$, one more prime with an interval of residues $`\{1,\dots,r\}`$ whose covering radius is exactly the missing amount (`interval_covers`, `interval_far`, `exists_interval_radix`). Hence the exact order is $`h`$, as the written proof requires.
+
+## What is not covered
+
+- [diameter.md](diameter.md): the identification of $`\lim D_k(N)/N^{1/k}`$ with the simplex covering constant $`\rho_k`$ and the error term $`O_k(N^{1/k-\delta_k})`$. These rely on the simplex covering correspondence and effective Hecke equidistribution, which are not available in Mathlib and are not proved here.
+- The comparison of $`S(h,k)`$ with $`V_k(h)`$ in [proof.md](proof.md), which uses the diameter estimate and the prime number theorem with an error term, and the inversion and asymptotic constant in [expansion.md](expansion.md). Hegarty's formula (1.9) and the main theorem of the [README](README.md) are therefore not formalized.
+- [monoids.md](monoids.md) and [universal.md](universal.md): none of their statements are formalized.
+- [intervals.md](intervals.md): only the algebraic steps in the table above. The theorem itself, its equidistribution inputs and the exact order of the mixed-radix sets are not formalized.
+- [gaps.md](gaps.md) and [sector.md](sector.md): only the algebraic steps in the table above. The classification of diagrams of order $`h(p,2)+s`$, the sieve and the count of primes $`3a^2-b^2`$ in a narrow sector are not formalized.
+
+## Checks
+
+The command `lake build Conjectures.HegartyEssentialSubsets` succeeds under the pinned toolchain. Every submodule also compiles with `-DwarningAsError=true`. The module contains no `sorry`, no custom axiom and no `native_decide`. `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound` for `isBasis_diff_iff`, `exists_primeWitness`, `eq_of_primeWitness`, `essential_family_bound`, `essential_family_bound_power`, `construction`, `lower_construction`, `E_bounds`, `even_padicValNat_loesch`, `ceil_sqrt_three_p`, `eq_succ_of_sq_eq`, `two_step_identity`, `mixed_radix_telescope` and `interval_far`. For `gap_quadratic_identity`, `minimal_diagram`, `shift_identity`, `shift_identity_at` and `exists_interval_radix` it reports only `propext` and `Quot.sound`. The same three axioms appear for `essential_sandwich`, `disjoint_cost`, `prod_le_choose`, `overlap_bound`, `crowded_power_bound`, `dvd_of_dvd_loesch`, `two_step_inequalities`, `three_mul_le_sq`, `exists_rep_vector` and `interval_covers`.

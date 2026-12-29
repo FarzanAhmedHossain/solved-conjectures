@@ -1,43 +1,63 @@
-# Bugeaud’s unequal approximation exponents on the middle-third Cantor set
+# Hegarty's conjecture on essential subsets in integer bases
 
-OpenAI Codex and Cinna Davis · 27 December 2026
+An integer basis of order $`h`$ is a set of positive integers for which every sufficiently large integer is a sum of exactly $`h`$ members, with repetitions allowed, and $`h`$ is the least such positive integer. An **essential subset** is a finite set of members whose removal destroys the basis property at every order, minimal under inclusion. Let $`E(h,k)`$ be the maximum number of essential subsets of size $`k`$ in an integer basis of order $`h`$.
 
-The middle-third Cantor set consists of the numbers in $`[0,1]`$ that can be written in base three using only 0 and 2. Can a number in this set make integer polynomials unusually small without being correspondingly close to a real algebraic number of the same degree bound?
-
-**Yes.** For a set of points of positive Hausdorff dimension the exponents in [Bugeaud’s Problem 10.38](https://staff.dc.uba.ar/becher/aa/Bugeaud2012.pdf#page=238) satisfy
+**Theorem.** For every fixed $`k\ge2`$, as $`h\to\infty`$,
 
 ```math
- w_1=w_1^*=100,\qquad w_2^*=101,\qquad w_2=101.5.
+E(h,k)\sim \underline R(k)^{-k/(k+1)}
+\frac{k+1}{k^2} k^{1/(k+1)}
+\left(\frac{h^k}{\log h}\right)^{1/(k+1)}.
 ```
 
-Here $`w_n`$ measures how small $`|P(\xi)|`$ can be compared with $`H(P)^{-w}`$ for integer polynomials of degree at most $`n`$. Its counterpart $`w_n^*`$ uses $`|\xi-\alpha|`$ and $`H(\alpha)^{-w-1}`$ for real algebraic numbers of degree at most $`n`$. The height is the largest absolute coefficient, using the primitive minimal polynomial for $`\alpha`$.
+This proves [Hegarty's Conjecture 1.3, equation (1.9)](https://arxiv.org/pdf/0807.0463v1#page=3), with his constant defined by (2.17)–(2.18). It also answers the question of [Bienvenu, Girard and Lê, p. 3](https://ems.press/content/serial-article-files/37164?nt=1#page=3). Plagne treated the singleton case.
 
-## Prescribing the size of the gap
+For $`N>k`$, let $`D_k(N)`$ be the minimum directed diameter of the cyclic group of size $`N`$ with $`k`$ generators. That is the least $`t`$ for which some set of $`k`$ nonzero residues represents every residue by a sum of at most $`t`$ terms. Hegarty's $`\underline R(k)`$ is the liminf of $`D_k(N)/(kN^{1/k})`$. The limit exists and equals $`\rho_k/k`$, where $`\rho_k`$ is the least covering radius of the standard simplex over lattices of determinant one in dimension $`k`$. This identifies the constant without requiring an explicit optimal covering in every dimension.
 
-The [finite-degree theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/cantor-mahler-koksma/PROOF.md) realizes every quadratic difference in $`[0,1)`$. More generally, fix a largest degree $`D`$ and choose
+## Stronger estimates
+
+Write $`p_i`$ for the $`i`$th prime and define
 
 ```math
- 0\le\Delta_k<2(k-1)/k\qquad(2\le k\le D).
+V_k(h)=\max\left\{s\ge0:\rho_k\sum_{i=1}^s p_i^{1/k}\le h\right\},\qquad
+\delta_k=\frac{1}{4(k^2-1)}.
 ```
 
-We can prescribe sufficiently large values $`V_k`$ for the algebraic exponents and $`V_k+\Delta_k`$ for the polynomial exponents, with $`\Delta_1=0`$. For the ordinary exponents both target lists must be nondecreasing. For primitive irreducible polynomials and algebraic numbers of each exact degree, any order is allowed. The construction gives a positive lower bound for the dimension. In the example above it is $`\log 2/(1224\log 3)`$.
-
-The [all-degree theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/cantor-mahler-koksma/ALLDEGREES.md) gives a simultaneous version with an explicit cubic threshold. For example, a set of full packing dimension in the same Cantor set satisfies
+The proof gives
 
 ```math
- w_k^*(\xi)=30000\,k^3,\qquad
- w_k(\xi)=30000\,k^3+\frac{3(k-1)}{2k}
- \qquad(k\ge1).
+E(h,k)=V_k(h)+O_k\left(V_k(h)^{1-\delta_k}\right).
 ```
 
-This set has Hausdorff dimension zero. The free stretches in its ternary expansion grow long enough to give the full packing dimension $`\log 2/\log 3`$.
+This holds also when sizes at most $`k`$ are counted, orders at most $`h`$ are allowed, or both. In particular, putting $`\alpha=1+1/k`$, the expansion through its first correction is
 
-## How the construction works
+```math
+E(h,k)=
+\alpha\rho_k^{-1/\alpha}
+\left(\frac{h^k}{\log h}\right)^{1/(k+1)}
+\left(
+1+\frac{\log\rho_k+\alpha+1-\log\log h}{(k+1)\log h}
++O_k\left(\frac{(\log\log h)^2}{(\log h)^2}\right)
+\right).
+```
 
-An algebraic approximation with several close conjugates supplies several small factors of its minimal polynomial. To realize these approximations in the fixed digit set, we expand a radical into a list of signed changes to a periodic background. Each change starts from a digit chosen to keep its replacement in the alphabet. An extra prescribed digit sets the error scale. Most of the following digits remain free.
+## Two interval questions in prime cyclic groups
 
-The upper bounds matter just as much. An unplanned sequence of better algebraic approximations could close the gap. For finitely many degrees we exclude competitors by resultants. In the infinite construction we also use a binomial Hermite–Padé determinant and remove words near unwanted algebraic roots.
+The [last question of Section 5](https://www.math.chalmers.se/~hegarty/ess_jun04_2010.pdf#page=14) has a negative answer. For some $`\eta>0`$ and all sufficiently large $`X`$, there are $`\gg X^{3/4}/\log X`$ primes in $`[X,2X]`$ for which the smallest order of a three-element basis is $`\lceil\sqrt{3p}\rceil-2`$ and **none** of the next $`\lfloor\eta(\log p)^{1/4}\rfloor`$ orders occurs. In particular $`C(p,2)=0`$ infinitely often. The [gap proof](gaps.md) uses an L-shaped diagram, a sieve over all candidate shifts and a [prime estimate in a real quadratic sector](sector.md). The proof of Conjecture 1.3 above is independent of this result.
 
-The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/cantor-mahler-koksma/SOURCES.md) discusses Baker, Bugeaud, Huang, Anand and Long. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/cantor-mahler-koksma/REVIEW.md) gives the versions read, checks and limits. The results answer the fixed-set existence question and leave the unrestricted two-sequence problem open. See [issue 3312](https://github.com/1337isnot1337/solved-conjectures/issues/3312).
+The question about [Hegarty's Theorem 4.4](https://www.math.chalmers.se/~hegarty/ess_jun04_2010.pdf#page=11) has a positive answer. The [interval theorem](intervals.md) realizes every order between $`k\lfloor p^{1/k}\rfloor`$ and $`Cp^{1/k}`$ for every fixed $`C>k\ge2`$ and all sufficiently large primes. For three-element bases one can start at $`(\sqrt3+\epsilon)\sqrt p`$ for every fixed $`\epsilon>0`$.
 
-**Lean status:** full. Both theorems and their examples are [formalized in Lean](FORMALIZATION.md) without assumptions.
+## Proof and verification
+
+* [Prime costs and overlaps](proof.md) explains why one can add diameter costs on almost all the essential sets. An extra prime gives an integer basis of the required **exact** order.
+* [Cyclic diameters](diameter.md) derives the needed quantitative estimate from an effective Hecke operator bound and the simplex correspondence.
+* [Prime sum inversion](expansion.md) derives the constant and correction term.
+* [Finitely generated monoids](monoids.md) gives the corresponding asymptotic using the rank of the unit group or the number of minimal infinite faces.
+* [Uniform bounds over infinite abelian groups](universal.md) gives both sharp exponents, removing a logarithmic loss at fixed order and matching the known upper exponent at fixed size.
+* [Source comparison and checks](REVIEW.md) records attribution, the interpretation of the source, the bounded literature search and [finite examples](check.py).
+
+This is a written proof with self-review, without independent mathematical review. The finite checks are supplementary.
+
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) bounds $`E(h,k)`$ from both sides by a sum over primes of minimum diameters. Hegarty's asymptotic formula itself has no Lean proof.
+
+ [Issue 1790](https://github.com/1337isnot1337/solved-conjectures/issues/1790) tracks the result.
