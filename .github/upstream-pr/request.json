@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-free-pro-p-commensurator-rank",
-      "title": "Formalize commensurators of free pro-p groups of different ranks in Lean",
-      "body_file": ".github/upstream-pr/lean-free-pro-p-commensurator-rank.md"
+      "head": "FarzanAhmedHossain:claude/lean-edge-critical-tree-triples",
+      "title": "Formalize triple expansions of edge-critical trees in Lean",
+      "body_file": ".github/upstream-pr/lean-edge-critical-tree-triples.md"
     }
   ]
 }
