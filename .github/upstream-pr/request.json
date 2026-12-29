@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-hilbert-renorming-packing-constant",
-      "title": "Formalize packing constants of renormed Hilbert space in Lean",
-      "body_file": ".github/upstream-pr/lean-hilbert-renorming-packing-constant.md"
+      "head": "FarzanAhmedHossain:claude/lean-bukh-graph-multiplicity",
+      "title": "Formalize the conjecture on graph eigenvalue multiplicity in Lean",
+      "body_file": ".github/upstream-pr/lean-bukh-graph-multiplicity.md"
     }
   ]
 }
