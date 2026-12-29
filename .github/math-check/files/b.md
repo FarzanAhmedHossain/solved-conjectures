@@ -1,31 +1,35 @@
-# Triple expansions of edge-critical trees
+# Hindman–Strauss on matrix preimages of large sets
 
-OpenAI Codex and Cinna Davis · 27 December 2026
+OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
 
-[Liu, Song and Yuan](https://arxiv.org/pdf/2310.01736v2#page=3) ask whether the exact Turán formula for triple expansions of strongly edge-critical trees holds for all edge-critical trees. **It fails, although both stability theorems extend.**
+Suppose $`C`$ is a large set of positive integers. How large is the set of pairs $`(x,y)`$ for which $`x`$, $`y`$ and $`x+y`$ all belong to $`C`$?
 
-Let $`T`$ be the path $`u,a,b,v`$ with five extra leaves at each of $`u,v`$. The proposed value is $`(n-2)^2`$. For every sufficiently large $`n`$ the true maximum is
+The answer depends on the meaning of *large*. If $`C`$ is a D-set, the pairs form a D-set. If $`C`$ is quasi-central, the pairs are quasi-central. But a strongly central $`C`$ can give a set of pairs that fails to be strongly central.
+
+This answers the [rank problem and Question 4.11 of Hindman and Strauss](https://nyjm.albany.edu/j/2020/26-12p.pdf#page=26). The question about pairs is a special case of two classifications.
+
+## Which matrices work?
+
+Let $`A`$ be any finite rational matrix with $`u`$ rows and $`v`$ columns. Write $`\mathbb N=\{1,2,\ldots\}`$ and put
 ```math
- \mathop{\mathrm{ex}}(n,T^3)=n^2-41.
+S_A(C)=\{x\in\mathbb N^v:Ax\in C^u\}.
 ```
-The extremal family is unique up to relabeling. In this example an improvement of $`4n-45`$ comes from changing the triples on and around nine exceptional vertices.
+We ask when $`S_A(C)`$ inherits a given property for **every** $`C`$ having it.
 
-* The [short disproof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/edge-critical-tree-triples/PROOF.md) already beats the proposed bound for $`n\ge21`$. Only two vertices can serve as the degree-six centers. The path between them cannot use a middle triple without reusing a center.
-* The [exact result](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/edge-critical-tree-triples/EXACT.md) gives a larger example and proves uniqueness. It first forces almost all triples through a pair of vertices, then reduces the remaining choices to an optimization on eight or nine vertices.
-* The [general theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/edge-critical-tree-triples/STABILITY.md) answers the stability question in [Section 6](https://arxiv.org/pdf/2310.01736v2#page=30). It also gives an example where the proposed graph analogue fails by a linear term.
+| Property | Necessary and sufficient condition on $`A`$ |
+| --- | --- |
+| D-set | $`A`$ is image partition regular. |
+| Quasi-central | $`A`$ is image partition regular. |
+| Strongly central | All entries are nonnegative and the distinct rows are linearly independent. |
 
-## What holds for the whole class
+Image partition regularity means that in every finite coloring of the positive integers, some positive integer input gives positive integer outputs of a single color. For the three forms $`x,y,x+y`$ this is Schur’s theorem. The three rows are linearly dependent, which explains the different answer in the last line.
 
-Suppose the cover and crosscut numbers of a fixed tree are both $`t+1`$, with $`t\ge1`$. Every nearly extremal triple system avoiding the expansion has all but $`o(n^2)`$ triples through a set of $`t`$ vertices. In the triangle problem those vertices have degree $`n-o(n)`$, and what remains differs from a balanced complete bipartite graph by $`o(n^2)`$ edges.
+## Why the answers differ
 
-If the tree also has a critical edge, the extremal numbers for triples and triangles are eventually
-```math
- \tfrac t2 n^2+\alpha n+\beta
- \qquad\text{and}\qquad
- \tfrac t4 n^2+\gamma n+\eta_{n\bmod 2}.
-```
-The coefficients depend on the tree. The proof reduces each problem to a finite set of constructions without giving an effective bound on the size of the exceptional set or computing the coefficients for every tree.
+The three properties use additive idempotent ultrafilters. A D-set belongs to one whose members all have positive upper Banach density. For quasi-centrality the members must all be piecewise syndetic. For strong centrality one must find a witnessing idempotent in **every** minimal left ideal.
 
-[Sources and internal reviews](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/edge-critical-tree-triples/AUDIT.md) · [Research issue](https://github.com/1337isnot1337/solved-conjectures/issues/3181)
+The [D-set and quasi-central proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-strauss-largeness/PROOF.md) uses finite words to leave many possible choices for the first variable. The density argument gives a fixed positive proportion of an interval. In the quasi-central argument the choices can vary, but the corresponding limits remain in one compact minimal left ideal.
 
-**Lean status:** full. The theorems of all three written proofs are [formalized in Lean](FORMALIZATION.md) without assumptions.
+The [strong centrality proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-strauss-largeness/STRONG.md) uses an irrational rotation. On widely separated intervals, prescribe which side of zero a return must approach. Every minimal left ideal can realize either sign. A relation among the rows lets us choose the signs so that a weighted sum of returns must be an integer strictly between zero and one.
+
+The [sources and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hindman-strauss-largeness/AUDIT.md) give the exact published questions and the scope of the independent internal readings. **Lean status:** full. Both theorems are [formalized in Lean](FORMALIZATION.md) without assumptions.
