@@ -1,66 +1,70 @@
-# Lean formalization of the lacunary binary sum results
+# Lean formalization of the results on Volterra values
 
-The module `BugeaudLacunaryIrrationality` proves the elementary direction of the main formula: irrationality, the lower bounds for the irrationality exponent in formula (1) and in Theorem A, and several lemmas used in the four texts. The upper bounds depend on the Schmidt–Schlickewei Subspace Theorem and the repository's height and quotient lemmas. They are not formalized, and the module states no hypothesis for them. The formalization is therefore **partial**.
+This page describes the Lean version of the statements in [PROOF.md](PROOF.md). The main file is [VolterraValues.lean](../../lean/Conjectures/VolterraValues.lean). All names below are in the namespace `VolterraValues`.
 
-[Lean source](../../lean/Conjectures/BugeaudLacunaryIrrationality.lean) and its submodules in [the module folder](../../lean/Conjectures/BugeaudLacunaryIrrationality/).
+**Status: partial.** Theorem 1 and all corollaries for one parameter are proved without hypotheses, and so are the implications from (a) to (b) and from (b) to (c) of Theorem 1 for any number of parameters. The implication from (c) to (a) for several parameters, and with it the first part of Corollary 3 for several parameters, is proved from three published theorems of several complex variables. These theorems are explicit hypotheses of the Lean statements. They are not proved here.
 
 ## Definitions
 
-- `GoodApprox x t`: infinitely many pairs `(p, q)` with $`q\gt 0`$, `p` and `q` coprime and $`\lvert x-p/q\rvert\lt q^{-t}`$.
-- `irrationalityExponent x`: the supremum in `EReal` of all real `t` with `GoodApprox x t`, so infinite exponents are allowed. `lt_irrationalityExponent_iff` gives the threshold form.
-- `IsLacunary n`: `n` is strictly increasing, `0 < n 0`, and $`c\,n_j\le n_{j+1}`$ for some real $`c\gt 1`$ and all large `j`. `isLacunary_iff_liminf` proves this is equivalent to the source hypothesis $`\liminf n_{j+1}/n_j\gt 1`$.
-- `binarySum n` is $`\xi=\sum_j 2^{-n_j}`$.
-- `window n m H` is $`W(m,H)=\{n_j: m/H\lt n_j\le Hm\}`$. `Choices W S c m H` is Steps 1 and 2: a shift set `S` containing zero with at most `H` elements, each shift in $`[0,m-m/H]`$ and a signed sum of at most `H` window elements, nonzero coefficients of absolute value at most `H`, and the leading-part check. `Component U H l r` says $`[l,r]`$ is a group of Step 3. Pairs are summed, so multiplicities are retained.
-- `Beats n m H y` says $`T_H(m)\gt ym`$: the cap $`Hm`$ exceeds $`ym`$, and some choice has every surviving group that starts past `m` start past $`ym`$. This agrees with the reading of the test used by the prove2me mission on `main`. `normalizedScore n H m` is the supremum of the `y` with `Beats n m H y`, which is $`T_H(m)/m`$ for $`m\ge1`$.
+The definitions are in [Defs.lean](../../lean/Conjectures/VolterraValues/Defs.lean), except where another file is named.
 
-## Proved results
+- A function is holomorphic on an open set if it is complex differentiable there (`DifferentiableOn ℂ`).
+- `PSH v Ω`: the function `v` with values in the extended reals is upper semicontinuous on `Ω`, is nowhere $`+\infty`$, and satisfies the sub-mean value inequality on every closed complex disc in `Ω`. The mean value of `v` on the circle is replaced by the mean values of its continuous majorants. The constant $`-\infty`$ is allowed.
+- `IsPseudoconvex Ω`: `Ω` is open and has a continuous plurisubharmonic exhaustion function.
+- `IsPolar P`: every compact subset of the plane set `P` has logarithmic capacity 0. The capacity is `DiscriminantsAndCapacity.logCapacity` from an earlier formalization in this repository. It is defined by the logarithmic energy of probability measures. As a test, `not_isPolar_closedBall` shows that a disc of positive radius is not polar.
+- `Ell2` is the sequence space $`\ell^2`$ (Mathlib’s `lp` with exponent 2). `IsVolterra T` says that `T` is a compact operator with spectrum $`\{0\}`$. `IsHolCompact T D` says that `T` is holomorphic on `D` with respect to the operator norm and that its values on `D` are compact.
+- `IsAnalyticMultifunction K D`: on `D` the values are nonempty compact plane sets, `K` is upper semicontinuous, and the complement of the graph in $`D\times\mathbb C`$ is pseudoconvex. The written proof uses this form of the definition too. That it agrees with the definition by subharmonic functions is a theorem of Słodkowski, which is not formalized.
+- `IsSeqWithLimit K a` ([Multi.lean](../../lean/Conjectures/VolterraValues/Multi.lean)): `K` consists of `a` and the terms of a sequence that converges to `a`. This includes the finite sets that contain `a`.
+- `polyHull K` ([Multi.lean](../../lean/Conjectures/VolterraValues/Multi.lean)) is the polynomial hull of `K`.
+- `CondA D P`, `CondB D P`, `CondC D P` (main file) are the conditions (a), (b) and (c) of Theorem 1. In `CondC` the plurisubharmonic function is not identically $`-\infty`$ on `D`.
 
-`PROOF.md`:
+## The three hypotheses
 
-- `main_lower_bound`: for every lacunary `n`, both right-hand sides of formula (1) are at most $`\mu(\xi)`$. This covers the supremum over fixed $`H\ge 8`$, and every choice $`H(m)\ge 8`$ with $`H(m)^3/m\to 0`$. This is the inequality proved in Section 2. The intermediate statements are `le_irrationalityExponent_of_frequently_beats` and `le_irrationalityExponent_of_frequently_beats_varying`. `main_lower_bound_scales` is the bound for a fixed $`H\ge8`$ along any strictly increasing sequence of scales. `beats_one` and `normalizedScore_mem` check that for $`m\ge1`$ and $`H\ge8`$ the test always holds at $`y=1`$ and the score lies between 1 and `H`. `fixed_window_reverse` is the converse direction of the prove2me goal `fixed_window`.
-- `approx_of_choice_eight` is estimate (3). It takes a choice whose surviving late groups start at or after `T`, with $`T\le Hm+1`$, and gives integers with $`0\lt q\le H^2\,2^{m+H^2\lvert W\rvert}`$ and $`\lvert\xi-p/q\rvert\le 8H^2\,2^{-T}`$. The limit statements use `approx_of_choice`, the same estimate with the constant $`16H^2`$.
-- `Component.diam_le` (diameter at most `H` times the number of positions) and `window_card_le_linear` (a window has at most $`J+AH`$ elements) give the bound $`L=O(H^3)`$ behind (2). The text's $`O(H^2(1+\log H))`$ is sharper and is not proved here.
-- `binarySum_irrational` and `two_le_irrationalityExponent`: $`\xi`$ is irrational and $`\mu(\xi)\ge 2`$, by Dirichlet's theorem from Mathlib.
+They are stated for all pseudoconvex open sets of $`\mathbb C^N`$ and all `N`. The references are to L. Hörmander, *An Introduction to Complex Analysis in Several Variables*.
 
-`EXAMPLES.md`:
+- `HullTheorem` (Theorem 4.3.4): if a plurisubharmonic function is larger at a point than at every point of a compact set, then the modulus of some holomorphic function on the open set has the same property.
+- `OkaWeil` (Theorem 4.3.2): a function that is holomorphic near a holomorphically convex compact set is a uniform limit on this set of functions that are holomorphic on the whole open set.
+- `CousinOne` (Theorem 5.5.1): if a pseudoconvex open set is the union of two open sets `A` and `B`, then every holomorphic function on the intersection of `A` and `B` is a difference `b - a` with `b` holomorphic on `B` and `a` holomorphic on `A`.
 
-- `max_two_limsup_le_irrationalityExponent`: $`\max(2,\limsup n_{j+1}/n_j)\le\mu(\xi)`$ for every lacunary sequence. This is the lower bound in (2) of Theorem A, proved by truncation.
-- `hankel_order_le` is inequality (6), in contrapositive form, over any field. Suppose the Hankel determinant of size `b` is nonzero, $`m\lt b`$, $`Q\ne 0`$ and both `P` and `Q` have degree at most `m`. Then $`QF-P`$ has a nonzero coefficient in some degree `d` with $`m\lt d\le m+b`$.
-- `reflectList_gap` is the gap bound (8) of Section 2 for the combinatorial rule (7). Start from the list containing zero and append positions $`0\lt p_1\lt p_2\lt\cdots`$, each time adjoining $`p-a`$ for every listed $`a\lt p/2`$. Then the list ends at the last position and its gaps are at most $`\max(\{p_1\}\cup\{p_{i+1}-2p_i\})`$. The one-step lemma `reflectStep_gap` holds for any list ending at `b`, as the text remarks. The algebraic fact that the adjoined indices are normal is not formalized.
-- `irrationalityExponent_add_rat`: adding a rational to an irrational number does not change its exponent. Section 4 uses this when it changes a finite part of the sum.
+Fact 3 of the written proof, about pseudoconvex neighbourhoods, is proved in Lean.
 
-`BOUND.md`:
+## Theorem 1
 
-- `theoremC_lower` is the lower inequality in (1) of Theorem C, for every $`H\ge8`$ and every cap.
-- `leading_partial_sum_ge` is the leading-term estimate of Section 3. Take signed powers $`\pm 2^{-s_i}`$ with $`s_0=0`$ and nondecreasing exponents, where no partial sum of length at most `K` vanishes. Then the `k`-th partial sum has absolute value at least $`2^{1-k}`$.
+- `exists_rank_one_family`: the step from (a) to (b) for an open set `D` of a finite dimensional complex space. For a given `F` there are a weighted shift with positive weights that is a Volterra operator, and a holomorphic `T` with compact values, such that `T z` minus the shift has rank at most one for all `z`. The spectrum of `T z` is given by formula (1) of the written proof. The points of `D` with Volterra values are exactly the points where `F (z, ·)` has no zeros.
+- `condA_condB` and `condB_condC`: (a) implies (b), and (b) implies (c) if `P` is not `D`. Here `D` is any open set. The proof of the second implication includes the theorem of Vesentini that the logarithm of the spectral radius is plurisubharmonic (`psh_log_spectralRadius`), and it works on every nontrivial complex Banach space (`volterra_values_psh`).
+- `theorem1_plane`: for a connected open set `D` of the plane and `P` different from `D`, the conditions (a), (b) and (c) are equivalent, and they hold if and only if `P` is polar and closed in `D`. There are no hypotheses.
+- `plane_infinite_zeros`: for a polar set that is closed in a plane open set there is an `F` as in (a) that has infinitely many zeros for every point outside `P`.
+- `theorem1_of`: for a pseudoconvex open set `D` of $`\mathbb C^d`$ and `P` different from `D`, the conditions (a), (b) and (c) are equivalent, **if the three hypotheses hold**. `D` need not be connected.
+- `condC_infinite_zeros_of`: under the three hypotheses, (c) gives an `F` as in (a) with infinitely many zeros for every point of `D` outside `P`.
+- `plane_rank_one`: the addendum to (b) for one parameter, without hypotheses. There are a fixed Volterra operator `S` and a `T` such that `T z - S` has rank at most one, the Volterra points are exactly the points of `P`, and the spectrum of `T z` is infinite for every other `z` in `D`. `condC_rank_one_of` is the same statement for several parameters, from the three hypotheses.
 
-`RECURRENCE.md`:
+Proposition 5 is `planar_prop5` for one parameter, for a polar set that is closed in `D` ([Planar.lean](../../lean/Conjectures/VolterraValues/Planar.lean)), and `prop5_of` for several parameters, from the three theorems on the product of the parameter space with $`\mathbb C`$ ([General.lean](../../lean/Conjectures/VolterraValues/General.lean)). Section 4 of the written proof is `exists_product` ([Entire.lean](../../lean/Conjectures/VolterraValues/Entire.lean)).
 
-- `theoremD_irrational` is the irrationality assertion of Theorem D. Fix an integer base $`b\ge 2`$, lacunary positions and nonzero eventually periodic rational coefficients $`d_j`$. Then $`\sum_j d_j b^{-n_j}`$ is irrational. The recurrence hypothesis is not needed for this assertion, so the Lean statement omits it. `irrational_of_bounded_coef` is the case of bounded nonzero integer coefficients.
-- `irrationalityExponent_add_rat` is the shift invariance used in Section 1.
-- `ht_add_le` is the height inequality $`\mathop{\mathrm{ht}}(u+v)\le 2\mathop{\mathrm{ht}}(u)\mathop{\mathrm{ht}}(v)`$ of Section 3, where `ht` is the maximum of the absolute numerator and the denominator in lowest terms.
+## Corollaries and answers
 
-**Lean excerpt**
+None of the statements in this list has a hypothesis from several complex variables, except `corollary3_of`.
 
-```lean
-theorem main_lower_bound {n : ℕ → ℕ} (hn : IsLacunary n) :
-    max 2 (⨆ (H : ℕ) (_ : 8 ≤ H), Filter.limsup (fun m => normalizedScore n H m) atTop)
-        ≤ irrationalityExponent (binarySum n) ∧
-      ∀ Hf : ℕ → ℕ, (∀ m, 8 ≤ Hf m) →
-        Tendsto (fun m : ℕ => (Hf m : ℝ) ^ 3 / m) atTop (𝓝 0) →
-        max 2 (Filter.limsup (fun m => normalizedScore n (Hf m) m) atTop)
-          ≤ irrationalityExponent (binarySum n)
-```
+- `corollary2`: Corollary 2, in both directions, for connected open sets of the plane.
+- `white_question`: a holomorphic `T` on the plane whose Volterra points are exactly 0 and the numbers $`1/n`$ with $`n\ge1`$. This answers White’s question in the negative.
+- `white_question_uncountable`: the set of Volterra points can be an uncountable compact set.
+- `problemF`: for a polar set `P` that is closed in a plane open set `D` there is a `T` such that the spectrum of `T z` and the constant set $`\{0\}`$ are analytic multifunctions on `D`. Their values are finite sets or null sequences, together with 0, and they agree exactly on `P`. `problemF_negative` is the resulting negative answer to Problem F, with agreement exactly at 0 and the points $`1/n`$.
+- `corollary3_of`: the first part of Corollary 3 for a pseudoconvex open set of a finite dimensional complex space, **from the three hypotheses**. `corollary3_plane` is the case of one parameter without hypotheses.
+- `corollary3_negative`: the set $`\{0\}\times\{|w_2|\le\frac12\}`$ is closed and is contained in the $`-\infty`$ set of a plurisubharmonic function on the unit bidisc, but there is no `f` as in Corollary 3 for it. It is enough to require one isolated zero for every parameter outside the set. The statement also says that the bidisc is pseudoconvex and connected.
+- `corollary4`: Corollary 4, for every closed polar set.
+- `problemG`: a non-constant analytic multifunction on the plane whose values are polynomially convex and for which uncountably many points lie outside the union of the hulls.
+- `elementary_family` ([Elementary.lean](../../lean/Conjectures/VolterraValues/Elementary.lean)): the construction of Section 6. `white_question_elementary` is the operator version.
+- `remark2` and `remark4`: Remarks 2 and 4.
+
+## Differences from the written proof
+
+- For one parameter the main step does not use several complex variables. The function is a polynomial in `u` whose coefficients are holomorphic in `z`. Its logarithm is changed coefficient by coefficient with Hermite interpolation at the zeros of polynomials that are very small on `P`. The zeros over `P` are removed over one small disc at a time ([Step.lean](../../lean/Conjectures/VolterraValues/Step.lean), [Planar.lean](../../lean/Conjectures/VolterraValues/Planar.lean)).
+- Evans’s theorem is neither used nor assumed. For a polar set that is closed in a connected plane open set, and is not the whole set, (c) follows from (a) and (b).
+- The fact that the $`-\infty`$ set of a subharmonic function has capacity 0 is proved directly ([Potential.lean](../../lean/Conjectures/VolterraValues/Potential.lean)).
+- For several parameters the open mapping theorem is not used in Step 2 of Proposition 5. The solution of the Cousin problem for the logarithm is corrected by a global approximation.
+- The second part of Corollary 3 uses Remark 4 and the implications from (a) to (c) in place of the theorem of Lelong and Tsuji.
 
 ## Not covered
 
-- `PROOF.md`: the reverse inequality in (1), that is Sections 3–5 with the height calculation (4)–(7), the short quotient (8)–(9) and the passage from approximations to gaps (10)–(11). Also not covered: the equality for scales with ratios tending to one and the bit-complexity remarks.
-- `EXAMPLES.md`: the upper bound in Theorem A and its example $`\lfloor\sqrt j\,\rho^j\rfloor`$; Theorem B; (4), (5) and (7) as algebraic statements; and the block estimates (9)–(12).
-- `BOUND.md`: the upper inequality of Theorem C, Sections 1, 2, 4 and 5, including the decidability application, and all of Section 3 except the leading-term estimate above. The missing parts of Section 3 are the replacement of large coefficients by determinants, the bounds on the number and length of the shifts, and the verification of Step 2.
-- `RECURRENCE.md`: that $`\mu`$ is a finite real algebraic number, its computability, the exact-value procedure, the Corollary on morphic numbers, and (1)–(13).
-
-The upper bounds and the algebraicity results use the Subspace Theorem, Skolem–Mahler–Lech and quantifier elimination, together with the repository's own lemmas built on them. The other parts listed, such as the normal-index algebra and the construction in Theorem B, are elementary but have not been formalized. None is assumed as a hypothesis, since no proved statement here derives from them.
-
-## Checks
-
-Every main theorem depends only on `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry` and no custom axiom.
+- Proofs of the three hypotheses.
+- Remark 1, which rests on White’s Theorem 5.1, and Remark 3 on Stein manifolds.
+- The theorem of Aupetit and Zraïbi and the history of the questions, which the results do not use.
