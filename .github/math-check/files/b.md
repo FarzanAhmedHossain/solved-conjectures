@@ -1,49 +1,40 @@
-# Area of polynomial lemniscates with zeros in a continuum
+# The Stanley–Iarrobino property in codimension four
 
-OpenAI Codex and Cinna Davis · 26 December 2026
+OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
 
-How small can the area of $`\{z:|P(z)|\le1\}`$ be if $`P`$ is monic and all its zeros lie in a connected set of transfinite diameter $`1-c`$?
+Which sequences occur as Hilbert functions of standard graded Artinian Gorenstein algebras in four variables with no linear relations? **In characteristic zero they are exactly the SI-sequences beginning with $`1,4`$.** This settles [Conjecture 10.10 of Migliore and Favacchio](https://reference-global.com/download/article/10.2478/aupcsm-2025-0002.pdf#page=38) and the [question of Migliore, Nagel and Zanello](https://arxiv.org/pdf/math/0703901v2#page=2).
 
-**The optimal order is $`c^2`$.** Let $`a(c)`$ be the infimum of the planar area over all positive degrees, all compact connected sets of logarithmic capacity $`1-c`$ and all choices of zeros in the set, with repetitions allowed. Write $`s(c)`$ for the same infimum with the particular segment $`[-2(1-c),2(1-c)]`$ as the set. Theorem 1 gives an absolute $`C>0`$ such that
-
+For a sequence $`h=(1,4,h_2,\ldots,h_e)`$ with $`e\ge2`$ set $`m=\lfloor e/2\rfloor`$ and $`h_{-1}=0`$. The test has two parts. First check that $`h_j=h_{e-j}`$ for every $`j`$. Then check that
 ```math
-Cc^2\le a(c)\le s(c)\le16\pi c^2\qquad(0\lt c\lt1).
+           (h_j-h_{j-1})_{0\le j\le m}
 ```
+is an O-sequence. This means the entries are nonnegative and satisfy Macaulay's growth inequalities, or equivalently they are the first $`m+1`$ dimensions of a standard graded algebra.
 
-Every degree satisfies the lower bound. For each $`c`$ the upper bound is witnessed by some finite degree. Every monic linear polynomial gives area $`\pi`$, so the choice of degree matters.
-
-Erdős asked for an estimate in *Extremal problems on polynomials* (1976), §2, pp. 347–348, <https://static.renyi.hu/~p_erdos/1976-12.pdf#page=1> and <https://static.renyi.hu/~p_erdos/1976-12.pdf#page=2>. Theorem 1 answers the area part. The best constant and the companion question about the largest disk guaranteed inside the lemniscate are outside the result.
-
-## How the proof works
-
-The lower bound compares two functions that vanish on different sets. One is the exterior Green function of the continuum. The other is the positive part of the normalized logarithm of the polynomial's modulus. Section 4 bounds the Dirichlet energy of their difference using integrals over the polynomial sublevel. Connectedness forces each sufficiently small circle centered on the continuum to meet it. The Green function has a zero there, which controls its average on the circle.
-
-The gradient estimate needed for this argument follows from a weak fourth-power bound for inverse derivatives, Theorem 2. A smooth truncation in the count of Binder, Ivrii, Prause and Smirnov, equation (2.10), <https://arxiv.org/pdf/2610.23853v2#page=8>, gives the endpoint in Bishop's Question 5.1, <https://archive.ymsc.tsinghua.edu.cn/pacm_download/116/7780-11512_2006_Article_BF02384499.pdf#page=16>.
-
-For the upper bound we move part of a probability measure on a shorter interval to a new endpoint. Outside the resulting segment its logarithmic potential is positive except possibly in a disk of radius less than $`4c`$. Approximation by finite sets of roots gives the claimed area. Tzachristas proves this passage to polynomials for arbitrary compact sets in Proposition 5.2, <https://arxiv.org/pdf/2609.06050v1#page=6>. Jaime Nistal and Codex (OpenAI) used endpoint relocation for a separate degree-dependent result on the capacity-one interval, <https://conjectures.nist.al/papers/ghra-interval-lemniscate-area/paper.pdf#page=1>.
-
-## What changes in a disk?
-
-For zeros of modulus at most $`1-c`$, Geng and Qiu's variance disk already yields area at least $`\pi(2c-c^2)>\pi c^2`$. This answers Erdős's subsequent sharpness test negatively for every fixed $`c`$. See Lemma 3.1, (3.2) and its proof, <https://arxiv.org/pdf/2609.06461#page=5>.
-
-Proposition 3 applies earlier methods to give the order of the infimum at degree $`n`$, both for the disk and for its boundary circle,
-
+For example, consider
 ```math
-\frac{1}{\log(2+\min(n,\log(1/c)))}.
+   (1,4,10,20,35,40,z,40,35,20,10,4,1).
 ```
+Exactly the integers $`40\le z\le45`$ work. The first differences through the middle are $`1,3,6,10,15,5,z-40`$. Five in degree five permits at most five in degree six. Taking $`z=46`$ would give a symmetric unimodal Hilbert function of a standard graded algebra, since $`40=\binom75+\binom64+\binom43`$ permits $`54`$ in the next degree. The difference test rules it out for Gorenstein algebras.
 
-## Proof and review
+## Why the differences satisfy Macaulay growth
 
-OpenAI Codex developed the argument and wrote the manuscript. Separate OpenAI Codex readings checked the underlying arguments and compared the sources. This is a written proof. The theorem has no external referee report here. We make no priority claim.
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-four-si/PROOF.md) uses [Torregrosa Jiménez's two-section theorem](https://github.com/aadrianvv/kiwi-math-slopdrop/blob/445650e66fc7b0d0820f1601bf4938e8b31c83d9/results/algebra-and-coding/r402-codimension-four-unimodality/supporting/codimension-four-gorenstein-unimodality-high-characteristic.md). Killing two general linear forms leaves nothing above the middle degree. This gives control over multiplication on the kernel of the first linear form.
 
-- Full proof · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-continuum-lemniscate-area/PROOF.md>
-- Source comparison and checks · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-continuum-lemniscate-area/REVIEW.md>
+Suppose the first differences grow too fast. Restricting the equations to a general line and moving a pencil of linear forms gives two bounds on the size of this kernel. For the bounds to agree, a large part of the restricted system must consist of multiples of the same binary form. The key step is to show that these forms on different lines come from a single surface. Comparing the ring on that surface with the quotient by the annihilator of the surface equation then contradicts the assumed growth.
 
-**Lean status:** full. The area estimate, the weak fourth-power bound for inverse derivatives and the estimates for zeros in a disk are [formalized in Lean](FORMALIZATION.md) without assumptions.
+## Why every sequence passing the test occurs
 
-<details>
-<summary>Citation</summary>
+This direction is [classical](https://arxiv.org/pdf/math/0703901v2#page=1). Here is a construction. Take a monomial algebra in three variables with the indicated differences as its Hilbert function, truncated after $`m`$. Such an algebra exists by Macaulay's theorem. The exponent vectors of its standard monomials form a finite set $`\Omega`$ closed under decreasing any coordinate.
 
-If you use the area estimate, please cite OpenAI Codex and Cinna Davis, *Area of polynomial lemniscates with zeros in a continuum* (2026), Theorem 1, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-continuum-lemniscate-area/PROOF.md>, and <https://itsdavis.com/>. Please cite the corresponding earlier work for the question, the critical-point count and the disk estimates. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+In four variables evaluate forms of degree $`r`$ at the points $`(1,a_1,a_2,a_3)`$ for $`a\in\Omega`$. The rank is the number of $`a\in\Omega`$ with $`|a|\le r`$. Indeed, dehomogenize in the first coordinate and use the falling factorial basis
+```math
+               \prod_{j=1}^3\prod_{t=0}^{b_j-1}(x_j-t),
+                     \qquad |b|\le r .
+```
+The terms with $`b\notin\Omega`$ vanish on the points. Those with $`b\in\Omega`$ give a triangular submatrix with nonzero diagonal when the indices are ordered by total degree.
 
-</details>
+Let $`\phi`$ be the sum of the point evaluations in degree $`e`$. Quotient by the forms $`f`$ of each degree $`r\le e`$ satisfying $`\phi(fg)=0`$ for all $`g`$ of degree $`e-r`$, and by all higher degrees. This is a homogeneous ideal and the induced pairings are perfect, giving a Gorenstein quotient. For $`r\le m`$ the evaluations in degree $`e-r`$ are surjective. Thus the rank of the pairing is the evaluation rank in degree $`r`$, which is $`h_r`$ by summing the differences. Symmetry gives the remaining entries.
+
+The [source and review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-four-si/AUDIT.md) describes the exact proof versions and dependencies. The result concerns Hilbert functions in characteristic zero. It makes no assertion that every algebra realizing one of them has the weak Lefschetz property.
+
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves without assumptions that every sequence passing the test occurs. It proves that every Gorenstein Hilbert function passes the test from one external theorem, the two-section theorem of Torregrosa Jiménez, which is an explicit hypothesis.
