@@ -1,63 +1,67 @@
-# Hegarty's conjecture on essential subsets in integer bases
+# How dense can a translated divisor window be?
 
-An integer basis of order $`h`$ is a set of positive integers for which every sufficiently large integer is a sum of exactly $`h`$ members, with repetitions allowed, and $`h`$ is the least such positive integer. An **essential subset** is a finite set of members whose removal destroys the basis property at every order, minimal under inclusion. Let $`E(h,k)`$ be the maximum number of essential subsets of size $`k`$ in an integer basis of order $`h`$.
+**Erdős 450 · Quantitative partial result · Written proof**
 
-**Theorem.** For every fixed $`k\ge2`$, as $`h\to\infty`$,
+OpenAI Codex and Cinna Davis, 24 November 2026
 
-```math
-E(h,k)\sim \underline R(k)^{-k/(k+1)}
-\frac{k+1}{k^2} k^{1/(k+1)}
-\left(\frac{h^k}{\log h}\right)^{1/(k+1)}.
-```
+Mark each positive integer with a divisor strictly between $`n`$ and $`2n`$. How much can the number of marks in a window increase if we move the window arbitrarily far from the origin? Once both $`n`$ and the ratio of the window length to $`n`$ are large, the increase is bounded by an absolute factor.
 
-This proves [Hegarty's Conjecture 1.3, equation (1.9)](https://arxiv.org/pdf/0807.0463v1#page=3), with his constant defined by (2.17)–(2.18). It also answers the question of [Bienvenu, Girard and Lê, p. 3](https://ems.press/content/serial-article-files/37164?nt=1#page=3). Plagne treated the singleton case.
-
-For $`N>k`$, let $`D_k(N)`$ be the minimum directed diameter of the cyclic group of size $`N`$ with $`k`$ generators. That is the least $`t`$ for which some set of $`k`$ nonzero residues represents every residue by a sum of at most $`t`$ terms. Hegarty's $`\underline R(k)`$ is the liminf of $`D_k(N)/(kN^{1/k})`$. The limit exists and equals $`\rho_k/k`$, where $`\rho_k`$ is the least covering radius of the standard simplex over lattices of determinant one in dimension $`k`$. This identifies the constant without requiring an explicit optimal covering in every dimension.
-
-## Stronger estimates
-
-Write $`p_i`$ for the $`i`$th prime and define
+For positive integers $`n,y`$, let $`D_n(y)`$ be the largest number of marks in $`(x,x+y)`$, over all nonnegative integer starts $`x`$, divided by $`y`$. There are $`y-1`$ available integers. Put
 
 ```math
-V_k(h)=\max\left\{s\ge0:\rho_k\sum_{i=1}^s p_i^{1/k}\le h\right\},\qquad
-\delta_k=\frac{1}{4(k^2-1)}.
+H=\min(n,y/n),\qquad \delta=1-\frac{1+\log\log 2}{\log 2}.
 ```
 
-The proof gives
+For all sufficiently large $`H`$, with absolute comparison constants,
 
 ```math
-E(h,k)=V_k(h)+O_k\left(V_k(h)^{1-\delta_k}\right).
+D_n(y)\asymp \frac{1}{(\log H)^\delta(\log\log H)^{3/2}}.
 ```
 
-This holds also when sizes at most $`k`$ are counted, orders at most $`h`$ are allowed, or both. In particular, putting $`\alpha=1+1/k`$, the expansion through its first correction is
+The upper bound holds even in $`(x,x+y]`$ for real $`x\ge0`$. The lower bound already holds at $`x=0`$. For example, when $`y=n^2`$ the scale is $`H=n`$, and increasing the length further leaves the order unchanged.
+
+Let $`Y_\epsilon(n)`$ be the least positive integer from which **every** integer length satisfies $`D_n(y)\le\epsilon`$, with value infinity if no such threshold exists. For every sufficiently small positive $`\epsilon`$ and all sufficiently large $`n`$ depending on it,
 
 ```math
-E(h,k)=
-\alpha\rho_k^{-1/\alpha}
-\left(\frac{h^k}{\log h}\right)^{1/(k+1)}
-\left(
-1+\frac{\log\rho_k+\alpha+1-\log\log h}{(k+1)\log h}
-+O_k\left(\frac{(\log\log h)^2}{(\log h)^2}\right)
-\right).
+\log\!\left(\frac{Y_\epsilon(n)}{n}\right)
+ \asymp \epsilon^{-1/\delta}\bigl(\log(1/\epsilon)\bigr)^{-3/(2\delta)}.
 ```
 
-## Two interval questions in prime cyclic groups
+The constants here are also absolute. This determines the order of the logarithm. It gives neither a leading constant nor a uniform estimate as the tolerance approaches the period density with vanishing relative gap.
 
-The [last question of Section 5](https://www.math.chalmers.se/~hegarty/ess_jun04_2010.pdf#page=14) has a negative answer. For some $`\eta>0`$ and all sufficiently large $`X`$, there are $`\gg X^{3/4}/\log X`$ primes in $`[X,2X]`$ for which the smallest order of a three-element basis is $`\lceil\sqrt{3p}\rceil-2`$ and **none** of the next $`\lfloor\eta(\log p)^{1/4}\rfloor`$ orders occurs. In particular $`C(p,2)=0`$ infinitely often. The [gap proof](gaps.md) uses an L-shaped diagram, a sieve over all candidate shifts and a [prime estimate in a real quadratic sector](sector.md). The proof of Conjecture 1.3 above is independent of this result.
+[Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-450-divisor-windows/UNIFORM-WINDOW-ORDER.md) · [Source comparison and review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-450-divisor-windows/REVIEW.md)
 
-The question about [Hegarty's Theorem 4.4](https://www.math.chalmers.se/~hegarty/ess_jun04_2010.pdf#page=11) has a positive answer. The [interval theorem](intervals.md) realizes every order between $`k\lfloor p^{1/k}\rfloor`$ and $`Cp^{1/k}`$ for every fixed $`C>k\ge2`$ and all sufficiently large primes. For three-element bases one can start at $`(\sqrt3+\epsilon)\sqrt p`$ for every fixed $`\epsilon>0`$.
+## Where the estimate comes from
 
-## Proof and verification
+Kevin Ford obtained the order at the origin. His short-interval theorem requires a lower bound on the length in terms of the far endpoint. OpenAI Codex developed the proof in this collection by stopping at the first prime whose full power pushes the accumulated small-prime part past a cutoff. This leaves enough room to sieve both factors of a marked integer, independently of the starting point.
 
-* [Prime costs and overlaps](proof.md) explains why one can add diameter costs on almost all the essential sets. An extra prime gives an integer basis of the required **exact** order.
-* [Cyclic diameters](diameter.md) derives the needed quantitative estimate from an effective Hecke operator bound and the simplex correspondence.
-* [Prime sum inversion](expansion.md) derives the constant and correction term.
-* [Finitely generated monoids](monoids.md) gives the corresponding asymptotic using the rank of the unit group or the number of minimal infinite faces.
-* [Uniform bounds over infinite abelian groups](universal.md) gives both sharp exponents, removing a logarithmic loss at fixed order and matching the known upper exponent at fixed size.
-* [Source comparison and checks](REVIEW.md) records attribution, the interpretation of the source, the bounded literature search and [finite examples](check.py).
+- Ford, Corollary 2 and Theorem 2, printed p. 372, <https://annals.math.princeton.edu/wp-content/uploads/annals-v168-n2-p01.pdf#page=6>
+- Written proof, including both estimates, <https://github.com/1337isnot1337/solved-conjectures/blob/54e5c55eb18f6d13dbf8c5d60b2d18122140770f/research/erdos-450/UNIFORM-WINDOW-ORDER.md>
+- Original record, <https://github.com/1337isnot1337/solved-conjectures/issues/464>
 
-This is a written proof with self-review, without independent mathematical review. The finite checks are supplementary.
+## Which question this answers
 
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) bounds $`E(h,k)`$ from both sides by a sum over primes of minimum diameters. Hegarty's asymptotic formula itself has no Lean proof.
+Erdős and Graham asked about the necessary length, leaving the starting-point quantifier implicit. Erdős later asked about a translate of length proportional to $`n`$. The separate question on intervals contained in $`(n^2,n^3)`$ requires a different lower bound.
 
- [Issue 1790](https://github.com/1337isnot1337/solved-conjectures/issues/1790) tracks the result.
+- Erdős and Graham, 1980, p. 89, <https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf#page=85>
+- Erdős, 1982, pp. 70–71, <https://old.renyi.hu/~p_erdos/1982-32.pdf#page=21>
+- Current problem statement, <https://www.erdosproblems.com/450>
+
+Colin Snyder had already proved linear order in $`n`$ for fixed tolerance. His report also states the period-density criterion for a finite threshold. The November theorem quantifies the dependence on tolerance by controlling the worst translate at each length. Plasma AI treated the half-open periodic reduction in October. Open Math Agents recorded an exact finite rule for open integer windows on 27 November. Adam Henriksson's December preprint gives the same large-scale order and an explicit range of varying tolerances. The 16 December draft by mrigankswork extends the logarithmic estimate to every fixed positive relative margin above the period density.
+
+- Snyder, <https://www.erdosproblems.com/forum/thread/450/proof-claims#proof-claim-35> and <https://www.starfleetmath.com/solutions/84485327-f75e-4876-a9de-651a67efe31a>
+- Plasma AI, <https://erdosproblems.ai/wiki/research/divisor_interval_window_thresholds>
+- Open Math Agents, <https://github.com/lefttosolve2/open-math-agents/pull/9481>
+- Henriksson, Theorems 1 and 2, <https://github.com/adkn-ox/erdos-number-theory-preprints/blob/47a81628bd5b3e09309c3fa13199d28c908edf21/erdos-450/Erdos-450-divisor-windows.pdf#page=1>
+- mrigankswork, Theorem B on T3, <https://github.com/mrigankswork/erdos-450-divisor-windows/blob/9417bb6149711d6f189ef5883a974e6443716334/paper/erdos-450.pdf#page=14>
+
+A second project agent reviewed the written analytical argument. 
+
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves both estimates from two published theorems of Ford, which are explicit hypotheses. Its main theorem has the statement of the [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-450-divisor-windows) with these two hypotheses added.
+
+<details>
+<summary>Citation</summary>
+
+If you use this result, please cite OpenAI Codex and Cinna Davis, <https://itsdavis.com/>, and the November proof at <https://github.com/1337isnot1337/solved-conjectures/blob/46a625aa44b6d4afdff19c81899b7ff4656d5171/research/erdos-450/UNIFORM-WINDOW-ORDER.md>.
+
+</details>
