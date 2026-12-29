@@ -1,59 +1,78 @@
-# Lean formalization of the Chow–Yu independent-bases results
+# Lean formalization of the self-normality theorems
 
-This is a **partial** formalization. The module `ChowYuIndependentBases` proves several components of the written argument. It does not prove the three main results of [PROOF.md](PROOF.md): the moving-target visit theorem, the Fourier sum over $`k`$, and the central limit theorem with almost sure orbit bounds. It also does not prove the digit-sum estimate (1) of [DIGITS.md](DIGITS.md).
+[Main module](../../lean/Conjectures/BugeaudCantorSelfNormal.lean) · [Written parameter theorem](PROOF.md) · [Written fixed-base theorem](RIGIDITY.md)
 
-[Lean source](../../lean/Conjectures/ChowYuIndependentBases.lean) and [submodules](../../lean/Conjectures/ChowYuIndependentBases/).
+The Lean development proves the parameter theorem, the fixed-base theorem and the answer to Bugeaud's Problem 10.60 from one explicit hypothesis, `ShmerkinConvolution`. This is Theorem 7.2 of Shmerkin's paper on Furstenberg's intersection conjecture ([Ann. of Math. 189 (2019)](https://annals.math.princeton.edu/wp-content/uploads/annals-v189-n2-p01-s.pdf#page=58)), which is not proved in Lean here. Every other step of the two written proofs is proved. The formalization is therefore partial. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
 
-## Proved unconditionally
+All names below are in the namespace `BugeaudCantorSelfNormal`, except those from the library module `PisotRajchmanNormality`, which are marked.
 
-- `MulIndep`, `mulIndep_iff_irrational` and `mulIndep_twelve_eighteen`: the hypothesis that no two positive powers of $`p,q\ge2`$ agree is equivalent to irrationality of $`\log p/\log q`$. Common prime factors are allowed, for example $`p=12`$ and $`q=18`$.
-- `pow_dvd_iff_forall_prime_div` (DIGITS (4), as a divisibility criterion) and `exact_pow_eq_inf'` (its written form as a minimum), `padicValRat_pow_sub_one_le` (the valuation estimate of DIGITS §3 for a positive rational $`P\ne1`$ of valuation zero) with the integer version `padicValNat_pow_sub_pow_le`, and `shifted_prefix_identity` (the decomposition of $`bp^h-|a|`$ in DIGITS §2).
-- `pow_eq_bound`: if $`Ap^u=Fq^v`$ with $`A,F\ge1`$, then $`u+v\le C(\log_2A+\log_2F)`$. This is the step in DIGITS §2 showing that $`W=1`$ forces $`r-T,s-T=O(T)`$. Its first ingredient, `exists_two_primes_det_ne_zero`, gives two primes whose rows of $`p,q`$-valuations are linearly independent.
-- `card_sparse_words_le`: the first inequality of DIGITS §5. Words of length $`t+1`$ over $`q`$ letters with at most $`J`$ marked internal pairs number at most
+## Definitions
 
-```math
-q\sum_{j\le J}\binom{t}{j}q^j .
-```
+- `greedy b` (from `PisotRajchmanNormality`) is the map $`x\mapsto bx-\lfloor bx\rfloor`$ on the real line, and `parry b` is the Rényi–Parry probability $`P_b`$, given by its density.
+- `Equidistributes x P` (from `PisotRajchmanNormality`) says that $`N^{-1}\sum_{n=1}^N f(x_n)\to\int f\,dP`$ for every bounded continuous $`f`$.
+- `Weights p` says that the $`p_i`$ are positive with sum 1. `ssLaw p r u` is the law of $`\sum_{j\ge0}r^j u_{i_j}`$ for independent letters with these probabilities. `tendsto_psum` shows that this series is the limit of the images of 0 under the compositions of the maps $`t\mapsto rt+u_i`$.
+- `ExpSep r u` is exponential separation. For some $`c\in(0,1)`$ and infinitely many $`n`$, distinct words of length $`n`$ give images of 0 at distance at least $`c^n`$.
+- `digs b n x` is the list of the first $`n`$ greedy digits, and `cyl b w` is the set of points of $`[0,1)`$ whose first digits are $`w`$.
+- `affineMix Pi μ` is the mixture of the images of $`\mu`$ under $`y\mapsto ay+t`$ for the mixing measure `Pi` on pairs $`(a,t)`$.
+- `cantorLaw` is `ssLaw` for the ratio $`1/3`$, the translations 0 and $`2/3`$ and equal probabilities. `cantorLaw_cantorSet` shows that it is a probability carried by Mathlib's `cantorSet`.
 
-- `DigitLaw.factor_gap`, `dist_int_of_mark`, `DigitLaw.fourier_tendsto_prod` and `DigitLaw.norm_fourier_le`: FOURIER (1). For every finite integer digit set with positive weights and full affine span there are $`m\ge1`$ and $`\lambda>0`$ such that
+## The hypothesis
 
-```math
-|\widehat\mu(a/q^\ell)|\le \exp\big(-\lambda D_q(m|a_i|,\ell)\big)
-```
-
-  for every $`a\in\mathbb Z^d`$, $`\ell\ge0`$ and coordinate $`i`$. Here `cantorMeasure` is the law of $`\sum_j\omega_jq^{-j}`$ for independent digits $`\omega_j`$, and `Dq` is the count of marked pairs from DIGITS §1. The digit range $`\{0,\dots,q-1\}^d`$ is not needed.
-- `summable_exp_neg_div_log` and `summable_of_dyadic_bound`: the dyadic summation of FOURIER §3. A nonnegative sequence whose sum over $`(2^K,2^{K+1}]`$ is at most $`C(2^K)^{-c/\log\log 2^K}`$ for large $`K`$ is summable.
-- `abs_correlation_le`: $`r(h)=O(p^{-h})`$ from LIMIT §1. For a centered, $`1`$-periodic, $`L`$-Lipschitz $`f`$ with $`|f|\le G`$, $`\lvert\int_0^1 f(z)f(p^hz)\,dz\rvert\le GLp^{-h}`$. The proof is through the general `abs_integral_mul_comp_le`.
-- `integral_sq_sum_eq_blockSum`, `blockSum_eq`, `abs_blockSum_sub_le` and `sigmaSq_nonneg`: the variance expansion LIMIT (3) for a stationary correlation sequence $`r`$ with $`\sum_h h|r(h)|\lt\infty`$, giving $`\lvert\mathbb E S_m^2-m\sigma^2\rvert\le 2\sum_h h|r(h)|`$. `sigmaSq_nonneg` gives $`\sigma^2\ge0`$ when every block sum is nonnegative.
-- `lebesgue_second_moment`: LIMIT (3) for the actual orbit sums under Lebesgue measure. For a centered, $`1`$-periodic Lipschitz $`f`$ and $`p\ge2`$ the error is at most $`2\sum_h h|r(h)|`$, and $`\sigma^2\ge0`$.
-
-## Abstract steps with explicit hypotheses
-
-These theorems take the needed moment bounds as hypotheses; nothing derives those bounds for the Cantor measure.
-
-- `ae_tendsto_ratio_of_variance` and `ae_bounded_of_mean` (TARGETS §4): let $`S_N`$ be the sum of comparison terms $`0\le m_k\le B`$. If bounded nonnegative counts have mean within $`C`$ of $`S_N`$ and variance $`O(1+S_N)`$, then $`V_N/S_N\to1`$ almost surely when $`S_N\to\infty`$. Bounded means give almost surely bounded counts. The subsequence step is `tendsto_ratio_of_subsequence`.
-- `ae_orbit_sum_bound` with `prefix_sq_le_dyadic` (LIMIT §2): bounded measurable $`f_k`$ whose interval sums on dyadic shells have second moment $`O(b-a)`$ satisfy
+`ShmerkinConvolution` concerns two homogeneous self-similar probabilities with ratios $`0\lt l_2\lt l_1\lt1`$ and $`\log l_2/\log l_1`$ irrational, for finite alphabets with distinct letters and positive probabilities. It assumes a constant $`R\gt0`$ and infinitely many common degrees $`n`$ at which every nonzero polynomial of degree at most $`n`$ with coefficients in the difference set of an alphabet has absolute value at least $`l_1^{Rn}`$ at the corresponding ratio. It asserts, for all finite $`q\gt1`$,
 
 ```math
-\Big|\sum_{k\lt N}f_k\Big|=O_\omega\big(\sqrt N\log^2(N+2)\big)
+ D_q(\eta_1*\eta_2)=\min(D_q(\eta_1)+D_q(\eta_2),1),
 ```
 
-  almost surely.
+where $`D_q`$ is the lower dimension `lqDim`, defined with dyadic half-open intervals as in the written proof.
 
-## Cited theorem as a hypothesis
+## Main theorems
 
-`MatveevRational` states Matveev's lower bound for $`\Lambda=\alpha_1^{b_1}\cdots\alpha_n^{b_n}-1\ne0`$ with positive rational $`\alpha_i`$, from [Bugeaud, Mignotte and Siksek, Theorem 9.4](https://annals.math.princeton.edu/wp-content/uploads/annals-v163-n3-p05.pdf#page=21), in the case of field degree one. `ratHeight` is the absolute logarithmic height. `matveev_three` assumes it and derives
+**The invariant probability.** `existsUnique_parry`: for $`b\gt1`$ the measure `parry b` is a probability on $`[0,1]`$, absolutely continuous and invariant under `greedy b`, and it is the only one. This does not use the hypothesis.
 
-```math
-\log|W-1|\gt -C_1(1+\log B)(1+\log\max(A,F))
+**The parameter theorem.** Let $`0\lt r\lt1`$, let at least two maps $`t\mapsto rt+u_i`$ with distinct $`u_i`$ send $`[0,1]`$ into itself, and assume `ExpSep r u`. Let $`I`$ be an open interval. It need not lie in $`(0,1)`$.
+
+- `parameter_theorem_variable_base`: let $`b`$ be continuously differentiable on $`I`$ with values above 1 and nowhere zero derivative, and let $`f`$ be continuously differentiable and nondecreasing on $`b(I)`$ with values in $`(0,1]`$. For almost every $`t\in I`$ the sequence $`T_{b(t)}^n(f(b(t)))`$ is equidistributed for $`P_{b(t)}`$.
+- `parameter_theorem_fixed_base`: let $`b\gt1`$ be constant with $`\log b/\log r`$ irrational, and let $`x_0`$ be continuously differentiable on $`I`$ with nowhere zero derivative and values in $`[0,1]`$. For almost every $`t\in I`$ the sequence $`T_b^n(x_0(t))`$ is equidistributed for $`P_b`$.
+
+**The Cantor case.** `cantor_self_normal`: for almost every $`t`$ for the Cantor probability, the base $`b=1+t`$ is above 1, the orbit of 1 is equidistributed for $`P_b`$, and every finite digit word $`w`$ occurs in the greedy expansion of 1 with limiting frequency $`P_b(I_w)`$. One null set serves all words. `ae_selfNormal` states the same result with `SelfNormal`, which has the wording of the definition in Bugeaud's book (Definitions 9.18 and 9.19).
+
+**Lean excerpt**
+
+```lean
+theorem cantor_self_normal (hSh : ShmerkinConvolution) : ∀ᵐ t ∂cantorLaw, 1 < 1 + t ∧
+    Equidistributes (fun n => (greedy (1 + t))^[n] 1) (parry (1 + t)) ∧
+    ∀ w : List ℕ, Tendsto (fun N : ℕ => (((Finset.Icc 1 N).filter fun j =>
+      (List.ofFn fun i : Fin w.length => ⌊(1 + t) * (greedy (1 + t))^[j - 1 + i] 1⌋₊) = w).card : ℝ)
+        / N) atTop (𝓝 ((parry (1 + t)).real (cyl (1 + t) w)))
 ```
 
-for $`W=(A/F)p^uq^{-v}\ne1`$ and $`u,v\le B`$, as used in DIGITS §2.
+`tendsto_freq` is the passage from equidistribution to word frequencies for any base and starting point, and `parry_frontier_cyl` shows that the boundary of a cylinder is null. Neither uses the hypothesis.
 
-## Not covered
+**The fixed-base theorem.** `rigidity`, in [the rigidity module](../../lean/Conjectures/BugeaudCantorSelfNormal/Rigidity.lean): let $`\log b/\log r`$ be irrational, and let $`\nu`$ be a `greedy b`-invariant probability on $`[0,1]`$ that is absolutely continuous with respect to a mixture of the images of the self-similar probability under $`y\mapsto ay+t`$ whose mixing measure gives no mass to $`a=0`$. Then $`\nu=P_b`$. The Lean theorem does not need the similarities to preserve $`[0,1]`$.
 
-- DIGITS: the estimate (1); grouping (2); the run-incompatibility argument and the bound (3); the separation statement of §3 and the uniform bound $`w_v=O(1+v)`$; the window identity (5) of §4; the binomial estimate and final count of §5.
-- FOURIER: the equivalence of affine span for the digits and for the support of $`\mu`$; (2), (3), the conditional-expectation identity (4), Theorem 1.6, Corollary 1.7, the Theorem 3.1 cutoff and the two-block estimate.
-- TARGETS: the theorem and its zero–one consequence; (1)–(6); the smooth approximation and passage to events.
-- LIMIT: the central limit theorem (1); (2); the Fourier tail bound $`O(T^{-1/2})`$ for Lipschitz functions; the class of functions defined by Fourier coefficients, with $`r(h)=O(p^{-\alpha h})`$, and (3) for it; (4)–(9); the zero-variance case; smoothing to the distribution function.
-- PROOF: the three main results.
+## Intermediate statements
+
+| Written statement | Lean | Uses the hypothesis |
+| --- | --- | --- |
+| Power bound for masses of intervals, (2) in both files | `exists_frostman` | no |
+| Separation from disjoint first-level interiors | `expSep_of_disjoint` | no |
+| Counting lemma for biased words | `counting_lemma` | no |
+| Uniform bound (6) for neighbourhoods of translates | `hit_bound` | yes |
+| Null exceptional set for all affine images | `avoid` | yes |
+| Slope bounds (4) and the common modulus within branches | `Family.slope_mem`, `Family.affine_approx` | no |
+| Gap property replacing the separation of the phase cuts, near each base where no finite word has value 1, and for a single base | `gap_nhds`, `gap_singleton` | no |
+| Stopping rule (6) and length bounds (7) | `stop_spec`, `length_le`, `length_ge` | no |
+| Survival probability of a given point | `hit_prob` | no |
+| Moment recursion (9) and bounds (8) | `Setup.cond_moments`, `Setup.second_moment`, `Setup.ae_bounded_cnt` | no |
+| Replacement by conditional laws (10) | `Setup.ae_forall_tendsto_obs` | no |
+| Affine domination (11) | `Setup.cavg_le_branch` | no |
+| Identification of the limits | `equidistributes_of_domination` | yes |
+
+## Differences from the written argument
+
+- The number of branches is the number of digit words realized on the parameter interval. The separation of the phase cuts is replaced by a gap property: points with three successively larger digit words of length $`L`$, for bases near the given one, span at least a fixed length.
+- Decreasing families are reduced to nondecreasing ones by the reflection $`t\mapsto1-t`$.
+- The averages of the martingale differences are controlled by second moments along the squares, in place of Kronecker's lemma.
+- The delay $`L`$ is chosen with $`16p_L\le1`$, and `Setup.cond_moments` states (9) with the numerical bounds $`2+K_n/4`$ and $`8+K_n^2/2`$.
+- The affine map on a branch is based at some point of the branch, not at its midpoint.
