@@ -1,31 +1,21 @@
-# Joint normality in Pisot bases
+# Chen’s diameter bound for neighbor counts
 
-OpenAI Codex and Cinna Davis · 27 December 2026 · [Research record](https://github.com/1337isnot1337/solved-conjectures/issues/3465)
+**Unranked supplement.** The five-cycle in [Armchair Mathematics, entry 213](https://github.com/incrediblecrab/armchair-mathematics/blob/b5804d120e6abf0aaed63abdfcc23c15189210b3/results/arxiv-sweeps/paper-check.md#L58) already refuted the reading with an arbitrary label on an empty distance layer. The theorem here gives a positive bound for actual intersection numbers and for labels at most the maximum degree. The catalogue gives no new solved-conjecture credit for the empty-layer example.
 
-Take a point sampled from a non-atomic self-similar probability on the line. Suppose its Fourier transform tends to zero at infinity, with no prescribed rate. Write the point in base $`\varphi=(1+\sqrt5)/2`$ and in base $`\varphi^2`$ by the greedy algorithm. Even though one base is a power of the other, the two remainders observed at the same time have the product of their natural distributions in the long run, for almost every sample.
+**The diameter is at most $`C_s k/c`$.** The [proof](PROOF.md) gives this bound for every connected $`(s,c,a,k)`$-graph with $`2\le c\le k`$ and $`a\le c`$. Here $`k`$ is the maximum degree, the girth is $`2s-1`$ or $`2s`$, and there are $`c`$ choices for a step toward a vertex at distance $`s`$ and $`a`$ choices to stay at the same distance from a vertex at distance $`s-1`$.
 
-The same conclusion holds for every finite list of distinct Pisot numbers. In particular this gives a positive answer to [Amir Algom's Problem 4.3](https://arxiv.org/pdf/2504.18192v1#page=15).
+For $`s\ge3`$ and $`c\ge3`$ we obtain the stronger estimate
 
-## What is measured
+```math
+ \mathop{\mathrm{diam}}G=O_s\!\left(\frac{\log k}{\log c}\right).
+```
 
-For $`b>1`$ take $`T_b x=bx-\lfloor bx\rfloor`$. A point is normal to base $`b`$ if the empirical distribution of $`T_b^n x`$ tends to the Rényi–Parry probability, the absolutely continuous invariant probability for this map. For nonintegral bases the iterated remainders can differ from the fractional parts of $`b^n x`$.
+For instance, at fixed $`s\ge3`$ the diameter is bounded independently of $`k`$ when $`c\ge3`$ and $`c\ge k^\varepsilon`$ for a fixed $`\varepsilon\gt0`$. We need no intersection numbers at larger distances.
 
-A Pisot number is a real algebraic integer greater than one whose other conjugates all have modulus below one. A measure with Fourier transform tending to zero at infinity is called Rajchman.
+The proof averages over the ball of radius $`s-1`$. At adjacent centers the comparison reduces to matching paths starting away from the central edge. The sum of the squared matching coefficients controls the variance over the neighbors of each vertex. Allowing up to $`s-1`$ extra steps of ordinary random walk at each iteration removes the need for a degree restriction relative to $`a`$.
 
-## The sharp statements
+This proves the estimate of [Chen, Conjecture 3.4](https://arxiv.org/pdf/2610.36620v2#page=14) with $`c`$ interpreted as a neighbor count. If no pair is at distance $`s`$, the [empty-layer observation](PROOF.md#statement) also handles the reading allowing unbounded labels $`c`$. Chen already obtained the requested bound at $`s=2`$ and several logarithmic ranges at larger scales. [Terwilliger’s general finiteness conjecture](https://github.com/1337isnot1337/solved-conjectures/issues/1666) remains open for $`a\gt c`$ in general.
 
-For each base on the list require either that the measure be Rajchman or that at least one contraction have an irrational logarithm in that base, taking the absolute value of the ratio. This is necessary and sufficient for joint normality **under every fixed family of invertible affine changes** of the starting point, one per coordinate. The sufficient condition allows any fixed continuously differentiable functions with derivative nonzero almost everywhere for the measure. The exceptional set may depend on the functions.
+[Sources and author checks](REVIEW.md) · [Finite tests](check.py) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/1775). No independent mathematical review or external refereeing.
 
-The bases for which *all* non-atomic Rajchman self-similar probabilities are pointwise normal are exactly the Pisot numbers. For every other base, including $`\sqrt2`$, there are examples of dimension arbitrarily close to one on whose supports every orbit misses an interval.
-
-## Reading the argument
-
-1. The [proof of both theorems](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pisot-rajchman-normality/PROOF.md) gives the precise hypotheses, uses one character at a time, and explains how a failure in one coordinate obstructs the product limit.
-2. The [product criterion](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pisot-rajchman-normality/JOINT.md) extends a theorem of Anne Bertrand-Mathis. Integer traces convert a restriction on a greedy remainder to a bound on the volume occupied by a vector of powers.
-3. The [conditional averages argument](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pisot-rajchman-normality/POWERS.md) estimates the fastest active frequency using a stopped random code. It works with overlaps, signs and arbitrarily slow Fourier decay. It also gives an assertion for any fixed lacunary sequence of frequencies.
-4. The [converses](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pisot-rajchman-normality/CLASSIFICATION.md) use a block of Fourier coefficients to detect a bad affine image and a family of full digit words to construct the examples for non-Pisot bases.
-5. The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pisot-rajchman-normality/SOURCES.md) distinguishes the result from the integer-base and irrational-ratio theorems and records the limits of the priority search.
-
-OpenAI Codex developed the arguments and wrote the proofs. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pisot-rajchman-normality/REVIEW.md) identifies the versions checked and the scope of the independent AI readings. There is no external referee report.
-
-**Lean status:** full. Both theorems and the supporting results are [formalized in Lean](FORMALIZATION.md) without assumptions.
+**Lean status:** full. The theorem with its constants, the logarithmic bound and the empty-layer observation are [formalized in Lean](FORMALIZATION.md) without assumptions.

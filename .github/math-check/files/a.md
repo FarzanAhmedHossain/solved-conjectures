@@ -1,44 +1,97 @@
-# Lean formalization of Rajchman measures and normality in Pisot bases
+# Lean formalization of the diameter bound for neighbor counts
 
-The Lean development proves Theorems 1 and 2 of [the main proof](PROOF.md), together with the [product criterion](JOINT.md), the [conditional averages theorem](POWERS.md) and [both constructions](CLASSIFICATION.md). It assumes no theorem from the literature. The final statements are in the [main module](../../lean/Conjectures/PisotRajchmanNormality.lean), and the supporting modules are in [this folder](../../lean/Conjectures/PisotRajchmanNormality). All names below are in the namespace `PisotRajchmanNormality`.
+Lean proves the theorem of the [written proof](PROOF.md) in full, with the stated constants. No published theorem is assumed. The regularity reduction and the bound at $`s=2`$ for $`a\le c`$, which the written proof cites, are proved in the development. For graphs with two degrees, a variance estimate proved here replaces the cited logarithmic theorem and gives the same final bounds.
 
-## Definitions
+The main file is [ChenDiameterConjecture.lean](../../lean/Conjectures/ChenDiameterConjecture.lean). All names below are in the namespace `ChenDiameterConjecture`.
 
-- `greedy b x` is $`T_b x=bx-\lfloor bx\rfloor`$ for every real $`x`$. `parry b` is the Rényi–Parry probability on $`[0,1]`$, with density proportional to `parryDensity b`, that is $`\sum_{j\ge0}b^{-j}\mathbf 1_{[0,T_b^j1)}`$.
-- `Equidistributes x P` says that the averages of $`f(x_n)`$ over $`1\le n\le N`$ tend to $`\int f\,dP`$ for every bounded continuous real function $`f`$. `IsNormal b x` is this property for the iterates $`T_b^n x`$ and `parry b`. The functions are defined on the whole line. The iterates with $`n\ge1`$ and the probability live on $`[0,1]`$, so this is the same as testing continuous functions on $`[0,1]`$.
-- `greedySeq b y n` is the vector $`(T_{b_i}^n y_i)_i`$ and `parryPi b` is the product of the probabilities $`P_{b_i}`$.
-- `IsPisot b` says that $`b\gt1`$ is integral over the integers and that every complex root of its rational minimal polynomial other than $`b`$ has modulus less than one.
-- `IsSelfSimilar μ p r t` says that $`\mu`$ is a probability on the line with $`\mu=\sum_j p_j(S_j)_*\mu`$ for $`S_j(u)=r_ju+t_j`$, where $`0\lt|r_j|\lt1`$, $`p_j\gt0`$ and the weights sum to one. The maps may reverse orientation and overlap. Mathlib's class `NullSingletonClass μ` says that $`\mu`$ has no atoms.
-- `IsRajchman μ` says that $`\int e^{2\pi\mathrm i tx}\,d\mu(x)\to0`$ as $`|t|\to\infty`$.
-- `IsChange μ f` says that $`f`$ is $`C^1`$ on an open set containing the support and that its derivative is nonzero almost everywhere for $`\mu`$.
+## The class of graphs
 
-## Main theorems
+`IsLocalGraph G s c a k` says that `G` is a connected simple graph with a vertex of degree $`k`$ and no vertex of larger degree, that its girth is $`2s-1`$ or $`2s`$, and that for all vertices $`x,y`$
 
-- `joint_normality_tfae` is Theorem 1. For an atomless self-similar probability and finitely many distinct Pisot bases, three statements are equivalent: the condition at each base (Rajchman, or some irrational $`\log_{b_i}|r_j|`$); almost sure joint equidistribution of the greedy orbits for each family of changes of variables $`f_i`$; the same for each family of affine maps $`x\mapsto a_ix+c_i`$ with $`a_i\ne0`$. The null set may depend on the maps.
-- `pointwise_normal` answers Problem 4.3 for one Pisot base. `simultaneous_normality` gives one full-measure set that works for the identity maps and every finite set of Pisot bases satisfying the condition.
-- `isPisot_iff_universal` is Theorem 2. For real $`b\gt1`$, the base is Pisot if and only if every atomless Rajchman self-similar probability is pointwise normal in base $`b`$.
-- `exists_counterexample` takes a base $`b\gt1`$ that is not Pisot and $`0\lt d\lt1`$. It gives an atomless Rajchman self-similar probability with one common ratio in $`(0,1)`$, pairwise disjoint images of the support, and dimension greater than $`d`$. All orbits of points of the support stay at or below one $`c\lt1`$ with $`P_b((c,1])\gt0`$, and no point of the support is normal in base $`b`$. The dimension of the law, `lawDim`, is the infimum of the Hausdorff dimensions of its full-measure sets, and it equals the dimension of the support.
-- `golden_joint_normality` and `not_isPisot_sqrt_two` cover the two examples in the introduction. The first is the joint statement for the golden ratio and its square. The second makes `exists_counterexample` apply to $`\sqrt2`$, and `sqrt_two_counterexample` states the result. As checks of the definitions, every integer $`n\ge2`$ is a Pisot number (`isPisot_natCast`), and its invariant probability is Lebesgue measure on $`[0,1]`$ (`parry_natCast`).
+* if $`d(x,y)=s`$, then exactly $`c`$ neighbors of $`x`$ are at distance $`s-1`$ from $`y`$;
+* if $`d(x,y)=s-1`$, then exactly $`a`$ neighbors of $`x`$ are at distance $`s-1`$ from $`y`$.
+
+Distance, girth and diameter are those of Mathlib. The graph may be infinite, with finite neighborhoods. Mathlib’s `diam` is zero when distances are unbounded, so each theorem also states `G.ediam ≠ ⊤`, which says that the diameter is finite.
 
 **Lean excerpt**
 
 ```lean
-theorem isPisot_iff_universal {b : ℝ} (hb : 1 < b) :
-    IsPisot b ↔ ∀ (m : ℕ) (μ : Measure ℝ) (p r t : Fin m → ℝ), IsSelfSimilar μ p r t →
-      NullSingletonClass μ → IsRajchman μ → ∀ᵐ x ∂μ, IsNormal b x
+structure IsLocalGraph (G : SimpleGraph V) [G.LocallyFinite] (s c a k : ℕ) : Prop where
+  connected : G.Connected
+  degree_le : ∀ v, G.degree v ≤ k
+  exists_degree : ∃ v, G.degree v = k
+  girth_eq : G.girth = 2 * s - 1 ∨ G.girth = 2 * s
+  count_c : ∀ x y, G.dist x y = s → #{z ∈ G.neighborFinset x | G.dist z y = s - 1} = c
+  count_a : ∀ x y, G.dist x y = s - 1 → #{z ∈ G.neighborFinset x | G.dist z y = s - 1} = a
 ```
 
-## Supporting theorems
+## Diameter bounds
 
-- **The product criterion.** `product_criterion` proves that the greedy vectors equidistribute for $`\bigotimes_iP_{b_i}`$ if and only if the vectors $`(b_i^ny_iv(b_i)\bmod1)_i`$ equidistribute for Haar probability. The bases need not be distinct. `trace_decomposition` is the decomposition with a contracting transverse error. `greedySeq_fract_iff` allows the starting points to be replaced by their fractional parts, and `powers_of_greedy` is the scalar consequence.
-- **The invariant probabilities.** `mixing_prodGreedy`, `ergodic_prodGreedy` and `eq_parryPi` give mixing, ergodicity and uniqueness among absolutely continuous invariant probabilities for the product of the greedy maps, for all real bases greater than one.
-- **The conditional averages theorem.** `powers_average` is formula (1) of that page. `ae_equidistributes_over` is the overshoot law (5), and `tendsto_average_ft_sq` is the vanishing mean square of the Fourier transform of an atomless probability. `lacunary_equidistributes` is the final consequence for lacunary frequencies in the Rajchman case.
-- **The affine converse.** `exists_bad_scale` gives the scale $`a\gt0`$ and both positive-measure assertions about $`a(x-y)`$. `IsSelfSimilar.exists_blocks` finds a large Fourier coefficient in every block of $`L`$ consecutive exponents, and `liminf_ft_sq` deduces formula (1) of that page from it. `IsSelfSimilar.exists_liminf` combines the two. `ae_scalar_normal` proves that almost every scalar image of a fixed atomless probability is pointwise normal, for every base greater than one.
-- **The counterexamples.** `exists_pow_not_isPisot` finds arbitrarily large exponents $`q`$ for which $`b^q`$ is not Pisot when $`b\gt1`$ is not Pisot. `mem_full_iff` identifies the finite set `full b n` with the left end points of the full cylinders of length $`n`$, and `le_card_full` is the bound $`F_n\ge b^n/(n+1)`$. `Separated.dim_eq` computes the dimension $`\log M/\log(1/\rho)`$ of the law and of its support for $`M`$ separated maps of ratio $`\rho`$.
+Each bound assumes $`a\le c`$.
 
-## Differences from the written proof
+| Theorem | Range | Bound |
+|---|---|---|
+| `IsLocalGraph.diam_le_linear` | $`s\ge2`$, $`2\le c\le k`$ | $`2^{25}(s-1)^3k/c`$ |
+| `IsLocalGraph.diam_le_linear_of_exists` | $`s\ge2`$, $`c\ge2`$, some pair at distance $`s`$ | $`2^{25}(s-1)^3k/c`$ |
+| `IsLocalGraph.diam_le_log` | $`s\ge3`$, $`3\le c\le k`$ | $`2^{25}(s-1)^3\log k/\log c`$ |
+| `IsLocalGraph.diam_le_log_large` | the same, with $`k\ge2^{24}(s-1)^2`$ | $`134(s-1)\log k/\log c`$ |
+| `IsLocalGraph.diam_le_elementary` | $`s\ge2`$, $`c\ge2`$ | $`2(s-1)k`$ |
+| `IsLocalGraph.diam_le_two` | $`s=2`$, $`c\ge2`$ | $`2k/c+1`$ |
 
-- The written proof cites Brémont's theorem for the Fourier decay of the counterexamples. All their ratios are equal, and `isRajchman_of_not_isPisot` proves this case directly: for maps $`u\mapsto u/\beta+t_j`$ with $`\beta\gt1`$ and not all $`t_j`$ equal, the law is Rajchman unless $`\beta`$ is Pisot. Brémont's theorem for unequal ratios is not formalized and is not used.
-- That case uses `isPisot_of_summable`, Pisot's theorem that $`\beta\gt1`$ is a Pisot number if the distances of $`\lambda\beta^n`$ to some integers are square summable for a real $`\lambda\ne0`$. It is proved here with Hankel determinants.
-- Mixing is proved from a renewal equation for the greedy map instead of the triviality of the tail. That triviality is not a separate Lean statement.
-- The other cited papers are used in the written text for attribution. Their more general theorems are not formalized.
+**Lean excerpt**
+
+```lean
+theorem IsLocalGraph.diam_le_linear (H : IsLocalGraph G s c a k)
+    (hs : 2 ≤ s) (hc : 2 ≤ c) (hck : c ≤ k) (hac : a ≤ c) :
+    G.ediam ≠ ⊤ ∧ (G.diam : ℝ) ≤ 2 ^ 25 * ((s : ℝ) - 1) ^ 3 * (k / c)
+
+theorem IsLocalGraph.diam_le_log (H : IsLocalGraph G s c a k)
+    (hs : 3 ≤ s) (hc : 3 ≤ c) (hck : c ≤ k) (hac : a ≤ c) :
+    G.ediam ≠ ⊤ ∧
+      (G.diam : ℝ) ≤ 2 ^ 25 * ((s : ℝ) - 1) ^ 3 * (Real.log k / Real.log c)
+```
+
+`exists_linear_constant` states the linear bound with the constant chosen before the graph, as in the conjecture, for $`c\le k`$. `IsLocalGraph.diam_le_of_rpow_le` is the bound $`2^{25}(s-1)^3/\varepsilon`$ when $`s,c\ge3`$, $`a\le c\le k`$ and $`c\ge k^\varepsilon`$. The cycles of length $`2s`$ are an example with a pair at distance $`s`$ (`even_cycle_isLocalGraph`, `even_cycle_diam`).
+
+## The empty layer
+
+`cycle_isLocalGraph` shows that the cycle of length $`2s-1`$ satisfies the conditions with $`a=1`$, $`k=2`$ and every $`c`$, and `cycle_diam` that its diameter is $`s-1`$. `no_linear_bound_without_le` concludes that for each $`s\ge2`$ no constant $`C`$ gives the bound $`Ck/c`$ when $`c\le k`$ is dropped. `IsLocalGraph.le_of_dist_eq` proves $`c\le k`$ whenever the distance $`s`$ occurs.
+
+## The numbered equations
+
+The Lean statements keep $`h`$ unnormalized and multiply out denominators. Write $`t=s-1`$. The structure `Core G t c a` records the local facts that follow from the girth and the two counts.
+
+| Written proof | Lean |
+|---|---|
+| (1) | `Core.transport` and `Core.ball_sub`, with the contraction in `Core.ballAvg_contract` |
+| (2) | `Core.inner_regular` and `Core.sum_shell` |
+| (3) | `Core.norm_shell_regular` and `Core.norm_shell_le` |
+| (4) | `Core.transport_sum` |
+| (5) | `Core.sum_sq_coeff` and `Core.sum_sq_coeff_le` |
+| (6) | `Core.row_sum`, `Core.total_row_sum` and `Core.norm_row_sum_le` |
+| (7) | `IsLocalGraph.variance_estimate`, and `Core.localSD_ballAvg` without suprema |
+
+Equation (7) is proved for bounded $`f`$ on regular graphs with $`s\ge3`$, $`2\le c\le k`$, $`a\le c`$ and $`k\ge s`$. The version without suprema does not need $`f`$ to be bounded.
+
+## Where the Lean proof differs
+
+* **Regularity.** `IsLocalGraph.regular_or_two_degrees` applies when the distance $`s`$ occurs and $`c\ge2`$. The graph is $`k`$-regular, or $`a=0`$, $`s`$ is odd and there are two degrees, both at least $`c`$, that differ across every edge. The proof first shows by weighted counting that vertices at distance $`s-1`$ have equal degrees.
+* **Scale two.** `Core.dist_le_scale_two` compares the neighbor sums of a Lipschitz function at two vertices at distance two by transport through one common neighbor. The terms at the other $`c-1`$ common neighbors nearly cancel.
+* **Two degrees.** The written proof cites a logarithmic theorem for $`a=0`$. `Core.localSD_sphAvg` proves the analogue of (7) for averages over spheres of the even radius $`s-1`$. It leads to the constants in the table above. The intermediate bound $`23(s-1)\log k/\log c`$, which the written proof derives from the citation for this case, is not formalized.
+* **Iteration.** `dist_le_log_of_contraction` treats both cases. It compares values at distance two directly in place of the final lazy walk step.
+* **Small cases.** The elementary bound is proved without regularity.
+
+## Files
+
+* [Basic.lean](../../lean/Conjectures/ChenDiameterConjecture/Basic.lean): definitions, consequences of the girth, equal degrees at distance $`s-1`$.
+* [Transport.lean](../../lean/Conjectures/ChenDiameterConjecture/Transport.lean): equation (1) and the elementary bound.
+* [Degrees.lean](../../lean/Conjectures/ChenDiameterConjecture/Degrees.lean): the regularity reduction and sphere sizes.
+* [Branches.lean](../../lean/Conjectures/ChenDiameterConjecture/Branches.lean): the identities in (2) to (6).
+* [Variance.lean](../../lean/Conjectures/ChenDiameterConjecture/Variance.lean): the inequalities in (3), (5) and (6), and equation (7).
+* [TwoDegrees.lean](../../lean/Conjectures/ChenDiameterConjecture/TwoDegrees.lean): sphere averages for $`a=0`$.
+* [Iteration.lean](../../lean/Conjectures/ChenDiameterConjecture/Iteration.lean) and [Commute.lean](../../lean/Conjectures/ChenDiameterConjecture/Commute.lean): the iteration and the commutation of the averages.
+* [ScaleTwo.lean](../../lean/Conjectures/ChenDiameterConjecture/ScaleTwo.lean): the bound at $`s=2`$.
+* [Diameter.lean](../../lean/Conjectures/ChenDiameterConjecture/Diameter.lean): all distance bounds.
+* [EmptyLayer.lean](../../lean/Conjectures/ChenDiameterConjecture/EmptyLayer.lean): the odd cycles.
+
+The proofs contain no `sorry`. They use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
