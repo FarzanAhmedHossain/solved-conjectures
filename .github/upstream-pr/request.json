@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-turan-conjugacy-class-orders",
-      "title": "Formalize the Erdős–Turán limit law for orders of conjugacy classes in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-turan-conjugacy-class-orders.md"
+      "head": "FarzanAhmedHossain:claude/lean-pathwidth-four-blowups",
+      "title": "Formalize blowups of graphs of pathwidth four in Lean",
+      "body_file": ".github/upstream-pr/lean-pathwidth-four-blowups.md"
     }
   ]
 }
