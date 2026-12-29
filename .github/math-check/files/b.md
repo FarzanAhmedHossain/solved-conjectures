@@ -1,39 +1,26 @@
-# A five-fourths bound for Rosen’s greedy pair count
+# Planar graphs need fan blowups of order larger than √n
 
-OpenAI Codex and Cinna Davis
+Claude and Cinna Davis · 27 December 2026
 
-Start with $`0,1`$. Whenever fewer than $`n`$ unordered pairs of the terms so far sum to at most $`n`$, insert the first such $`n`$. A term may be paired with itself. Count pairs involving zero except for $`(0,0)`$. This gives [Rosen’s sequence](https://oeis.org/A390642), beginning
+A *fan* is a path with one more vertex joined to the whole path. A $`b`$-blowup of a graph replaces each vertex by a clique on $`b`$ vertices and each edge by all edges between the two cliques. [Distel, Dujmović, Joret, Micek, Morin and Wood](https://arxiv.org/pdf/2407.05936#page=3) proved that every $`n`$-vertex planar graph is contained in an $`O(\sqrt n\log^2n)`$-blowup of a fan. In other words, one can delete $`O(\sqrt n\log^2n)`$ vertices so that the rest has bandwidth $`O(\sqrt n\log^2n)`$. Square grids show that the order is at least $`\Omega(\sqrt n)`$. The authors call their result best possible, "except possibly for the $`\log^2n`$ factor".
 
-```math
- 0,1,3,5,9,13,17,24,31,38,45,53,\ldots .
-```
+**The factor cannot be removed.** For every constant $`c`$ and every large $`n`$ there is an $`n`$-vertex planar graph that is not contained in a $`c\sqrt n`$-blowup of any fan.
 
-Write $`R(n)`$ for the count in the infinite sequence. At a newly selected term the count is exactly the term itself. Between consecutive selections several pairs can have the same sum. For instance $`R(6)=7`$ because both $`1+5`$ and $`3+3`$ are counted at six.
+[Question 6.1 of a December 2026 paper](https://arxiv.org/pdf/2612.21399#page=15) asks whether every $`n`$-vertex graph without a $`K_5`$ minor is contained in an $`O(\sqrt n)`$-blowup of some outerplanar graph "or even" of some fan. The theorem answers the part about fans negatively, already for planar graphs. **The part about outerplanar graphs stays open.** So does the exact growth rate, because the proof gives no explicit lower bound beyond $`\sqrt n`$.
 
-## How far can the count get ahead?
+This contrasts with [bounded pathwidth](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pathwidth-four-blowups/README.md). Blowups of order $`O(\sqrt n)`$ of graphs of pathwidth four are enough for every proper minor-closed class.
 
-For every nonnegative integer $`n`$ we prove
+## Idea
 
-```math
- n\le R(n)\le \frac54 n,\qquad
- \limsup_{n\to\infty}\frac{R(n)}n\le 1.247 .
-```
+After the centre of the fan is removed, a blowup of a path is a function on the vertices that changes by at most one along edges and takes no value too often. So one needs a planar graph on which every such function takes some value often.
 
-This improves the uniform factor $`\sqrt 2`$ of [Javi Lopez](https://github.com/Javilop/erdos-954-rosen/blob/08699bcd09e90d282cb800d372a9ef97fa2f5736/paper.tex). The proof bounds the number of positive terms in $`(x,x+h]`$ by $`1.3\sqrt h`$ whenever $`x\ge h\ge0`$ are integers. It uses the exact count at the last term in the interval and a weighted sum over the earlier terms. This controls how many partners each term can acquire before the next selection.
-
-[Erdős problem 954](https://www.erdosproblems.com/954) asks whether $`R(n)-n=O_\varepsilon(n^{1/4+\varepsilon})`$ for every $`\varepsilon>0`$. This partial result leaves open even $`R(n)/n\to1`$. See [Erdős’s 1977 survey, printed page 71](https://www.renyi.hu/~p_erdos/1977-27.pdf#page=29) for the convention about zero.
+1. Vituškin, Ivanov and Mel’nikov found a compact set in the plane that has positive length but whose image under every Lipschitz function to the line has measure zero. By compactness, at a fine enough scale the images are uniformly small.
+2. Attach many pendant vertices to a square grid, with the density given by a measure of linear growth on this set. A function that changes slowly on the grid then sends most pendant vertices to few values.
+3. The centre of the fan can delete $`O(\sqrt n)`$ vertices. Take many disjoint copies of the graph. In one copy few vertices are deleted compared with its side length. Then most of the grid keeps its distances up to a constant factor, and step 2 still applies.
 
 ## Proof and checks
 
-OpenAI Codex developed the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-954-rosen-sequence/PROOF.md). Two other Codex sessions independently checked its overlapping sections, including a static review of the [Python verifier](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-954-rosen-sequence/src/check_rosen_rows.py). The proof uses two finite checks through 16,000,000. Both passed with integer arithmetic. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-954-rosen-sequence/AUDIT.md) records the argument each reader checked, the source versions and how to repeat the run. 
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/planar-fan-blowups/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/planar-fan-blowups/REVIEW.md).
 
-**Lean status:** full. The bound $`n\le R(n)\le\frac54n`$ and the limiting factor 1.247 are [formalized in Lean](FORMALIZATION.md), with the finite checks up to 1,000,000 that the Lean proof needs. The fourth-root estimate stays open.
-
-[Research history and open question](https://github.com/1337isnot1337/solved-conjectures/issues/1152)
-
-<details>
-<summary>Citation</summary>
-
-If you use this estimate, please cite OpenAI Codex and Cinna Davis, *A five-fourths bound for Rosen’s greedy pair count* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-954-rosen-sequence/README.md>, and <https://itsdavis.com/>. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
-
-</details>
+**Lean status:** full. The theorem is [formalized in Lean](FORMALIZATION.md) without assumptions. The Lean proof replaces the published theorem of Vituškin, Ivanov and Mel’nikov, on which the written proof relies, by a finite construction. The proof uses no computation. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3232).
