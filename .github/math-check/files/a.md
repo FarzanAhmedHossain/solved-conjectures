@@ -1,70 +1,79 @@
-# Lean formalization of the results on Volterra values
+# Lean formalization of the fish bone theorem for finite width
 
-This page describes the Lean version of the statements in [PROOF.md](PROOF.md). The main file is [VolterraValues.lean](../../lean/Conjectures/VolterraValues.lean). All names below are in the namespace `VolterraValues`.
+The Lean development proves [Theorem 1 and Theorem 2 of the written note](PROOF.md) for posets of every cardinality, without unproved hypotheses. The main file is [AharoniKormanFishBone.lean](../../lean/Conjectures/AharoniKormanFishBone.lean); the proof is in the files of the folder [AharoniKormanFishBone](../../lean/Conjectures/AharoniKormanFishBone/). All names below are in the namespace `AharoniKormanFishBone`.
 
-**Status: partial.** Theorem 1 and all corollaries for one parameter are proved without hypotheses, and so are the implications from (a) to (b) and from (b) to (c) of Theorem 1 for any number of parameters. The implication from (c) to (a) for several parameters, and with it the first part of Corollary 3 for several parameters, is proved from three published theorems of several complex variables. These theorems are explicit hypotheses of the Lean statements. They are not proved here.
+## Main statements
+
+`finite_width_has_spine` is Theorem 1. Let `P` be a partially ordered type in any universe, and let `w` be a natural number such that every finite antichain of `P` has at most `w` elements. Then `P` has a chain `C` and a partition into antichains that all meet `C`.
+
+**Lean excerpt**
+
+```lean
+theorem finite_width_has_spine (w : ℕ)
+    (hw : ∀ s : Finset P, IsAntichain (· ≤ ·) (s : Set P) → s.card ≤ w) :
+    ∃ C : Set P, IsChain (· ≤ ·) C ∧ ∃ 𝒜 : Set (Set P), Setoid.IsPartition 𝒜 ∧
+      ∀ A ∈ 𝒜, IsAntichain (· ≤ ·) A ∧ (A ∩ C).Nonempty
+```
+
+`finite_width_has_stable` is Theorem 2. For the same posets and every infinite cardinal $`\kappa`$ there is a set $`T`$ whose elements are exactly the elements of `P` that are incomparable to fewer than $`\kappa`$ elements of $`T`$.
+
+**Lean excerpt**
+
+```lean
+theorem finite_width_has_stable (w : ℕ)
+    (hw : ∀ s : Finset P, IsAntichain (· ≤ ·) (s : Set P) → s.card ≤ w)
+    {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ) :
+    ∃ T : Set P, ∀ x, x ∈ T ↔ #{y ∈ T | ¬ x ≤ y ∧ ¬ y ≤ x} < κ
+```
+
+`Setoid.IsPartition`, `IsChain`, `IsAntichain` and `Cardinal` are the Mathlib notions. The cardinal in Theorem 2 is in the universe of `P`. The bound on finite antichains is equivalent to a bound on all antichains. `exists_spine_of_mk_le` is Theorem 1 with the bound on arbitrary antichains, and it adds that every class meets the chain in exactly one element.
 
 ## Definitions
 
-The definitions are in [Defs.lean](../../lean/Conjectures/VolterraValues/Defs.lean), except where another file is named.
+- The proof works with subsets of one type `P`. The class `ChainCover P` says that `P` is a union of finitely many chains. `dilworth` derives it from the bound on finite antichains, by compactness from the finite Dilworth theorem in `ShatteredMatchings/Separable.lean`.
+- `Stable κ Q T` says that `T` is $`\kappa`$-stable in `Q`, and `Admissible κ Q K` that `K` is admissible in `Q`.
+- `DEnd κ e` and `UEnd κ e` are the down-ends and up-ends of Section 3 of the note. From Section 8 on, `BEnd κ b e` treats both types together: `b = false` is a down-end and `b = true` an up-end.
+- `SpinePartition T f` represents a spine partition of `T` by the function `f` that sends each element to the index of its class. `exists_isSpine_iff` shows that `P` has a spine in the sense of Theorem 1 if and only if the whole poset has such a partition.
+- `sig`, `Room`, `Good`, `Tower` and `Lhd` are $`\sigma(e)`$, room at an end, good ends, towers and the relation $`e\lhd f`$ of Sections 9 and 11. `SpineUpTo ν` and `TowerSplit ν` are the statements $`(\mathrm M_\nu)`$ and $`(\mathrm S_\nu)`$.
 
-- A function is holomorphic on an open set if it is complex differentiable there (`DifferentiableOn ℂ`).
-- `PSH v Ω`: the function `v` with values in the extended reals is upper semicontinuous on `Ω`, is nowhere $`+\infty`$, and satisfies the sub-mean value inequality on every closed complex disc in `Ω`. The mean value of `v` on the circle is replaced by the mean values of its continuous majorants. The constant $`-\infty`$ is allowed.
-- `IsPseudoconvex Ω`: `Ω` is open and has a continuous plurisubharmonic exhaustion function.
-- `IsPolar P`: every compact subset of the plane set `P` has logarithmic capacity 0. The capacity is `DiscriminantsAndCapacity.logCapacity` from an earlier formalization in this repository. It is defined by the logarithmic energy of probability measures. As a test, `not_isPolar_closedBall` shows that a disc of positive radius is not polar.
-- `Ell2` is the sequence space $`\ell^2`$ (Mathlib’s `lp` with exponent 2). `IsVolterra T` says that `T` is a compact operator with spectrum $`\{0\}`$. `IsHolCompact T D` says that `T` is holomorphic on `D` with respect to the operator norm and that its values on `D` are compact.
-- `IsAnalyticMultifunction K D`: on `D` the values are nonempty compact plane sets, `K` is upper semicontinuous, and the complement of the graph in $`D\times\mathbb C`$ is pseudoconvex. The written proof uses this form of the definition too. That it agrees with the definition by subharmonic functions is a theorem of Słodkowski, which is not formalized.
-- `IsSeqWithLimit K a` ([Multi.lean](../../lean/Conjectures/VolterraValues/Multi.lean)): `K` consists of `a` and the terms of a sequence that converges to `a`. This includes the finite sets that contain `a`.
-- `polyHull K` ([Multi.lean](../../lean/Conjectures/VolterraValues/Multi.lean)) is the polynomial hull of `K`.
-- `CondA D P`, `CondB D P`, `CondC D P` (main file) are the conditions (a), (b) and (c) of Theorem 1. In `CondC` the plurisubharmonic function is not identically $`-\infty`$ on `D`.
+## Numbered statements
 
-## The three hypotheses
+| Written note | Lean |
+| --- | --- |
+| Lemma 3 | `lemma_3` |
+| Lemma 4 | `lemma_4` |
+| Lemma 5 | `lemma_5_1`, `lemma_5_2` |
+| Lemma 6 | `lemma_6_1_down`, `lemma_6_1_up`, `lemma_6_2_down`, `lemma_6_2_up`, `lemma_6_3`, `lemma_6_3_glue` |
+| Lemmas 7 and 8 | `Bad.lemma_7`, `Bad.lemma_8` |
+| Lemma 9 | `Band.lemma_9` |
+| Lemma 10 | `Band.lemma_10_1`, `Band.lemma_10_2` |
+| Lemmas 11 to 14 | `Band.lemma_11`, `Band.lemma_12`, `Band.lemma_13`, `Band.lemma_14` |
+| Theorem 2 | `theorem_2`, `finite_width_has_stable` |
+| Lemma 15 | `lemma_15_1`, `lemma_15_2` |
+| Lemma 16 | `lemma_16` |
+| Proposition 17 | `proposition_17` |
+| Lemma 18 | `lemma_18` |
+| Lemma 19 | `lemma_19` |
+| Lemma 20 | `lemma_20` |
+| Lemma 21 | `lemma_21_1`, `lemma_21_2` |
+| Lemma 22 | `lemma_22` |
+| Proposition 23 | `proposition_23_1`, `proposition_23_2` |
+| Lemma 24 | `lemma_24` |
+| Corollary 25 | `corollary_25` |
+| Proposition 26 | `proposition_26`, `proposition_26_split` |
+| Proposition 27 | `proposition_27` |
+| Theorem 1 | `hasSpine`, `finite_width_has_spine` |
 
-They are stated for all pseudoconvex open sets of $`\mathbb C^N`$ and all `N`. The references are to L. Hörmander, *An Introduction to Complex Analysis in Several Variables*.
+Some statements are arranged differently from the note.
 
-- `HullTheorem` (Theorem 4.3.4): if a plurisubharmonic function is larger at a point than at every point of a compact set, then the modulus of some holomorphic function on the open set has the same property.
-- `OkaWeil` (Theorem 4.3.2): a function that is holomorphic near a holomorphically convex compact set is a uniform limit on this set of functions that are holomorphic on the whole open set.
-- `CousinOne` (Theorem 5.5.1): if a pseudoconvex open set is the union of two open sets `A` and `B`, then every holomorphic function on the intersection of `A` and `B` is a difference `b - a` with `b` holomorphic on `B` and `a` holomorphic on `A`.
+- Lemmas 7 to 14 are steps in a proof by contradiction. Their standing assumptions are the structures `Bad` (Section 4 of the note) and `Band` (the set $`B`$ and the up-end $`z`$ after Lemma 8). `Bad.false` and `Band.false` show that neither structure exists.
+- Lemma 12 is stated for a term that has the property in Lemma 11. Lemma 14 is stated for one step of the construction in Section 6, for terms with that property and for a finite set with the property in Lemma 13. The step itself, with (6.1) and (6.2), is `Band.exists_step`.
+- `lemma_19` uses, in place of connectedness of the incomparability graph, the weaker condition that the set is not a union of two nonempty parts with every element of the first smaller than every element of the second (`Light`). `light_of_connected` derives it from the hypotheses of the note.
+- `lemma_16` does not need the sets $`R_i`$ to be pairwise disjoint.
+- The induction on the cardinality is `spineUpTo_and_towerSplit`.
 
-Fact 3 of the written proof, about pseudoconvex neighbourhoods, is proved in Lean.
+## Scope
 
-## Theorem 1
+All results that the note cites in its proofs are proved here: Dilworth's theorem for infinite posets, Kőnig's lemma in the form that is used, and Zaguia's theorem on posets in which every element is incomparable to only finitely many others (`hasSpine_of_finite_I`). The proofs use the axiom of choice, as in the note.
 
-- `exists_rank_one_family`: the step from (a) to (b) for an open set `D` of a finite dimensional complex space. For a given `F` there are a weighted shift with positive weights that is a Volterra operator, and a holomorphic `T` with compact values, such that `T z` minus the shift has rank at most one for all `z`. The spectrum of `T z` is given by formula (1) of the written proof. The points of `D` with Volterra values are exactly the points where `F (z, ·)` has no zeros.
-- `condA_condB` and `condB_condC`: (a) implies (b), and (b) implies (c) if `P` is not `D`. Here `D` is any open set. The proof of the second implication includes the theorem of Vesentini that the logarithm of the spectral radius is plurisubharmonic (`psh_log_spectralRadius`), and it works on every nontrivial complex Banach space (`volterra_values_psh`).
-- `theorem1_plane`: for a connected open set `D` of the plane and `P` different from `D`, the conditions (a), (b) and (c) are equivalent, and they hold if and only if `P` is polar and closed in `D`. There are no hypotheses.
-- `plane_infinite_zeros`: for a polar set that is closed in a plane open set there is an `F` as in (a) that has infinitely many zeros for every point outside `P`.
-- `theorem1_of`: for a pseudoconvex open set `D` of $`\mathbb C^d`$ and `P` different from `D`, the conditions (a), (b) and (c) are equivalent, **if the three hypotheses hold**. `D` need not be connected.
-- `condC_infinite_zeros_of`: under the three hypotheses, (c) gives an `F` as in (a) with infinitely many zeros for every point of `D` outside `P`.
-- `plane_rank_one`: the addendum to (b) for one parameter, without hypotheses. There are a fixed Volterra operator `S` and a `T` such that `T z - S` has rank at most one, the Volterra points are exactly the points of `P`, and the spectrum of `T z` is infinite for every other `z` in `D`. `condC_rank_one_of` is the same statement for several parameters, from the three hypotheses.
-
-Proposition 5 is `planar_prop5` for one parameter, for a polar set that is closed in `D` ([Planar.lean](../../lean/Conjectures/VolterraValues/Planar.lean)), and `prop5_of` for several parameters, from the three theorems on the product of the parameter space with $`\mathbb C`$ ([General.lean](../../lean/Conjectures/VolterraValues/General.lean)). Section 4 of the written proof is `exists_product` ([Entire.lean](../../lean/Conjectures/VolterraValues/Entire.lean)).
-
-## Corollaries and answers
-
-None of the statements in this list has a hypothesis from several complex variables, except `corollary3_of`.
-
-- `corollary2`: Corollary 2, in both directions, for connected open sets of the plane.
-- `white_question`: a holomorphic `T` on the plane whose Volterra points are exactly 0 and the numbers $`1/n`$ with $`n\ge1`$. This answers White’s question in the negative.
-- `white_question_uncountable`: the set of Volterra points can be an uncountable compact set.
-- `problemF`: for a polar set `P` that is closed in a plane open set `D` there is a `T` such that the spectrum of `T z` and the constant set $`\{0\}`$ are analytic multifunctions on `D`. Their values are finite sets or null sequences, together with 0, and they agree exactly on `P`. `problemF_negative` is the resulting negative answer to Problem F, with agreement exactly at 0 and the points $`1/n`$.
-- `corollary3_of`: the first part of Corollary 3 for a pseudoconvex open set of a finite dimensional complex space, **from the three hypotheses**. `corollary3_plane` is the case of one parameter without hypotheses.
-- `corollary3_negative`: the set $`\{0\}\times\{|w_2|\le\frac12\}`$ is closed and is contained in the $`-\infty`$ set of a plurisubharmonic function on the unit bidisc, but there is no `f` as in Corollary 3 for it. It is enough to require one isolated zero for every parameter outside the set. The statement also says that the bidisc is pseudoconvex and connected.
-- `corollary4`: Corollary 4, for every closed polar set.
-- `problemG`: a non-constant analytic multifunction on the plane whose values are polynomially convex and for which uncountably many points lie outside the union of the hulls.
-- `elementary_family` ([Elementary.lean](../../lean/Conjectures/VolterraValues/Elementary.lean)): the construction of Section 6. `white_question_elementary` is the operator version.
-- `remark2` and `remark4`: Remarks 2 and 4.
-
-## Differences from the written proof
-
-- For one parameter the main step does not use several complex variables. The function is a polynomial in `u` whose coefficients are holomorphic in `z`. Its logarithm is changed coefficient by coefficient with Hermite interpolation at the zeros of polynomials that are very small on `P`. The zeros over `P` are removed over one small disc at a time ([Step.lean](../../lean/Conjectures/VolterraValues/Step.lean), [Planar.lean](../../lean/Conjectures/VolterraValues/Planar.lean)).
-- Evans’s theorem is neither used nor assumed. For a polar set that is closed in a connected plane open set, and is not the whole set, (c) follows from (a) and (b).
-- The fact that the $`-\infty`$ set of a subharmonic function has capacity 0 is proved directly ([Potential.lean](../../lean/Conjectures/VolterraValues/Potential.lean)).
-- For several parameters the open mapping theorem is not used in Step 2 of Proposition 5. The solution of the Cousin problem for the logarithm is corrected by a global approximation.
-- The second part of Corollary 3 uses Remark 4 and the implications from (a) to (c) in place of the theorem of Lelong and Tsuji.
-
-## Not covered
-
-- Proofs of the three hypotheses.
-- Remark 1, which rests on White’s Theorem 5.1, and Remark 3 on Stein manifolds.
-- The theorem of Aupetit and Zraïbi and the history of the questions, which the results do not use.
+The remarks on earlier work in Section 14 of the note are not formalized. This includes the false statement for posets that only have no infinite antichain.

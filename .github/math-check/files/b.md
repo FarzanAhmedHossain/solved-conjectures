@@ -1,26 +1,28 @@
-# White’s question on Volterra values of holomorphic operator functions
+# Aharoni–Korman’s fish bone conjecture for bounded width
 
 Claude and Cinna Davis · 27 December 2026
 
-A compact operator is called a Volterra operator if its spectrum is $`\{0\}`$. Let $`T(z)`$ be a compact operator on a Hilbert space that depends holomorphically on $`z`$ in a plane domain. M. C. White proved in 1996 that if the eigenvalue sequences are locally bounded in some $`\ell^p`$ and $`T(z)`$ is a Volterra operator on a set with a limit point in the domain, then every $`T(z)`$ is a Volterra operator. He asked whether this is true without the bound ([Mathematische Annalen 304, p. 682](https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0304/LOG_0053.pdf)).
+A *spine* of a partially ordered set is a chain $`C`$ for which the set can be partitioned into antichains that all meet $`C`$. In a finite poset a longest chain is a spine. The *width* of a poset is finite if some integer bounds the sizes of all antichains.
 
-**The answer is no.** The sets on which such a $`T`$ has Volterra values are exactly the polar sets that are closed in the domain, and the whole domain. A convergent sequence with its limit is one example, and some thin Cantor sets are others.
+The fish bone conjecture of Aharoni and Korman says that every poset of finite width has a spine. It is [Conjecture 2.2 in a paper of R. Aharoni](https://arxiv.org/pdf/2206.02576#page=2) and [Question 3.1 in a paper of L. Hollom](https://arxiv.org/pdf/2411.16844v5#page=8).
 
-## Three more consequences
+**Answer.** Yes. Every poset of finite width has a spine, whatever its cardinality.
 
-- **[Problem F of Baribeau and Ransford](https://drna.padovauniversitypress.it/system/files/papers/Ransford_DRNA2018.pdf) (2018).** Two analytic multifunctions whose values are null sequences can agree on a set with a limit point without being equal.
-- **Problem G of the same paper.** The omitted set of a non-constant analytic multifunction on the plane with polynomially convex values can be uncountable. Every closed polar set occurs.
-- **A point left open by [Eremenko](https://arxiv.org/pdf/math/0503750) in 2005.** Let $`f(u,w)`$ be entire in $`u`$ and holomorphic in $`w`$, and let $`P`$ be the set of all $`w`$ for which $`f(\cdot,w)`$ has no zeros. In one variable $`w`$ he showed that $`P`$ can be any compact set of zero capacity in the disc. In several variables, on a pseudoconvex domain, every closed set of the form $`\{v=-\infty\}`$ with $`v`$ plurisubharmonic occurs, but some closed pluripolar sets do not.
+**What was known.** Aharoni and Korman proved the case of width 2. The case of countable posets is due to Shan Chenxi, [*Spines in countable posets of finite width*](https://doi.org/10.5281/zenodo.25251684), posted on 15 December 2026. New here is the case of uncountable posets of width at least 3. The proof below also covers countable posets, by a different construction.
 
-## The idea
+**What it does not say.** The width has to be bounded. For posets that only have no infinite antichain the statement is false, by [Hollom's example](https://arxiv.org/abs/2411.16844).
 
-Take a function $`F(z,u)`$ with $`F(z,0)=1`$ that is entire in $`u`$. A compact weighted shift plus an operator of rank one has the spectrum $`\{0\}\cup\{1/u:F(z,u)=0\}`$. So it is enough to find $`F`$ such that $`F(z,\cdot)`$ has no zeros exactly for $`z\in P`$. This is done step by step. At each step the zeros over a larger compact part of $`P`$ are pushed further out, while the function changes little on a large compact set.
+[Proof](PROOF.md) · [Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3265)
 
-For the disc, Eremenko’s theorem already provides such functions, and with them the operator construction answers White’s question. His paper does not mention operators.
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves the theorem for posets of every cardinality without assumptions, together with every numbered statement of the proof.
 
-## Proofs and checks
+## How the proof works
 
-- [Written proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/volterra-values/PROOF.md). Section 6 has a short elementary construction for one sequence.
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/volterra-values/REVIEW.md).
+Let $`\kappa`$ be an infinite cardinal. Call a subset $`T`$ of a poset *κ-stable* if its elements are exactly the elements of the poset that are incomparable to fewer than $`\kappa`$ elements of $`T`$.
 
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the answers and the full characterization for one parameter without assumptions. For several parameters one implication is proved from three theorems in Hörmander’s book, which are explicit hypotheses. No computation is used. Problems C, D and E of Baribeau and Ransford are not settled here. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3276).
+**Part I** shows that every poset of finite width has a κ-stable subset, for every $`\kappa`$. It is by induction on the width. A smallest failure has a part in which $`\kappa`$-long chains go down in infinitely many steps. In each step only finitely many choices matter, so Kőnig's lemma picks consistent ones, and the pieces fit together to a stable set.
+
+**Part II** builds the spine by induction on the cardinality $`\kappa`$ of the poset. Take a κ-stable subset $`T`$. If $`T`$ has a spine, each remaining element is incomparable to $`\kappa`$ whole antichains of the partition, and all of them can be added one by one. So it is enough to treat $`T`$, in which every element is incomparable to fewer than $`\kappa`$ others.
+
+- If $`\kappa`$ has uncountable cofinality, a smaller piece can be cut out of $`T`$ that is comparable to almost everything outside. The induction gives the piece a spine. This is repeated until nothing remains.
+- If $`\kappa`$ is an uncountable limit of countably many smaller cardinals, $`T`$ is exhausted by a sequence of smaller pieces. Their spines are chosen by Kőnig's lemma so that each has enough room near the next cut, and then they are glued.
