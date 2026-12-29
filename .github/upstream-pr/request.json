@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-zak-graph-packing",
-      "title": "Formalize Żak's graph packing conjecture for large orders in Lean",
-      "body_file": ".github/upstream-pr/lean-zak-graph-packing.md"
+      "head": "FarzanAhmedHossain:claude/lean-quadratic-apn-mask-bound",
+      "title": "Formalize the first part of the bound on non-bent components in Lean",
+      "body_file": ".github/upstream-pr/lean-quadratic-apn-mask-bound.md"
     }
   ]
 }
