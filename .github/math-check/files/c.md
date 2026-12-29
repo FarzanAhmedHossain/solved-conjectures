@@ -1,39 +1,157 @@
-# Scope, sources and proof audit
+# Source match, credit and checks
 
-Research record for [issue 1485](https://github.com/1337isnot1337/solved-conjectures/issues/1485), 11 December 2026. This is the author's self-audit. The written argument has no independent mathematical review or external refereeing. A partial [Lean formalization](FORMALIZATION.md) was added later. The [owner's temporary review exception](https://github.com/1337isnot1337/solved-conjectures/issues/156#issuecomment-7632580264) permits publication with that disclosure.
+[Problem and proof](PROOF.md) · [Arithmetic comparison](SIEVE.md) ·
+[Issue 1629](https://github.com/1337isnot1337/solved-conjectures/issues/1629)
 
-## Exact question and scope
+**12 December 2026.** Written proof developed by OpenAI Codex in Cinna
+Davis's research project. Self-reviewed. No independent mathematical
+review or external refereeing. A complete [Lean formalization](FORMALIZATION.md)
+was added later. The proof is analytic
+and uses no finite computation as a premise.
 
-[Mauldin, *Some Problems and Ideas of Erdős in Analysis and Geometry*, Problem 4.6, p. 6 of the author copy](https://sites.math.unt.edu/~mauldin/papers/no153.pdf#page=6) asks which Hausdorff dimensions above one occur for Borel subrings of the real two-by-two matrix algebra. The [published chapter](https://doi.org/10.1007/978-3-642-39286-3_13) appeared in 2013, pp. 365–376. The author's manuscript is dated 28 January 2013. The proof gives the entire Borel spectrum, also for analytic rings, and proves a dimension gap for coordinatewise subrings in every finite dimension.
+## What the sources ask
 
-The Borel condition matters. The unrestricted real-subfield question in [Erdős 1154](https://www.erdosproblems.com/1154) is different. This result makes no assertion about arbitrary nonanalytic subrings or the complete spectrum for larger matrices. The examples in the interval up to one come from Goldstein, using Erdős and Volkmann, as explained in Mauldin's Example 4.5. The new part is the upper restriction on possible dimensions above one.
+* R. R. Hall and G. Tenenbaum, *On the local behaviour of some arithmetical
+  functions*, Acta Arithmetica 43 (1984), 375–390,
+  [DOI](https://doi.org/10.4064/aa-43-4-375-390),
+  [journal scan](https://www.impan.pl/shop/publication/transaction/download/product/104172?download.pdf#page=2)
+  and [author's copy](https://tenenb.perso.math.cnrs.fr/PPP/local-behaviour.pdf#page=2).
+  On p. 375 they use the minimum of $`f(n+j)`$ over $`0\le j\lt k`$.
+  The paragraph immediately before Theorem 2 on p. 376 conjectures that
+  its displayed lower bound for the divisor function gives the right
+  order. The paragraph after it identifies the upper bound as the gap.
+  Formula (1) of the [proof](PROOF.md) has their exponent
+  $`\alpha_k=k(2^{1/k}-1)`$ and their second logarithm with exponent
+  $`(1-k)/2`$. It covers every fixed positive integer $k$.
+* P. Erdős and R. R. Hall, [*Values of the divisor function on short
+  intervals*, Theorem 2](https://users.renyi.hu/~p_erdos/1980-46.pdf#page=2),
+  had obtained the logarithmic exponent with a gap in the second logarithm.
+  For the maximum, [Hall](https://doi.org/10.1112/blms/13.2.121) and
+  Hall–Tenenbaum's Theorem 1 already give the transition near the critical
+  length, as discussed also by [Ivić, section 3](https://arxiv.org/pdf/1308.5782#page=6).
+  Hall–Tenenbaum's Theorem 3 concerns almost all integers. Means of minima
+  are sensitive to exceptional large values.
+* [Andrade and Smith](https://doi.org/10.1093/qmath/hay008) study pairwise
+  maxima of generalized divisor functions. In the ordinary two-shift case
+  subtracting a maximum from the sum gives the minimum. The error bound
+  [reported in the mathematical review](https://api.zbmath.org/v1/document/_search?search_string=doi%3A10.1093%2Fqmath%2Fhay008)
+  gives the exponent $`2\sqrt2-2`$ on $`\log x`$ this way. The conjecture
+  requires the additional saving $`1/\sqrt{\log\log x}`$ already for that case.
+* [Erdős 448](https://www.erdosproblems.com/448) uses a different
+  $`\tau^+`$ counting dyadic intervals occupied by divisors of one number.
+  [Erdős 449](https://www.erdosproblems.com/449) concerns pairs of its
+  divisors. The [barrier-height submission](https://github.com/1337isnot1337/solved-conjectures/pull/1526)
+  concerns a maximum with a distance penalty. The earlier
+  [crossing-count proof](https://github.com/1337isnot1337/solved-conjectures/issues/480)
+  concerns prime factors, and the [iteration work](https://github.com/1337isnot1337/solved-conjectures/tree/a4d169a31d7bdffab1b278df48ec3d40dae3e06c/research/erdos-414-coalescence)
+  concerns images of iterates.
 
-## Proof dependencies and checks
+## Earlier methods
 
-* [Edgar and Miller, *Borel subrings of the reals*](https://people.math.osu.edu/edgar.2/preprints/subring/subringpre.pdf) give the real and complex theorems and explain the analytic extension. Their zero Cartesian–Hausdorff dimension conclusion for a single proper analytic real ring applies to **all its finite powers**. It does not give a bound below one on the product of two different proper rings. This distinction is the reason for Section 1 of the [proof](PROOF.md).
-* [Orponen, de Saxcé and Shmerkin, Theorem 1.5, arXiv:2309.03068v2](https://arxiv.org/pdf/2309.03068v2#page=2) is the Fourier input. The finite-scale form permits different probability measures on $`[-1,1]`$. The proof uses their smooth regularization of the energy, an exponent sum $`ks>1`$, and frequency exactly $`\delta^{-1}`$ in absolute value. It never assumes a power bound on the marginal of a fixed coordinate at every scale.
-* Standard background consists of Frostman's lemma, compact approximation of analytic sets for Hausdorff dimension, absolute continuity of Lipschitz functions in one variable, and the measurable Cauchy equation. The analytic-set approximation is also discussed in the remarks after Theorem 1 of Edgar and Miller.
+[Short sums of certain arithmetic functions](https://tenenb.perso.math.cnrs.fr/PPP/ShortSums.pdf)
+by Nair and Tenenbaum treats a large class of multivariable observables.
+[Henriot's bounds](https://arxiv.org/abs/1102.1643) and
+[erratum](https://doi.org/10.1017/S0305004114000280) address uniformity in
+the discriminant. [Goudout's local laws](https://arxiv.org/abs/1607.08666),
+[Tenenbaum's joint upper bound](https://tenenb.perso.math.cnrs.fr/PPP/omegas-conjoints.pdf)
+and [Goudout's simultaneous concentration estimates](https://doi.org/10.5802/jtnb.1087)
+are particularly relevant. A joint bound for specified numbers of distinct
+prime divisors still needs control of higher prime powers, the small primes
+shared by translates, and summation with the minimum as weight. The minimum
+is generally nonmultiplicative, so a two-sided theorem assuming
+multiplicativity of the observable cannot be applied to it directly.
 
-### Points checked in the argument
+The proof here gives the comparison in the form needed, including the
+lower estimate, and evaluates the resulting expectation. It does not
+require a joint asymptotic for the divisibility counts. The grouping of
+primes in the sieve and the sampling of reciprocal prime weights adapt
+the [earlier project argument on barrier heights, sections 2–3](https://github.com/1337isnot1337/solved-conjectures/blob/820977555286dfe3bbf3e6adda5c62650bd8e9d3/research/erdos-barrier-extremes/divisors.md).
+Credit for those ingredients belongs to that submission. The halving of
+the prime cutoff in the upper estimate keeps track of what forced each
+reduction. This permits bounds uniform in a nondecreasing observable with
+a fixed doubling bound, including different positive powers in different
+coordinates.
 
-1. The marginal mass comparison is one-sided. The bad joint cubes have total mass bounded by $`2^{-\sqrt n}`$ times the sum of products of the marginal masses, and that sum equals one. No product structure of the original sample is assumed.
-2. The good coordinate is chosen before covering the frequency interval. The set of differentiability points with derivative at least $`d/(2m)`$ has positive measure in every initial interval. An interval inside its two-fold sum and arbitrarily small positive elements of the set give exact representations, including the endpoints of the frequency interval.
-3. In a retained class, normalizing the class and discarding parents each cost a factor at most $`2^{\beta n}`$. Comparing the child and parent profiles costs two more such factors. These losses, rounding and the errors of linear approximation fit inside the energy tolerance because $`\beta\lt\eta w/1000`$ and $`\log_2(1/\delta)\ge wn/2`$.
-4. Cauchy–Schwarz is applied after conditioning on the dyadic parents. The two copies within each difference have the same conditional law and the pairs for different factors are independent. Freezing extra positive factors changes the frequency by a bounded factor independent of resolution.
-5. The final measure uses one fixed array size, polynomial and restriction. Conditioning on an array of level labels preserves independence. Conditioning on retention at all levels need not do so. The proof uses domination by the one-level restriction to pass to the final measure.
-6. For triangular matrices, the kernel is a module over the ring generated by the two diagonal projections. Its zero-kernel case includes a possible graph over the scalar diagonal, where measurability is indispensable. In the full-span case one takes real linear combinations of **functionals** to test the common kernel. Membership of the matrix units in the input ring is never assumed.
+## Mathematical audit
 
-### Reproducible algebra check
+1. In the grouped sieve, each prime is a single event even when multiple
+   residues are forbidden. Each nonzero term prescribes distinct primes
+   and has one squarefree product. The subtracted terms specify a unique
+   group with one excess prime. The exponent sum is $`4R+6`$, giving a
+   total rounding error at most a constant times $`x^{\delta/4}`$ against
+   a main term at least of order $`x^{3\delta/4}(\log x)^{-k}`$.
+2. In the lower comparison all assigned primes occur to exponent one,
+   even though the functions need not increase on prime powers. The
+   square of the selected product fits under the sieve cap. The hit
+   vectors are disjoint. The omission of large count vectors is controlled
+   **after weighting** by the growth bound.
+3. The fixed primes may divide several shifts. Their maximum exponents
+   suffice for the common multiplier, and their residue multiplicity is
+   bounded independently of the exponents. Their preliminary discard
+   has a power saving since the number of fixed primes is fixed.
+4. For the first successful cutoff after level zero, the product in the
+   previous range exceeds $`x^{2\eta}`$. If the retained product is at most
+   $`x^\eta`$, the extra divisor witness comes from the disjoint range
+   $`(Y,Y^2]`$ and may use a proper part of a prime power. The modulus
+   stays below $`x^{5\eta}`$. The saving exponent can be chosen before
+   the lower prime cutoff, since $C_1$ is independent of it. Higher
+   exponents then contribute a convergent product even after the weight
+   $`S^\rho`$.
+5. The mean in the Poisson upper bound can be much smaller than $L$.
+   Monotonicity and a bounded extra Poisson increment suffice for the
+   required direction. For the lower bound the chosen cutoff gives a
+   bounded displacement from $L$ and there are at most $`TL`$ draws.
+6. In the evaluation the positive tilt weights sum to one. After fixing
+   one active coordinate there are exactly $s-1$ small point masses to
+   pay. An index with $`a_i=u`$ is inactive and has a probability bounded
+   away from zero of lying above the chosen common level. When $s=1$
+   the empty product contributes one. The argument also covers $k=1$.
 
-Run `python3 check.py` in this package. It checks the trace and anticommutator identity for all 1,024 tuples of five matrix units and finds all four coordinate functionals up to sign among the coefficient rows. Multilinearity explains why testing this basis suffices for these identities. The result does not depend on the program. It is a supplementary check of Section 2.3 only.
+## Bounded prior-resolution search
 
-## Prior-resolution search
+The screening on 11–12 December and the repeat before submission used
+the authors, article name, DOI, Theorem 2, consecutive divisor counts,
+minimum and maximum, the iterated logarithm and the two-shift formulation
+in English and French. It covered the authors' publication records including
+[Tenenbaum's bibliography](https://tenenb.perso.math.cnrs.fr/PPP/),
+zbMATH, Crossref, the four citing records returned by Semantic Scholar
+for the 1984 paper, OpenCitations and OpenAlex. The three OpenAlex citing
+titles for that paper were also among those four. The searches included
+citing work for the earlier Erdős–Hall paper, the pairwise maxima paper
+and the joint prime-factor estimate, [Goudout's thesis](https://www.imj-prg.fr/theses/pdf/elie_goudout.pdf)
+and [recent weighted Hardy–Ramanujan estimates](https://arxiv.org/abs/2508.06005).
 
-The bounded public search on 11 December 2026 used Mauldin, Goldstein, Edgar–Miller, Erdős–Volkmann, the chapter title and DOI, Hausdorff dimension, Borel and analytic subrings, matrix rings, products and semisimple algebras.
+The remaining checks included arXiv, DataCite with Zenodo, figshare,
+ResearchGate and Valency coverage, Hexagon, Palomar, the Omega tracker and
+problem records, Principia source files, Mathlib and Formal Conjectures,
+personal repositories, Open Math Agents, the Justin Sun submissions, Lee
+Marshall's index, the OpenAI manuscript index, mathdiscoveries.org,
+the graph-theory repositories, the open problems and Count ex Machina
+catalogues, indexed social results, aiXiv and related Erdős Problems
+entries. This conjecture has no identified Erdős Problems number.
+Repository checks included both permanent branches, the open and closed
+issue and PR inventories and subsequent updates, including main
+`68cd93d75` and research `a4d169a31`.
 
-* Checked [Mauldin's publications](https://sites.math.unt.edu/~mauldin/papers.htm), the chapter, arXiv including recent author and topic searches, Crossref and Semantic Scholar. The two citing papers returned by the chapter query concern unit-area triangles and continued fractions. Searches for matrix subring dimension also found papers about homological global dimension. The [discretized sum-product theorem for division algebras of de Saxcé](https://www.math.univ-paris13.fr/~desaxce/publications/spdivision.pdf) has different hypotheses. The algebra here has zero divisors and nilpotents.
-* Checked DataCite, including deposits indexed from Zenodo, figshare, ResearchGate and Valency Hub, Hexagon, Palomar, aiXiv, Erdős problem sites and reports, Wikipedia's solved list, MathOverflow and indexed social posts. Searches found real-subfield constructions under set-theoretic hypotheses. OpenAlex throttled the forward search. The chapter's primary text was checked at the author's site.
-* Checked Omega's issues, PRs, [research pages](https://www.trureturing.org/) and all 2,901 development problem files at `f39623bb72f870a263fc49d7eef44076cdcc4211`. Searched Principia's problem and solution sources at `a1b33719539381f690f2658716ce496d796bd7c9`, Lee Marshall's results and releases, personal proof repositories, Formal Conjectures, open-math-agents, the Justin Sun Prize, Mathlib and the Erdős tracker. Nearby matches included real-subfield formalizations and a problem about additive subgroups.
-* Searched the OpenAI manuscript index, mathdiscoveries.org, the graph-theory-AI indexes, open-problems-catalog and count-ex-machina. Checked this project's permanent branch catalogues, issue and PR history, current claims and reservations. [Issue 1117](https://github.com/1337isnot1337/solved-conjectures/issues/1117) uses the triangle section of the same survey. No matching matrix-ring result was located.
+I found no earlier resolution of the fixed-block minimum conjecture in
+that search. Some services exposed only metadata, snippets or indexed
+file paths. Some requests, including direct Wikipedia access and some
+citation queries, were rate limited or refused. The additional searches
+and the related theorems above help delimit the claim. They cannot
+guarantee priority.
 
-The search cannot exclude an unindexed or differently phrased solution. It establishes the scope of the priority check performed here.
+## Finite checks
+
+Run `python3 -I -B check.py` in this directory with Python 3.12.
+It uses only the standard library. On homelab it passed
+
+* 64 prime assignments over all 148,225 residues modulo the square of
+  the product of 5, 7 and 11,
+* 20,736 instances of the grouped sieve inequalities,
+* 35,000 cutoff tests including 17,098 cases requiring a divisor from
+  the previous range, and
+* 41,544 tilted vectors with six independent sums over integer levels.
+
+The last tests include two active coordinates, one at the boundary
+and one strictly above it. These finite checks test identities and
+case splits only.

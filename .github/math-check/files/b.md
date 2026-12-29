@@ -1,21 +1,34 @@
-# Mauldin’s problem on dimensions of matrix rings
+# Hall–Tenenbaum’s conjecture on the mean minimum of consecutive divisor counts
 
-**Related work.** Kiwi S0348 cites the two-by-two theorem here as an input to a partial classification of the high-dimensional spectrum for analytic subrings in matrix sizes at least eight. See the [archived source identifiers](https://github.com/1337isnot1337/solved-conjectures/blob/main/docs/verification/catalogue-review-20261228.md#kiwi-sources).
-
-The possible Hausdorff dimensions of Borel subrings of $`M_2(\mathbb R)`$ are exactly
+For every fixed positive integer $k$, let $`\tau(n)`$ count the positive
+divisors of $n$. We obtain
 
 ```math
-[0,1]\ \cup\ \{2,3,4\}.
+ \sum_{n\le x}\min_{0\le j\lt k}\tau(n+j)
+ \asymp_k x(\log x)^{k(2^{1/k}-1)}(\log\log x)^{-(k-1)/2}.
 ```
 
-Thus the answer above one to [R. Daniel Mauldin’s Problem 4.6](https://sites.math.unt.edu/~mauldin/papers/no153.pdf#page=6) is **two, three and four**. The classification also holds for analytic subrings. Requiring the identity makes no difference.
+[Hall and Tenenbaum, p. 376](https://tenenb.perso.math.cnrs.fr/PPP/local-behaviour.pdf#page=2)
+proved the lower bound and conjectured it was sharp. The matching upper
+bound determines the order for every fixed block length. A leading constant
+and bounds uniform in growing $k$ are outside this result.
 
-The [proof](PROOF.md) establishes a more general fact along the way. In every finite power of the real line with coordinatewise multiplication, an analytic subring of positive Hausdorff dimension has dimension at least one. The proof lets the coordinate carrying the variation change from one scale to another. It uses a finite-scale Fourier decay theorem of Orponen, de Saxcé and Shmerkin. Trace identities then deal with rings spanning the full matrix algebra.
+For example, for two consecutive integers the mean of the smaller divisor
+count has order $`(\log x)^{2\sqrt 2-2}/\sqrt{\log\log x}`$. The square root
+in the denominator comes from forcing two independently tilted prime-factor counts
+to be close together. The [comparison theorem](SIEVE.md) justifies using
+this probability calculation for the original arithmetic average.
 
-[Sources and self-audit](REVIEW.md) · [Exact matrix check](check.py) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/1485)
+The [proof](PROOF.md) covers arbitrary fixed distinct shifts, unequal
+positive powers and a larger class of multiplicative functions. It also
+applies to intervals starting at $x$ of length between $`x^\delta`$ and
+$x$ for every fixed $`0\lt\delta\le1`$.
 
-Developed with OpenAI Codex in Cinna Davis’s solved-conjectures project. Written proof with a self-audit. No independent mathematical review or external refereeing.
+**Verification.** Self-reviewed written argument. No independent
+mathematical review or external refereeing.
 
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the classification and the dimension gap from one assumed published theorem, the Fourier decay theorem of Orponen, de Saxcé and Shmerkin. The existence of rings of every listed dimension, and the classification above dimension two, are proved without it.
+**Lean status:** full. The conjecture, the general theorem for shifted multiplicative functions and the comparison theorem are [formalized in Lean](FORMALIZATION.md) without assumptions.
 
-If you use this result, please credit Mauldin for the problem and cite [Cinna Davis](https://itsdavis.com/) and [the proof in this repository](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/mauldin-matrix-subrings/PROOF.md). For author context, see [GitHub](https://github.com/1337isnot1337) and [X](https://x.com/1337isnot1337).
+
+[Source match and audit](REVIEW.md) · [Finite checks](check.py) ·
+[Research thread](https://github.com/1337isnot1337/solved-conjectures/issues/1629).
