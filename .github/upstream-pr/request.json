@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-free-groups-suitable-sets",
-      "title": "Formalize suitable sets in free topological groups in part in Lean",
-      "body_file": ".github/upstream-pr/lean-free-groups-suitable-sets.md"
+      "head": "FarzanAhmedHossain:claude/lean-polynomial-removal-thresholds-dense",
+      "title": "Formalize the values of polynomial removal thresholds in Lean",
+      "body_file": ".github/upstream-pr/lean-polynomial-removal-thresholds-dense.md"
     }
   ]
 }
