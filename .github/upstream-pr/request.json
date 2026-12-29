@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-queffelec-continued-fraction-normal",
-      "title": "Formalize normal continued fractions with sparse digits in part in Lean",
-      "body_file": ".github/upstream-pr/lean-queffelec-continued-fraction-normal.md"
+      "head": "FarzanAhmedHossain:claude/lean-apex-forest-blowups",
+      "title": "Formalize blowups of apex-forests for minor-closed classes in Lean",
+      "body_file": ".github/upstream-pr/lean-apex-forest-blowups.md"
     }
   ]
 }
