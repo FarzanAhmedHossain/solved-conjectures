@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-hou-wang-even-linear-stars",
-      "title": "Formalize the extremal families for even linear stars in Lean",
-      "body_file": ".github/upstream-pr/lean-hou-wang-even-linear-stars.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-continuum-lemniscate-area",
+      "title": "Formalize the lemniscate area estimate for continua in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-continuum-lemniscate-area.md"
     }
   ]
 }
