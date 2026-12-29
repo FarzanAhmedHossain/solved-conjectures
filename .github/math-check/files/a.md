@@ -1,56 +1,80 @@
-# Lean formalization of the commensurator theorem
+# Lean formalization of the results on edge-critical tree triples
 
-The Lean development proves all results of the [written proof](PROOF.md): the facts of Section 2, Lemmas 1 to 5, the Theorem, and Corollaries 1 and 2. No published theorem is assumed. The facts that the written proof cites, including Lubotzky's pro-$`p`$ form of a theorem of M. Hall, are proved.
+The Lean development covers the theorems of all three written files, [PROOF.md](PROOF.md), [EXACT.md](EXACT.md) and [STABILITY.md](STABILITY.md). It has no unproved hypotheses and assumes no published theorem. The thresholds hidden in "for all large $`n`$" are existential and not computed.
 
-The [main file](../../lean/Conjectures/FreeProPCommensuratorRank.lean) imports the [supporting modules](../../lean/Conjectures/FreeProPCommensuratorRank). The definitions of free pro-$`p`$ groups and of the commensurator, and Schreier bases for normal subgroups of index $`p`$, come from the [development on determinants](../../lean/Conjectures/FreeProPPerfectAutomorphisms.lean). All names below are in the namespace `FreeProPCommensuratorRank`, unless they are attributed to that development.
+- [Main module](../../lean/Conjectures/EdgeCriticalTreeTriples.lean)
+- [Definitions](../../lean/Conjectures/EdgeCriticalTreeTriples/Defs.lean)
 
-## Definitions
+All names below live in the namespace `EdgeCriticalTreeTriples`.
 
-- `IsFreeProP p x` says that the family `x` is a basis of a free pro-$`p`$ group. The group is profinite, its quotients by open normal subgroups are $`p`$-groups, and every map from the index set to a pro-$`p`$ group extends uniquely to a continuous homomorphism. `FreePro p (Fin d)` is a concrete free pro-$`p`$ group of rank $`d`$. Groups are taken in Lean's lowest universe `Type`. These definitions belong to the development on determinants.
-- `Comm F`, from the same development, consists of the isomorphisms of topological groups between open subgroups of `F`. Two of them are identified if they agree on an open subgroup. The product is composition.
-- `emb` sends an element of `F` to the class of the conjugation by it. The images of the open subgroups of `F` are a basis of neighbourhoods of 1 for the topology of `Comm F`. For a free pro-$`p`$ group of finite rank at least 2 this topology is Hausdorff, and `emb` is an open embedding (`t2Space_comm`, `isOpenEmbedding_emb`).
-- `transport hE hF φ` is the isomorphism $`g\mapsto\varphi g\varphi^{-1}`$ from `Comm E` to `Comm F`, for an isomorphism of topological groups `φ` between open subgroups of `E` and `F`.
-- `IsCommensurated H` says that $`H\cap gHg^{-1}`$ has finite index in $`H`$ and in $`gHg^{-1}`$ for every $`g`$ (`isCommensurated_iff`).
+## What the definitions model
 
-## Theorem and corollaries
+- `expansionEdge` and `ContainsExpansion` describe the triple expansion $`T^3`$. Its vertex set is the disjoint sum of the vertices and the edges of $`T`$, so every edge has its own new vertex. A copy in a triple system is an injection of this vertex set that sends every triple of the expansion to a member of the system.
+- `ExpansionFree T H` says that all members of the finite set system `H` have three elements and that `H` contains no copy of $`T^3`$. `exTriples n T` is the maximum of the number of members over all such systems on `Fin n`.
+- `triangleExpansion` is the graph $`T^\triangle`$. `exTriangles n T` is the maximum number of triangles in a graph on `Fin n` without a subgraph isomorphic to $`T^\triangle`$. `isContained_triangleExpansion_iff` proves that a graph contains $`T^\triangle`$ exactly when its triangles contain a copy of $`T^3`$.
+- $`\tau`$ is `SimpleGraph.vertexCoverNum` from Mathlib. `crosscutNum` is $`\sigma`$, the minimum of $`\lvert I\rvert+e(T-I)`$ over independent sets, and `indepCoverNum` is the minimum size of an independent cover. `IsCriticalEdge T e` says that `e` is an edge whose deletion lowers $`\sigma`$.
+- `doubleBroom` is the tree on 14 vertices formed by a path with three edges and five further leaves at each end.
 
-Let `E` be a free pro-$`q`$ group of rank $`e\ge2`$ and `F` a free pro-$`p`$ group of rank $`d\ge2`$, for arbitrary primes $`p`$ and $`q`$.
+## The counterexample (PROOF.md)
 
-- `main` is the Theorem. For every isomorphism of abstract groups `ψ` from `Comm E` to `Comm F` it states that $`p=q`$, that there is an isomorphism `φ` between open subgroups of `E` and `F` such that `ψ` equals `transport hE hF φ`, and that `ψ` is a homeomorphism.
-- `corollary1` is Corollary 1. For $`p=q`$ the abstract groups `Comm F` and `Comm E` are isomorphic if and only if $`(d-1)/(e-1)=p^s`$ for some integer $`s`$. `question8` is the same statement for the groups `FreePro p (Fin d)` and `FreePro p (Fin e)`. `question8_two` evaluates it for $`p=2`$: ranks 2, 3, 5 and 9 give isomorphic groups, and rank 4 gives a different one.
-- `corollary2` is Corollary 2. Every automorphism of the abstract group `Comm F` is conjugation by an element of `Comm F`.
+[Source](../../lean/Conjectures/EdgeCriticalTreeTriples/Example.lean)
+
+- `vertexCoverNum_doubleBroom`, `crosscutNum_doubleBroom` and `crosscutNum_doubleBroom_deleteEdges` give $`\tau=\sigma=3`$ and the value 2 after deletion of the middle edge. `indepCoverNum_doubleBroom` gives independent cover number 7.
+- `linearExample_free` and `card_linearExample` prove that the construction is free of the expansion and count its triples.
+- `exTriples_doubleBroom_lower` is the theorem, for every $`n\ge21`$.
+- `edgeCritical_question_false` combines these facts: the value proposed in the question is exceeded for every $`n\ge21`$.
 
 **Lean excerpt**
 
 ```lean
-theorem main {e d : ℕ} (he : 2 ≤ e) (hd : 2 ≤ d) {x : Fin e → E} {y : Fin d → F}
-    (hx : IsFreeProP q x) (hy : IsFreeProP p y) (ψ : Comm E ≃* Comm F) :
-    p = q ∧
-    (∃ (E₁ : Subgroup E) (F₁ : Subgroup F) (hE : IsOpen (E₁ : Set E)) (hF : IsOpen (F₁ : Set F))
-      (φ : E₁ ≃ₜ* F₁), ∀ g, ψ g = transport hE hF φ g) ∧
-    IsHomeomorph ψ
+theorem exTriples_doubleBroom_lower (n : ℕ) (hn : 21 ≤ n) :
+    n.choose 3 - (n - 2).choose 3 + 3 * (n - 20) ≤ exTriples n doubleBroom
 ```
 
-## Standard facts
+## The exact maximum (EXACT.md)
 
-- Fact 1: `torsion_free` states that `F` is torsion-free. `fact1_centralizer` states that the centralizer in `F` of a nontrivial element is isomorphic to $`\mathbb Z_p`$ as a topological group and is not open. `card_basis_of_isOpen` states that an open subgroup has index $`p^k`$ for some $`k`$, and that it is free pro-$`p`$ of rank $`1+p^k(d-1)`$.
-- Fact 2: `fact2` states that a finitely generated closed subgroup `C` has a basis that is part of a basis of an open subgroup. There are further basis elements exactly if `C` has infinite index.
-- Fact 3: `fact3` gives the open subgroup of index $`p^k`$ with its explicit basis.
-- Fact 4: `eq_one_of_commute_emb` states that only the identity of `Comm F` commutes with an open subgroup of `F`.
-- Fact 5: `fact5` states that the centralizer in `Comm F` of a finitely generated closed subgroup of infinite index is not trivial.
-- `isCommensurated_range` and `IsCommensurated.inf` state that `F` is commensurated in `Comm F` and that the intersection of two commensurated subgroups is commensurated.
+[Source](../../lean/Conjectures/EdgeCriticalTreeTriples/Exact.lean)
 
-## Lemmas
+`exTriples_doubleBroom_eq` states that there is an $`n_0`$ such that for every $`n\ge n_0`$ three things hold.
 
-- Lemma 1: `lemma1` states that two closed subgroups of infinite index with bases of the same finite size are conjugate in `Comm F`. By Fact 2 every finitely generated closed subgroup has such a basis. `lemma1_elements` states that any two nontrivial elements of `F` are conjugate in `Comm F`.
-- Lemma 2: `lemma2` states that a nontrivial closed subgroup of `F` that is commensurated in `Comm F` is open in `F`.
-- Lemma 3: `lemma3` states that $`F\cap\psi(E)\ne1`$.
-- Lemma 4: `lemma4_open` states that each of $`N_E`$ and $`N_F`$ is trivial or open. `lemma4` states that both are trivial or both are open. The groups are `NE ψ` and `NF ψ`, defined with the closure `Del ψ` of the graph in `E × F`.
-- Lemma 5: `lemma5` states that $`N_E`$ and $`N_F`$ are trivial.
-- `isOpen_closure_Lam` states that the closure of $`\Lambda_E`$ is commensurated and open in `Comm E`. The statement for $`\Lambda_F`$ is the case of `ψ.symm`.
-- `nonempty_mulEquiv_iff` states that `Comm E` and `Comm F` are isomorphic as abstract groups if and only if they are isomorphic as topological groups.
+- The maximum is $`n^2-41`$.
+- A system is free of the expansion and has $`n^2-41`$ triples exactly when it is `exactSystem W Y g` for a partition of the vertices into a pair `W`, a set `Y` and nine points listed by `g`. This is the construction of Section 1 of the written proof.
+- Any two extremal systems are carried to each other by a permutation of the vertices.
 
-## Differences from the written proof
+The lower bound `exTriples_doubleBroom_ge` holds for every $`n\ge11`$. `exTriples_doubleBroom_excess` states that for all large $`n`$ the maximum exceeds the value proposed in the question by exactly $`4n-45`$. The edge bound of Section 3, at most 22 edges when all degrees are at most five and no five edges are pairwise disjoint, is `card_edges_le_twentytwo`. Its proof uses maximum matchings directly instead of the Tutte–Berge formula. The proof of the exact maximum uses the weaker bound `degree_sum_bound` in its place.
 
-- Lemma 3 is proved without the scale function of Willis. Suppose that $`F\cap\psi(E)=1`$, let $`1\ne x\in F`$ and put $`z=\psi^{-1}(x)`$. Then `E` is a union of countably many cosets of the closed centralizers in `E` of the powers $`z^n`$ with $`n\ge1`$. By the Baire category theorem one of these centralizers is open, so $`z^n=1`$ by Fact 4. This contradicts Fact 1.
-- The second part of Lemma 4 is proved with powers of one nontrivial pair $`(x,\psi(x))`$ of the graph. The written proof uses the isomorphisms (1) between the quotients, which are stated separately as `exists_quotient_equiv`.
+## Stability and eventual formulas (STABILITY.md)
+
+In this section $`T`$ is a finite tree with $`\tau=\sigma=t+1`$ and $`t\ge1`$. The asymptotic statements are written with tolerances: for every $`\varepsilon`$ there are $`\delta`$ and $`n_0`$ that work for all systems or graphs on at least $`n_0`$ vertices.
+
+- `repeated_forest` is the repeated forest lemma, for the largest size $`i`$ of an independent set attaining $`\sigma`$. For every degree bound and every $`\delta`$ there is an $`s_0`$ such that the total excess is at most $`\delta mN`$ whenever $`m,N\ge s_0`$. [Source](../../lean/Conjectures/EdgeCriticalTreeTriples/ForestLemma.lean)
+- `shadow_bound` is the bound of Section 3 with its near-equality statement. The shadow is counted in ordered pairs. The labels are attached to vertices, which expresses that the supports of different labels are disjoint.
+- `triple_stability` is the first stability statement. A set of $`t`$ vertices meets all but $`\varepsilon n^2`$ triples, and each of its members has degree within $`\varepsilon n^2`$ of $`n^2/2`$. [Source](../../lean/Conjectures/EdgeCriticalTreeTriples/Stability.lean)
+- `triangle_stability` is the second one. Each vertex of $`W`$ has degree at least $`(1-\varepsilon)n`$. The graph $`G-W`$ has $`n^2/4`$ edges up to $`\varepsilon n^2`$, at most $`\varepsilon n^2`$ triangles, and a bipartite subgraph missing at most $`\varepsilon n^2`$ of its edges. In Lean, `away G W` keeps the vertex set and removes the edges that meet $`W`$. [Source](../../lean/Conjectures/EdgeCriticalTreeTriples/TriangleStability.lean)
+- `triangle_stability_zero_false` proves the remark that this statement fails at $`t=0`$, with a single edge as the tree and empty graphs.
+
+If $`T`$ also has a critical edge, the extremal theorem holds for all sufficiently large $`n`$, with real constants depending only on $`T`$:
+
+```math
+\mathop{\mathrm{ex}}(n,T^3)=\tfrac t2n^2+\alpha n+\beta,\qquad
+\mathop{\mathrm{ex}}(n,K_3,T^\triangle)=\tfrac t4n^2+\gamma n+\eta_{n\bmod 2}.
+```
+
+- `exTriples_formula` and `exTriangles_formula` are the two formulas. [Triples](../../lean/Conjectures/EdgeCriticalTreeTriples/Formula.lean), [triangles](../../lean/Conjectures/EdgeCriticalTreeTriples/GraphFormula.lean)
+- `exists_template` and `exists_graph_template` give the finite template description: the maximum is the value of one of finitely many parameter choices, and each choice gives a lower bound for all sizes.
+- `coverTriples_le` and `coverTriangles_le` prove that the cover constructions are admissible, and `card_joinGraph_balanced` counts the triangles of the second one. `exTriples_sub_cover` and `exTriangles_sub_cover` prove that both extremal numbers exceed these constructions by $`O_T(n)`$ at most. [Source](../../lean/Conjectures/EdgeCriticalTreeTriples/Covers.lean)
+- `graphExample_free`, `card_graphExample_balanced` and `graphExample_excess` treat the graph of Section 7 for the double broom, with the exact number of triangles and the exact excess $`15\lfloor(n-8)/2\rfloor-6n+44`$ over the cover construction, for $`n\ge8`$. `linear_excess_doubleBroom` proves for $`n\ge21`$ that both differences are at least linear for this tree, namely at least $`3(n-20)`$ and $`(3n-47)/2`$. `linear_order_doubleBroom` adds the linear upper bounds for all large $`n`$. [Source](../../lean/Conjectures/EdgeCriticalTreeTriples/GraphExample.lean)
+
+**Lean excerpt**
+
+```lean
+theorem exTriangles_formula (hT : T.IsTree) (ht : 1 ≤ t) (hτ : T.vertexCoverNum = (t + 1 : ℕ))
+    (hσ : crosscutNum T = (t + 1 : ℕ)) (he : ∃ e, IsCriticalEdge T e) :
+    ∃ c b₀ b₁ : ℝ, ∃ n₀ : ℕ, ∀ n, n₀ ≤ n →
+      (exTriangles n T : ℝ) = t / 4 * (n : ℝ) ^ 2 + c * n + if Even n then b₀ else b₁
+```
+
+## Scope
+
+- Some steps inside the written proofs are organized differently in Lean, so not every intermediate estimate appears as a separate statement. In particular the exact maximum replaces Section 2 of EXACT.md by `exists_dominating_set`, the general structure theorem from which `triple_stability` is also derived.
+- STABILITY.md quotes exact formulas of Liu, Song and Yuan for the case in which $`\sigma`$ equals the independent cover number. Those sharper published values are neither used nor formalized. The two formulas above include that case, without identifying the constants.
