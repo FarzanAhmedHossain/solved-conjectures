@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-liftings-respect-coordinates",
-      "title": "Formalize liftings that respect coordinates in Lean",
-      "body_file": ".github/upstream-pr/lean-liftings-respect-coordinates.md"
+      "head": "FarzanAhmedHossain:claude/lean-cantor-mahler-koksma",
+      "title": "Formalize unequal approximation exponents on the Cantor set in Lean",
+      "body_file": ".github/upstream-pr/lean-cantor-mahler-koksma.md"
     }
   ]
 }
