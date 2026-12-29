@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-954-rosen-sequence",
-      "title": "Formalize the bounds for Rosen's greedy pair count in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-954-rosen-sequence.md"
+      "head": "FarzanAhmedHossain:claude/lean-planar-fan-blowups",
+      "title": "Formalize the lower bound for fan blowups of planar graphs in Lean",
+      "body_file": ".github/upstream-pr/lean-planar-fan-blowups.md"
     }
   ]
 }
