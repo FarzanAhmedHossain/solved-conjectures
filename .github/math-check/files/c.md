@@ -2,28 +2,29 @@
 
 Claude and [Cinna Davis](https://itsdavis.com/) · 27 December 2026
 
-Claude wrote the proof. The readers below are two other Claude sessions that did not develop it. These are internal readings by AI systems. The proof has not been refereed. A [Lean formalization](FORMALIZATION.md) was added after these readings.
+Claude wrote the proof. The readers below are three other Claude sessions that did not develop it. These are internal readings by AI systems. The proof has not been refereed. A partial [Lean formalization](FORMALIZATION.md) was added after these readings.
 
-Both read the [reviewed version of PROOF.md](https://github.com/1337isnot1337/solved-conjectures/blob/503198a734e39c23e693d87b29713390d1679c0a/research/disjoint-convex-tilings/PROOF.md), with SHA-256 `23d015352b24834aecb0d8eb22752907e347e6199054f56464eda99c280250bb`.
+All three read the [reviewed version of PROOF.md](https://github.com/1337isnot1337/solved-conjectures/blob/75ee4c43ff5f0ab7e0b44e8f1ffa6c8264811ba0/research/hilbert-renorming-packing-constant/PROOF.md), with SHA-256 `9a9a0544862c34bda0643cb6fcb337f747dd2cff20cb909b995a91ea9d048a8f`.
 
 | Reader | Task | Outcome |
 | --- | --- | --- |
 | First session | mathematical review of the whole proof | Pass, no gap found |
-| Second session | search for earlier work, comparison with the printed problems, and a full reading of the proof | Pass for Theorem 1 and Corollaries 2 and 3, with one correction: Corollary 5 is known |
+| Second session | mathematical review of the whole proof | Pass, no gap found |
+| Third session | search for earlier work, comparison with the printed problem, and one reading of the proof | Pass, no earlier answer and no gap found |
 
-The points the first reader checked include
+The points the first two readers checked include
 
-- the uniform differentiability in Lemma 6 and its rescaling,
-- the separation argument and the use of weak compactness in Lemma 7,
-- the exit point in the steering step and its estimate,
-- the order in which the constants are chosen before the limit point,
-- the bookkeeping that repeats every direction infinitely often,
-- Corollaries 2 to 5, with Corollary 2 also in dimension 1.
+- the density argument that gives $`n=400`$, with their own estimates of the Bessel zero and of the bound,
+- the compactness argument in Lemma 3 and the counting in Lemma 4,
+- the constants and the stopping index in Lemma 5,
+- the exclusion of repeated elements in Step 1 and the counting of shells in Step 2,
+- the identity and the estimates in Steps 3 and 4,
+- the lower bound $`\sqrt2`$ for every finite-dimensional factor.
 
-The theorem of Davis, Figiel, Johnson and Pełczyński and the differentiability theorem for reflexive spaces were taken as cited. For Corollary 4 in nonseparable spaces the second reader found no earlier statement, but could not open the 1986 paper of Klee, Maluta and Zanco.
+They took the bounds of Levenshtein and of Kabatiansky and Levenshtein as cited. The third reader ran check.py, and all its checks and controls gave the expected result.
 
 ## Changes after the readings
 
-- PROOF.md: Corollary 5, on Chebyshev sets whose points are all isolated, is now credited to Klee, who proved it in 1981 for all uniformly rotund Banach spaces. The introduction also says that Corollary 3 answers the second part of Klee's Question 3.4. No argument changed. Later the notation for interior and distance was written with a different command, because GitHub no longer displays the first one. The printed formulas are the same.
-- README.md and SOURCES.md: the same credit, Klee's theorem on disjoint coverings by balls, and the exact wording of his question. We checked these statements in a free scan of his paper.
-- SOURCES.md: a quotation from a 1991 paper of Klee, Maluta and Zanco, pointed out by the second reader, that gives the background of Corollaries 3 and 4.
+- PROOF.md: the command for the distance function was changed so that GitHub can display it. The text and the argument are the same.
+- README.md: it now says that the number 400 comes from our own calculation.
+- SOURCES.md: the credit to Kottman for $`K\ge\sqrt2`$, and a remark that other spaces with $`\gamma\gt2/K`$ were known.
