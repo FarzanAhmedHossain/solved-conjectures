@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-bugeaud-lacunary-irrationality",
-      "title": "Formalize lower bounds for irrationality exponents of lacunary sums in Lean",
-      "body_file": ".github/upstream-pr/lean-bugeaud-lacunary-irrationality.md"
+      "head": "FarzanAhmedHossain:claude/lean-volterra-values",
+      "title": "Formalize Volterra values of holomorphic operator functions in part in Lean",
+      "body_file": ".github/upstream-pr/lean-volterra-values.md"
     }
   ]
 }
