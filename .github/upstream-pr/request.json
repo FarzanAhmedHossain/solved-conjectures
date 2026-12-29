@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-bks-skew-normality",
-      "title": "Formalize the skew-tableau normality conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-bks-skew-normality.md"
+      "head": "FarzanAhmedHossain:claude/lean-bukh-zero-sum-sphere",
+      "title": "Formalize the bounds for zero-sum triples on the sphere in Lean",
+      "body_file": ".github/upstream-pr/lean-bukh-zero-sum-sphere.md"
     }
   ]
 }
