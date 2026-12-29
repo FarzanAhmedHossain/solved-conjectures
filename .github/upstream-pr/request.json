@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-just-infinite-commensurator-types",
-      "title": "Formalize the commensurator types of just infinite groups in Lean",
-      "body_file": ".github/upstream-pr/lean-just-infinite-commensurator-types.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-balog-distinct-circumradii",
+      "title": "Formalize the minimum number of distinct circumradii in part in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-balog-distinct-circumradii.md"
     }
   ]
 }
