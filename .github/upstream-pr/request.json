@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-mauldin-matrix-subrings",
-      "title": "Formalize the dimensions of matrix subrings in part in Lean",
-      "body_file": ".github/upstream-pr/lean-mauldin-matrix-subrings.md"
+      "head": "FarzanAhmedHossain:claude/lean-hall-tenenbaum-minimum",
+      "title": "Formalize the mean minimum of shifted divisor functions in Lean",
+      "body_file": ".github/upstream-pr/lean-hall-tenenbaum-minimum.md"
     }
   ]
 }
