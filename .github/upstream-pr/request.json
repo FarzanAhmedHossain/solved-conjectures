@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-hall-tenenbaum-minimum",
-      "title": "Formalize the mean minimum of shifted divisor functions in Lean",
-      "body_file": ".github/upstream-pr/lean-hall-tenenbaum-minimum.md"
+      "head": "FarzanAhmedHossain:claude/lean-fox-wigderson-removal-thresholds",
+      "title": "Formalize the order and the values of removal thresholds in Lean",
+      "body_file": ".github/upstream-pr/lean-fox-wigderson-removal-thresholds.md"
     }
   ]
 }
