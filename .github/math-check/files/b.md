@@ -1,15 +1,19 @@
-# The major index on arbitrary skew tableaux
+# Zero-sum triples on the sphere
 
-**Lean status:** full. The criterion and the boundary limit are [formalized in Lean](FORMALIZATION.md) without assumptions.
+OpenAI Codex and Cinna Davis, 27 December 2026 · [Issue 3448](https://github.com/1337isnot1337/solved-conjectures/issues/3448)
 
-**Proposed full proof of [Billey–Konvalinka–Swanson, Conjecture 8.6](https://arxiv.org/pdf/1905.00975#page=26).** Take a uniform standard tableau of each shape in any sequence of skew Young diagrams. Its major index, centered and divided by its standard deviation, converges to a standard Gaussian exactly when the number of cells outside a longest row or column tends to infinity.
+Three unit vectors sum to zero exactly when they form an equilateral triangle with center at the origin. [Boris Bukh, Problem 9](https://www.borisbukh.org/problems.html) asks whether avoiding these triangles forces a measurable subset of the sphere to occupy at most half its area in every dimension $`d\ge3`$. An open hemisphere shows that this would be sharp.
 
-There is also a limit at the boundary. If the size tends to infinity and exactly $`m\ge1`$ cells lie outside a longest row or column, the limit is the standardized sum of $`m`$ independent uniform variables on $`[0,1]`$.
+**Asymptotic bound.** In dimension $`d`$ the supremum $`m_d`$ satisfies
+```math
+ \frac12\le m_d\le\frac12+O\left(\frac{(\log d)^4}{d^2}\right).
+```
+The [proof with orthonormal frames](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-zero-sum-sphere/frames.md) improves the previous error of order $`1/d`$. Two averaged scores can have different proportions of nonzero terms. Dividing each score by its own proportion keeps their sum nonpositive. The [review and source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-zero-sum-sphere/frames-review.md) explain the range of the estimate. The bound does not give the proposed exact value.
 
-1. [The mixture and its center](MIXTURE.md) reduces the distribution to a random straight shape. An exact determinant identity bounds the variance of its content sum by $`n(n-1)`$.
-2. [Long rows and columns](LINES.md) shows that the large line lengths of that partition track the sorted line lengths of the skew diagram. The proof counts interleavings and then uses Greene's theorem.
-3. [Proof of the criterion](PROOF.md) obtains the variance scale, handles the dominant-line case separately and transfers the straight-shape limit laws.
+**Fixed dimensions.** On the ordinary two-sphere the supremum of the admissible area fractions is strictly below $`5/8`$. The previous bound was $`2/3`$. The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-zero-sum-sphere/PROOF.md) gives eight more bounds. Taken together they improve the estimates cited there for the sphere in $`\mathbb R^3`$ and in $`\mathbb R^d`$ for $`5\le d\le29`$. The exact half-measure question remains open.
 
-[Sources and author audit](AUDIT.md) · [Exact finite checks](check_skew.py) · [Tracking issue and source screen](https://github.com/1337isnot1337/solved-conjectures/issues/1760)
+The proof counts an antipodal pair as $`+1`$ if both points are present, as $`-1`$ if neither is present and as zero otherwise. At a point with score $`+1`$, the mean score on the circle at angular distance $`\pi/3`$ is nonpositive. This converts the three-point condition into an inequality between two even functions, so only even spherical harmonics enter the estimate.
 
-Written proof with author checks. No independent mathematical review of the text. The Lean proof is described in [FORMALIZATION.md](FORMALIZATION.md).
+[Written proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-zero-sum-sphere/PROOF.md) · [Checks and independent review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-zero-sum-sphere/REVIEW.md) · [Sources and scope](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-zero-sum-sphere/PRIOR-ART.md)
+
+**Lean status:** full. The asymptotic bound and all nine fixed bounds are [formalized in Lean](FORMALIZATION.md) without assumptions. Bukh's question itself stays open. An independent internal reader checked the written argument and the rational bounds.
