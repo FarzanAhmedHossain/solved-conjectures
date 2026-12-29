@@ -1,53 +1,60 @@
-# Lean formalization of the constant-weight strong WOM code
+# Lean formalization of the shared-neighbor theorem
 
-The Lean development proves the theorems of the [written proof](PROOF.md): the efficient code, its number of message bits, the capacity, the local labeling and the consequence for low-power cooling codes. No published theorem is assumed. Running time is measured in a small programming language defined in the development, as explained below. It is not stated for Turing machines.
+The Lean module proves the full written theorem: the exact Turán number of the expansion $`T^{(r)}`$ and every extremal family, for each fixed $`r\ge4`$ and all sufficiently large $`n`$. No published theorem is assumed. The main statements are `HouWangSharedNeighbors.extremizers` and `HouWangSharedNeighbors.turan_number`.
 
-Main source: [ConstantWeightStrongWom.lean](../../lean/Conjectures/ConstantWeightStrongWom.lean). Parts: [programs and running time](../../lean/Conjectures/ConstantWeightStrongWom/PolyTime.lean), [algorithms](../../lean/Conjectures/ConstantWeightStrongWom/Algorithm.lean), [local labeling](../../lean/Conjectures/ConstantWeightStrongWom/Labeling.lean), [correctness](../../lean/Conjectures/ConstantWeightStrongWom/Code.lean), [rate](../../lean/Conjectures/ConstantWeightStrongWom/Rate.lean).
+[Lean source](../../lean/Conjectures/HouWangSharedNeighbors.lean) · [Definitions](../../lean/Conjectures/HouWangSharedNeighbors/Defs.lean)
 
-## Main theorems
+## Setting
 
-All names are in the namespace `ConstantWeightStrongWom`. The functions `messageBits n S W`, `encode n S W A m` and `decode n S W y` are explicit recursive definitions. States and written words are masks, that is lists of `n` Booleans.
+The tree is a `SimpleGraph (Fin m)` satisfying `IsTree`, with a decidable adjacency relation. The set `A` is one color class: each edge has exactly one endpoint in `A`. The hypotheses say that the minimum degree over `A` is the odd number $`k\ge3`$, and that $`b+2`$ is the least degree of a vertex outside `A` with at least two neighbors in `A` of degree $`k`$. In particular such a vertex exists. The statements include the written assumption that `A` is the smaller class, as `2 * A.card ≤ m`, but the proof does not use it.
 
-- `efficient_code`: there are three fixed programs and constants `C`, `k` such that for all $`W\le S\le n`$ the first program computes the message length and all label tables, the second computes `encode` and the third computes `decode`, each in time at most $`C(n+1)^k`$. For every state of weight $`S`$ and every message of `messageBits n S W` bits, the written word has weight exactly $`W`$, uses available positions only, and is decoded to the message. The decoder gets $`n,S,W`$ and the written mask, not the state. It is total and always returns `messageBits n S W` bits.
-- `isStrongCode`: the same code satisfies `IsStrongCode`, the definition of a constant-weight strong code by maps on finite subsets of `Fin n`.
-- `card_message_le`: every constant-weight strong code, with any finite message set, has at most $`\binom SW`$ messages.
-- `messageBits_bounds`: for fixed $`0\lt w_x\lt w_s\le 1`$, with $`S=\lfloor w_s n\rfloor`$ and $`W=\lfloor w_x n\rfloor`$, there are a constant $`C`$ and a threshold $`N`$, depending on $`w_s,w_x`$ only, such that for all $`n\ge N`$
+* `Free T r F` says that `F` is an $`r`$-uniform family on $`n`$ points without a copy of the expansion. A copy is given by an injective placement of the tree vertices and an injective placement of $`r-2`$ private vertices for each edge, with disjoint ranges.
+* `Core k second` is adjacency in the two core graphs. For `second = true` it is two disjoint copies of $`K_k`$. For `second = false` it is $`K_{d,d}`$ with $`d=k-1`$, less a matching of size $`l=d/2`$ whose endpoints are joined to one new vertex.
+* `Construction r q k b second F` says that `F` is a copy of Family 1 (`second = false`) or Family 2 (`second = true`), for some set `W` of $`q`$ points, some placement of the core graph off `W` and, in Family 2, some graph `J` on `W` with $`\lfloor q(b-1)/2\rfloor`$ edges and maximum degree at most $`b-1`$.
+* `offSize r k second N` is the number $`f_H(N)`$ of the written theorem. It is the sum of $`\binom{N-|S|}{r-|I|}`$ over the nonempty sets $`I`$ of at most $`r`$ core vertices that induce a graph without isolated vertices, where $`S`$ is the vertex set of the core graph.
 
-```math
-S H_2(W/S)-C\,\frac{n\log_2\log_2 n}{\log_2 n}\le k .
-```
-
-The upper bound $`k\le\log_2\binom SW`$ is proved for every $`n`$. Here $`k`$ is `messageBits n S W`.
-- `messageBits_endpoints`: $`k=0`$ when $`W=0`$ or $`W=S`$, where there is only one message.
-- `rate_tendsto` and `rate_optimal`: $`k/n`$ tends to $`w_sH_2(w_x/w_s)`$, and for every $`\varepsilon\gt 0`$ and all large $`n`$ the rate of every constant-weight strong code with these weights is at most this limit plus $`\varepsilon`$.
-- `local_labeling`: for $`1\le L`$ and $`w\le u\le b\le L`$ one program labels the $`w`$-subsets of $`[b]`$ by $`j=\max(0,\lfloor\log_2(\binom uw/(4L))\rfloor)`$ bits, and every set of at least $`u`$ positions contains $`w`$-subsets with all $`2^j`$ labels. The time is at most $`C\,2^{kL}`$ for constants $`C`$, $`k`$. The program receives $`2^L`$ in unary as part of its input.
-- `efficient_cooling_code`: programs for the low-power cooling code. For every set of $`t`$ forbidden positions the word is zero there and has at most $`w`$ ones, and the decoder does not see the forbidden set. The theorem assumes $`t,w\le n`$, and the time is at most $`C(n+1)^k`$.
-- `isCoolingCode` proves that the code satisfies `IsCoolingCode`, the definition by maps on finite sets, for all $`n,t,w`$. By `setCoolingEncode_eq` it is the same code. By `coolingWeight_min` a weight bound above $`n`$ can be replaced by $`n`$.
-- `card_cooling_message_le`: the two inequalities bounding the size of any cooling code by $`(S+1)\binom SW`$ with $`S=n-t`$ and $`W=\min(w,\lfloor S/2\rfloor)`$.
-- `cooling_rate_tendsto` and `cooling_rate_optimal`: if $`t/n\to\tau\lt 1`$ and $`w/n\to\omega\gt 0`$, the rate tends to $`(1-\tau)H_2(\min(\omega/(1-\tau),1/2))`$, and no family of cooling codes has a larger limiting rate.
+## Theorems
 
 **Lean excerpt**
 
 ```lean
-theorem messageBits_bounds {wₛ wₓ : ℝ} (h0 : 0 < wₓ) (h1 : wₓ < wₛ) (h2 : wₛ ≤ 1) :
-    (∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
-      (⌊wₛ * n⌋₊ : ℝ) * H₂ (⌊wₓ * n⌋₊ / ⌊wₛ * n⌋₊) - C * (n * logb 2 (logb 2 n) / logb 2 n) ≤
-        messageBits n ⌊wₛ * n⌋₊ ⌊wₓ * n⌋₊) ∧
-    ∀ n : ℕ, (messageBits n ⌊wₛ * n⌋₊ ⌊wₓ * n⌋₊ : ℝ) ≤ logb 2 (⌊wₛ * n⌋₊.choose ⌊wₓ * n⌋₊)
+theorem extremizers (r m k b : ℕ) (hr : 4 ≤ r) (hk : 3 ≤ k) (ho : Odd k)
+    (T : SimpleGraph (Fin m)) [DecidableRel T.Adj] (A : Finset (Fin m))
+    (ht : T.IsTree) (_ha : 2 * A.card ≤ m)
+    (hp : ∀ x y, T.Adj x y → (x ∈ A ↔ y ∉ A))
+    (hd : IsLeast {u : ℕ | ∃ x ∈ A, T.degree x = u} k)
+    (hb : IsLeast {u : ℕ | ∃ y, Shared T A k y ∧ T.degree y = u} (b + 2)) :
+    let q := A.card - 1
+    let c := q.choose 2 - q * (b - 1) / 2
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ F : Family n,
+      (Free T r F ∧ ∀ G : Family n, Free T r G → G.card ≤ F.card) ↔
+        Construction r q k b (decide (1 ≤ b ∧ c < (k - 1) / 2)) F
 ```
 
-## What running time means here
+The largest families are exactly the copies of Family 2 if $`b\ge1`$ and $`c\lt l`$, and exactly the copies of Family 1 otherwise. For $`b=0`$ the value of $`c`$ in Lean plays no role.
 
-Mathlib has no practical library for polynomial-time algorithms. The development therefore defines an inductive type `Prog` of programs on finite binary trees. The instructions return the input, a leaf, or the left or right subtree, and test two trees for equality. Programs are combined by pairing, composition, branching, and a loop along the right spine of a tree. A program is a finite term of this type and cannot call Lean functions.
+`turan_number` has the same hypotheses. For all large $`n`$ the greatest size of a family satisfying `Free T r` is
 
-`Prog.time` charges every instruction the full size of its input plus the full size of its output, as if all data were copied, and charges a loop for every passage. Numbers are encoded in unary, so the encoded input has size $`O(n)`$. A `Prog` bound is thus a bound on a counted number of elementary tree operations. That such programs can be simulated on a Turing machine with polynomial overhead is not formalized.
+```math
+\binom nr-\binom{n-q}r+
+\begin{cases}
+f_{H_2}(n-q)-c\binom{n-q-2k}{r-2} & b\ge1\text{ and }c\lt l,\\
+f_{H_1}(n-q) & \text{otherwise.}
+\end{cases}
+```
 
-## Differences from the written construction
+`classification` combines both statements and shows that the winning construction exists for all large $`n`$. `parameter_bound` proves $`b\le q-1`$. `excluded_pairs` proves $`c=\lceil q(q-b)/2\rceil`$ for $`1\le b\le q`$.
 
-The theorems are the same, but some steps of the algorithm were chosen to be easier to verify.
+## Proof
 
-- The written proof minimizes exact conditional expectations with large common denominators. The Lean version uses integer upper bounds for them, rounded at a scale polynomial in $`2^L`$, and takes the first label that does not increase their sum.
-- The block weights are successive differences of $`\lfloor W\sigma/S\rfloor`$, where $`\sigma`$ counts the available positions in the initial blocks. They are again roundings of $`Ws_i/S`$ with sum $`W`$.
-- There are $`\lfloor n/L\rfloor+1`$ blocks, so the last block can be empty.
-- The message length comes from the dynamic program with all values cut off at $`n`$. The proof uses the two bounds it needs for this value. The equality with the minimum displayed in the written proof is not a separate Lean theorem.
-- The entropy comparison uses a direct estimate for $`x\log x`$ in place of the coupling argument.
+The formal proof follows the written one, with these published inputs replaced by direct proofs.
+
+* Stability of the set `W` is `stability` in [Stability.lean](../../lean/Conjectures/HouWangSharedNeighbors/Stability.lean). It counts members by spanning stars of rich pairs instead of citing Füredi and Jiang.
+* The edge bound for graphs with bounded degree and matching number, with the structure near equality, is in [GraphBound.lean](../../lean/Conjectures/HouWangSharedNeighbors/GraphBound.lean). It uses the Tutte–Berge barrier already in the shared package.
+* The minimum number of triangles in a $`2l`$-regular graph on $`4l+1`$ vertices and the uniqueness of the first core graph are proved in [Triangles.lean](../../lean/Conjectures/HouWangSharedNeighbors/Triangles.lean) and [Uniqueness.lean](../../lean/Conjectures/HouWangSharedNeighbors/Uniqueness.lean).
+
+The pair counting lemma of the written proof corresponds to `counting_lemma` in [CountingLemma.lean](../../lean/Conjectures/HouWangSharedNeighbors/CountingLemma.lean). There a pair or triple $`P`$ is rich if no set of at most $`L`$ points meets $`E\setminus P`$ for every member $`E`$ containing $`P`$. The text asks instead for a large matching in the link, which is the same condition up to constant factors in the threshold. The Lean lemma does not need the upper bound $`U\le M`$, and its bounded constants are existential. The graphs `J` come from sum classes modulo an odd number in [InnerGraph.lean](../../lean/Conjectures/HouWangSharedNeighbors/InnerGraph.lean), which replaces the cyclic construction of the text. The case comparison of Section 7, including the tie $`c=l`$, is `compare` in [Cores.lean](../../lean/Conjectures/HouWangSharedNeighbors/Cores.lean).
+
+## Scope
+
+The threshold for $`n`$ is existential, as in the written theorem. The lower bound of Hou and Wang that the written result improves is not stated separately. The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
