@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-bukh-zero-sum-sphere",
-      "title": "Formalize the bounds for zero-sum triples on the sphere in Lean",
-      "body_file": ".github/upstream-pr/lean-bukh-zero-sum-sphere.md"
+      "head": "FarzanAhmedHossain:claude/lean-pisot-rajchman-normality",
+      "title": "Formalize joint normality in Pisot bases in Lean",
+      "body_file": ".github/upstream-pr/lean-pisot-rajchman-normality.md"
     }
   ]
 }
