@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-upe-higher-mixing",
-      "title": "Formalize uniformly positive entropy without threefold mixing in Lean",
-      "body_file": ".github/upstream-pr/lean-upe-higher-mixing.md"
+      "head": "FarzanAhmedHossain:claude/lean-effective-self-similar-normality",
+      "title": "Formalize a rate of equidistribution for self-similar measures in Lean",
+      "body_file": ".github/upstream-pr/lean-effective-self-similar-normality.md"
     }
   ]
 }
