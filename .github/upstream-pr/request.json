@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-stretched-grid-flats",
-      "title": "Formalize the depth of flats in the stretched grid in Lean",
-      "body_file": ".github/upstream-pr/lean-stretched-grid-flats.md"
+      "head": "FarzanAhmedHossain:claude/lean-hadamard-gap-lower-growth",
+      "title": "Formalize the lower radial growth of Hadamard gap series in Lean",
+      "body_file": ".github/upstream-pr/lean-hadamard-gap-lower-growth.md"
     }
   ]
 }
