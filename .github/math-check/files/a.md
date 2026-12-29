@@ -1,69 +1,70 @@
-# Lean formalization of the eigenvalue multiplicity results
+# Lean formalization of the crown-block theorem
 
-The module [BukhGraphMultiplicity](../../lean/Conjectures/BukhGraphMultiplicity.lean) and its [submodules](../../lean/Conjectures/BukhGraphMultiplicity) prove the theorems of [PROOF.md](PROOF.md), [RATE.md](RATE.md) and [DEFICIT.md](DEFICIT.md). No published theorem is assumed. All names below are in the namespace `BukhGraphMultiplicity`.
+The development proves the theorem of the [written proof](PROOF.md), including the classification of the optimal pairs, the exception of order eight, the lower bound for the linear Turán number and the divisibility condition of Section 6. No published theorem is assumed. Ramani's transfer from blocks to crown-free hypergraphs is proved in the development.
+
+The main module is [RamaniCrownBlocks.lean](../../lean/Conjectures/RamaniCrownBlocks.lean). Its parts are in [the folder of the same name](../../lean/Conjectures/RamaniCrownBlocks).
 
 ## Definitions
 
-- `mult A μ` is the dimension of the eigenspace of the real matrix `A` at the real number `μ`. It is applied to symmetric matrices only.
-- `graphMult G μ` is `mult` of the real adjacency matrix of the finite simple graph `G`. `Es n μ` is its maximum over all simple graphs on `Fin n`.
-- `TotallyRealInt μ` says that the real number `μ` is integral over the integers and that every complex root of its minimal polynomial over the rationals is real. `deg μ` is the degree $`d`$ of this polynomial. The degree-one case is included in the general theorems.
-- `deficit μ n` is $`n/d-E_s(n,\mu)`$.
-- `conjTrace μ` is the sum of the conjugates of `μ`.
-- `Representable μ` says that some symmetric integer matrix of positive order has only conjugates of `μ` as real eigenvalues.
-- `Interlacers μ` is the set of monic integer polynomials of degree $`d-1`$ with a root strictly between each two consecutive roots of the minimal polynomial $`f`$ of `μ`. `meanDeriv μ` is the real polynomial $`f'/d`$.
-- `cosNum Q` is $`2\cos(2\pi/Q)`$.
+* `IsBlock r G`: `G` is a nonempty finite family of `r`-element sets, and two distinct members share exactly one point.
+* `IsTransversal h G B`: `B` is a set of points of `G` that meets every edge in at least $`h`$ points. `IsMinTransversal` adds that no such set is smaller, and `tau h G` is the minimum size. Dropping the condition that `B` consists of points of `G` gives the same minimum transversals, by `isMinTransversal_iff_forall`.
+* `rho r k`: the supremum of $`|E(G)|/\tau_{r-k+2}(G)`$ over the `r`-uniform blocks on the natural numbers. `ratio_le_rho` shows that a block on any type of points is counted, so nothing is lost.
+* `PlaneExists q`: some finite projective plane in Mathlib's sense, `Configuration.ProjectivePlane`, has order $`q`$. The definition uses planes in the lowest universe, and `PlaneExists.of_plane` shows that this loses nothing.
+* `IsPencilPair q h G B`: up to an injective relabelling, `G` consists of the lines of a plane of order $`q`$ that avoid a point $`o`$ together with $`h`$ lines through $`o`$, and `B` consists of the points other than $`o`$ on those $`h`$ lines.
+* `IsArcPair G B`: a plane of order eight has ten lines with no three concurrent. `G` consists of the lines left after nine of them are deleted, and `B` of the points that do not lie on two deleted lines.
+* `exLin r k n`: the largest number of edges in a linear `r`-uniform hypergraph on `Fin n` without a `k`-crown. The base of a crown meets each petal in exactly one vertex. `crownFree_iff` shows that asking for a nonempty intersection is the same when $`k\ge2`$.
 
-Orders of magnitude are stated with Mathlib's `=Θ[Filter.atTop]`, for a fixed number `μ`.
+The number of petals is $`k=q-h+3`$, written `q - h + 3` in Lean. The subtraction is exact because every such theorem assumes $`h\lt q`$. The range $`h^2\ge q(q-h)`$ is written `q * (q - h) ≤ h ^ 2`, and `range_iff` shows that it is $`h\ge\frac{\sqrt5-1}{2}q`$.
 
-## Results of PROOF.md
+## Theorems
 
-- `tendsto_Es_div` (Theorem 1): for every totally real algebraic integer, $`E_s(n,\mu)/n`$ tends to $`1/d`$.
-- `Es_le_div`: $`E_s(n,\mu)\le n/d`$ for every $`n`$.
-- `exists_matrix` (Theorem 2): for every natural number $`m`$ there is a symmetric integer matrix of order $`4dm`$ with multiplicity at least $`4m-1`$ at `μ`.
-- `isGreatest_mult_of_not_representable`: if `μ` is not representable and $`m\ge1`$, then $`4m-1`$ is the largest multiplicity over all symmetric integer matrices of order $`4dm`$.
-- `rank_one_correction` (Lemma 3): let $`B`$ be a symmetric rational matrix such that for every prime $`p`$ some orthogonal $`g_p`$ over the $`p`$-adic numbers makes $`g_pBg_p^{\mathsf T}`$ integral. Then $`gBg^{\mathsf T}-czz^{\mathsf T}`$ is an integer matrix for some rational orthogonal $`g`$, rational $`c`$ and rational column $`z`$.
+All names are in the namespace `RamaniCrownBlocks`.
 
 **Lean excerpt**
 
 ```lean
-theorem tendsto_Es_div {μ : ℝ} (h : TotallyRealInt μ) :
-    Tendsto (fun n : ℕ => (Es n μ : ℝ) / n) atTop (𝓝 (1 / deg μ))
+theorem le_rho (hP : PlaneExists q) (h2 : 2 ≤ h) (hq : h < q) :
+    (q / h + 1 / q : ℝ) ≤ rho (q + 1) (q - h + 3)
+
+theorem ratio_le (hG : IsBlock (q + 1) G) (hB : IsMinTransversal h G B) (h2 : 2 ≤ h) (hq : h < q)
+    (hr : q * (q - h) ≤ h ^ 2) (hne : ¬(q = 8 ∧ h = 5)) : (#G / #B : ℝ) ≤ q / h + 1 / q
+
+theorem ratio_eq_iff (h2 : 2 ≤ h) (hq : h < q) (hr : q * (q - h) ≤ h ^ 2)
+    (hne : ¬(q = 8 ∧ h = 5)) :
+    (IsBlock (q + 1) G ∧ IsMinTransversal h G B ∧ (#G / #B : ℝ) = q / h + 1 / q) ↔
+      IsPencilPair q h G B
+
+theorem ratio_eq_eight_iff :
+    (IsBlock 9 G ∧ IsMinTransversal 5 G B ∧ (#G / #B : ℝ) = 64 / 37) ↔ IsArcPair G B
+
+theorem rho_eight : rho 9 6 = 64 / 37 ∧ (69 / 40 : ℝ) < 64 / 37
+
+theorem exLin_lower (hP : PlaneExists q) (h2 : 2 ≤ h) (hq : h < q) :
+    ∃ C : ℝ, ∀ n : ℕ, (q / h + 1 / q : ℝ) * n - C * √n ≤ exLin (q + 1) (q - h + 3) n
 ```
 
-## Result of RATE.md
+| Written statement | Lean |
+| --- | --- |
+| The truncated plane, asked about in Problem 10.1, is not optimal for any prime power | `truncated_not_optimal`, with `truncated_plane` for the ratio of the truncated plane |
+| Lower bound (1) | `le_rho` |
+| Upper bound in the range, whether or not a plane exists | `ratio_le` |
+| Exact value when a plane exists, and for all odd prime powers | `rho_eq`, `rho_eq_of_odd` |
+| Optimal pairs in the range | `ratio_eq_iff` |
+| The exception of order eight | `ratio_le_eight`, `rho_eight`, `ratio_eq_eight_iff`, `exists_isArcPair` |
+| Four petals, and the value 11/6 at order three | `rho_four`, `rho_four_four` |
+| A fixed number of petals at least four, for orders at least $`3(k-3)`$ | `rho_fixed_petals` |
+| Lower bound for the linear Turán number | `exLin_lower`, from the general transfer `exists_exLin_lower` |
+| Section 2, transversals with at least $`hq`$ points | `eq_of_le_card` |
+| Equations (2), (3), (4), (5), (7) and (9) | `lower_bound`, `IsBlock.sum_deg_edge`, `tight_bound`, `edges_bound`, `missing_bound`, `full_count` |
+| Section 5, recovery of the plane | `isPencilPair_of_eq` |
+| Section 6, the ceiling and the condition $`h\mid q`$ | `ratio_le_ceiling`, `dvd_of_ceiling`, `rho_lt_ceiling` |
 
-- `Es_lower`: for each `μ` there is a constant $`C\gt0`$ with $`E_s(n,\mu)\ge n/d-Cn/\log n`$ for all $`n\ge2`$.
-- `exists_matrix_bounded`: the matrices of order $`4dm`$ and multiplicity at least $`4m-1`$ can be chosen with entries at most $`K^m`$ in absolute value, where $`K`$ depends only on `μ`. The written proof uses order $`4dm+1`$ and multiplicity at least $`4m-2`$ at this step.
+The constant `C` in `exLin_lower` depends on $`q`$, $`h`$ and the chosen plane. The bound holds for every $`n`$, not just for large $`n`$.
 
-## Results of DEFICIT.md
+Prime power orders exist by `planeExists_of_isPrimePow`, which uses Mathlib's plane over a finite field. The ten lines of order eight are the ones in the written proof, over the field with eight elements, and the argument that no three are concurrent is algebraic. The development contains no computer search.
 
-- `deficit_isTheta_log` (Theorem 1): if $`f'/d`$ is outside the convex hull of the interlacing polynomials, the deficit has order exactly $`n/\log n`$. `deficit_isTheta_log_of_empty` is the case of no interlacing polynomials.
-- `rounding_isLittleO` (the lemma of Section 1), stated along a sequence of integer matrices $`G+R`$ with the Euclidean operator norm. `rounding` is a quantitative form for each order.
-- `exceptional_lower` (Section 2): under the hypothesis of Theorem 1 there are $`c\gt0`$ and $`n_0`$, depending only on `μ`, such that a symmetric integer matrix of order $`n\ge n_0`$, with entries at most $`H`$ in absolute value for a real $`H\ge1`$ and multiplicity $`m`$ at `μ`, satisfies the inequality below. `exponential_entries` deduces exponential growth of $`2+nH`$ in $`n`$ when $`n-dm`$ stays bounded.
+## Scope
 
-```math
-c\,n\le(n-dm)\log(2+nH)
-```
+The formalization covers every theorem of the written proof. The questions that it leaves open are not addressed: the unrestricted Turán number, the value of the parameter below the range, and whether a block attains the ceiling for odd $`q`$ with $`h\mid q`$.
 
-- `interlacers_cosNum_of_squarefree`: there are no interlacing polynomials for $`2\cos(2\pi/Q)`$ if $`Q\gt20`$ is square-free, neither prime nor twice a prime, and $`Q\ne30`$. The written proof cites Yatsyna for this statement. `interlacers_cosNum_eq_empty` proves it for every positive $`Q`$ divisible by two different odd primes, one of them at least 7. `deficit_cosNum_isTheta` is the resulting order of the deficit.
-- `minpoly_cosNum_21` and `Es_cos_21`: the minimal polynomial of $`2\cos(2\pi/21)`$ and the example $`n/6-E_s(n,2\cos(2\pi/21))=\Theta(n/\log n)`$.
-- `bukh_question`: for the number $`\mu=2\cos(2\pi/21)`$ of degree six and every real $`C`$, $`E_s(n,\mu)\le n/d-C\sqrt n`$ for all large $`n`$. This answers Bukh's question on the second term.
-- `infinite_deficit_isTheta_log`: infinitely many `μ` have a deficit of order $`n/\log n`$. By `not_representable_of_isTheta_log` such numbers are not representable.
-- `deficit_lower_sqrt` and `deficit_isTheta_sqrt` (Theorem 2): if the conjugates have sum positive or less than $`-d`$, the deficit is at least $`c\sqrt n`$ for some $`c\gt0`$ and all large $`n`$. If `μ` is also representable, the order is exactly $`\sqrt n`$.
-- `representable_of_deg_two`, `deficit_bounded` and `deficit_isTheta_of_deg_two` (Section 4): every totally real quadratic integer is representable. In degree two the deficit is bounded if the conjugates have sum $`-2`$, $`-1`$ or $`0`$, and has order $`\sqrt n`$ otherwise.
-
-**Lean excerpt**
-
-```lean
-theorem Es_cos_21 : (fun n : ℕ => (n : ℝ) / 6 - Es n (2 * Real.cos (2 * Real.pi / 21)))
-    =Θ[Filter.atTop] fun n : ℕ => (n : ℝ) / Real.log n
-```
-
-## Differences from the written proofs
-
-- Theorem 2 of PROOF.md does not go through Lemma 3. Four copies of a positive definite trace form are enlarged to a unimodular lattice stable under multiplication by `μ`. After adding a coordinate of norm $`-1`$, the theorem `lorentz` gives a standard basis, and the integer matrix is read off from the positive coordinates. One negative coordinate serves all $`m`$ copies, which also gives the bound on the entries. Lemma 3 is proved separately by reflections and weak approximation, as in the text.
-- The rational model with integral local bases in Section 2 of PROOF.md is not stated on its own, since the lattice construction replaces it.
-- The blow-up of an integer matrix uses the lines of nonvertical slope in the affine plane over a prime field.
-- The rounding lemma counts cells of a grid instead of covering by balls. The convex hull argument uses a separating linear functional and a compactness bound instead of convergent sequences of rows.
-- The statement for $`2\cos(2\pi/Q)`$ is proved through integral moments and Fourier transforms on cyclic groups of prime order.
-- The upper bound of order $`\sqrt n`$ for representable numbers and the representability of quadratic integers are proved directly. The written text cites them.
+The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.

@@ -1,33 +1,22 @@
-# Bukh’s conjecture on graph eigenvalue multiplicity
+# Ramani’s truncated-plane question for generalized crowns
 
-OpenAI Codex and Cinna Davis, 27 December 2026 · [Issue 3281](https://github.com/1337isnot1337/solved-conjectures/issues/3281)
+OpenAI Codex and Cinna Davis · 27 December 2026
 
-Fix a totally real algebraic integer $`\lambda`$ of degree $`d>1`$. In a simple graph on $`n`$ vertices, its multiplicity as an adjacency eigenvalue is at most $`n/d`$. Every algebraic conjugate has to occur just as often. [Boris Bukh asked](https://arxiv.org/pdf/1508.00145v5#page=7) whether the graph can attain this bound up to an error of smaller order than $`n`$.
+A block is a family of $`q+1`$-element sets in which every two distinct sets meet in exactly one point. Its efficiency is the number of sets divided by the least number of points needed to meet each set at least $`h`$ times. Let $`\rho_{q+1,q-h+3}`$ be the supremum of this ratio.
 
-**Yes.** For the maximum $`E_s(n,\lambda)`$ over all such graphs we prove
+[Ramani, Problem 10.1](https://arxiv.org/pdf/2608.16035v1#page=16), asks whether the ratio $`q/h`$ of the truncated plane is optimal for some odd prime power $`q`$ and $`2\le h\lt q`$. **It never is.** A plane of order $`q`$ has $`q^2`$ lines avoiding a chosen point. The $`hq`$ points of the usual transversal already cover $`h`$ more lines through the chosen point. Restoring those lines gives
 ```math
- \frac nd-O_\lambda\!\left(\frac n{\log n}\right)
- \le E_s(n,\lambda)\le\frac nd .
+ \rho_{q+1,q-h+3}\ge\frac{q^2+h}{hq}=\frac qh+\frac1q .
 ```
 
-The difficulty already appears for symmetric integer matrices. Some $`\lambda`$ cannot occur in such a matrix with only their conjugates as eigenvalues. We show that in a matrix of order $`4dm`$ one can always achieve multiplicity at least $`4m-1`$. Where exact representation fails, this is the best possible integer.
+For odd prime powers with $`h^2\ge q(q-h)`$ this is the exact value. Every optimal block with a minimum transversal comes from the same construction in some projective plane. This includes the four-petal case $`h=q-1`$ at every such order. It also covers each fixed number of petals greater than four at all sufficiently large orders.
 
-The [main proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-graph-multiplicity/PROOF.md) proves the integer result and the conjectured asymptotic. Its key step combines separate changes of basis at the primes at a cost of one eigenspace dimension. The [quantitative proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-graph-multiplicity/RATE.md) allows a second dimension and an extra coordinate to bound the entry sizes before converting the matrices into graphs.
+The same result holds for even prime powers in this range with one exception. For $`q=8`$ and $`h=5`$, take ten lines with no three concurrent and delete nine of them from the plane. The optimal ratio is $`64/37`$, slightly larger than $`69/40`$ from the pencil.
 
-Bukh’s sharper $`O_\lambda(\sqrt n)`$ error for representable numbers remains stronger in those cases. For other numbers the logarithmic error can be necessary.
+## Scope
 
-## When is the error sharp?
+The proof gives a lower bound for the linear Turán number of the corresponding crown by [Ramani's transfer](https://arxiv.org/pdf/2608.16035v1#page=5). The classification concerns intersecting blocks. The unrestricted Turán problem remains open. So does the full determination of the ratio below the stated range. We prove that attaining the ceiling $`(q+1)/h`$ requires $`h\mid q`$, leaving its attainability open for odd orders with that divisibility.
 
-[Bukh also asked](https://arxiv.org/pdf/1508.00145v5#page=23) whether a gap of at least $`c\sqrt n`$ is unavoidable for some fixed eigenvalue. Our [second-term result](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-graph-multiplicity/DEFICIT.md) gives
-```math
- E_s(n,2\cos(2\pi/21))=\frac n6-\Theta(n/\log n).
-```
-The same order of deficit holds for infinitely many other fixed eigenvalues. If too few eigenvalues fall outside the conjugate set, integrality of the matrix powers forces a monic integer polynomial with a root between each consecutive pair of conjugates. For the degree-six example such a polynomial does not exist.
+[Proof and classification](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ramani-crown-blocks/PROOF.md) · [Sources and reviews](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ramani-crown-blocks/REVIEW.md) · [Research issue](https://github.com/1337isnot1337/solved-conjectures/issues/3229)
 
-In degree two, the deficit stays bounded when the conjugates sum to $`-2,-1`$ or $`0`$. Otherwise it has order $`\sqrt n`$. The complete classification in higher degrees remains open.
-
-[Second-term question](https://github.com/1337isnot1337/solved-conjectures/issues/3319) · [Sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-graph-multiplicity/DEFICIT-SOURCES.md) · [Review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-graph-multiplicity/DEFICIT-REVIEW.md)
-
-[Earlier work](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-graph-multiplicity/PRIOR-ART.md) · [Independent readings and hand checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-graph-multiplicity/REVIEW.md)
-
-**Lean status:** full. The limit, the error estimate and the results on the second term are [formalized in Lean](FORMALIZATION.md) without assumptions.
+**Lean status:** full. The theorem, including the classification and the exception of order eight, is [formalized in Lean](FORMALIZATION.md) without assumptions. Two independent internal readers checked the written argument. It has no external referee report.
