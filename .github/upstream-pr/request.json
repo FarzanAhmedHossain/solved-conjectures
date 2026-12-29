@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-tree-treewidth-3d-grids",
-      "title": "Formalize tree-treewidth of three-dimensional grids in Lean",
-      "body_file": ".github/upstream-pr/lean-tree-treewidth-3d-grids.md"
+      "head": "FarzanAhmedHossain:claude/lean-bks-skew-normality",
+      "title": "Formalize the skew-tableau normality conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-bks-skew-normality.md"
     }
   ]
 }
