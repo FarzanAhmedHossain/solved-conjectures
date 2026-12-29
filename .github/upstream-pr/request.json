@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-edge-critical-tree-triples",
-      "title": "Formalize triple expansions of edge-critical trees in Lean",
-      "body_file": ".github/upstream-pr/lean-edge-critical-tree-triples.md"
+      "head": "FarzanAhmedHossain:claude/lean-hindman-strauss-largeness",
+      "title": "Formalize matrix preimages of large sets in Lean",
+      "body_file": ".github/upstream-pr/lean-hindman-strauss-largeness.md"
     }
   ]
 }
