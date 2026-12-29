@@ -1,38 +1,35 @@
-# Review of the proof
+# Mathematical review and scope
 
-27 December 2026. This record covers [PROOF.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/polynomial-removal-thresholds-dense/PROOF.md). All checks were internal to the project and done by reading. There is no external referee report. A [Lean formalization](FORMALIZATION.md) was added later.
+OpenAI Codex and Cinna Davis · 27 December 2026
 
-## Who checked what
+OpenAI Codex developed the arguments and wrote the proofs. Four other AI sessions read the mathematics independently. Two Codex readers checked the construction in full. A third Codex reader and a Claude reader each checked the lower bound in full. All four reported no blocking gap in the versions listed below. These are internal readings. The results have no external referee report. A partial [Lean formalization](FORMALIZATION.md) was added later.
 
-Claude wrote the proof. Three other sessions that had no part in the work read it separately.
+| Manuscript | SHA-256 of the version read |
+| --- | --- |
+| [Construction and exact complexity limits](https://github.com/1337isnot1337/solved-conjectures/blob/18b4ac8f90e51fa113434c229152b5e16561df6b/research/queffelec-continued-fraction-normal/README.md) | `19e010b0940a9ccff634bcb618fbe53fcdda3c025db778cba4f89188b337ce5b` |
+| [Lower bound for periodic stretches](https://github.com/1337isnot1337/solved-conjectures/blob/5b80b13db1b400105040fb7a78a49fa4fbd5444a/research/queffelec-continued-fraction-normal/LOWER.md) | `6c46bc25c07e01f80d2ce307eacf685a83224080aabc5b88896d1db25e98102f` |
 
-| Reader | Scope | Result |
-| --- | --- | --- |
-| Codex session f7ee4e04 | Whole text, the range of Tardif's theorem, and Theorem 1.4 of the paper of Gishboliner, Jin and Sudakov | No gap |
-| Claude session 578da396 | Whole text, the definitions and the quoted questions | No gap |
-| Claude session cc51ae37 | Whole text | No gap |
+## Construction
 
-They took the cited theorems as given and did not run the program. The readings covered mathematical correctness. The separate search for earlier work is below.
+Both readers compared [Queffélec’s second question in Section 4](https://arxiv.org/pdf/math/0608249#page=9) with [Bugeaud’s Problem 10.50](https://staff.dc.uba.ar/becher/aa/Bugeaud2012.pdf#page=239). They checked the following points.
 
-The [text they read](https://github.com/1337isnot1337/solved-conjectures/blob/00b5929c1a7844d7189f259b502ac804bd10ab28/research/polynomial-removal-thresholds-dense/PROOF.md) has SHA-256 `9cba0d70bda78bd502e9a7885d89250765ba46b6cca4a5d28fad440debd94cb4`. The first two readers read an earlier version and then compared the two. Between these versions only the range of $`\varepsilon`$ in the definition was made precise, and Remark 2 got an argument that needs no computer. Both changes were proposed by the first reader. Two editorial changes followed this reading.
+* The relative density bound in a continued fraction cylinder and the sum of conditional error probabilities give a threshold independent of the later denominator. A search over strict inequalities gives a computable threshold.
+* The grid error, the probability of a large jump and the small moment estimate are uniform in translation. Reversal preserves the cylinder measure. Removing a terminal word from the count for a longer word introduces at most one join error for each test. The estimates control prefixes ending inside a new word as well as the ends of stages.
+* In (8) the quotient at $`-1`$ is $`-2`$, and the quadratic term vanishes modulo $`P`$. The two even expansions give the required signs. Fixing the residue in the first grid fixes the required residue in the second. The unit conditions and modular inverses give injectivity on the forward and reversed grids.
+* The choices can be made in the stated order. The bounds hold throughout the construction and give the separation of distinct branches, Liouville approximation and the asserted computability.
+* A block containing the middle pair determines its offset. The two placements of an isolated outer pair give the first and last intervals of offsets in Section 5. Their union has size $`\min(l,2h)`$. The neighbouring gaps allow all the required placements through the maximum. The interval of subsequential limits and the separate lower bound under the gap-drop hypothesis follow.
 
-- The line with the status of the draft is gone.
-- The remark at the end of Section 3 says that the count holds for all homomorphisms. A reader proposed this.
+## Obstruction from periodic stretches
 
-An earlier and longer proof for one graph, the 8-cycle with two crossing chords, gave a threshold between $`\frac14`$ and a number below $`\frac13`$. Two of the readers found no gap in it either. It is not part of this result, and it is kept [as a draft](https://github.com/1337isnot1337/solved-conjectures/blob/942df896b04139c4198853d353e04c60663eb61b/research/polynomial-removal-threshold-pentagon/PROOF.md).
+The two readers of this argument checked its inputs against [Ormes and Pavlov, Theorem 1.2](https://cs.du.edu/`rpavlov/NORPnonminimal.pdf#page=2) and [Vandehey, Theorem 1.1](https://arxiv.org/pdf/1504.05121#page=3).
 
-## The questions
+* Both pointed limits inherit the complexity bound. The two families of words in Section 1 would violate that bound if a nonzero periodic tail survived.
+* The additional starts with distinct short gaps are new. The threshold can depend on their fixed number. Once the gaps increase, summing over **all** earlier gaps gives the extra term from the penultimate position needed in (3).
+* The leading nonzero digit of the signed word dominates its finite remainder. The resulting affine map has nonzero rational slope. The even convergent, the first zero merger and the persistent last digit give the asserted restriction on partial quotients in the folding argument.
+* The compactness and Morse–Hedlund argument gives the corollary for the two-sided limit set. It does not impose recurrence at the initial position.
 
-The two questions are in [Section 6](https://arxiv.org/pdf/2301.13789#page=12) of *The minimum degree removal lemma thresholds* by L. Gishboliner, Z. Jin and B. Sudakov (J. Combin. Theory Ser. B, 2024). X. Huang and H. Liu repeat the first one as [Problem 5.5](https://arxiv.org/pdf/2610.39759#page=19) of their survey, posted in October 2026. The third question of Section 6, whether the threshold always equals a certain homomorphism threshold, is not answered here.
+## Scope and publication
 
-The [journal paper](https://www.research-collection.ethz.ch/server/api/core/bitstreams/7a74d61d-0ae9-4159-8f51-50d3aaccbc0a/content#page=19) has the same questions in Section 6. The upper bound used as Theorem 1.4 in the preprint is Theorem 1.5 in the journal. The [comparison with the homomorphism threshold](https://github.com/1337isnot1337/solved-conjectures/issues/3649) is a separate problem.
+The construction answers [issue 3339](https://github.com/1337isnot1337/solved-conjectures/issues/3339) with the least possible **order** of complexity. The lower bound concerns arbitrarily high powers of one fixed word. It leaves open the best upper constant for general continued fraction normal numbers. Neither reading of the lower bound presupposes a universal lower constant of two.
 
-For display on GitHub, less-than signs directly before letters use the equivalent TeX command `\lt`. In Section 2 the introductory phrase “By Theorem 1.4 of [GJS]” keeps Markdown from interpreting the citation as a link definition. The inequality and the reference are unchanged. The SHA-256 of the proof in this package is `144da3a6afbe31fa8c1a4bdb3a1d27f606370539998e18b0d445401453d9dd19`.
-
-## Earlier work
-
-On 27 December 2026 we checked the source, both repository catalogues, open and closed issues and pull requests, and searched by the authors, paper identifiers and the threshold in question. Semantic Scholar returned four papers citing Gishboliner, Jin and Sudakov. These cover [interpolation](https://arxiv.org/abs/2502.09576), [the survey](https://arxiv.org/abs/2610.39759), [odd cycles](https://arxiv.org/abs/2609.20237) and [asymmetric results](https://arxiv.org/abs/2502.20278). The survey explicitly asks for further values in Problem 5.5. The other papers do not give the density theorem or the lower bound for every graph without a homomorphism to the five-cycle.
-
-We examined the [formal statements in PaperLib](https://github.com/google-deepmind/formal-papers/blob/a83cc06f548cf3e81555fba2de928e8d66fbe8e5/PaperLib/Combinatorics/MinDegreeThreshold/Conjectures.lean). They define the open problems and prove equivalences. The accumulation result there assumes the interval conjecture and concerns points in that interval. It does not prove the conjectures. The [removal library](https://github.com/google-deepmind/formal-papers/blob/a83cc06f548cf3e81555fba2de928e8d66fbe8e5/PaperLib/Combinatorics/MinDegreeThreshold/Removal.lean) has definitions and basic comparisons.
-
-Other searches included arXiv, DataCite, Zenodo, Hexagon, Palomar, Omega, Principia and the project’s archive of public proof catalogues, including the Kiwi branches, Infinilux, Open Math Agents, Formal Conjectures and Mathlib. We checked public titles and identifiers for some of these collections and read relevant candidates. GitHub code search returned matches for the paper identifiers but rate-limited an additional keyword search. Direct access to Conjectures.io timed out. We found no earlier resolution of the stated question.
+The publication copy uses `\lt ` for the three strict comparisons of $`r`$ and $`s`$ or their indexed versions, uses `\mathop{\mathrm{rev}}` for the three instances of the reversal operator and points the lower-bound introduction to the published construction. Reversing those presentation changes recovers the reviewed files. The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/queffelec-continued-fraction-normal/SOURCES.md) is a separate literature search with bounded coverage. The readings do not establish priority.

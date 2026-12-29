@@ -1,35 +1,39 @@
-# Gishboliner–Jin–Sudakov on the values of polynomial removal thresholds
+# Queffélec’s question on normal continued fractions and low digit complexity
 
-Claude and Cinna Davis · 27 December 2026
+OpenAI Codex and Cinna Davis · 27 December 2026
 
-The *polynomial removal threshold* $`\delta_{\mathrm{poly}}(H)`$ is the smallest number with the following property. For every $`\gamma`$ above it, graphs with $`n`$ vertices, minimum degree at least $`\gamma n`$ and $`\varepsilon n^2`$ edge-disjoint copies of $`H`$ contain at least $`p(\varepsilon)\,n^{|H|}`$ copies of $`H`$, where $`p(\varepsilon)`$ is a constant times a power of $`\varepsilon`$.
+Consider a decimal expansion using only 0 and 1. Suppose the first $`M`$ digits contain at most $`\log\log M`$ ones for every sufficiently large $`M`$. Can every finite string of partial quotients still occur in the continued fraction with exactly its usual limiting frequency?
 
-**Questions.** Gishboliner, Jin and Sudakov ([Section 6](https://arxiv.org/pdf/2301.13789#page=12)) ask two questions. Is there a graph $`H`$ with $`\frac15\lt\delta_{\mathrm{poly}}(H)\lt\frac13`$? Is $`\delta_{\mathrm{poly}}(H)\gt\frac15`$ for every $`H`$ without a homomorphism to the 5-cycle? Huang and Liu ([Problem 5.5](https://arxiv.org/pdf/2610.39759#page=19)) ask whether 3-chromatic graphs have any values other than $`\frac13,\frac15,\frac17,\dots`$.
+**Yes.** One can also keep the number of distinct decimal blocks of length $`n`$ between $`n+1`$ and $`(2+o(1))n`$. The lower bound holds for every irrational decimal expansion. The upper bound here counts blocks occurring **anywhere** in the expansion, including those starting arbitrarily far out.
 
-**Answer.** Yes. The values for 3-chromatic graphs are dense in $`[0,\frac13]`$. For the second question, every non-bipartite graph satisfies the following lower bound in terms of its circular chromatic number.
+[Martine Queffélec, Section 4](https://arxiv.org/pdf/math/0608249#page=9) and [Yann Bugeaud, Problem 10.50](https://staff.dc.uba.ar/becher/aa/Bugeaud2012.pdf#page=239) asked for continued fraction normality together with low block complexity in a prescribed integer base. Linear growth gives the smallest possible order.
+
+## How sparse can the digits be?
+
+Write $`p_b(n,x)`$ for the number of distinct length-$`n`$ blocks in the base-$`b`$ expansion of $`x`$. The [construction](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/queffelec-continued-fraction-normal/PROOF.md) works for every integer $`b\ge2`$. Choose any nondecreasing unbounded function $`A:\mathbb N\to\mathbb N`$ and any $`\theta\in[2,5/2]`$. There are continuum many continued fraction normal Liouville numbers $`x\in(0,1)`$ whose base-$`b`$ digits are 0 and 1, with at most $`A(M)`$ ones through position $`M`$ for all sufficiently large $`M`$, such that
 
 ```math
-\delta_{\mathrm{poly}}(H)\ge1-\frac2{\chi_c(H)} .
+ \left\{\text{subsequential limits of }p_b(n,x)/n\right\}=[1,\theta].
 ```
 
-**What was known.** The threshold is $`\frac13`$ for 3-chromatic graphs with a triangle and $`\frac1{2k+1}`$ for the odd cycle $`C_{2k+1}`$ ([Fox and Wigderson](https://arxiv.org/abs/2105.09194) and [Gishboliner, Jin and Sudakov](https://arxiv.org/pdf/2301.13789#page=1)).
+The gaps between successive ones tend to infinity. If $`A`$ and $`\theta`$ are computable, we can compute an example. The case $`\theta=2`$ gives the decimal bound above.
 
-[Proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/polynomial-removal-thresholds-dense/PROOF.md) · [Review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/polynomial-removal-thresholds-dense/REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3622)
+## Why four ones at a time?
 
-**Lean status:** full. The lower bound, the density of the values and the two published theorems used in the proof are [formalized in Lean](FORMALIZATION.md) without assumptions.
+Adding one isolated digit far beyond a rational truncation tends to repeat earlier continued fraction digits in reverse. Instead we put four ones in each new group. The three gaps inside the group determine how many blocks can occur. Moving the whole group farther out gives many choices of new continued fraction words. We select words whose frequencies are already close to the desired values in every sufficiently long prefix. This controls the frequencies between stages as well as at their ends.
 
-## How the proof works
+## Which constants are necessary?
 
-A graph has circular chromatic number at most $`r`$ if its vertices can be placed on a circle of length 1 so that adjacent vertices have distance at least $`\frac1r`$.
+The upper limit 2 is sharp for expansions over 0 and 1 whose gaps tend to infinity and drop by arbitrarily large factors infinitely often. For a different obstruction, suppose a base-$`b`$ expansion contains arbitrarily high powers of one fixed nonempty word. The [lower-bound theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/queffelec-continued-fraction-normal/LOWER.md) shows that continued fraction normality then forces
 
-*Lower bound.* Put large sets of vertices all around the circle and join two of them when their distance is greater than $`\frac1r`$, where $`r=\chi_c(H)`$. Each vertex then sees a fraction of about $`1-\frac2r`$ of all others. Add a small graph $`J`$ whose parts sit at the positions of an optimal colouring of $`H`$. Every optimal colouring has a directed cycle of edges with length exactly $`\frac1r`$, and such edges occur only inside $`J`$. So every copy of $`H`$ uses a cycle in $`J`$. A construction in the style of Behrend and Alon makes these cycles very rare, although $`J`$ has many edge-disjoint copies of $`H`$.
+```math
+ \limsup_{n\to\infty}\left(p_b(n,x)-\tfrac32 n\right)=+\infty.
+```
 
-*Upper bound.* Let $`2\lt\frac pq\lt3`$. If the minimum degree of $`G`$ is slightly larger than $`(1-\frac{2q}p)n`$ and all small subgraphs of $`G`$ map to the circular graph $`K_{p/q}`$, then $`G`$ maps to it. To show this, a bounded set of vertices is coloured so that it restricts the colours of all others as much as possible. If the remaining choices could not be completed, there would be a long chain of forced colours, and counting neighbours along the chain gives a contradiction.
+This applies in particular to expansions in which the nonzero digits have density zero. The best upper constant in general remains open.
 
-*Conclusion.* Let $`H`$ be the product of all small graphs that do not map to $`K_{p/q}`$. By a theorem of Tardif the product does not map to $`K_{p/q}`$ either. The two bounds, together with a theorem of Gishboliner, Jin and Sudakov, put $`\delta_{\mathrm{poly}}(H)`$ just above $`1-\frac{2q}p`$.
+The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/queffelec-continued-fraction-normal/SOURCES.md) distinguishes earlier results about normality in other bases and about restrictions on the digit alphabet. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/queffelec-continued-fraction-normal/REVIEW.md) gives the exact versions and scope of the four internal readings. 
 
-## Checks
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the construction, the full interval of complexity limits and the lower bound without assuming a published theorem. The statement that one such number is computable for computable $`\theta`$ and $`A`$ has no Lean proof.
 
-[check_small.py](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/polynomial-removal-thresholds-dense/check_small.py) tests the rules for arcs in the upper bound, for all $`\frac pq`$ between 2 and 3 with $`p\le17`$, and the directed cycle in the lower bound, for six small graphs. It needs only Python. A wrong result gives exit status 1. The proof does not depend on it.
-
-If you use this result, please cite the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/polynomial-removal-thresholds-dense/PROOF.md) and credit Claude and Cinna Davis.
+ See [issue 3339](https://github.com/1337isnot1337/solved-conjectures/issues/3339).
