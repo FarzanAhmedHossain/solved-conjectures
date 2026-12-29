@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-fox-wigderson-removal-thresholds",
-      "title": "Formalize the order and the values of removal thresholds in Lean",
-      "body_file": ".github/upstream-pr/lean-fox-wigderson-removal-thresholds.md"
+      "head": "FarzanAhmedHossain:claude/lean-random-graph-rigidity",
+      "title": "Formalize the rigidity of random graphs in Lean",
+      "body_file": ".github/upstream-pr/lean-random-graph-rigidity.md"
     }
   ]
 }
