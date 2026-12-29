@@ -1,59 +1,70 @@
-# Lean formalization of the rigidity of random graphs
+# Lean formalization of the even linear star theorem
 
-The Lean development proves Theorem 1 of the [written proof](PROOF.md), which is Conjecture 1.11 of Krivelevich, Lew and Michaeli, without additional assumptions. No published theorem is taken as a hypothesis. The [root module](../../lean/Conjectures/RandomGraphRigidity.lean) imports all files. All names below are in the namespace `RandomGraphRigidity`.
+The Lean module proves the full written theorem: for each even $`k\ge4`$, each fixed $`r\ge4`$ and all sufficiently large $`n`$, the exact maximum and every extremal family in the two star problems and in the problem for expanded trees. No published theorem is assumed. The written proof is by OpenAI Codex and Cinna Davis.
 
-## Main theorems
+[Lean source](../../lean/Conjectures/HouWangEvenLinearStars.lean) · [Definitions](../../lean/Conjectures/HouWangEvenLinearStars/Defs.lean) · [Written proof](PROOF.md)
 
-They are in [Main.lean](../../lean/Conjectures/RandomGraphRigidity/Main.lean).
+## Setting
+
+A `Family n` is a finite set of finite subsets of `Fin n`.
+
+* `HasLinStar F j` says that `F` has $`j`$ members through one point `c`, any two of which meet exactly in `c`. `HasTwoLinStars F j` says that `F` has two such stars, each with $`j`$ petals, on disjoint point sets.
+* `StarFree r k F` says that `F` is $`r`$-uniform without a linear star with $`k`$ petals. `StarPairFree r k F` also excludes two disjoint linear stars with $`k-1`$ petals.
+* `Free T r F` says that `F` is $`r`$-uniform and contains no copy of the expansion of the tree `T`, in which each edge receives $`r-2`$ private vertices. It comes from the [definitions of the shared-neighbor theorem](../../lean/Conjectures/HouWangSharedNeighbors/Defs.lean), as does the core graph `Core k false` on the $`2k-1`$ vertices $`0,\ldots,2k-2`$.
+* `Allowed k Q` is membership in the family $`\mathcal R`$ of permitted traces, with both rules of the written construction. With $`d=k-1`$ and $`l=k/2-1`$ the sides of the core graph are $`U=\{0,\ldots,d-1\}`$ and $`V=\{d,\ldots,2d-1\}`$, the remaining vertex is $`x=2d`$, and $`v_*=2d-1`$.
+* `coreSize r k N` is the number $`c_r(N)`$, the sum of $`\binom{N-2k+1}{r-|Q|}`$ over the permitted traces with $`|Q|\le r`$.
+* `StarFamily r k F` says that `F` is a copy of $`\mathcal C_r(n)`$: for some injective placement of the core, its members are exactly the $`r`$-sets with a permitted trace.
+* `TreeFamily r q k F` says that, for some $`q`$-set `W` and some placement of the core off `W`, the members of `F` are exactly the $`r`$-sets that meet `W` or have a permitted trace.
+
+## Theorems
 
 **Lean excerpt**
 
 ```lean
-theorem random_graph_isRigid {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) (p : ℕ → I)
-    (hp : Tendsto (fun n : ℕ => n * (p n : ℝ) / Real.log n) atTop atTop) :
-    Tendsto (fun n => G(Fin n, p n)
-      {G | ∀ d : ℕ, (d : ℝ) ≤ (1 - ε) * (1 - √(1 - p n)) * n → IsRigid d G}) atTop (𝓝 1)
+theorem star_extremizers (r k : ℕ) (hr : 4 ≤ r) (hk : 4 ≤ k) (he : Even k) :
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ F : Family n,
+      (StarFree r k F ∧ ∀ G : Family n, StarFree r k G → G.card ≤ F.card) ↔ StarFamily r k F
+
+theorem star_turan_number (r k : ℕ) (hr : 4 ≤ r) (hk : 4 ≤ k) (he : Even k) :
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+      IsGreatest {s : ℕ | ∃ F : Family n, StarFree r k F ∧ F.card = s} (coreSize r k n)
 ```
 
-- `random_graph_isRigid` is Theorem 1. Let $`0\lt\varepsilon\lt1`$ and let $`\frac{np(n)}{\log n}\to\infty`$. Then the probability that $`G(n,p(n))`$ is $`d`$-rigid for all $`d\le(1-\varepsilon)(1-\sqrt{1-p(n)})n`$ tends to 1. The sequence $`p(n)\in[0,1]`$ is arbitrary, so constant $`p`$ and $`p\to0`$ are both covered.
-- `random_graph_globallyRigid` is the same statement for global $`d`$-rigidity.
-- `random_graph_not_isRigid` is the sharpness. Let $`\varepsilon\gt0`$ and $`np(n)\to\infty`$. Then the probability that $`G(n,p(n))`$ is not $`d`$-rigid for any $`d`$ with $`(1+\varepsilon)(1-\sqrt{1-p(n)})n\le d\lt n`$ tends to 1.
-- `random_graph_isRigid_littleO` is the conjecture with an error term: there are $`\delta(n)\gt0`$ with $`\delta(n)\to0`$ such that the probability that $`G(n,p(n))`$ is $`d`$-rigid for all $`d\le(1-\delta(n))(1-\sqrt{1-p(n)})n`$ tends to 1.
-- `random_graph_half` is the case $`p=\frac12`$, where the constant is $`1-\frac1{\sqrt2}`$, with its sharpness.
+`star_pair_extremizers` and `star_pair_turan_number` are the same statements with `StarPairFree` in place of `StarFree`. So both star problems have maximum $`c_r(n)`$, and in both the largest families are exactly the copies of $`\mathcal C_r(n)`$.
 
-## What the definitions model
+**Lean excerpt**
 
-- `G(Fin n, p n)` is the binomial random graph of Mathlib, a probability measure on `SimpleGraph (Fin n)`. The proof uses finite sums over sets of pairs, and `real_eq_Pr` shows that they give the same probabilities.
-- `IsRigid d G` and `GloballyRigid d G` come from the [codegree rigidity development](../../lean/Conjectures/CodegreeRigidity/Basic.lean). A configuration is generic if its coordinates are algebraically independent over $`\mathbb Q`$. `IsRigid` says that every generic framework of the graph is infinitesimally rigid. For $`n\ge d+1`$ this holds exactly if the rigidity matrix of some framework has rank $`dn-\binom{d+1}2`$ (`isRigid_iff_exists_rank`), which is the definition in the source paper. `GloballyRigid` says that every configuration with the same edge lengths as a generic one has the same distances between all pairs of vertices.
-- `locallyRigid_of_isRigid` shows that the generic frameworks of a graph with `IsRigid` are also rigid in the metric sense: every configuration near them with the same edge lengths has the same distances between all pairs of vertices. The converse is not proved, so `random_graph_not_isRigid` is a statement on infinitesimal rigidity.
+```lean
+theorem tree_extremizers (r m k : ℕ) (hr : 4 ≤ r) (hk : 4 ≤ k) (he : Even k)
+    (T : SimpleGraph (Fin m)) [DecidableRel T.Adj] (A : Finset (Fin m)) (ht : T.IsTree)
+    (_ha : 2 * A.card ≤ m) (hp : ∀ x y, T.Adj x y → (x ∈ A ↔ y ∉ A))
+    (hd : IsLeast {u : ℕ | ∃ x ∈ A, T.degree x = u} k) :
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ F : Family n,
+      (Free T r F ∧ ∀ G : Family n, Free T r G → G.card ≤ F.card) ↔
+        TreeFamily r (A.card - 1) k F
+```
 
-## The numbered statements of the proof
+Here `A` is one color class of the tree, not larger than the other, and $`k`$ is the minimum degree over `A`. The proof does not use the comparison of the class sizes. `tree_turan_number` has the same hypotheses. With $`a=|A|`$ it says that for all large $`n`$ the greatest size of a family satisfying `Free T r` is
 
-| Statement | Lean theorem | File |
-|---|---|---|
-| Fact 2 | `fact_two` | [Facts](../../lean/Conjectures/RandomGraphRigidity/Facts.lean) |
-| Lemma 3 | `rank_min_degree` | [Closure](../../lean/Conjectures/RandomGraphRigidity/Closure.lean) |
-| Lemma 4 | `exists_clique` | [Clique](../../lean/Conjectures/RandomGraphRigidity/Clique.lean) |
-| Lemma 5 | `lemma_five` | [Process](../../lean/Conjectures/RandomGraphRigidity/Process.lean) |
-| Lemma 6 | `sum_blk_le`, `lemma_six` | [Tensor](../../lean/Conjectures/RandomGraphRigidity/Tensor.lean), [Pattern](../../lean/Conjectures/RandomGraphRigidity/Pattern.lean) |
-| Proposition 7 | `beta_tendsto` | [Density](../../lean/Conjectures/RandomGraphRigidity/Density.lean) |
-| Lemma 8 | `lemma_eight` | [Deficit](../../lean/Conjectures/RandomGraphRigidity/Deficit.lean) |
-| Lemma 9 | `lemma_nine` | [Process](../../lean/Conjectures/RandomGraphRigidity/Process.lean) |
-| Lemma 10 | `lemma_ten` | [Process](../../lean/Conjectures/RandomGraphRigidity/Process.lean) |
+```math
+\binom nr-\binom{n-a+1}r+c_r(n-a+1).
+```
 
-Some statements are slightly different from the text.
+The remarks on the construction are also proved.
 
-- The products in Lemma 6 and Proposition 7 are formed with real vectors, not complex ones.
-- Lemma 4 is stated for the closure of any set of pairs and holds for all $`n\ge\frac4c`$.
-- Lemma 8 is uniform in the dimension. If $`0\le q\le\kappa^2`$, $`0\lt\kappa\le1`$ and $`\kappa\lt\kappa'`$, then for every $`\delta\gt0`$ and all large $`n`$ the expected defect of the rank of $`G(n,1-q)`$ is at most $`\delta n^2`$ for all $`d\le(1-\kappa')n`$.
-- Lemma 9 holds for $`0\lt\varepsilon\le1`$, every $`\alpha\gt0`$, every sequence $`d\to\infty`$ and any number $`\tau\ge(1+\varepsilon)dn`$ of pairs. Lemma 10 holds for $`0\lt\varepsilon\le1`$, $`0\lt\alpha\le1`$, $`\eta\gt0`$, $`d\to\infty`$ with $`\frac dn\to0`$, $`t_0\ge(1+\varepsilon)dn`$ and $`\tau\ge\eta dn`$.
+* `core_graph`: the core graph has $`k^2-3k/2`$ edges, degree $`k-2`$ at $`x`$ and degree $`k-1`$ at every other vertex.
+* `extra_trace_card`: a permitted trace that violates the first rule and omits $`v_*`$ has at least $`k/2+2`$ points.
+* `extra_trace_four`: for $`k=4`$ the only such trace is $`\{x,u_2,u_3,v_2\}`$, which is `{6, 1, 2, 4}` in Lean.
+* `star_turan_number_four`: for $`k=r=4`$ and large $`n`$ the maximum in both star problems is $`10\binom{n-7}2+21(n-7)+31`$. The coefficients count the permitted traces with 2, 3 and 4 points (`allowed_four_counts`).
 
-## Differences between the two proofs
+## Proof
 
-- The proof of Theorem 1 in Lean replaces the sequence of uniformly random pairs by independent binomial random sets, so it needs no coupling. It uses binomial forms of Lemmas 5, 9 and 10 (`Pr_missing_le`, `Pr_not_contracted_le`, `Pr_stage_le`) with other constants. The coupling remark of Section 2 is not formalized.
-- Proposition 7 is proved without exchangeable arrays. A finite variance argument and independent copies of the closure of a random pattern replace the theorem of Aldous and Hoover. The derivative formula of Step 1 is not formalized.
-- Equation (4.1) is proved as the inequality that the proof needs (`duality`).
-- The theorem on complements of graphs of bounded degree is proved in the form that Lemma 4 uses (`isRigid_of_compl`). The bad vectors are counted over a large finite field, where the text uses dimensions of varieties.
-- The step from $`(d+1)`$-rigid to globally $`d`$-rigid is the theorem `IsRigid.globallyRigid` of the codegree rigidity development.
+The outline is that of the written proof: pairs with many extensions, one graph of $`k^2-3k/2`$ pairs that almost every point sees, comparison of the triples, and then the larger traces. These published inputs are replaced by direct proofs.
 
-The earlier bounds, the remarks of Section 6 and the finite check in Python are not part of the formalization.
+* The Abbott–Hanson–Sauer bound for odd maximum degree, in a weighted form, is in [Matching.lean](../../lean/Conjectures/HouWangEvenLinearStars/Matching.lean).
+* The Chung–Frankl theorem on triple systems is not formalized as a statement about all triple systems. Its role is taken by a bound on the triples inside the support of the graph of pairs, with the structure in the case of equality. A support of more than $`2k-1`$ points is excluded in [Spread.lean](../../lean/Conjectures/HouWangEvenLinearStars/Spread.lean). A support of $`2k-1`$ points is treated by a triangle count in [AlmostRegular.lean](../../lean/Conjectures/HouWangEvenLinearStars/AlmostRegular.lean) and [Core.lean](../../lean/Conjectures/HouWangEvenLinearStars/Core.lean).
+* The Füredi–Jiang stability theorem is replaced by `stability` in [Stability.lean](../../lean/Conjectures/HouWangSharedNeighbors/Stability.lean), from the formalization of the shared-neighbor theorem. The count that rules out exceptional points for trees is `balance` in [Balance.lean](../../lean/Conjectures/HouWangSharedNeighbors/Balance.lean).
+
+## Scope
+
+The threshold `N` is existential, as in the written theorem. The case of three-uniform families is not covered, and neither is odd $`k`$. The numerical checks of small cases in `check.py` are not part of the formalization. The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
