@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-ps-ear-purity",
-      "title": "Formalize the disproof of the PS ear decomposition conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-ps-ear-purity.md"
+      "head": "FarzanAhmedHossain:claude/lean-hou-wang-shared-neighbors",
+      "title": "Formalize Turán numbers of expanded trees with shared neighbors in Lean",
+      "body_file": ".github/upstream-pr/lean-hou-wang-shared-neighbors.md"
     }
   ]
 }
