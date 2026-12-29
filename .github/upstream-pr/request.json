@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-chow-yu-independent-bases",
-      "title": "Formalize parts of the argument on independent bases in Lean",
-      "body_file": ".github/upstream-pr/lean-chow-yu-independent-bases.md"
+      "head": "FarzanAhmedHossain:claude/lean-bugeaud-cantor-self-normal",
+      "title": "Formalize self-normality for Cantor parameters in part in Lean",
+      "body_file": ".github/upstream-pr/lean-bugeaud-cantor-self-normal.md"
     }
   ]
 }
