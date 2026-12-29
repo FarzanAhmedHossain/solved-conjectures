@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-hadamard-gap-lower-growth",
-      "title": "Formalize the lower radial growth of Hadamard gap series in Lean",
-      "body_file": ".github/upstream-pr/lean-hadamard-gap-lower-growth.md"
+      "head": "FarzanAhmedHossain:claude/lean-liftings-respect-coordinates",
+      "title": "Formalize liftings that respect coordinates in Lean",
+      "body_file": ".github/upstream-pr/lean-liftings-respect-coordinates.md"
     }
   ]
 }
