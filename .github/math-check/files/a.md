@@ -1,67 +1,76 @@
-# Lean formalization of normal continued fractions with sparse digits
+# Lean formalization of the apex-forest theorem
 
-The module [QueffelecContinuedFractionNormal](../../lean/Conjectures/QueffelecContinuedFractionNormal.lean) covers the theorem of `PROOF.md`, except its last sentence on computability, and the theorem, word lemma and corollary of `LOWER.md`. No cited theorem is assumed. All names below are in the namespace `QueffelecContinuedFractionNormal`.
+The main file is [ApexForestBlowups.lean](../../lean/Conjectures/ApexForestBlowups.lean). All names below are in the namespace `ApexForestBlowups` unless another one is given. The proofs use no `sorry` and only the axioms `propext`, `Classical.choice` and `Quot.sound`. No published theorem is assumed.
+
+## Results
+
+**Theorem 1** is `apex_forest_blowups`. For every proper minor-closed class $`\mathcal G`$ there is a constant $`c\gt0`$ such that every graph with $`n`$ vertices in $`\mathcal G`$ is contained in $`H\boxtimes K_m`$ for some apex-forest $`H`$ and some $`m\le c\sqrt n`$.
+
+**Lean excerpt**
+
+```lean
+theorem apex_forest_blowups {𝒢 : ∀ n : ℕ, SimpleGraph (Fin n) → Prop} (h𝒢 : IsProperMinorClosed 𝒢) :
+    ∃ c : ℝ, 0 < c ∧ ∀ (n : ℕ) (G : SimpleGraph (Fin n)), 𝒢 n G →
+      ∃ (q : ℕ) (H : SimpleGraph (Fin q)) (m : ℕ), ApexForest H ∧ (m : ℝ) ≤ c * √n ∧
+        G.IsContained (strongProduct H (⊤ : SimpleGraph (Fin m)))
+```
+
+- `exists_treePartition` is **Theorem 2**. For every proper minor-closed class there is a constant $`c\gt0`$ such that every graph $`G`$ with $`n`$ vertices in the class has a set $`X`$ of at most $`c\sqrt n`$ vertices for which $`G-X`$ has a tree-partition of width at most $`c\sqrt n`$.
+- `blowupTreewidth_le_two` and `blowupTreewidth_eq_two_iff` are the **Corollary**. For every proper minor-closed class $`f(\mathcal G)\le2`$, and $`f(\mathcal G)=2`$ if and only if $`\mathcal G`$ has unbounded treewidth. The second statement is
+
+**Lean excerpt**
+
+```lean
+theorem blowupTreewidth_eq_two_iff {𝒢 : ∀ n : ℕ, SimpleGraph (Fin n) → Prop}
+    (h𝒢 : IsProperMinorClosed 𝒢) : blowupTreewidth 𝒢 = 2 ↔ ¬ HasBoundedTreewidth 𝒢
+```
+
+- `blowupTreewidth_le_one_iff` states that $`f(\mathcal G)\le1`$ if and only if $`\mathcal G`$ has bounded treewidth. The written proof cites this.
+- `blowupTreewidth_noMinor_le_two` is the case of the graphs without a $`K_t`$ minor, for every $`t`$. By `blowupTreewidth_noMinor_eq_two` the value is exactly two for $`t\ge5`$.
+- `lemma_one` is **Lemma 1** for the graphs without a $`K_h`$ minor, for every $`h`$. It holds with $`A_0=1`$. `hasCuts_noMinor` states that these graphs have cuts of exponent two in the sense of `BallTouchingBlowups.HasCuts`.
+- `forest_blowup_lower` is the first part of **Remark 2**. For every $`k\ge1`$ there is a graph with $`n=2k^3+1`$ vertices and without a $`K_5`$ or $`K_{3,3}`$ minor such that, whenever it is contained in $`H\boxtimes K_m`$ for a forest $`H`$,
+
+```math
+n^{2/3}\le 8m .
+```
+
+- The second part of Remark 2, that fans do not suffice, is `PlanarFanBlowups.planar_fan_blowups` in [PlanarFanBlowups.lean](../../lean/Conjectures/PlanarFanBlowups.lean).
+- `BallTouchingBlowups.HasCuts.exists_treePartition` is **Remark 3**. It proves Theorem 2 for every class that is closed under taking induced subgraphs, has a linear number of edges and satisfies Lemma 1.
+
+## Published theorems that are proved here
+
+- `excluded_grid`: for every $`g`$ there is $`w`$ such that every finite graph without a $`g\times g`$ grid minor has treewidth at most $`w`$. The value of $`w`$ is not computed.
+- `Linked.exists_linkage`: Menger's theorem. If fewer than $`k`$ vertices never separate $`S`$ from $`T`$, then there are $`k`$ disjoint paths from $`S`$ to $`T`$.
+- `isMinor_of_arcs` and `ncard_edgeSet_le`: Mader's theorem with a weak constant. A graph with $`n`$ vertices and without a $`K_h`$ minor has at most $`2^hn/2`$ edges.
+- The tools for Lemma 1, spreading weights and padded partitions, were already proved in [PathwidthFourBlowups.lean](../../lean/Conjectures/PathwidthFourBlowups.lean) and its submodules.
 
 ## Definitions
 
-The definitions are in [Defs.lean](../../lean/Conjectures/QueffelecContinuedFractionNormal/Defs.lean). Positions are counted from zero.
-
-- `digit b x i` is the digit $`\lfloor b\{b^i x\}\rfloor`$.
-- `partialQuotient x i` is the partial quotient obtained by iterating the continued fraction map on the fractional part of the number.
-- `NormalCF x` says that every nonempty word of positive integers occurs with limiting frequency equal to the mass of its cylinder for the measure $`dt/((1+t)\log 2)`$. The mass is written through the two endpoints of the cylinder. The theorem `mu_cyl` proves that this is the measure of the cylinder, and `NormalCF.tendsto_mu` states the definition with this measure.
-- `complexity b x n` is the number of different blocks of length $`n`$ in the digits after the point.
-
-## The construction
-
-`continuum_many` is the main theorem. Let $`b\ge2`$, $`2\le\theta\le5/2`$, and let $`A`$ be a monotone unbounded function on the natural numbers. The set of $`x\in(0,1)`$ with the following properties has the cardinality of the continuum.
-
-- The number is a Liouville number and is continued fraction normal.
-- All base-$`b`$ digits are 0 or 1, the gaps between the ones tend to infinity, and for all sufficiently large $`M`$ there are at most $`A(M)`$ ones among the first $`M`$ digits.
-- A real number $`y`$ is the limit of $`p_b(n,x)/n`$ along a strictly increasing sequence of lengths exactly when $`1\le y\le\theta`$.
-
-`mk_solutions_with_stages` adds two properties to this set and gives the same cardinality. First, there are sequences $`d,m,a,h`$ with
-
-```math
- p_b(n,x)\le n+1+m_j+(n-h_j)_++\min\{(n-a_j)_+,2h_j\}
- \qquad(d_j\le n\le d_{j+1}),
-```
-
-and the same expression without $`m_j`$ is a lower bound for $`d_j\le n\le a_j+2h_j`$. The structure `Stages` contains these bounds. Second, the gaps between successive ones tend to infinity and the lower limit of the ratios of successive gaps is 0.
-
-`exists_liminf_limsup` gives a number in the set whose lower and upper limits of $`p_b(n,x)/n`$ are 1 and $`\theta`$.
-
-`two_le_limsup_of_gap_drops` is the sharp bound of Section 5. Suppose that all digits of $`x`$ are 0 or 1, the gaps between successive ones tend to infinity, and the lower limit of the ratios of successive gaps is 0. Then the upper limit of $`p_b(n,x)/n`$ is at least 2. Nothing is assumed on the continued fraction.
-
-`exists_decimal` is the example at the start of `README.md`. Some continued fraction normal number has only the decimal digits 0 and 1, at most $`\log\log M`$ ones among the first $`M`$ digits for all large $`M`$, at least $`n+1`$ blocks of each length $`n`$, and 2 as the upper limit of $`p_{10}(n,x)/n`$.
-
-`succ_le_complexity` proves $`p_b(n,x)\ge n+1`$ for every irrational $`x`$, every $`b\ge2`$ and every $`n`$. Continued fraction normal numbers are irrational by `NormalCF.irrational`.
-
-## The lower bound
-
-`limsup_eq_top_of_highPowers` is the theorem of `LOWER.md`. If $`x`$ is continued fraction normal, $`b\ge2`$, and some nonempty word occurs to arbitrarily high powers in the base-$`b`$ digits, then
-
-```math
- \limsup_{n\to\infty}\left(p_b(n,x)-\tfrac32 n\right)=+\infty .
-```
-
-The limit is taken in the extended reals. `limsup_eq_top_of_density` has the same conclusion when the nonzero digits have lower density zero.
-
-`Word.structure` is the word lemma. It is stated for sequences of integers with finitely many values, infinitely many nonzero entries, arbitrarily long zero runs, and at most $`3n/2+C`$ blocks of length $`n`$ for every $`n`$. A tail of the sequence consists of copies of one word that starts and ends with a nonzero letter, separated by zeros, and the end positions satisfy $`m_{i+1}-2m_i\to+\infty`$.
-
-`limitSet_minimal` is the corollary. Let $`x`$ be continued fraction normal and suppose that for some $`C`$ the bound $`p_b(n,x)\le 3n/2+C`$ holds for all $`n`$. Let $`X`$ be the set of two-sided sequences all of whose blocks occur arbitrarily far out in the digits. Then:
-
-- $`X`$ is nonempty, closed and invariant under the shift.
-- No sequence in $`X`$ is eventually periodic to the right or to the left.
-- Every nonempty closed subset of $`X`$ that the shift maps into itself is equal to $`X`$.
-- Every block that occurs infinitely often in the digits has bounded gaps between its occurrences.
+- A class of graphs is a predicate on the graphs with vertex set $`\{0,\dots,n-1\}`$ for all $`n`$. `IsProperMinorClosed 𝒢` means that all minors of graphs in the class are in the class and that some graph is not. Minors are given by connected disjoint branch sets, `KrillMinorClass.IsMinor`.
+- `ApexForest H` means that $`H`$ has a vertex for which the subgraph induced on the other vertices is acyclic. `strongProduct` is the strong product, and containment is Mathlib's `SimpleGraph.IsContained`.
+- `HasSqrtBlowups 𝒢 k` means that there is a constant $`c`$ such that every graph with $`n`$ vertices in the class is contained in $`H\boxtimes K_m`$ for some $`H`$ of treewidth at most $`k`$ and some $`m\le c\sqrt n`$. `blowupTreewidth 𝒢` is the least such $`k`$, the number $`f(\mathcal G)`$. By `blowupTreewidth_le_iff` this minimum is attained for proper minor-closed classes.
+- `treewidth` is the least $`k`$ for which there is a tree-decomposition with bags of at most $`k+1`$ vertices. `HasBoundedTreewidth 𝒢` means that one number bounds the treewidth of all graphs in the class.
+- In Theorem 2 the tree has Mathlib's property `IsTree`, and the partition is given by the map from the vertices outside $`X`$ to the nodes. Bags may be empty.
+- `grid g` is the box product of two paths with $`g`$ vertices.
 
 ## Differences from the written proof
 
-- Almost everywhere normality is proved from a maximal inequality of Garsia type and the ergodicity of the continued fraction map.
-- The grid estimates use a bounded ratio of denominators in place of the powers of $`H`$ in Section 2, and some constants differ.
-- Direct block counts replace the theorem of Ormes and Pavlov, both in the word lemma and in the corollary.
-- The general theorem of Vandehey is not proved. `exists_not_allowed` proves what the argument needs. A nonconstant rational affine image in $`(0,1)`$ of a normal number in $`(0,1)`$ has a partial quotient that is not of the form allowed by the folding.
+- Lemma 1 is proved with new vertices of degree one, as in the written proof for general classes. The function on the vertices comes from the module on pathwidth four. The separate proof for planar graphs from circle packings is not formalized. Planar graphs are covered by the general case.
+- Lemmas 2 to 9 are not stated in the same form here. The rounds of cuts, the degree thresholds, the tree-partition and the counting are those of [BallTouchingBlowups.lean](../../lean/Conjectures/BallTouchingBlowups.lean), used with exponent two. Its [formalization page](../ball-touching-graph-blowups/FORMALIZATION.md) lists the differences.
+- The written proof cites that $`f(\mathcal G)\le1`$ exactly for bounded treewidth. Here bounded treewidth gives a star as host by repeated balanced separators. For unbounded treewidth the excluded grid theorem shows that the class contains all minors of grids. The lower bound uses a variant of the graph of Linial, Matoušek, Sheffet and Tardos.
 
 ## Not covered
 
-The sentence that one such number is computable when $`\theta`$ and $`A`$ are computable has no Lean statement here. The length threshold in the Lean construction comes from an existence proof, so the construction does not give an algorithm.
+- Remark 1, that the trees of the forest can be chosen with height $`O(\log\log n)`$.
+- The proof of Lemma 1 from the circle packing theorem.
+
+## Files
+
+- [Edges.lean](../../lean/Conjectures/ApexForestBlowups/Edges.lean): the number of edges.
+- [LemmaOne.lean](../../lean/Conjectures/ApexForestBlowups/LemmaOne.lean): Lemma 1.
+- [Paths.lean](../../lean/Conjectures/ApexForestBlowups/Paths.lean): paths and Menger's theorem.
+- [Cross.lean](../../lean/Conjectures/ApexForestBlowups/Cross.lean): disjoint paths that cross many connected sets.
+- [Grid.lean](../../lean/Conjectures/ApexForestBlowups/Grid.lean): grid minors from rows and columns.
+- [Web.lean](../../lean/Conjectures/ApexForestBlowups/Web.lean): grid minors from many connected sets that are linked pairwise.
+- [GridTheorem.lean](../../lean/Conjectures/ApexForestBlowups/GridTheorem.lean): balanced separators and the excluded grid theorem.
+- [Host.lean](../../lean/Conjectures/ApexForestBlowups/Host.lean): hosts of treewidth at most one and the lower bound.

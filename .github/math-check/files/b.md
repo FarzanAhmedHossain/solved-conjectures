@@ -1,39 +1,36 @@
-# Queffélec’s question on normal continued fractions and low digit complexity
+# Minor-closed classes in blowups of apex-forests
 
-OpenAI Codex and Cinna Davis · 27 December 2026
+Claude and Cinna Davis · 27 December 2026
 
-Consider a decimal expansion using only 0 and 1. Suppose the first $`M`$ digits contain at most $`\log\log M`$ ones for every sufficiently large $`M`$. Can every finite string of partial quotients still occur in the continued fraction with exactly its usual limiting frequency?
+The separator theorems of Lipton and Tarjan and of Alon, Seymour and Thomas say that an $`n`$-vertex graph without a fixed minor has treewidth $`O(\sqrt n)`$. Product structure theory gives more. Such a graph is contained in a strong product $`H\boxtimes K_m`$ with $`m=O(\sqrt n)`$ and a very simple graph $`H`$. In other words, its vertices can be divided into parts of order $`O(\sqrt n)`$ so that merging each part into one vertex leaves a subgraph of $`H`$.
 
-**Yes.** One can also keep the number of distinct decimal blocks of length $`n`$ between $`n+1`$ and $`(2+o(1))n`$. The lower bound holds for every irrational decimal expansion. The upper bound here counts blocks occurring **anywhere** in the expansion, including those starting arbitrarily far out.
+How simple can $`H`$ be? For a proper minor-closed class $`\mathcal G`$ let $`f(\mathcal G)`$ be the least treewidth of $`H`$ that is enough for all graphs in $`\mathcal G`$, with a constant in $`O(\sqrt n)`$ that depends only on $`\mathcal G`$. [Distel, Dujmović, Eppstein, Hickingbotham, Joret, Micek, Morin, Seweryn and Wood](https://arxiv.org/abs/2212.08739) proved $`f(\mathcal G)\le4`$ and [Distel](https://arxiv.org/abs/2510.09063) proved $`f(\mathcal G)\le3`$. The nine authors [posed two problems](https://arxiv.org/pdf/2212.08739#page=14).
 
-[Martine Queffélec, Section 4](https://arxiv.org/pdf/math/0608249#page=9) and [Yann Bugeaud, Problem 10.50](https://staff.dc.uba.ar/becher/aa/Bugeaud2012.pdf#page=239) asked for continued fraction normality together with low block complexity in a prescribed integer base. Linear growth gives the smallest possible order.
+1. "It is an intriguing open problem to determine" $`f(\mathcal G)`$. Is it at most two for every minor-closed class?
+2. For planar graphs, can $`H`$ be an *apex-forest*, a graph that becomes a forest when one vertex is deleted?
 
-## How sparse can the digits be?
+A [December 2026 paper](https://arxiv.org/pdf/2612.21399#page=15) proves $`f\le2`$ for graphs without a $`K_5`$ minor and asks the first question again for $`K_t`$ with $`t\ge6`$ (Question 6.2).
 
-Write $`p_b(n,x)`$ for the number of distinct length-$`n`$ blocks in the base-$`b`$ expansion of $`x`$. The [construction](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/queffelec-continued-fraction-normal/PROOF.md) works for every integer $`b\ge2`$. Choose any nondecreasing unbounded function $`A:\mathbb N\to\mathbb N`$ and any $`\theta\in[2,5/2]`$. There are continuum many continued fraction normal Liouville numbers $`x\in(0,1)`$ whose base-$`b`$ digits are 0 and 1, with at most $`A(M)`$ ones through position $`M`$ for all sufficiently large $`M`$, such that
+**Both answers are yes, and one theorem covers them.** For every proper minor-closed class $`\mathcal G`$ there is a constant $`c`$ such that every $`n`$-vertex graph in $`\mathcal G`$ is contained in $`H\boxtimes K_m`$ for some apex-forest $`H`$ and some $`m\le c\sqrt n`$. So $`f(\mathcal G)\le2`$ always. Since $`f(\mathcal G)\le1`$ holds exactly for classes of bounded treewidth, $`f(\mathcal G)=2`$ for all other proper minor-closed classes.
 
-```math
- \left\{\text{subsequential limits of }p_b(n,x)/n\right\}=[1,\theta].
-```
+An equivalent form does not mention products. After $`O(\sqrt n)`$ vertices are deleted, the rest of the graph has a tree-partition whose bags have $`O(\sqrt n)`$ vertices.
 
-The gaps between successive ones tend to infinity. If $`A`$ and $`\theta`$ are computable, we can compute an example. The case $`\theta=2`$ gives the decimal bound above.
+Two related results on this site show what else is possible. [Pathwidth four](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pathwidth-four-blowups/README.md) is enough for every class, but [fans are not enough](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/planar-fan-blowups/README.md), even for planar graphs.
 
-## Why four ones at a time?
+## Idea
 
-Adding one isolated digit far beyond a rational truncation tends to repeat earlier continued fraction digits in reverse. Instead we put four ones in each new group. The three gaps inside the group determine how many blocks can occur. Moving the whole group farther out gives many choices of new continued fraction words. We select words whose frequencies are already close to the desired values in every sufficiently long prefix. This controls the frequencies between stages as well as at their ends.
+Cut the graph into regions in about $`\log\log n`$ rounds. After round $`j`$ a region has about $`n/D_j`$ vertices, where $`D_j`$ grows doubly exponentially. The bags are the sets of vertices on the cuts. The difficulty is that a bag must contain all neighbours of the bag before it. So every cut has to move by one step in each later round, and vertices of high degree near a cut can make the next bag too large.
 
-## Which constants are necessary?
+1. Each cut is a level set of a function that comes from a circle packing, or from spreading vertex weights for general classes. It is made together with parallel copies, one for each later round.
+2. Vertices of high degree that lie on a copy are deleted. What counts as high depends on the round in which the copy is used.
+3. The level is random. The Cauchy–Schwarz inequality bounds the number of vertices on a cut, their neighbours and the deletions at the same time.
+4. A counting lemma for degree sequences shows that the thresholds can be chosen so that the deletions of all rounds add up to $`O(\sqrt n)`$, without a logarithmic factor.
 
-The upper limit 2 is sharp for expansions over 0 and 1 whose gaps tend to infinity and drop by arbitrarily large factors infinitely often. For a different obstruction, suppose a base-$`b`$ expansion contains arbitrarily high powers of one fixed nonempty word. The [lower-bound theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/queffelec-continued-fraction-normal/LOWER.md) shows that continued fraction normality then forces
+## Proof and checks
 
-```math
- \limsup_{n\to\infty}\left(p_b(n,x)-\tfrac32 n\right)=+\infty.
-```
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/apex-forest-blowups/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/apex-forest-blowups/REVIEW.md).
 
-This applies in particular to expansions in which the nonzero digits have density zero. The best upper constant in general remains open.
+**Lean status:** full. Theorems 1 and 2, the corollary and Lemma 1 are [formalized in Lean](FORMALIZATION.md) without assumptions. The remark that the trees can have height $`O(\log\log n)`$ is not covered.
 
-The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/queffelec-continued-fraction-normal/SOURCES.md) distinguishes earlier results about normality in other bases and about restrictions on the digit alphabet. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/queffelec-continued-fraction-normal/REVIEW.md) gives the exact versions and scope of the four internal readings. 
-
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the construction, the full interval of complexity limits and the lower bound without assuming a published theorem. The statement that one such number is computable for computable $`\theta`$ and $`A`$ has no Lean proof.
-
- See [issue 3339](https://github.com/1337isnot1337/solved-conjectures/issues/3339).
+The proof uses no computation. For planar graphs it uses only the circle packing theorem and the planar separator theorem. For general classes it also uses published theorems of Kelner, Lee, Price and Teng and of Klein, Plotkin and Rao. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3273).
