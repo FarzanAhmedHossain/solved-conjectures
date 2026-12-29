@@ -1,27 +1,34 @@
-# Recurrent continued fraction patterns in integer multiples
+# Bugeaud’s irrationality exponent problem for lacunary binary sums
 
 OpenAI Codex and Cinna Davis · 27 December 2026
 
-The simple continued fraction of a badly approximable number has bounded digits. The same is true of each of its integer multiples other than zero, with a bound that can change with the multiplier. Can we arrange, for example, that the consecutive digits $`1,1000,1,1000,1`$ occur infinitely often in one of those multiples?
+How well can fractions approximate a number whose binary expansion has widely separated ones? [Bugeaud, Problem 10.40](https://staff.dc.uba.ar/becher/aa/Bugeaud2012.pdf#page=238) asks for the irrationality exponent of
 
-**Yes, for every finite pattern.** Let $`\alpha`$ be badly approximable and let $`w`$ be any nonempty finite word of positive integers. For every positive integer $`M`$, there exists a positive integer $`n`$ divisible by $`M`$ such that $`w`$ occurs infinitely often in the continued fraction of $`n\alpha`$.
+```math
+ \xi=\sum_{j\ge1}2^{-n_j},\qquad
+ 0\lt n_1\lt n_2\lt\cdots,\qquad
+ \liminf_{j\to\infty}n_{j+1}/n_j>1
+```
 
-This answers [Einsiedler, Fishman and Shapira, Question 5.7](https://people.math.ethz.ch/~einsiedl/EFS6.pdf#page=17) and the formulation with arbitrarily large multipliers in [Bugeaud, Problem 10.55](https://staff.dc.uba.ar/becher/aa/Bugeaud2012.pdf#page=240), attributed there to Berend and Boshernitzan. The multiplier can depend on the word. We give no lower bound on the density of such multipliers.
+for integer positions $`n_j`$. When the lower limit is at least two, [Zhang's theorem](https://ryzfsu.github.io/html/small-height-lacunary-irrationality-exponent/) gives the upper limit of the ratios as the answer. Below that threshold even small changes in the positions can matter.
 
-## How to force a pattern
+## How to read the exponent from the positions
 
-A theorem of Einsiedler, Fishman and Shapira gives arbitrarily large recurrent digits as the multiplier varies. To force a whole word we interpret its absence as exclusion of an open set of lattice bases. A large digit gives a basis close to one with a horizontal vector.
+At scale $`m`$ the [finite test](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-lacunary-irrationality/PROOF.md) uses the positions between $`m/H`$ and $`Hm`$, excluding the left endpoint. Make at most $`H`$ shifted copies of the positions, with small signed integer coefficients. The shifts themselves are short signed sums of positions. Cancel groups whose dyadic contributions vanish and find the first remaining group that starts past $`m`$. Score a choice by that position, using $`Hm`$ if there is no such group. Let $`T_H(m)`$ be the maximum score, capped at $`Hm`$, under the shift bounds and leading coefficient check in the proof.
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/continued-fraction-patterns-multiples/PROOF.md) records the residues of the integral changes of basis as the limits are taken. With a horizontal vector, these residues describe compatible choices of division modulo one. If the choices avoid a common interval, they must all come from ordinary division of a single real number. That restriction forces the limiting basis into a form that a suitable power of two can disrupt.
+The irrationality exponent, the supremum of the powers $`t`$ for which infinitely many reduced fractions satisfy $`|\xi-p/q|\lt q^{-t}`$, is
 
-## How often the word can occur
+```math
+ \boxed{\displaystyle\mu(\xi)=
+ \max\left\{2,\ \sup_{H\ge8}\limsup_{m\to\infty}\frac{T_H(m)}m\right\}.}
+```
 
-The [uniform theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/continued-fraction-patterns-multiples/UNIFORM.md) gives a list of bounded multipliers that works at every sufficiently large denominator scale. The list depends only on the word, $`M`$ and a common lower bound for $`q\|q\alpha\|_{\mathbb Z}`$. In particular, one fixed multiplier gives **positive upper frequency**. Along arbitrarily long initial segments, a positive proportion of positions start the word.
+Here $`H`$ and $`m`$ are integers. For each fixed $`H`$ the number of integer operations on the supplied window is bounded independently of $`m`$. The bit lengths of the positions can grow. Equivalently one can use a single limit superior with $`H=\max(8,\lfloor\log_2 m\rfloor)`$. The proof turns gaps into good rational approximations. For the converse it uses the Subspace Theorem to show that exceptional approximations come from quotients of fixed Laurent polynomials along subsequences.
 
-We can even choose a [perfect power](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/continued-fraction-patterns-multiples/POWERS.md) as multiplier. Fix any positive integer $`k`$ in advance. The uniform theorem and the upper frequency conclusion both hold with $`n=m^k`$, where $`m`$ is a positive multiple of $`M`$. The bound may depend on $`k`$. For example, there are arbitrarily large squares giving the requested pattern infinitely often.
+## What the formula gives
 
-[Lower frequency can be zero](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/continued-fraction-patterns-multiples/SHARPNESS.md) for every multiplier. We construct one badly approximable $`\alpha`$ such that for every positive integer $`n`$, the proportion of digits greater than 1000 in the first $`r`$ positions of $`n\alpha`$ tends to zero along some sequence of lengths. For a multiplier where the digit 1001 has positive upper frequency, its frequency therefore fails to converge.
+* The [ratio test and examples](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-lacunary-irrationality/EXAMPLES.md) give exponent $`\max(2,\rho)`$ at positions $`\lfloor\sqrt j\,\rho^j\rfloor`$, discarding an initial segment if necessary, for every $`\rho>1`$. For any $`\eta>0`$ and finite $`\tau>2`$, two lacunary sequences can differ by a bounded amount at every position and have exponents $`2`$ and $`\tau`$, even with all successive ratios below $`1+\eta`$.
+* The [uniform estimate](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-lacunary-irrationality/BOUND.md) computes a sufficient $`H`$ from an eventual ratio lower bound above one, an exponent cap and a tolerance. It gives no general bound on when a high score will occur.
+* For [linear recurrence positions](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-lacunary-irrationality/RECURRENCE.md) the exponent is real algebraic and computable, with exact determination whenever it exceeds two. This holds with eventually periodic nonzero rational coefficients in any integer base $`b\ge2`$. It implies algebraicity for morphic digit strings with lacunary support and rationality for uniform morphisms in that class. No algorithm to decide equality with two in general is claimed.
 
-The [sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/continued-fraction-patterns-multiples/SOURCES.md) compare this argument with the known quadratic case and the stronger frequency results under an entropy hypothesis. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/continued-fraction-patterns-multiples/REVIEW.md) describes the independent readings and the correction to the determinant calculation.
-
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the recurrence theorem and the uniform theorem with its frequency corollary, each from one cited published theorem that is an explicit hypothesis. The theorems on perfect powers and on lower frequency are not formalized. The [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3177) records the research and publication history.
+The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-lacunary-irrationality/SOURCES.md) and [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-lacunary-irrationality/REVIEW.md) give the prior results, proof dependencies and checks. This is a written proof with internal mathematical review. **Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves irrationality and the lower bound in the formula. The upper bound, which uses the Subspace Theorem, is not formalized. The [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3209) records the publication history.

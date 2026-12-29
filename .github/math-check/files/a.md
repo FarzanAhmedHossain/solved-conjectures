@@ -1,70 +1,66 @@
-# Lean formalization of the recurrent pattern theorems
+# Lean formalization of the lacunary binary sum results
 
-The development is in the module `Conjectures.ContinuedFractionPatternsMultiples` and its submodules, namespace `ContinuedFractionPatternsMultiples`. It proves the theorem of [the recurrence proof](PROOF.md), the theorem and the corollary of [the uniform note](UNIFORM.md), each from one cited published theorem stated as an explicit hypothesis. The notes on [perfect powers](POWERS.md) for exponents $`k\ge2`$ and on [sharpness](SHARPNESS.md) are not formalized.
+The module `BugeaudLacunaryIrrationality` proves the elementary direction of the main formula: irrationality, the lower bounds for the irrationality exponent in formula (1) and in Theorem A, and several lemmas used in the four texts. The upper bounds depend on the Schmidt–Schlickewei Subspace Theorem and the repository's height and quotient lemmas. They are not formalized, and the module states no hypothesis for them. The formalization is therefore **partial**.
+
+[Lean source](../../lean/Conjectures/BugeaudLacunaryIrrationality.lean) and its submodules in [the module folder](../../lean/Conjectures/BugeaudLacunaryIrrationality/).
 
 ## Definitions
 
-Partial quotients come from the shared continued fraction module of `Conjectures.QueffelecContinuedFractionNormal`. `partialQuotient x i` is $`\lfloor 1/G^i(\{x\})\rfloor`$ for the Gauss map $`G`$, that is the partial quotient $`a_{i+1}(x)`$ after the integer part. `Occurs x w i` says that the word $`w=(w_0,\ldots,w_{k-1})`$ appears as $`a_{i+1}(x),\ldots,a_{i+k}(x)`$. `convDen β i` is the denominator $`q_i(\beta)`$ of the convergent $`[a_0;a_1,\ldots,a_i]`$, so an occurrence `Occurs β w i` follows $`q_i(\beta)`$ in the sense of the uniform note.
+- `GoodApprox x t`: infinitely many pairs `(p, q)` with $`q\gt 0`$, `p` and `q` coprime and $`\lvert x-p/q\rvert\lt q^{-t}`$.
+- `irrationalityExponent x`: the supremum in `EReal` of all real `t` with `GoodApprox x t`, so infinite exponents are allowed. `lt_irrationalityExponent_iff` gives the threshold form.
+- `IsLacunary n`: `n` is strictly increasing, `0 < n 0`, and $`c\,n_j\le n_{j+1}`$ for some real $`c\gt 1`$ and all large `j`. `isLacunary_iff_liminf` proves this is equivalent to the source hypothesis $`\liminf n_{j+1}/n_j\gt 1`$.
+- `binarySum n` is $`\xi=\sum_j 2^{-n_j}`$.
+- `window n m H` is $`W(m,H)=\{n_j: m/H\lt n_j\le Hm\}`$. `Choices W S c m H` is Steps 1 and 2: a shift set `S` containing zero with at most `H` elements, each shift in $`[0,m-m/H]`$ and a signed sum of at most `H` window elements, nonzero coefficients of absolute value at most `H`, and the leading-part check. `Component U H l r` says $`[l,r]`$ is a group of Step 3. Pairs are summed, so multiplicities are retained.
+- `Beats n m H y` says $`T_H(m)\gt ym`$: the cap $`Hm`$ exceeds $`ym`$, and some choice has every surviving group that starts past `m` start past $`ym`$. This agrees with the reading of the test used by the prove2me mission on `main`. `normalizedScore n H m` is the supremum of the `y` with `Beats n m H y`, which is $`T_H(m)/m`$ for $`m\ge1`$.
 
-`Bad c x` says $`c\le q\,\lvert qx-a\rvert`$ for all integers $`q\ge1`$ and $`a`$. Badly approximable means `∃ c > 0, Bad c α`, which is $`\inf_{q\ge1}q\|q\alpha\|_{\mathbb Z}>0`$.
+## Proved results
 
-The pairs of the proof are modelled with the $`p`$-adic numbers in place of residues modulo every integer: a pair is a real $`2\times2`$ matrix together with a matrix over `ℚ_[p]` for every prime $`p`$. `Pset β` is the set of limits of $`(a_tU(-\beta)L,L)`$ as $`t\to\infty`$ with $`L\in\mathrm{GL}_2(\mathbb Z)`$, and `PU αs Xs n` the set of limits along subsequences in $`i`$ of $`(a_{\log X_i+s}U(-n\alpha_i)L_i,L_i)`$ for a fixed real $`s`$. The structure `Ops` records the three properties of Section 1 that Sections 2 to 6 use, and `Avoid` the excluded open set.
+`PROOF.md`:
 
-## Cited theorems as hypotheses
+- `main_lower_bound`: for every lacunary `n`, both right-hand sides of formula (1) are at most $`\mu(\xi)`$. This covers the supremum over fixed $`H\ge 8`$, and every choice $`H(m)\ge 8`$ with $`H(m)^3/m\to 0`$. This is the inequality proved in Section 2. The intermediate statements are `le_irrationalityExponent_of_frequently_beats` and `le_irrationalityExponent_of_frequently_beats_varying`. `main_lower_bound_scales` is the bound for a fixed $`H\ge8`$ along any strictly increasing sequence of scales. `beats_one` and `normalizedScore_mem` check that for $`m\ge1`$ and $`H\ge8`$ the test always holds at $`y=1`$ and the score lies between 1 and `H`. `fixed_window_reverse` is the converse direction of the prove2me goal `fixed_window`.
+- `approx_of_choice_eight` is estimate (3). It takes a choice whose surviving late groups start at or after `T`, with $`T\le Hm+1`$, and gives integers with $`0\lt q\le H^2\,2^{m+H^2\lvert W\rvert}`$ and $`\lvert\xi-p/q\rvert\le 8H^2\,2^{-T}`$. The limit statements use `approx_of_choice`, the same estimate with the constant $`16H^2`$.
+- `Component.diam_le` (diameter at most `H` times the number of positions) and `window_card_le_linear` (a window has at most $`J+AH`$ elements) give the bound $`L=O(H^3)`$ behind (2). The text's $`O(H^2(1+\log H))`$ is sharper and is not proved here.
+- `binarySum_irrational` and `two_le_irrationalityExponent`: $`\xi`$ is irrational and $`\mu(\xi)\ge 2`$, by Dirichlet's theorem from Mathlib.
 
-`EFSTheorem111` is Theorem 1.11 of Einsiedler, Fishman and Shapira, in the form of the source: for every irrational $`x\in[0,1]`$ and every bound $`B`$ some multiple $`n\ge1`$ has infinitely many partial quotients of $`nx \bmod 1`$ above $`B`$, which is $`\sup_n\limsup_i a_i(nx)=\infty`$.
+`EXAMPLES.md`:
 
-`ELTheorem18` is Theorem 1.8 of Einsiedler and Lindenstrauss: for every $`\varepsilon>0`$ and integer $`\ell>0`$ there is $`N`$ such that for every real $`\alpha`$ and $`Q>10`$ there are integers $`1\le n\le N`$ and $`1\le q\le Q`$ with $`\|qn^{2\ell}\alpha\|_{\mathbb Z}\le\min(\varepsilon/q,(1+\varepsilon)/Q)`$. The source writes $`n\le N`$ and $`q\le Q`$; we read these as positive integers, since $`n=0`$ would make the inequality trivial and $`q=0`$ would leave $`\varepsilon/q`$ undefined. The distance to the nearest integer is written with an integer $`p`$.
+- `max_two_limsup_le_irrationalityExponent`: $`\max(2,\limsup n_{j+1}/n_j)\le\mu(\xi)`$ for every lacunary sequence. This is the lower bound in (2) of Theorem A, proved by truncation.
+- `hankel_order_le` is inequality (6), in contrapositive form, over any field. Suppose the Hankel determinant of size `b` is nonzero, $`m\lt b`$, $`Q\ne 0`$ and both `P` and `Q` have degree at most `m`. Then $`QF-P`$ has a nonzero coefficient in some degree `d` with $`m\lt d\le m+b`$.
+- `reflectList_gap` is the gap bound (8) of Section 2 for the combinatorial rule (7). Start from the list containing zero and append positions $`0\lt p_1\lt p_2\lt\cdots`$, each time adjoining $`p-a`$ for every listed $`a\lt p/2`$. Then the list ends at the last position and its gaps are at most $`\max(\{p_1\}\cup\{p_{i+1}-2p_i\})`$. The one-step lemma `reflectStep_gap` holds for any list ending at `b`, as the text remarks. The algebraic fact that the adjoined indices are normal is not formalized.
+- `irrationalityExponent_add_rat`: adding a rational to an irrational number does not change its exponent. Section 4 uses this when it changes a finite part of the sum.
 
-## Main theorems
+`BOUND.md`:
 
-`recurrent_patterns_of_EFS` is the theorem of the recurrence proof under `EFSTheorem111`. For badly approximable $`\alpha`$, every finite word $`w`$ of positive integers and every $`M\ge1`$, some positive multiple $`n`$ of $`M`$ has $`w`$ occurring at infinitely many indices of the continued fraction of $`n\alpha`$. The word may also be empty, where the claim is trivial. `arbitrarily_large_multipliers_of_EFS` is the form of Bugeaud's Problem 10.55: arbitrarily large $`n`$ have $`w`$ infinitely often in the continued fraction of $`n\alpha`$. The hypothesis on $`\alpha`$ holds for $`\sqrt2`$ with $`c=1/5`$, by `bad_sqrt_two`.
+- `theoremC_lower` is the lower inequality in (1) of Theorem C, for every $`H\ge8`$ and every cap.
+- `leading_partial_sum_ge` is the leading-term estimate of Section 3. Take signed powers $`\pm 2^{-s_i}`$ with $`s_0=0`$ and nondecreasing exponents, where no partial sum of length at most `K` vanishes. Then the `k`-th partial sum has absolute value at least $`2^{1-k}`$.
+
+`RECURRENCE.md`:
+
+- `theoremD_irrational` is the irrationality assertion of Theorem D. Fix an integer base $`b\ge 2`$, lacunary positions and nonzero eventually periodic rational coefficients $`d_j`$. Then $`\sum_j d_j b^{-n_j}`$ is irrational. The recurrence hypothesis is not needed for this assertion, so the Lean statement omits it. `irrational_of_bounded_coef` is the case of bounded nonzero integer coefficients.
+- `irrationalityExponent_add_rat` is the shift invariance used in Section 1.
+- `ht_add_le` is the height inequality $`\mathop{\mathrm{ht}}(u+v)\le 2\mathop{\mathrm{ht}}(u)\mathop{\mathrm{ht}}(v)`$ of Section 3, where `ht` is the maximum of the absolute numerator and the denominator in lowest terms.
 
 **Lean excerpt**
 
 ```lean
-theorem recurrent_patterns_of_EFS (hE : EFSTheorem111) {α : ℝ} (hα : ∃ c > 0, Bad c α)
-    {k : ℕ} (w : Fin k → ℕ) (hw : ∀ i, 0 < w i) {M : ℕ} (hM : 0 < M) :
-    ∃ n : ℕ, 0 < n ∧ M ∣ n ∧ ∃ᶠ i in atTop, Occurs (n * α) w i
+theorem main_lower_bound {n : ℕ → ℕ} (hn : IsLacunary n) :
+    max 2 (⨆ (H : ℕ) (_ : 8 ≤ H), Filter.limsup (fun m => normalizedScore n H m) atTop)
+        ≤ irrationalityExponent (binarySum n) ∧
+      ∀ Hf : ℕ → ℕ, (∀ m, 8 ≤ Hf m) →
+        Tendsto (fun m : ℕ => (Hf m : ℝ) ^ 3 / m) atTop (𝓝 0) →
+        max 2 (Filter.limsup (fun m => normalizedScore n (Hf m) m) atTop)
+          ≤ irrationalityExponent (binarySum n)
 ```
-
-`uniform_of_EL` is the theorem of the uniform note under `ELTheorem18`. The proposition `UniformStatement c M w` says that there are integers $`N,L\ge1`$ and a real $`X_0>1`$ such that for every $`\alpha`$ with `Bad c α` and every $`X\ge X_0`$ some positive multiple $`n\le N`$ of $`M`$ has an occurrence of $`w`$ following a denominator $`q_i(n\alpha)`$ in $`[e^{-L}X,e^LX]`$. The proof follows Section 1 of the note on perfect powers with exponent one, which replaces the averaging argument with Corollary 5.2 of Einsiedler, Fishman and Shapira by Theorem 1.8 of Einsiedler and Lindenstrauss, and then the horizontal vector argument of the recurrence proof.
-
-**Lean excerpt**
-
-```lean
-theorem uniform_of_EL (hEL : ELTheorem18) {c : ℝ} (hc : 0 < c) {M : ℕ} (hM : 0 < M) {k : ℕ}
-    {w : Fin k → ℕ} (hw : ∀ i, 0 < w i) : UniformStatement c M w
-```
-
-`upper_frequency_of_uniform` derives the corollary of the uniform note from `UniformStatement c M w` alone, by the disjoint windows and counting argument given there, and `upper_frequency_of_EL` combines the two. There are $`N`$ and $`\eta>0`$ depending only on $`c,M,w`$ such that for each $`\alpha`$ with `Bad c α` one fixed positive multiple $`n\le N`$ of $`M`$ has, for infinitely many $`r`$, at least $`\eta r`$ starting indices $`1\le i\le r`$ with $`(a_i(n\alpha),\ldots,a_{i+\lvert w\rvert-1}(n\alpha))=w`$. `limsup_frequency_of_EL` states the bound (3) of the note with the upper limit itself.
-
-**Lean excerpt**
-
-```lean
-theorem upper_frequency_of_EL (hEL : ELTheorem18) {c : ℝ} (hc : 0 < c) {M : ℕ} (hM : 0 < M)
-    {k : ℕ} {w : Fin k → ℕ} (hw : ∀ i, 0 < w i) :
-    ∃ N : ℕ, ∃ η : ℝ, 0 < η ∧ ∀ α : ℝ, Bad c α → ∃ n : ℕ, 0 < n ∧ n ≤ N ∧ M ∣ n ∧
-      ∃ᶠ r in atTop, η * r ≤ (#{i ∈ Finset.Icc 1 r | Occurs (n * α) w (i - 1)} : ℝ)
-```
-
-## Intermediate statements
-
-- Section 1: `occurs_of_mem_V0` (a basis (2) puts $`w`$ after the convergent of the second height, through the tail lemma `cf_tail`), `Pset_avoid`, `PU_avoid`, `ops_Qα`, `ops_PU` and `avoid_of_Vset`.
-- Section 3: `circle_division`, compatible division on the circle avoiding an interval.
-- Section 4: `rigid`, an element $`(U(x),C)`$ of the limiting set has $`x`$ integral and every $`C_pU(-x)`$ supported on the axes.
-- Section 5: `exists_basis` and `exists_flat` for the recurrence proof, `flat_point` and `exists_flat_PU` for the windows.
-- Section 6: `no_identity_limit`, no sequence of pairs with divisible multipliers tends to $`(I_2,C)`$; `flat_contradiction` combines Sections 4 to 6.
 
 ## Not covered
 
-- The theorem of the note on perfect powers for exponents $`k\ge2`$, with its division by powers on the circle (which cites Furstenberg, Theorem IV.1), its congruence restriction and its amplification by multiples of the exponent. Only the case $`k=1`$ is formalized, as `uniform_of_EL`.
-- The theorem of the sharpness note (a badly approximable number whose multiples all have lower frequency zero of the digit 1001), with its gap lemma for Cantor sets and the tail equivalence of continued fractions under $`\mathrm{GL}_2(\mathbb Z)`$.
-- The two cited theorems, which remain hypotheses. Corollary 5.2 of Einsiedler, Fishman and Shapira, used in the uniform note, is not needed by the route formalized here.
+- `PROOF.md`: the reverse inequality in (1), that is Sections 3–5 with the height calculation (4)–(7), the short quotient (8)–(9) and the passage from approximations to gaps (10)–(11). Also not covered: the equality for scales with ratios tending to one and the bit-complexity remarks.
+- `EXAMPLES.md`: the upper bound in Theorem A and its example $`\lfloor\sqrt j\,\rho^j\rfloor`$; Theorem B; (4), (5) and (7) as algebraic statements; and the block estimates (9)–(12).
+- `BOUND.md`: the upper inequality of Theorem C, Sections 1, 2, 4 and 5, including the decidability application, and all of Section 3 except the leading-term estimate above. The missing parts of Section 3 are the replacement of large coefficients by determinants, the bounds on the number and length of the shifts, and the verification of Step 2.
+- `RECURRENCE.md`: that $`\mu`$ is a finite real algebraic number, its computability, the exact-value procedure, the Corollary on morphic numbers, and (1)–(13).
 
-## Source
+The upper bounds and the algebraicity results use the Subspace Theorem, Skolem–Mahler–Lech and quantifier elimination, together with the repository's own lemmas built on them. The other parts listed, such as the normal-index algebra and the construction in Theorem B, are elementary but have not been formalized. None is assumed as a hypothesis, since no proved statement here derives from them.
 
-- [Root module](../../lean/Conjectures/ContinuedFractionPatternsMultiples.lean)
-- [Recurrence theorem](../../lean/Conjectures/ContinuedFractionPatternsMultiples/Main.lean)
-- [Uniform theorem](../../lean/Conjectures/ContinuedFractionPatternsMultiples/UHorizontal.lean)
-- [Counting argument for the corollary](../../lean/Conjectures/ContinuedFractionPatternsMultiples/Uniform.lean)
+## Checks
+
+Every main theorem depends only on `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry` and no custom axiom.
