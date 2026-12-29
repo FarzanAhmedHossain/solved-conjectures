@@ -1,70 +1,62 @@
-# Lean formalization of the crown-block theorem
+# Lean formalization: a universal graph for Euler genus g
 
-The development proves the theorem of the [written proof](PROOF.md), including the classification of the optimal pairs, the exception of order eight, the lower bound for the linear Turán number and the divisibility condition of Section 6. No published theorem is assumed. Ramani's transfer from blocks to crown-free hypergraphs is proved in the development.
+The Lean proof covers the theorem, the four lemmas and the answer to the question in [PROOF.md](PROOF.md). It assumes no published theorem.
 
-The main module is [RamaniCrownBlocks.lean](../../lean/Conjectures/RamaniCrownBlocks.lean). Its parts are in [the folder of the same name](../../lean/Conjectures/RamaniCrownBlocks).
+- [Main file](../../lean/Conjectures/AcyclicGenusUniversal.lean)
+- [Definitions](../../lean/Conjectures/AcyclicGenusUniversal/Defs.lean)
+- [Lemma 1](../../lean/Conjectures/AcyclicGenusUniversal/Gluing.lean)
+- [Lemma 2](../../lean/Conjectures/AcyclicGenusUniversal/Order.lean)
+- [Lemmas 3 and 4](../../lean/Conjectures/AcyclicGenusUniversal/Genus.lean)
+- [Upper bound for a(g)](../../lean/Conjectures/AcyclicGenusUniversal/Bound.lean)
+
+All names below are in the namespace `AcyclicGenusUniversal`.
 
 ## Definitions
 
-* `IsBlock r G`: `G` is a nonempty finite family of `r`-element sets, and two distinct members share exactly one point.
-* `IsTransversal h G B`: `B` is a set of points of `G` that meets every edge in at least $`h`$ points. `IsMinTransversal` adds that no such set is smaller, and `tau h G` is the minimum size. Dropping the condition that `B` consists of points of `G` gives the same minimum transversals, by `isMinTransversal_iff_forall`.
-* `rho r k`: the supremum of $`|E(G)|/\tau_{r-k+2}(G)`$ over the `r`-uniform blocks on the natural numbers. `ratio_le_rho` shows that a block on any type of points is counted, so nothing is lost.
-* `PlaneExists q`: some finite projective plane in Mathlib's sense, `Configuration.ProjectivePlane`, has order $`q`$. The definition uses planes in the lowest universe, and `PlaneExists.of_plane` shows that this loses nothing.
-* `IsPencilPair q h G B`: up to an injective relabelling, `G` consists of the lines of a plane of order $`q`$ that avoid a point $`o`$ together with $`h`$ lines through $`o`$, and `B` consists of the points other than $`o`$ on those $`h`$ lines.
-* `IsArcPair G B`: a plane of order eight has ten lines with no three concurrent. `G` consists of the lines left after nine of them are deleted, and `B` of the points that do not lie on two deleted lines.
-* `exLin r k n`: the largest number of edges in a linear `r`-uniform hypergraph on `Fin n` without a `k`-crown. The base of a crown meets each petal in exactly one vertex. `crownFree_iff` shows that asking for a nonempty intersection is the same when $`k\ge2`$.
+- `IsAcyclicColoring G c`: `c` is a proper colouring and no cycle of `G` has at most two colours. `acyclicChromaticNumber G` is the least number of colours, or infinity.
+- `IsClosedIn G c S`: no path with at most two colours has two different ends in `S`, at least one inner vertex, and no inner vertex in `S`. `HasClosedFiltration G c`: there is an increasing sequence of finite closed sets that covers the graph.
+- `EulerGenusAtMost G g`, for finite graphs: `G` is a subgraph of a finite connected graph with a cellular embedding in a closed surface, orientable or not, of Euler genus at most `g`. Cellular embeddings are described by flags. The definition is the one of [the formalization on tree-independence number](../../lean/Conjectures/TreeAlphaFragileIndependenceDegeneracy/Surface.lean).
+- `GenusAtMost G g`, for finite and infinite graphs: all subgraphs induced on finite vertex sets have Euler genus at most `g`. For finite graphs this is the same as `EulerGenusAtMost G g` (`genusAtMost_iff`). A countable graph that embeds in a surface of Euler genus `g` satisfies this condition, so the theorem below applies to it. This step is not part of the Lean proof, which does not define topological embeddings in surfaces. By `genusAtMost_iff_contained` it makes no difference whether all finite subgraphs or only the induced ones are required to have Euler genus at most `g`. The complete graph on eight vertices has Euler genus at least 2 (`two_le_genus_eight`). `IsPlanar G` is the case `g = 0`.
+- `maxAcyclic g` is the number $`a(g)`$, the largest acyclic chromatic number of a finite graph of Euler genus at most $`g`$. `isGreatest_maxAcyclic` proves that the maximum exists.
 
-The number of petals is $`k=q-h+3`$, written `q - h + 3` in Lean. The subtraction is exact because every such theorem assumes $`h\lt q`$. The range $`h^2\ge q(q-h)`$ is written `q * (q - h) ≤ h ^ 2`, and `range_iff` shows that it is $`h\ge\frac{\sqrt5-1}{2}q`$.
+## Main results
 
-## Theorems
-
-All names are in the namespace `RamaniCrownBlocks`.
+- `exists_universal`: for every $`g`$ there is a countable graph with acyclic chromatic number at most $`a(g)+21`$ that contains every finite or countable graph of Euler genus at most $`g`$ as an induced subgraph.
+- `maxAcyclic_le_of_contains`: a graph that contains every finite graph of Euler genus at most $`g`$ has acyclic chromatic number at least $`a(g)`$.
+- `exists_universal_planar`: there is a countable graph with acyclic chromatic number at most 21 that contains every finite or countable planar graph as an induced subgraph.
+- `maxAcyclic_le_rpow`: $`a(g)\le 2112\,g^{4/7}`$ for $`g\ge1`$. This is the upper bound of Alon, Mohar and Sanders, with an explicit constant.
+- `universal_bounds`: for every $`g`$ one countable graph contains all these graphs and has acyclic chromatic number between $`a(g)`$ and $`a(g)+21`$.
+- `question_answer`: there is a function $`f`$ with $`f(g)=O(g^{4/7})`$ and $`f(g)=o(g)`$ such that for every $`g`$ some countable graph with acyclic chromatic number at most $`f(g)`$ contains every finite or countable graph of Euler genus at most $`g`$ as an induced subgraph.
 
 **Lean excerpt**
 
 ```lean
-theorem le_rho (hP : PlaneExists q) (h2 : 2 ≤ h) (hq : h < q) :
-    (q / h + 1 / q : ℝ) ≤ rho (q + 1) (q - h + 3)
-
-theorem ratio_le (hG : IsBlock (q + 1) G) (hB : IsMinTransversal h G B) (h2 : 2 ≤ h) (hq : h < q)
-    (hr : q * (q - h) ≤ h ^ 2) (hne : ¬(q = 8 ∧ h = 5)) : (#G / #B : ℝ) ≤ q / h + 1 / q
-
-theorem ratio_eq_iff (h2 : 2 ≤ h) (hq : h < q) (hr : q * (q - h) ≤ h ^ 2)
-    (hne : ¬(q = 8 ∧ h = 5)) :
-    (IsBlock (q + 1) G ∧ IsMinTransversal h G B ∧ (#G / #B : ℝ) = q / h + 1 / q) ↔
-      IsPencilPair q h G B
-
-theorem ratio_eq_eight_iff :
-    (IsBlock 9 G ∧ IsMinTransversal 5 G B ∧ (#G / #B : ℝ) = 64 / 37) ↔ IsArcPair G B
-
-theorem rho_eight : rho 9 6 = 64 / 37 ∧ (69 / 40 : ℝ) < 64 / 37
-
-theorem exLin_lower (hP : PlaneExists q) (h2 : 2 ≤ h) (hq : h < q) :
-    ∃ C : ℝ, ∀ n : ℕ, (q / h + 1 / q : ℝ) * n - C * √n ≤ exLin (q + 1) (q - h + 3) n
+theorem exists_universal (g : ℕ) :
+    ∃ (U : Type) (_ : Countable U) (Γ : SimpleGraph U),
+      acyclicChromaticNumber Γ ≤ (maxAcyclic g + 21 : ℕ) ∧
+      ∀ (V : Type u) [Countable V] (G : SimpleGraph V), GenusAtMost G g → Nonempty (G ↪g Γ)
 ```
 
-| Written statement | Lean |
-| --- | --- |
-| The truncated plane, asked about in Problem 10.1, is not optimal for any prime power | `truncated_not_optimal`, with `truncated_plane` for the ratio of the truncated plane |
-| Lower bound (1) | `le_rho` |
-| Upper bound in the range, whether or not a plane exists | `ratio_le` |
-| Exact value when a plane exists, and for all odd prime powers | `rho_eq`, `rho_eq_of_odd` |
-| Optimal pairs in the range | `ratio_eq_iff` |
-| The exception of order eight | `ratio_le_eight`, `rho_eight`, `ratio_eq_eight_iff`, `exists_isArcPair` |
-| Four petals, and the value 11/6 at order three | `rho_four`, `rho_four_four` |
-| A fixed number of petals at least four, for orders at least $`3(k-3)`$ | `rho_fixed_petals` |
-| Lower bound for the linear Turán number | `exLin_lower`, from the general transfer `exists_exLin_lower` |
-| Section 2, transversals with at least $`hq`$ points | `eq_of_le_card` |
-| Equations (2), (3), (4), (5), (7) and (9) | `lower_bound`, `IsBlock.sum_deg_edge`, `tight_bound`, `edges_bound`, `missing_bound`, `full_count` |
-| Section 5, recovery of the plane | `isPencilPair_of_eq` |
-| Section 6, the ceiling and the condition $`h\mid q`$ | `ratio_le_ceiling`, `dvd_of_ceiling`, `rho_lt_ceiling` |
+## Lemmas
 
-The constant `C` in `exLin_lower` depends on $`q`$, $`h`$ and the chosen plane. The bound holds for every $`n`$, not just for large $`n`$.
+- `lemma_one` is Lemma 1 (gluing), for an arbitrary class of finite or countable graphs. The proof is the written one, with chains of closed sets.
+- `lemma_two` is Lemma 2: every finite or countable planar graph has an acyclic colouring with 21 colours that has a closed filtration.
+- `lemma_three` is Lemma 3: a graph of Euler genus at most $`g`$ has a finite set $`S`$ such that $`G-S`$ is planar and every vertex outside $`S`$ has at most three neighbours in $`S`$.
+- `plusGraph_genus`: the graph $`H^+`$ in the proof of Lemma 4 has Euler genus at most $`g`$.
+- `lemma_four` is Lemma 4: a finite or countable graph of Euler genus at most $`g`$ has an acyclic colouring with $`a(g)+21`$ colours that has a closed filtration.
 
-Prime power orders exist by `planeExists_of_isPrimePow`, which uses Mathlib's plane over a finite field. The ten lines of order eight are the ones in the written proof, over the field with eight elements, and the argument that no three are concurrent is algebraic. The development contains no computer search.
+## Differences from the written proof
 
-## Scope
+- **Lemma 2.** The written proof uses the product structure theorem for planar graphs. The Lean proof orders the vertices such that the earlier neighbours of each vertex have different colours. A count with Euler's formula finds the last vertex, and a compactness argument extends the ordering to countable graphs.
+- **Lemma 3.** The written proof cites Miller's theorem that Euler genus is additive over components. The Lean proof shows the part that is needed (`genus_cut`): if a graph has Euler genus at most $`g+1`$ and the subgraph induced on $`T`$ is not planar, then the subgraph induced on the other vertices has Euler genus at most $`g`$. Lemma 3 then follows by induction on $`g`$. The intermediate claim that there are at most $`g`$ pairwise disjoint finite nonplanar subgraphs is `card_disjoint_nonplanar_le`.
+- **Upper bound for a(g).** The written proof cites it. The Lean proof first shows that a finite graph with maximum degree at most $`t^3`$ has an acyclic colouring with $`6t^4`$ colours (`hasAcyclicColoring_of_degree`, a theorem of Alon, McDiarmid and Reed). It counts colourings and does not use the local lemma.
 
-The formalization covers every theorem of the written proof. The questions that it leaves open are not addressed: the unrestricted Turán number, the value of the parameter below the range, and whether a block attains the ceiling for odd $`q`$ with $`h\mid q`$.
+## Remarks
 
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+`product_colouring` proves the colouring of $`T\langle\kappa\rangle\boxtimes P_\infty`$ from the written proof of Lemma 2, for every number of colours: if $`\kappa`$ uses $`m`$ colours, then the product has an acyclic colouring with $`3m`$ colours that has a closed filtration. The rooted tree is given by its ancestor order. With $`m=k+1`$ this is the bound $`3(k+1)`$ in the remark on treewidth.
+
+## Not covered
+
+- The lower bound $`a(g)=\Omega(g^{4/7}/(\log g)^{1/7})`$ of Alon, Mohar and Sanders. The written proof quotes it and does not use it.
+- The theorem that every graph of treewidth at most $`k`$ is a subgraph of some $`T\langle\kappa\rangle`$ with $`k+1`$ colours, and the product structure theorem. They are not needed for the results above.
+- The quoted facts about earlier bounds: $`10g+35`$ colours, 35 colours for planar graphs, and the lower bound 5 for planar graphs.

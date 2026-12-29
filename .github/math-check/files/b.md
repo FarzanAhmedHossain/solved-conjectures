@@ -1,22 +1,26 @@
-# Ramani’s truncated-plane question for generalized crowns
+# A universal graph for Euler genus g with small acyclic chromatic number
 
-OpenAI Codex and Cinna Davis · 27 December 2026
+Claude and Cinna Davis · 27 December 2026
 
-A block is a family of $`q+1`$-element sets in which every two distinct sets meet in exactly one point. Its efficiency is the number of sets divided by the least number of points needed to meet each set at least $`h`$ times. Let $`\rho_{q+1,q-h+3}`$ be the supremum of this ratio.
+An *acyclic colouring* of a graph is a proper vertex colouring in which no cycle has only two colours. Alon, Mohar and Sanders [proved](https://doi.org/10.1007/BF02762708) that every graph that embeds in a surface of Euler genus $`g`$ has an acyclic colouring with $`O(g^{4/7})`$ colours. This is sharp up to a power of $`\log g`$.
 
-[Ramani, Problem 10.1](https://arxiv.org/pdf/2608.16035v1#page=16), asks whether the ratio $`q/h`$ of the truncated plane is optimal for some odd prime power $`q`$ and $`2\le h\lt q`$. **It never is.** A plane of order $`q`$ has $`q^2`$ lines avoiding a chosen point. The $`hq`$ points of the usual transversal already cover $`h`$ more lines through the chosen point. Restoring those lines gives
-```math
- \rho_{q+1,q-h+3}\ge\frac{q^2+h}{hq}=\frac qh+\frac1q .
-```
+Now take one graph that contains all graphs of Euler genus $`g`$ as subgraphs. All graphs here are finite or countably infinite. Huynh, Mohar, Šámal, Thomassen and Wood found such a graph with an acyclic colouring in $`10g+35`$ colours, and [asked](https://arxiv.org/pdf/2109.00327v2#page=77):
 
-For odd prime powers with $`h^2\ge q(q-h)`$ this is the exact value. Every optimal block with a minimum transversal comes from the same construction in some projective plane. This includes the four-petal case $`h=q-1`$ at every such order. It also covers each fixed number of petals greater than four at all sufficiently large orders.
+> Is there a graph that contains every graph of Euler genus $`g`$ and has acyclic chromatic number $`o(g)`$?
 
-The same result holds for even prime powers in this range with one exception. For $`q=8`$ and $`h=5`$, take ten lines with no three concurrent and delete nine of them from the plane. The optimal ratio is $`64/37`$, slightly larger than $`69/40`$ from the pencil.
+**Yes, and one graph needs almost no more colours than its members.** Let $`a(g)`$ be the largest acyclic chromatic number of a finite graph of Euler genus at most $`g`$. There is a countable graph that contains every graph of Euler genus at most $`g`$, even as an induced subgraph, and has an acyclic colouring with $`a(g)+21=O(g^{4/7})`$ colours. No such graph can do with fewer than $`a(g)`$ colours.
 
-## Scope
+## Idea
 
-The proof gives a lower bound for the linear Turán number of the corresponding crown by [Ramani's transfer](https://arxiv.org/pdf/2608.16035v1#page=5). The classification concerns intersecting blocks. The unrestricted Turán problem remains open. So does the full determination of the ratio below the stated range. We prove that attaining the ceiling $`(q+1)/h`$ requires $`h\mid q`$, leaving its attainability open for odd orders with that divisibility.
+- *Gluing.* Glue all graphs of the class along a tree of finite pieces. A cycle with two colours can only arise if a path with two colours leaves a piece and returns to it. So it is enough to colour each graph such that it is exhausted by finite *closed* sets, which no path with two colours leaves and re-enters.
+- *Planar graphs.* Every planar graph is contained in the strong product of a graph of treewidth 6 and a path, by a theorem in the paper. A colouring of this product with $`7\cdot3=21`$ colours has the required closed sets.
+- *Surfaces.* A graph of Euler genus $`g`$ becomes planar when a suitable finite set $`S`$ is deleted, and $`S`$ can be chosen such that every other vertex has at most three neighbours in $`S`$. Colour $`S`$ with $`a(g)`$ colours such that these neighbours always get different colours, and colour the rest with 21 new colours.
 
-[Proof and classification](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ramani-crown-blocks/PROOF.md) · [Sources and reviews](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ramani-crown-blocks/REVIEW.md) · [Research issue](https://github.com/1337isnot1337/solved-conjectures/issues/3229)
+## Proof and checks
 
-**Lean status:** full. The theorem, including the classification and the exception of order eight, is [formalized in Lean](FORMALIZATION.md) without assumptions. Two independent internal readers checked the written argument. It has no external referee report.
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/acyclic-genus-universal/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/acyclic-genus-universal/REVIEW.md).
+
+**Scope.** For planar graphs the argument gives 21 colours, where the paper has 35. The paper asks for the least possible number in this case, and that stays open.
+
+**Lean status:** full. The theorem, its four lemmas and the bound $`a(g)=O(g^{4/7})`$ are [formalized in Lean](FORMALIZATION.md) without assumptions. The proof uses no computation. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3353).
