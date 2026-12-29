@@ -1,40 +1,43 @@
-# The Stanley–Iarrobino property in codimension four
+# Pointwise normality in arbitrary real bases
 
-OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
+OpenAI Codex and Cinna Davis · 27 December 2026 · [Research issue](https://github.com/1337isnot1337/solved-conjectures/issues/3422)
 
-Which sequences occur as Hilbert functions of standard graded Artinian Gorenstein algebras in four variables with no linear relations? **In characteristic zero they are exactly the SI-sequences beginning with $`1,4`$.** This settles [Conjecture 10.10 of Migliore and Favacchio](https://reference-global.com/download/article/10.2478/aupcsm-2025-0002.pdf#page=38) and the [question of Migliore, Nagel and Zanello](https://arxiv.org/pdf/math/0703901v2#page=2).
+Choose a number from the middle-third Cantor set by making independent fair choices between the ternary digits 0 and 2. What distribution does its greedy base-$`3/2`$ orbit follow? The answer is the Rényi–Parry probability, for almost every choice of digits. Here $`3/2`$ is neither an integer nor an algebraic integer, and its logarithm is incommensurable with $`\log 3`$ by prime factorization.
 
-For a sequence $`h=(1,4,h_2,\ldots,h_e)`$ with $`e\ge2`$ set $`m=\lfloor e/2\rfloor`$ and $`h_{-1}=0`$. The test has two parts. First check that $`h_j=h_{e-j}`$ for every $`j`$. Then check that
+We give two proofs of normality under different general hypotheses, both covering this example. They share three lemmas. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/normality-beyond-pisot/REVIEW.md) describes the independent internal readings. The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/normality-beyond-pisot/SOURCES.md) explains which results were known and the limits of the search. These written proofs have no external referee report.
+
+**Lean status:** full. The three main theorems and the three common steps are [formalized in Lean](FORMALIZATION.md) without assumptions. The Lean proof for self-similar measures uses a different disintegration and does not rely on the cited one.
+
+## Meaning of normality
+
+For real $`b>1`$ define $`T_b(x)=bx-\lfloor bx\rfloor`$ and let $`P_b`$ be its unique absolutely continuous invariant probability on $`[0,1)`$. Its density is proportional to
 ```math
-           (h_j-h_{j-1})_{0\le j\le m}
+ \sum_{l=0}^\infty b^{-l}\mathbf1_{[0,T_b^l(1))}.
 ```
-is an O-sequence. This means the entries are nonnegative and satisfy Macaulay's growth inequalities, or equivalently they are the first $`m+1`$ dimensions of a standard graded algebra.
+Write $`T_b^0(1)=1`$. When $`b`$ is an integer this gives Lebesgue measure.
 
-For example, consider
+Our conclusion in each case below is that for each fixed $`C^1`$ diffeomorphism $`f`$ of the line,
 ```math
-   (1,4,10,20,35,40,z,40,35,20,10,4,1).
+ \frac1N\sum_{k=1}^N\delta_{T_b^k f(x)}
+ \ \longrightarrow\ P_b
+ \quad\text{weakly for }\mu\text{-almost every }x .
 ```
-Exactly the integers $`40\le z\le45`$ work. The first differences through the middle are $`1,3,6,10,15,5,z-40`$. Five in degree five permits at most five in degree six. Taking $`z=46`$ would give a symmetric unimodal Hilbert function of a standard graded algebra, since $`40=\binom75+\binom64+\binom43`$ permits $`54`$ in the next degree. The difference test rules it out for Gorenstein algebras.
+This means that the frequency in each interval tends to its $`P_b`$-mass. For a noninteger base it matters that the integer part is removed at **each** step. For instance, with $`b=3/2`$ and $`x=4/5`$ the second iterate is $`3/10`$, whereas the fractional part of $`b^2x`$ is $`4/5`$. The null set may depend on $`b`$ and $`f`$.
 
-## Why the differences satisfy Macaulay growth
+## Results
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-four-si/PROOF.md) uses [Torregrosa Jiménez's two-section theorem](https://github.com/aadrianvv/kiwi-math-slopdrop/blob/445650e66fc7b0d0820f1601bf4938e8b31c83d9/results/algebra-and-coding/r402-codimension-four-unimodality/supporting/codimension-four-gorenstein-unimodality-high-characteristic.md). Killing two general linear forms leaves nothing above the middle degree. This gives control over multiplication on the kernel of the first linear form.
+1. **Positive entropy.** Suppose $`a,b>1`$ and $`\log a/\log b`$ is irrational. Take any ergodic $`T_a`$-invariant probability $`\mu`$ on $`[0,1)`$ with positive entropy. The [proof for an independent base](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/normality-beyond-pisot/HOST.md) removes the Pisot restriction in [Hochman and Shmerkin, Theorem 1.10](https://arxiv.org/pdf/1302.5792#page=8), and allows $`C^1`$ coordinate changes. It includes [Fishbein, Problem 1.2](https://arxiv.org/pdf/2303.10609#page=2). By ergodic decomposition it suffices that almost every ergodic component has positive entropy. If such a source is also $`T_b`$-invariant, it must be the common Parry probability.
+2. **Scenery.** Let $`\mu`$ be a locally finite Borel measure on the line. Suppose that the continuous time averages of the centered, normalized magnifications at almost every point converge to a common nontrivial ergodic distribution. If magnification by the factor $`b`$ acts ergodically on that distribution, the conclusion holds. The [scenery theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/normality-beyond-pisot/PROOF.md) gives the precise definitions and the equivalent spectral condition. This removes the Pisot restriction in [Hochman and Shmerkin, Theorem 1.2](https://arxiv.org/pdf/1302.5792#page=4).
+3. **Self-similar measures.** Suppose $`\mu`$ is a non-atomic self-similar probability for a finite system of contracting similarities $`x\mapsto s_i x+t_i`$ with positive weights. It suffices that $`\log|s_i|/\log b`$ be irrational for at least one map. There may be overlaps and both signs of the ratios are allowed. This answers [Algom, Problem 4.2](https://arxiv.org/pdf/2504.18192#page=14). The [application in Section 5](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/normality-beyond-pisot/PROOF.md#5-self-similar-measures) uses [Algom, Baker and Shmerkin’s disintegration and spectral method](https://arxiv.org/pdf/2111.10082#page=12).
 
-Suppose the first differences grow too fast. Restricting the equations to a general line and moving a pencil of linear forms gives two bounds on the size of this kernel. For the bounds to agree, a large part of the restricted system must consist of multiples of the same binary form. The key step is to show that these forms on different lines come from a single surface. Comparing the ring on that surface with the quotient by the annihilator of the surface equation then contradicts the assumed growth.
+The results give no rate, require no decay of Fourier coefficients, and do not address [Algom’s separate Rajchman question](https://arxiv.org/pdf/2504.18192#page=15) when all ratios are commensurable. The positive-entropy hypothesis in the first theorem cannot simply be omitted, as shown by the point mass at zero with $`f`$ the identity.
 
-## Why every sequence passing the test occurs
+## Three common steps
 
-This direction is [classical](https://arxiv.org/pdf/math/0703901v2#page=1). Here is a construction. Take a monomial algebra in three variables with the indicated differences as its Hilbert function, truncated after $`m`$. Such an algebra exists by Macaulay's theorem. The exponent vectors of its standard monomials form a finite set $`\Omega`$ closed under decreasing any coordinate.
+* [Greedy cylinders and the distribution of maximal entropy](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/normality-beyond-pisot/GREEDY.md) gives two facts even when the expansion of 1 has arbitrarily long zero strings. The remainder of a uniform point and the length of its cylinder image have a joint limit. An invariant probability of full entropy dimension equals $`P_b`$.
+* [Conditional digit tails across discontinuities](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/normality-beyond-pisot/BRANCHES.md) controls the frequency of seeing many cuts at the observation scale. For most observations the first coordinate can be written using one of a bounded number of affine branches, up to a vanishing error. In the limit, conditioning on the intercept still leaves an absolutely continuous law for the other coordinate relative to its digit-tail law.
+* [Entropy under resampling with a random slope](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/normality-beyond-pisot/PROJECTION.md) replaces the second coordinate conditionally on the intercept. The first coordinate keeps its distribution. A comparison of projected cells forces full entropy dimension if the slope parameter reveals only a sublinear number of bits about the observed cells.
 
-In four variables evaluate forms of degree $`r`$ at the points $`(1,a_1,a_2,a_3)`$ for $`a\in\Omega`$. The rank is the number of $`a\in\Omega`$ with $`|a|\le r`$. Indeed, dehomogenize in the first coordinate and use the falling factorial basis
-```math
-               \prod_{j=1}^3\prod_{t=0}^{b_j-1}(x_j-t),
-                     \qquad |b|\le r .
-```
-The terms with $`b\notin\Omega`$ vanish on the points. Those with $`b\in\Omega`$ give a triangular submatrix with nonzero diagonal when the indices are ordered by total degree.
+The first theorem gets that information bound from an irrational rotation. The second uses a randomly placed observation grid, then conditions on the evolving law of the digit tail. Neither proof assumes a uniform lower bound on the lengths of normalized greedy cylinders.
 
-Let $`\phi`$ be the sum of the point evaluations in degree $`e`$. Quotient by the forms $`f`$ of each degree $`r\le e`$ satisfying $`\phi(fg)=0`$ for all $`g`$ of degree $`e-r`$, and by all higher degrees. This is a homogeneous ideal and the induced pairings are perfect, giving a Gorenstein quotient. For $`r\le m`$ the evaluations in degree $`e-r`$ are surjective. Thus the rank of the pairing is the evaluation rank in degree $`r`$, which is $`h_r`$ by summing the differences. Symmetry gives the remaining entries.
-
-The [source and review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gorenstein-four-si/AUDIT.md) describes the exact proof versions and dependencies. The result concerns Hilbert functions in characteristic zero. It makes no assertion that every algebra realizing one of them has the weak Lefschetz property.
-
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves without assumptions that every sequence passing the test occurs. It proves that every Gorenstein Hilbert function passes the test from one external theorem, the two-section theorem of Torregrosa Jiménez, which is an explicit hypothesis.
+OpenAI Codex developed the arguments and wrote the proofs. The classical inputs, including the disintegration underlying the third assertion, remain due to their respective authors.
