@@ -1,41 +1,26 @@
-# The depth of flats in the stretched grid
+# The lower radial growth of Hadamard gap series
 
-Claude and Cinna Davis · 27 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
 
-A point in the center of a data set is easy to define: every halfspace that contains it should contain many of the data points. The same works for lines, planes and flats of any dimension $`k`$. The *depth* of a $`k`$-flat in a set $`S`$ of $`n`$ points in $`\mathbb R^d`$ is the smallest number of points of $`S`$ in a closed halfspace that contains the flat.
+Let $`f(z)=\sum a_kz^{n_k}`$ be analytic in the unit disc with Hadamard gaps, that is $`n_{k+1}/n_k\ge q`$ for some $`q\gt1`$, and let $`m_0(r)=\max_k|a_k|r^{n_k}`$ be the modulus of its largest term.
 
-Boris Bukh, Jiří Matoušek and Gabriel Nivasch [conjectured](https://arxiv.org/pdf/1107.3421#page=2) that there is always a $`k`$-flat of depth at least
+**Theorem.** If $`m_0(r)\to\infty`$ as $`r\to1^-`$, then
 
 ```math
-\frac{k+1}{k+d+1}\,n-O(1),
+\liminf_{r\to1^-}\frac{|f(re^{i\theta})|}{m_0(r)}=0\qquad\text{for almost every }\theta .
 ```
 
-and that this fraction is the best possible. For $`k=0`$ this is Rado's centerpoint theorem.
+Gnuschke and Pommerenke asked whether the set of $`\theta`$ with a positive lower limit always has measure 0. They had proved this if $`m_0(\frac12(1+r))/m_0(r)`$ is bounded. The question is [Problem 5.67](https://arxiv.org/pdf/1809.07200v2#page=110) in *Research Problems in Function Theory* by Hayman and Lingham, whose 2018 edition reports no progress. The answer is yes, without any condition on the growth.
 
-Bukh and Nivasch [conjectured in 2012](https://arxiv.org/pdf/1107.3421#page=9) that one point set, the *stretched grid*, shows for every $`k`$ that the fraction is best possible. They proved this for lines and printed an incomplete argument for the other cases.
+So on almost every radius there are points arbitrarily close to the circle where the terms of the series almost cancel, on the scale of the largest one. Exceptional radii exist. For $`\sum kz^{2^k}`$ the ratio tends to infinity on the radius $`\theta=0`$.
 
-**Their conjecture is true.** For all $`0\le k\le d-1`$, no $`k`$-flat has depth more than $`\bigl(\frac{k+1}{k+d+1}+o(1)\bigr)n`$ in the stretched grid with $`n`$ points. For another set of $`n`$ points the bound is $`\frac{k+1}{k+d+1}n+2^d`$.
+## The proof
 
-| Flats in $`\mathbb R^d`$ | Upper bound known before |
-| --- | --- |
-| points, $`k=0`$ | yes, centerpoint theorem |
-| lines, $`k=1`$ | yes, [Bukh and Nivasch](https://arxiv.org/abs/1107.3421) |
-| $`2\le k\le d-3`$ | no |
-| $`k=d-2`$ | yes, for [another point set](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/stabbing-triangles-flats/PROOF.md) |
-| hyperplanes, $`k=d-1`$ | yes, trivial |
+Seen from a typical radius, the values $`f(re^{i\theta})/m_0(r)`$ behave like a random walk in the plane whose steps are at most about 1. If $`m_0`$ grows very fast, then $`f`$ oscillates much faster than the hyperbolic scale $`1-r`$, and the classical arguments with angular limits do not apply. The proof works on the scale on which $`f`$ really changes. It has two steps.
 
-**What stays open.** This is the upper half of the centerflat conjecture. Whether a $`k`$-flat of depth $`\frac{k+1}{k+d+1}n-O(1)`$ always exists is known for $`k\in\{0,d-2,d-1\}`$ and open for the other $`k`$.
+* **The ratio cannot tend to infinity.** A walk in the plane returns because $`\log|z|`$ is harmonic. Here $`\sqrt{1+\log^+(|f|/m_0)}`$ does not increase in the mean along a sequence of nested intervals, once the ratio is large. The intervals are chosen so that the new terms have a total variance of $`s^{3/2}`$ when the ratio is $`s`$. This is large enough to outweigh the errors from the dependence of the terms. A nonnegative supermartingale cannot tend to infinity on a set of positive measure.
+* **The lower limit cannot be finite and positive.** Suppose it is close to $`\ell_0`$ on a set of positive measure. Rescale $`f`$ at a density point of this set, at levels where the ratio is almost minimal. The minimum principle shows that the limit is a single exponential. A little further out the new terms add a perturbation $`g`$ of small mean square $`\varepsilon^2`$. Since $`|1+g|`$ is almost nowhere below 1, the mean of $`|\mathop{\mathrm{Re}}g|`$ is at most about $`\varepsilon^2`$. For lacunary sums it is at least a constant times $`\varepsilon`$, which is a contradiction.
 
-## Idea
+## Verification
 
-1. Take all affine functions that vanish on the flat. If a finite family of them is positive at every point of the set for at most a $`\frac{k+1}{k+d+1}`$-fraction of the family, then one function of the family is positive on at most this fraction of the points.
-2. The family is built by induction on the dimension. In the stretched grid the last coordinate is far larger than the others. Points with a small last coordinate see only the first coordinates. Points with a large last coordinate see only the sign of the last coefficient.
-3. A short lemma glues two families from one dimension lower. It uses that every direction is positive on enough members of a family, and it needs no case distinction for degenerate flats.
-4. An ordered field with infinitely large elements replaces the estimates. The result goes back to the real numbers by an ultraproduct.
-
-## Proof
-
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/stretched-grid-flats/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/stretched-grid-flats/REVIEW.md).
-
-**Lean status:** full. Both theorems, the gluing lemma and the proposition on families of functions are [formalized in Lean](FORMALIZATION.md) without assumptions. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3532).
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hadamard-gap-lower-growth/PROOF.md) is complete and uses no computation. **Lean status:** full. The theorem, both lemmas and the remarks are [formalized in Lean](FORMALIZATION.md) without assumptions. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hadamard-gap-lower-growth/REVIEW.md) describes the independent readings and the search for earlier answers. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3322).

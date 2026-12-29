@@ -1,62 +1,76 @@
-# Lean formalization of the depth of flats in the stretched grid
+# Lean formalization
 
-Both theorems of the [written proof](PROOF.md) are proved in Lean 4 with Mathlib, together with its gluing lemma and its proposition on families of affine functions. No published theorem is assumed. The axioms are `propext`, `Classical.choice` and `Quot.sound`.
+The theorem of the [written proof](PROOF.md) is formalized without assumptions beyond its hypotheses, and so are its two lemmas, the statement (8) and the mathematical statements in its remarks. The answer to the question of Gnuschke and Pommerenke is `HadamardGapLowerGrowth.exceptional_set_null`. The main file is [HadamardGapLowerGrowth.lean](../../lean/Conjectures/HadamardGapLowerGrowth.lean). No published theorem is assumed.
 
-[Main Lean source](../../lean/Conjectures/StretchedGridFlats.lean)
+## Statements
+
+Throughout, $`q\gt1`$, the exponents are natural numbers $`n_0\ge1`$, $`n_{k+1}\ge q\,n_k`$, the series $`f(z)=\sum_{k\ge0}a_kz^{n_k}`$ converges in the open unit disc, and $`m_0(r)=\max_k|a_k|r^{n_k}`$. Coefficients may be 0.
+
+**The theorem**, `liminf_eq_zero`. If $`m_0(r)\to\infty`$ as $`r\to1^-`$, then for almost every real $`\theta`$
+
+```math
+\liminf_{r\to1^-}\frac{|f(re^{i\theta})|}{m_0(r)}=0 .
+```
+
+**Lean excerpt**
+
+```lean
+theorem liminf_eq_zero (hq : 1 < q) (hf : IsGapSeries q n a f)
+    (hm : Tendsto (maxTerm a n) (𝓝[<] 1) atTop) : ∀ᵐ θ : ℝ, lowerLimit f a n θ = 0
+
+theorem ae_frequently_lt (hq : 1 < q) (hf : IsGapSeries q n a f)
+    (hm : Tendsto (maxTerm a n) (𝓝[<] 1) atTop) :
+    ∀ᵐ θ : ℝ, ∀ ε > 0, ∃ᶠ r : ℝ in 𝓝[<] 1, ‖f (r * cexp (θ * I))‖ < ε * maxTerm a n r
+
+theorem exceptional_set_null (hq : 1 < q) (hf : IsGapSeries q n a f)
+    (hm : Tendsto (maxTerm a n) (𝓝[<] 1) atTop) :
+    volume {θ ∈ Set.Ico 0 (2 * π) | 0 < lowerLimit f a n θ} = 0
+```
+
+* `ae_frequently_lt` is the same theorem without lower limits: for almost every $`\theta`$ and every $`\varepsilon\gt0`$ there are $`r\lt1`$ arbitrarily close to 1 with $`|f(re^{i\theta})|\lt\varepsilon m_0(r)`$.
+* `exceptional_set_null` says that the set of Problem 5.67, on which the lower limit is positive, has measure 0.
+
+**The remarks.** The first, second and fifth statement below assume $`q\gt1`$ and $`m_0(r)\to\infty`$.
+
+* `liminf_eq_zero_const_add`: the theorem holds for $`w+f(z)`$ with any constant term $`w`$. The largest term is then $`\max(|w|,m_0(r))`$.
+* `exists_maxTerm`: for $`0\lt r\lt1`$ the maximum in $`m_0(r)`$ is attained.
+* `tendsto_maxTerm_iff`: $`m_0(r)\to\infty`$ exactly if the coefficients $`a_k`$ are unbounded.
+* `Example.tendsto_ratio`: for $`f(z)=\sum_{k\ge1}kz^{2^k}`$ the ratio $`|f(r)|/m_0(r)`$ tends to infinity as $`r\to1^-`$. `Example.isGapSeries` and `Example.tendsto_maxTerm` show that this series satisfies the hypotheses of the theorem with $`q=2`$, and `Example.lowerLimit_zero` says that its lower limit at $`\theta=0`$ is $`\infty`$.
+* `doubling_iff`: let $`\nu(r)`$ be the last index of a term of largest modulus. Then $`m_0(\frac12(1+r))/m_0(r)`$ is bounded for $`r`$ near 1 exactly if $`n_{\nu(r)}\log\frac1r`$ is bounded for $`r`$ near 1. This is the condition under which Gnuschke and Pommerenke had proved the theorem, in the two forms of the second remark. `lastMax_spec` proves the defining property of $`\nu(r)`$, and `lastMax_mono` says that $`\nu(r)`$ does not decrease, which is the second statement of (1).
+
+**The lemmas.** `lemma_one` and `lemma_two` are Lemmas 1 and 2. In Lemma 1 the frequencies are real numbers and the constant depends only on $`q`$. In Lemma 2 the constant is 11. The statement (8) is `ae_not_tendsto`: for almost every $`\theta`$ the ratio does not tend to infinity.
 
 ## Definitions
 
-- `IsFlat k F`: the affine subspace $`F`$ of $`\mathbb R^d`$ is nonempty and its direction has dimension $`k`$.
-- `IsClosedHalfspace γ`: the set $`\gamma`$ is $`\{x : c\le f(x)\}`$ for a nonzero linear functional $`f`$ and a real number $`c`$.
-- `depth S F`: the smallest number of points of the finite set $`S`$ in a closed halfspace that contains $`F`$. For $`k\lt d`$ the theorem `exists_halfspace_eq_depth` shows that some halfspace attains it.
-- `gridScale d m`: the numbers $`K_1=2d`$ and $`K_{b+1}=K_b^m`$, indexed from zero.
-- `stretchedGrid d m`: the set of the points $`(K_1^{a_1},\dots,K_d^{a_d})`$ with $`0\le a_b\le m-1`$. By `card_stretchedGrid` it has $`m^d`$ points.
+* `IsGapSeries q n a f` is the structure of the module [HadamardGapDeficiency.lean](../../lean/Conjectures/HadamardGapDeficiency.lean). It says that $`n_0\ge1`$, that the exponents have ratio at least $`q`$, and that the series converges to `f z` at every point of the open unit disc. The values of `f` outside the disc play no role.
+* `maxTerm a n r` is the supremum of $`|a_k|r^{n_k}`$ over all $`k`$.
+* `lowerLimit f a n θ` is the lower limit of $`|f(re^{i\theta})|/m_0(r)`$ as $`r\to1`$ from below, as an element of $`[0,\infty]`$. So the value $`\infty`$ is not confused with 0.
+* `lastMax a n r` is $`\nu(r)`$.
+* `Core q n a` states the hypotheses in the coordinate $`x=-\log r`$, with real exponents. `c`, `mu`, `F` and `Z` are the functions $`c_k(x)`$, $`\mu(x)`$, $`f(x,\theta)`$ and $`Z(x,\theta)`$ of Section 1.
 
-## Theorems
+## The proof in Lean
 
-**Theorem 1** is `depth_stretchedGrid_le`. For $`0\le k\le d-1`$ and $`\varepsilon\gt0`$ there is an $`m_0`$ such that for all $`m\ge m_0`$ every $`k`$-flat has depth at most the following number in the stretched grid.
+The development follows the written proof, with these changes.
 
-```math
-\Bigl(\frac{k+1}{k+d+1}+\varepsilon\Bigr)m^d
-```
+* The supermartingale of Section 2 is replaced by a finite induction on the levels, which bounds the measure of the set on which the ratio stays large. At every step the sum $`\sum_kc_k(x)^2`$ grows by at least $`\mu(x)^2`$, so a given level is passed after finitely many steps.
+* The index $`\kappa(x)`$ is defined with the constant $`2q/(q-1)`$ in place of $`\sigma_1`$, and with some largest term in place of the last one.
+* The limits in Section 3 are taken along a nonprincipal ultrafilter in place of subsequences.
+* The maximum principle for $`e^{i\lambda w}/F(w)`$ replaces the minimum principle for superharmonic functions. The convexity of $`\log M`$ is not needed.
+* The coefficients are found from mean values of $`F_m(u)-F_m(u+i)`$ over long intervals in place of a Schwartz function.
+* The cases $`\lambda=0`$ and $`\lambda\gt0`$ end in the same lemma, and the last contradiction is a statement about one interval with explicit errors.
 
-**Lean excerpt**
-
-```lean
-theorem depth_stretchedGrid_le {d k : ℕ} (hk : k < d) {ε : ℝ} (hε : 0 < ε) :
-    ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ F : AffineSubspace ℝ (Fin d → ℝ), IsFlat k F →
-      (depth (stretchedGrid d m) F : ℝ) ≤ ((k + 1 : ℝ) / (k + d + 1) + ε) * (m : ℝ) ^ d
-```
-
-**Theorem 2** is `exists_points`. For $`d\ge1`$ and every $`n`$ there is a set of $`n`$ points in $`\mathbb R^d`$ in which every $`k`$-flat has depth at most the following number.
-
-```math
-\frac{k+1}{k+d+1}\,n+2^d-1
-```
-
-The Lean statement is slightly stronger than the written one: one set works for all $`k\lt d`$, and the error is $`2^d-1`$ instead of $`2^d`$.
-
-**Lean excerpt**
-
-```lean
-theorem exists_points {d : ℕ} (hd : 1 ≤ d) (n : ℕ) :
-    ∃ S : Finset (Fin d → ℝ), #S = n ∧ ∀ k < d, ∀ F : AffineSubspace ℝ (Fin d → ℝ), IsFlat k F →
-      (depth S F : ℝ) ≤ (k + 1 : ℝ) / (k + d + 1) * n + (2 ^ d - 1)
-```
-
-The consequence for the centerflat conjecture is `centerflat_constant_le`: if every finite set $`S`$ in $`\mathbb R^d`$ has a $`k`$-flat of depth at least $`c\,|S|-C`$, then $`c\le\frac{k+1}{k+d+1}`$.
-
-**Lemma 3** is `gluing_lemma`, and **Proposition 4** is `exists_family`, both in the [file with these statements](../../lean/Conjectures/StretchedGridFlats/Statements.lean). They hold over every ordered field, not only over real closed fields.
-
-- In the lemma the norm is the maximum norm of a basis. The assumptions $`\Delta\ge1`$, and $`\Delta''=0`$ for $`U=0`$, are not needed.
-- In the proposition the structure `GoodSystem` is the good scaled system of the text. The numbers $`\Delta_{k,d}`$ and $`\Gamma_{k,d}`$ are `dep d r` and `siz d r`, where $`r=d-k`$ is the dimension of the space of functions. The theorems `dep_siz_eq` and `dep_siz_boundary` give their values. A pair in the finite set `E` stands for one exceptional layer.
-
-## How the proof differs from the text
-
-- The text reduces a scaled system to a residue field. The Lean proof stays in one ordered field and shows by induction that all margins and their inverses lie in the given convex subrings ([induction step](../../lean/Conjectures/StretchedGridFlats/Step.lean), [induction](../../lean/Conjectures/StretchedGridFlats/Induction.lean)).
-- The gluing lemma has [explicit margins](../../lean/Conjectures/StretchedGridFlats/Glue.lean), so it needs neither compactness nor Tarski's theorem. Farkas' lemma, reused from another module of the package, gives the version without margins.
-- The passage to the real numbers uses [germs of real sequences](../../lean/Conjectures/StretchedGridFlats/Transfer.lean) along an ultrafilter. For Theorem 2 the point sets are real from the start, so Tarski's theorem is not needed there either.
+| File | Content |
+| --- | --- |
+| [Moments](../../lean/Conjectures/HadamardGapLowerGrowth/Moments.lean) | The sums (2), moments of lacunary sums, Lemma 1 |
+| [LogStep](../../lean/Conjectures/HadamardGapLowerGrowth/LogStep.lean) | Lemma 2 and the mean value inequality for one step |
+| [Levels](../../lean/Conjectures/HadamardGapLowerGrowth/Levels.lean) | The largest term, the first inequality of (1), (3), (4) and the next level |
+| [Finite](../../lean/Conjectures/HadamardGapLowerGrowth/Finite.lean) | The induction on the levels and (8) |
+| [Variance](../../lean/Conjectures/HadamardGapLowerGrowth/Variance.lean) | The contradiction at the end of Section 3 |
+| [Rescale](../../lean/Conjectures/HadamardGapLowerGrowth/Rescale.lean) | The rescaled series and estimates that are uniform in $`m`$ |
+| [Limit](../../lean/Conjectures/HadamardGapLowerGrowth/Limit.lean) | The limit (12) and the coefficients |
+| [Final](../../lean/Conjectures/HadamardGapLowerGrowth/Final.lean) | The two cases of Section 3 |
+| [Density](../../lean/Conjectures/HadamardGapLowerGrowth/Density.lean) | Density points and the choice of the levels |
 
 ## Not covered
 
-The reduction of a scaled system to its residue field in Section 2 of the text is not formalized, since the Lean proof does not use it. The existence of a $`k`$-flat of this depth in every point set is not claimed. It is known for $`k\in\{0,d-2,d-1\}`$ and open for $`1\le k\le d-3`$.
+The comments in Section 4 on the scale on which $`f`$ changes are not formalized. The earlier theorem of Gnuschke and Pommerenke is a special case and has no separate statement.
