@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-pisot-rajchman-normality",
-      "title": "Formalize joint normality in Pisot bases in Lean",
-      "body_file": ".github/upstream-pr/lean-pisot-rajchman-normality.md"
+      "head": "FarzanAhmedHossain:claude/lean-chen-diameter-conjecture",
+      "title": "Formalize Chen's diameter bound for neighbor counts in Lean",
+      "body_file": ".github/upstream-pr/lean-chen-diameter-conjecture.md"
     }
   ]
 }
