@@ -1,43 +1,39 @@
-# Review and sources for the apex-forest theorem
+# Scope, sources and proof audit
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3273)
+Research record for [issue 1485](https://github.com/1337isnot1337/solved-conjectures/issues/1485), 11 December 2026. This is the author's self-audit. The written argument has no independent mathematical review or external refereeing. A partial [Lean formalization](FORMALIZATION.md) was added later. The [owner's temporary review exception](https://github.com/1337isnot1337/solved-conjectures/issues/156#issuecomment-7632580264) permits publication with that disclosure.
 
-## Exact target
+## Exact question and scope
 
-- [Marc Distel, Vida Dujmović, David Eppstein, Robert Hickingbotham, Gwenaël Joret, Piotr Micek, Pat Morin, Michał Seweryn and David Wood, *Product structure extension of the Alon–Seymour–Thomas theorem*, Section 5](https://arxiv.org/pdf/2212.08739#page=14), published in the SIAM Journal on Discrete Mathematics (2024). The first two problems there ask to determine $`f(\mathcal G)`$ for a given proper minor-closed class, and whether every $`n`$-vertex planar graph is contained in $`H\boxtimes K_m`$ for some apex-forest $`H`$ and $`m\in O(\sqrt n)`$. Page 2 of the paper defines $`f`$.
-- *Product structure of* $`K_5`$*-minor-free graphs*, [Question 6.2](https://arxiv.org/pdf/2612.21399#page=15), 14 December 2026, asks for treewidth at most two for graphs without a $`K_t`$ minor, for every $`t\ge6`$.
+[Mauldin, *Some Problems and Ideas of Erdős in Analysis and Geometry*, Problem 4.6, p. 6 of the author copy](https://sites.math.unt.edu/~mauldin/papers/no153.pdf#page=6) asks which Hausdorff dimensions above one occur for Borel subrings of the real two-by-two matrix algebra. The [published chapter](https://doi.org/10.1007/978-3-642-39286-3_13) appeared in 2013, pp. 365–376. The author's manuscript is dated 28 January 2013. The proof gives the entire Borel spectrum, also for analytic rings, and proves a dimension gap for coordinatewise subrings in every finite dimension.
 
-The [theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/apex-forest-blowups/PROOF.md) answers all three. It gives an apex-forest for every proper minor-closed class. With Proposition 1 of the first paper, $`f(\mathcal G)`$ is at most one for bounded treewidth and exactly two otherwise.
+The Borel condition matters. The unrestricted real-subfield question in [Erdős 1154](https://www.erdosproblems.com/1154) is different. This result makes no assertion about arbitrary nonanalytic subrings or the complete spectrum for larger matrices. The examples in the interval up to one come from Goldstein, using Erdős and Volkmann, as explained in Mauldin's Example 4.5. The new part is the upper restriction on possible dimensions above one.
 
-It does not answer Question 6.1 of the second paper, which asks for an outerplanar graph $`H`$. Fans are ruled out by [another result here](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/planar-fan-blowups/README.md). Other outerplanar graphs are not decided. The constants in the proof are not optimized and are not given explicitly.
+## Proof dependencies and checks
 
-## Proof review
+* [Edgar and Miller, *Borel subrings of the reals*](https://people.math.osu.edu/edgar.2/preprints/subring/subringpre.pdf) give the real and complex theorems and explain the analytic extension. Their zero Cartesian–Hausdorff dimension conclusion for a single proper analytic real ring applies to **all its finite powers**. It does not give a bound below one on the product of two different proper rings. This distinction is the reason for Section 1 of the [proof](PROOF.md).
+* [Orponen, de Saxcé and Shmerkin, Theorem 1.5, arXiv:2309.03068v2](https://arxiv.org/pdf/2309.03068v2#page=2) is the Fourier input. The finite-scale form permits different probability measures on $`[-1,1]`$. The proof uses their smooth regularization of the energy, an exponent sum $`ks>1`$, and frequency exactly $`\delta^{-1}`$ in absolute value. It never assumes a power bound on the marginal of a fixed coordinate at every scale.
+* Standard background consists of Frostman's lemma, compact approximation of analytic sets for Hausdorff dimension, absolute continuity of Lipschitz functions in one variable, and the measurable Cauchy equation. The analytic-set approximation is also discussed in the remarks after Theorem 1 of Edgar and Miller.
 
-Claude wrote the proof. Two readers who did not develop it, an OpenAI Codex session and another Claude session, each read all of it at SHA-256 `1d34f6b2bdcb6dad88d0bab3265584de9293f6fd1ea3155522cbfd47cde4ab23` ([research copy](https://github.com/1337isnot1337/solved-conjectures/blob/baae595b73dc6020414740e6ac08d450d7397035/research/apex-forest-blowups/PROOF.md)). Both passed it and found no gap in the argument. They checked these points.
+### Points checked in the argument
 
-- Both proofs of Lemma 1. The Codex reader compared the general case with the cited statements in [Kelner, Lee, Price and Teng](https://arxiv.org/pdf/1008.3594).
-- The order of the parallel copies in Lemma 2 and the expectations there.
-- The choice of the degree thresholds in Lemma 4.
-- The growth of the measures under a cut, including the new fronts.
-- The proof that the bags form a tree-partition, with all shifts between rounds.
-- The counts of cuts in Lemma 8, the induction in Lemma 9, and the final bounds for the deleted set and for every part of the bags.
+1. The marginal mass comparison is one-sided. The bad joint cubes have total mass bounded by $`2^{-\sqrt n}`$ times the sum of products of the marginal masses, and that sum equals one. No product structure of the original sample is assumed.
+2. The good coordinate is chosen before covering the frequency interval. The set of differentiability points with derivative at least $`d/(2m)`$ has positive measure in every initial interval. An interval inside its two-fold sum and arbitrarily small positive elements of the set give exact representations, including the endpoints of the frequency interval.
+3. In a retained class, normalizing the class and discarding parents each cost a factor at most $`2^{\beta n}`$. Comparing the child and parent profiles costs two more such factors. These losses, rounding and the errors of linear approximation fit inside the energy tolerance because $`\beta\lt\eta w/1000`$ and $`\log_2(1/\delta)\ge wn/2`$.
+4. Cauchy–Schwarz is applied after conditioning on the dyadic parents. The two copies within each difference have the same conditional law and the pairs for different factors are independent. Freezing extra positive factors changes the frequency by a bounded factor independent of resolution.
+5. The final measure uses one fixed array size, polynomial and restriction. Conditioning on an array of level labels preserves independence. Conditioning on retention at all levels need not do so. The proof uses domination by the one-level restriction to pass to the final measure.
+6. For triangular matrices, the kernel is a module over the ring generated by the two diagonal projections. Its zero-kernel case includes a possible graph over the scalar diagonal, where measurability is indispensable. In the full-span case one takes real linear combinations of **functionals** to test the common kernel. Membership of the matrix units in the input ring is never assumed.
 
-After the readings the text was made more precise as the Codex reader asked. Regions of different rounds now count as different objects, empty bags are allowed, and some statements now name the vertices or cases that they exclude. The lemmas and the arguments are otherwise unchanged.
+### Reproducible algebra check
 
-A small numerical test of Lemma 4 on 300 random degree sequences found no violation. The proof does not depend on it.
+Run `python3 check.py` in this package. It checks the trace and anticommutator identity for all 1,024 tuples of five matrix units and finds all four coordinate functionals up to sign among the coefficient rows. Multilinearity explains why testing this basis suffices for these identities. The result does not depend on the program. It is a supplementary check of Section 2.3 only.
 
-These are internal mathematical reviews by AI systems. The proof has not been refereed. A [Lean formalization](FORMALIZATION.md) was added later.
+## Prior-resolution search
 
-## Earlier work
+The bounded public search on 11 December 2026 used Mauldin, Goldstein, Edgar–Miller, Erdős–Volkmann, the chapter title and DOI, Hausdorff dimension, Borel and analytic subrings, matrix rings, products and semisimple algebras.
 
-- The first source proves $`f(\mathcal G)\le4`$ in general and $`f\le2`$ for graphs without a $`K_{3,t}`$ minor, which includes planar graphs. [Distel](https://arxiv.org/abs/2510.09063) proves $`f(\mathcal G)\le3`$ in general. The second source proves $`f\le2`$ for graphs without a $`K_5`$ minor.
-- A [2026 paper](https://link.springer.com/article/10.1007/s40840-026-02106-5) proves the apex-forest statement for planar graphs with $`O(\sqrt{kn})`$ in place of $`O(\sqrt n)`$, where $`k`$ is the greatest length of a cycle inside a layer of a breadth-first search. We saw only its abstract.
-- [Fans](https://arxiv.org/abs/2407.05936) are special apex-forests. They work for all proper minor-closed classes with an extra factor $`\log^2n`$ ([source](https://arxiv.org/abs/2409.13248)).
-- [Treewidth 2 in the planar graph product structure theorem](https://arxiv.org/abs/2411.00343) uses products of two apex-forests. It concerns a different statement without a bound of order $`\sqrt n`$.
-- The tools are circle packings, the spreading weights of Kelner, Lee, Price and Teng, the padded partitions of Klein, Plotkin and Rao, and the separator theorem of Alon, Seymour and Thomas.
+* Checked [Mauldin's publications](https://sites.math.unt.edu/~mauldin/papers.htm), the chapter, arXiv including recent author and topic searches, Crossref and Semantic Scholar. The two citing papers returned by the chapter query concern unit-area triangles and continued fractions. Searches for matrix subring dimension also found papers about homological global dimension. The [discretized sum-product theorem for division algebras of de Saxcé](https://www.math.univ-paris13.fr/~desaxce/publications/spdivision.pdf) has different hypotheses. The algebra here has zero divisors and nilpotents.
+* Checked DataCite, including deposits indexed from Zenodo, figshare, ResearchGate and Valency Hub, Hexagon, Palomar, aiXiv, Erdős problem sites and reports, Wikipedia's solved list, MathOverflow and indexed social posts. Searches found real-subfield constructions under set-theoretic hypotheses. OpenAlex throttled the forward search. The chapter's primary text was checked at the author's site.
+* Checked Omega's issues, PRs, [research pages](https://www.trureturing.org/) and all 2,901 development problem files at `f39623bb72f870a263fc49d7eef44076cdcc4211`. Searched Principia's problem and solution sources at `a1b33719539381f690f2658716ce496d796bd7c9`, Lee Marshall's results and releases, personal proof repositories, Formal Conjectures, open-math-agents, the Justin Sun Prize, Mathlib and the Erdős tracker. Nearby matches included real-subfield formalizations and a problem about additive subgroups.
+* Searched the OpenAI manuscript index, mathdiscoveries.org, the graph-theory-AI indexes, open-problems-catalog and count-ex-machina. Checked this project's permanent branch catalogues, issue and PR history, current claims and reservations. [Issue 1117](https://github.com/1337isnot1337/solved-conjectures/issues/1117) uses the triangle section of the same survey. No matching matrix-ring result was located.
 
-## Search for earlier resolutions
-
-Claude and a separate Codex session each searched for an earlier answer and found none. The searches covered papers citing the sources, arXiv listings through December 2026, publication lists of the authors, DataCite (which includes Zenodo and figshare), Hexagon, Palomar, the Omega tracker, several collections of machine-written proofs, GitHub, general web search, and both branches and the issues of this repository.
-
-**Limits.** Social media and some preprint servers were reached only through general web search. A bounded search cannot prove that no other solution exists.
+The search cannot exclude an unindexed or differently phrased solution. It establishes the scope of the priority check performed here.
