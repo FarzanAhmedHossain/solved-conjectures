@@ -1,47 +1,33 @@
-# A norm on Hilbert space with packing and covering constant above √2
+# Bukh’s conjecture on graph eigenvalue multiplicity
 
-Claude and [Cinna Davis](https://itsdavis.com/) · 27 December 2026
+OpenAI Codex and Cinna Davis, 27 December 2026 · [Issue 3281](https://github.com/1337isnot1337/solved-conjectures/issues/3281)
 
-**The space $`\ell_2`$ has an equivalent norm whose simultaneous packing and covering constant is larger than $`\sqrt2`$. This answers [Problem 7.4](https://arxiv.org/pdf/2602.12934v2.pdf#page=38) of De Bernardi, Russo, Sezgek and Somaglia in the positive.**
+Fix a totally real algebraic integer $`\lambda`$ of degree $`d>1`$. In a simple graph on $`n`$ vertices, its multiplicity as an adjacency eigenvalue is at most $`n/d`$. Every algebraic conjugate has to occur just as often. [Boris Bukh asked](https://arxiv.org/pdf/1508.00145v5#page=7) whether the graph can attain this bound up to an error of smaller order than $`n`$.
 
-One such norm is very simple. Split the coordinates of $`x`$ into the first 400 and the rest, and take the larger of the two Euclidean norms:
-
+**Yes.** For the maximum $`E_s(n,\lambda)`$ over all such graphs we prove
 ```math
-\|x\|=\max\left(\Bigl(\sum_{i\le400}x_i^2\Bigr)^{1/2},\ \Bigl(\sum_{i\gt400}x_i^2\Bigr)^{1/2}\right).
+ \frac nd-O_\lambda\!\left(\frac n{\log n}\right)
+ \le E_s(n,\lambda)\le\frac nd .
 ```
 
-For a normed space $`X`$, the constant $`\gamma(X)`$ is the infimum of the $`r`$ for which some set $`D\subseteq X`$ has all distances at least 2 and comes within $`r`$ of every point of $`X`$. In other words, unit balls centred at $`D`$ do not overlap, and balls of radius $`r`$ cover the space.
+The difficulty already appears for symmetric integer matrices. Some $`\lambda`$ cannot occur in such a matrix with only their conjugates as eigenvalues. We show that in a matrix of order $`4dm`$ one can always achieve multiplicity at least $`4m-1`$. Where exact representation fails, this is the best possible integer.
 
-## What was known
+The [main proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-graph-multiplicity/PROOF.md) proves the integer result and the conjectured asymptotic. Its key step combines separate changes of basis at the primes at a cost of one eigenspace dimension. The [quantitative proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-graph-multiplicity/RATE.md) allows a second dimension and an extra coordinate to bound the entry sizes before converting the matrices into graphs.
 
-- Swanepoel proved $`\gamma(\ell_2)=\sqrt2`$ for the usual norm.
-- The source paper gives an equivalent norm on $`\ell_2`$ with $`\gamma=1`$, and asks whether some norm goes above $`\sqrt2`$.
-- The usual lower bound is $`\gamma(X)\ge2/K(X)`$, where $`K(X)`$ measures how far apart infinitely many points of the unit ball can be. Every equivalent norm on $`\ell_2`$ has $`K\ge\sqrt2`$. So this bound never gives more than $`\sqrt2`$, and a new kind of lower bound was needed.
-- In the other direction, every equivalent norm on $`\ell_2`$ has $`\gamma\lt2`$ ([our earlier result](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/separable-packing-constant/README.md)).
+Bukh’s sharper $`O_\lambda(\sqrt n)`$ error for representable numbers remains stronger in those cases. For other numbers the logarithmic error can be necessary.
 
-## The theorem
+## When is the error sharp?
 
-Let $`Y`$ be a finite-dimensional normed space and $`H`$ an infinite-dimensional Hilbert space, and give $`Y\times H`$ the norm $`\max(|y|,|z|)`$. Then
-
+[Bukh also asked](https://arxiv.org/pdf/1508.00145v5#page=23) whether a gap of at least $`c\sqrt n`$ is unavoidable for some fixed eigenvalue. Our [second-term result](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-graph-multiplicity/DEFICIT.md) gives
 ```math
-\gamma(Y\oplus_\infty H)\gt\sqrt2\quad\text{if and only if}\quad\gamma(Y)\gt\sqrt2 .
+ E_s(n,2\cos(2\pi/21))=\frac n6-\Theta(n/\log n).
 ```
+The same order of deficit holds for infinitely many other fixed eigenvalues. If too few eigenvalues fall outside the conjugate set, integrality of the matrix powers forces a monic integer polynomial with a root between each consecutive pair of conjugates. For the degree-six example such a polynomial does not exist.
 
-It is known that $`\gamma(\mathbb R^n)\gt\sqrt2`$ for the Euclidean norm in high dimensions, because sphere packings there have very small density. From an explicit bound of Levenshtein we calculated that $`n=400`$ is enough. So a high-dimensional Euclidean space has a larger constant than Hilbert space itself, and the theorem carries this over to a norm on Hilbert space.
+In degree two, the deficit stays bounded when the conjugates sum to $`-2,-1`$ or $`0`$. Otherwise it has order $`\sqrt n`$. The complete classification in higher degrees remains open.
 
-## How the proof works
+[Second-term question](https://github.com/1337isnot1337/solved-conjectures/issues/3319) · [Sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-graph-multiplicity/DEFICIT-SOURCES.md) · [Review](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-graph-multiplicity/DEFICIT-REVIEW.md)
 
-Suppose that $`D`$ has all distances at least 2 and comes within almost $`\sqrt2`$ of every point. Write its elements as pairs $`(a,b)`$ with $`a\in Y`$ and $`b\in H`$.
+[Earlier work](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-graph-multiplicity/PRIOR-ART.md) · [Independent readings and hand checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bukh-graph-multiplicity/REVIEW.md)
 
-1. **What we look for.** We want a point $`z\in H`$ such that all $`(a,b)`$ in $`D`$ with $`b`$ closer than $`\sqrt2`$ to $`z`$ have second parts at mutual distance less than 2. Then their first parts are at mutual distance at least 2. Since $`\gamma(Y)\gt\sqrt2`$, these first parts leave some point $`x\in Y`$ uncovered.
-2. **A new element.** The points near $`(x,z)`$ must be covered by other elements of $`D`$. There are infinitely many of them, and their second parts have distance almost exactly $`\sqrt2`$ from $`z`$ in almost orthogonal directions. Pick one, $`(a^*,b^*)`$.
-3. **A small move.** Move $`z`$ slightly towards $`b^*`$. This makes $`b^*`$ closer than $`\sqrt2`$. Then move $`z`$ in fresh directions, orthogonal to everything chosen so far, until all other elements are again at distance almost $`\sqrt2`$. The list of close elements has grown.
-4. **Contradiction.** The first parts in the list lie in a bounded region of $`Y`$ at mutual distance at least 2. So the list cannot grow forever.
-
-[PROOF.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hilbert-renorming-packing-constant/PROOF.md) contains the full proof. The script [check.py](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hilbert-renorming-packing-constant/check.py) verifies the two numerical inequalities for $`n=400`$ in exact arithmetic. Sources and the prior-art search are in [SOURCES.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hilbert-renorming-packing-constant/SOURCES.md), and the independent readings are recorded in [REVIEW.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/hilbert-renorming-packing-constant/REVIEW.md).
-
-## Scope
-
-The proof is indirect and does not say how far above $`\sqrt2`$ the constant is. It does not determine the supremum of $`\gamma`$ over all equivalent norms on $`\ell_2`$. The number 400 is not optimal.
-
-**Lean status:** partial. [The Lean formalization](FORMALIZATION.md) proves the theorem without assumptions. The example with 400 coordinates, and so the answer to Problem 7.4, is proved from Levenshtein’s published upper bound for sphere packing densities, which is an explicit hypothesis. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3435).
+**Lean status:** full. The limit, the error estimate and the results on the second term are [formalized in Lean](FORMALIZATION.md) without assumptions.
