@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-volterra-values",
-      "title": "Formalize Volterra values of holomorphic operator functions in part in Lean",
-      "body_file": ".github/upstream-pr/lean-volterra-values.md"
+      "head": "FarzanAhmedHossain:claude/lean-aharoni-korman-fish-bone",
+      "title": "Formalize the fish bone conjecture for bounded width in Lean",
+      "body_file": ".github/upstream-pr/lean-aharoni-korman-fish-bone.md"
     }
   ]
 }
