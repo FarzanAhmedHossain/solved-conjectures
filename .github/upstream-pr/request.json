@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-effective-self-similar-normality",
-      "title": "Formalize a rate of equidistribution for self-similar measures in Lean",
-      "body_file": ".github/upstream-pr/lean-effective-self-similar-normality.md"
+      "head": "FarzanAhmedHossain:claude/lean-zak-graph-packing",
+      "title": "Formalize Żak's graph packing conjecture for large orders in Lean",
+      "body_file": ".github/upstream-pr/lean-zak-graph-packing.md"
     }
   ]
 }
