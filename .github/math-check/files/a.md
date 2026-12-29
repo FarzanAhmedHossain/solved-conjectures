@@ -1,78 +1,62 @@
-# Lean formalization of the self-normality theorems
+# Lean formalization of the depth of flats in the stretched grid
 
-[Main module](../../lean/Conjectures/BugeaudCantorSelfNormal.lean) · [Written parameter theorem](PROOF.md) · [Written fixed-base theorem](RIGIDITY.md)
+Both theorems of the [written proof](PROOF.md) are proved in Lean 4 with Mathlib, together with its gluing lemma and its proposition on families of affine functions. No published theorem is assumed. The axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
-The Lean development proves the parameter theorem, the fixed-base theorem and the answer to Bugeaud's Problem 10.60 from one explicit hypothesis, `ShmerkinConvolution`. This is Theorem 7.2 of Shmerkin's paper on Furstenberg's intersection conjecture ([Ann. of Math. 189 (2019)](https://annals.math.princeton.edu/wp-content/uploads/annals-v189-n2-p01-s.pdf#page=58)), which is not proved in Lean here. Every other step of the two written proofs is proved. The formalization is therefore partial. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
-
-All names below are in the namespace `BugeaudCantorSelfNormal`, except those from the library module `PisotRajchmanNormality`, which are marked.
+[Main Lean source](../../lean/Conjectures/StretchedGridFlats.lean)
 
 ## Definitions
 
-- `greedy b` (from `PisotRajchmanNormality`) is the map $`x\mapsto bx-\lfloor bx\rfloor`$ on the real line, and `parry b` is the Rényi–Parry probability $`P_b`$, given by its density.
-- `Equidistributes x P` (from `PisotRajchmanNormality`) says that $`N^{-1}\sum_{n=1}^N f(x_n)\to\int f\,dP`$ for every bounded continuous $`f`$.
-- `Weights p` says that the $`p_i`$ are positive with sum 1. `ssLaw p r u` is the law of $`\sum_{j\ge0}r^j u_{i_j}`$ for independent letters with these probabilities. `tendsto_psum` shows that this series is the limit of the images of 0 under the compositions of the maps $`t\mapsto rt+u_i`$.
-- `ExpSep r u` is exponential separation. For some $`c\in(0,1)`$ and infinitely many $`n`$, distinct words of length $`n`$ give images of 0 at distance at least $`c^n`$.
-- `digs b n x` is the list of the first $`n`$ greedy digits, and `cyl b w` is the set of points of $`[0,1)`$ whose first digits are $`w`$.
-- `affineMix Pi μ` is the mixture of the images of $`\mu`$ under $`y\mapsto ay+t`$ for the mixing measure `Pi` on pairs $`(a,t)`$.
-- `cantorLaw` is `ssLaw` for the ratio $`1/3`$, the translations 0 and $`2/3`$ and equal probabilities. `cantorLaw_cantorSet` shows that it is a probability carried by Mathlib's `cantorSet`.
+- `IsFlat k F`: the affine subspace $`F`$ of $`\mathbb R^d`$ is nonempty and its direction has dimension $`k`$.
+- `IsClosedHalfspace γ`: the set $`\gamma`$ is $`\{x : c\le f(x)\}`$ for a nonzero linear functional $`f`$ and a real number $`c`$.
+- `depth S F`: the smallest number of points of the finite set $`S`$ in a closed halfspace that contains $`F`$. For $`k\lt d`$ the theorem `exists_halfspace_eq_depth` shows that some halfspace attains it.
+- `gridScale d m`: the numbers $`K_1=2d`$ and $`K_{b+1}=K_b^m`$, indexed from zero.
+- `stretchedGrid d m`: the set of the points $`(K_1^{a_1},\dots,K_d^{a_d})`$ with $`0\le a_b\le m-1`$. By `card_stretchedGrid` it has $`m^d`$ points.
 
-## The hypothesis
+## Theorems
 
-`ShmerkinConvolution` concerns two homogeneous self-similar probabilities with ratios $`0\lt l_2\lt l_1\lt1`$ and $`\log l_2/\log l_1`$ irrational, for finite alphabets with distinct letters and positive probabilities. It assumes a constant $`R\gt0`$ and infinitely many common degrees $`n`$ at which every nonzero polynomial of degree at most $`n`$ with coefficients in the difference set of an alphabet has absolute value at least $`l_1^{Rn}`$ at the corresponding ratio. It asserts, for all finite $`q\gt1`$,
+**Theorem 1** is `depth_stretchedGrid_le`. For $`0\le k\le d-1`$ and $`\varepsilon\gt0`$ there is an $`m_0`$ such that for all $`m\ge m_0`$ every $`k`$-flat has depth at most the following number in the stretched grid.
 
 ```math
- D_q(\eta_1*\eta_2)=\min(D_q(\eta_1)+D_q(\eta_2),1),
+\Bigl(\frac{k+1}{k+d+1}+\varepsilon\Bigr)m^d
 ```
-
-where $`D_q`$ is the lower dimension `lqDim`, defined with dyadic half-open intervals as in the written proof.
-
-## Main theorems
-
-**The invariant probability.** `existsUnique_parry`: for $`b\gt1`$ the measure `parry b` is a probability on $`[0,1]`$, absolutely continuous and invariant under `greedy b`, and it is the only one. This does not use the hypothesis.
-
-**The parameter theorem.** Let $`0\lt r\lt1`$, let at least two maps $`t\mapsto rt+u_i`$ with distinct $`u_i`$ send $`[0,1]`$ into itself, and assume `ExpSep r u`. Let $`I`$ be an open interval. It need not lie in $`(0,1)`$.
-
-- `parameter_theorem_variable_base`: let $`b`$ be continuously differentiable on $`I`$ with values above 1 and nowhere zero derivative, and let $`f`$ be continuously differentiable and nondecreasing on $`b(I)`$ with values in $`(0,1]`$. For almost every $`t\in I`$ the sequence $`T_{b(t)}^n(f(b(t)))`$ is equidistributed for $`P_{b(t)}`$.
-- `parameter_theorem_fixed_base`: let $`b\gt1`$ be constant with $`\log b/\log r`$ irrational, and let $`x_0`$ be continuously differentiable on $`I`$ with nowhere zero derivative and values in $`[0,1]`$. For almost every $`t\in I`$ the sequence $`T_b^n(x_0(t))`$ is equidistributed for $`P_b`$.
-
-**The Cantor case.** `cantor_self_normal`: for almost every $`t`$ for the Cantor probability, the base $`b=1+t`$ is above 1, the orbit of 1 is equidistributed for $`P_b`$, and every finite digit word $`w`$ occurs in the greedy expansion of 1 with limiting frequency $`P_b(I_w)`$. One null set serves all words. `ae_selfNormal` states the same result with `SelfNormal`, which has the wording of the definition in Bugeaud's book (Definitions 9.18 and 9.19).
 
 **Lean excerpt**
 
 ```lean
-theorem cantor_self_normal (hSh : ShmerkinConvolution) : ∀ᵐ t ∂cantorLaw, 1 < 1 + t ∧
-    Equidistributes (fun n => (greedy (1 + t))^[n] 1) (parry (1 + t)) ∧
-    ∀ w : List ℕ, Tendsto (fun N : ℕ => (((Finset.Icc 1 N).filter fun j =>
-      (List.ofFn fun i : Fin w.length => ⌊(1 + t) * (greedy (1 + t))^[j - 1 + i] 1⌋₊) = w).card : ℝ)
-        / N) atTop (𝓝 ((parry (1 + t)).real (cyl (1 + t) w)))
+theorem depth_stretchedGrid_le {d k : ℕ} (hk : k < d) {ε : ℝ} (hε : 0 < ε) :
+    ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ F : AffineSubspace ℝ (Fin d → ℝ), IsFlat k F →
+      (depth (stretchedGrid d m) F : ℝ) ≤ ((k + 1 : ℝ) / (k + d + 1) + ε) * (m : ℝ) ^ d
 ```
 
-`tendsto_freq` is the passage from equidistribution to word frequencies for any base and starting point, and `parry_frontier_cyl` shows that the boundary of a cylinder is null. Neither uses the hypothesis.
+**Theorem 2** is `exists_points`. For $`d\ge1`$ and every $`n`$ there is a set of $`n`$ points in $`\mathbb R^d`$ in which every $`k`$-flat has depth at most the following number.
 
-**The fixed-base theorem.** `rigidity`, in [the rigidity module](../../lean/Conjectures/BugeaudCantorSelfNormal/Rigidity.lean): let $`\log b/\log r`$ be irrational, and let $`\nu`$ be a `greedy b`-invariant probability on $`[0,1]`$ that is absolutely continuous with respect to a mixture of the images of the self-similar probability under $`y\mapsto ay+t`$ whose mixing measure gives no mass to $`a=0`$. Then $`\nu=P_b`$. The Lean theorem does not need the similarities to preserve $`[0,1]`$.
+```math
+\frac{k+1}{k+d+1}\,n+2^d-1
+```
 
-## Intermediate statements
+The Lean statement is slightly stronger than the written one: one set works for all $`k\lt d`$, and the error is $`2^d-1`$ instead of $`2^d`$.
 
-| Written statement | Lean | Uses the hypothesis |
-| --- | --- | --- |
-| Power bound for masses of intervals, (2) in both files | `exists_frostman` | no |
-| Separation from disjoint first-level interiors | `expSep_of_disjoint` | no |
-| Counting lemma for biased words | `counting_lemma` | no |
-| Uniform bound (6) for neighbourhoods of translates | `hit_bound` | yes |
-| Null exceptional set for all affine images | `avoid` | yes |
-| Slope bounds (4) and the common modulus within branches | `Family.slope_mem`, `Family.affine_approx` | no |
-| Gap property replacing the separation of the phase cuts, near each base where no finite word has value 1, and for a single base | `gap_nhds`, `gap_singleton` | no |
-| Stopping rule (6) and length bounds (7) | `stop_spec`, `length_le`, `length_ge` | no |
-| Survival probability of a given point | `hit_prob` | no |
-| Moment recursion (9) and bounds (8) | `Setup.cond_moments`, `Setup.second_moment`, `Setup.ae_bounded_cnt` | no |
-| Replacement by conditional laws (10) | `Setup.ae_forall_tendsto_obs` | no |
-| Affine domination (11) | `Setup.cavg_le_branch` | no |
-| Identification of the limits | `equidistributes_of_domination` | yes |
+**Lean excerpt**
 
-## Differences from the written argument
+```lean
+theorem exists_points {d : ℕ} (hd : 1 ≤ d) (n : ℕ) :
+    ∃ S : Finset (Fin d → ℝ), #S = n ∧ ∀ k < d, ∀ F : AffineSubspace ℝ (Fin d → ℝ), IsFlat k F →
+      (depth S F : ℝ) ≤ (k + 1 : ℝ) / (k + d + 1) * n + (2 ^ d - 1)
+```
 
-- The number of branches is the number of digit words realized on the parameter interval. The separation of the phase cuts is replaced by a gap property: points with three successively larger digit words of length $`L`$, for bases near the given one, span at least a fixed length.
-- Decreasing families are reduced to nondecreasing ones by the reflection $`t\mapsto1-t`$.
-- The averages of the martingale differences are controlled by second moments along the squares, in place of Kronecker's lemma.
-- The delay $`L`$ is chosen with $`16p_L\le1`$, and `Setup.cond_moments` states (9) with the numerical bounds $`2+K_n/4`$ and $`8+K_n^2/2`$.
-- The affine map on a branch is based at some point of the branch, not at its midpoint.
+The consequence for the centerflat conjecture is `centerflat_constant_le`: if every finite set $`S`$ in $`\mathbb R^d`$ has a $`k`$-flat of depth at least $`c\,|S|-C`$, then $`c\le\frac{k+1}{k+d+1}`$.
+
+**Lemma 3** is `gluing_lemma`, and **Proposition 4** is `exists_family`, both in the [file with these statements](../../lean/Conjectures/StretchedGridFlats/Statements.lean). They hold over every ordered field, not only over real closed fields.
+
+- In the lemma the norm is the maximum norm of a basis. The assumptions $`\Delta\ge1`$, and $`\Delta''=0`$ for $`U=0`$, are not needed.
+- In the proposition the structure `GoodSystem` is the good scaled system of the text. The numbers $`\Delta_{k,d}`$ and $`\Gamma_{k,d}`$ are `dep d r` and `siz d r`, where $`r=d-k`$ is the dimension of the space of functions. The theorems `dep_siz_eq` and `dep_siz_boundary` give their values. A pair in the finite set `E` stands for one exceptional layer.
+
+## How the proof differs from the text
+
+- The text reduces a scaled system to a residue field. The Lean proof stays in one ordered field and shows by induction that all margins and their inverses lie in the given convex subrings ([induction step](../../lean/Conjectures/StretchedGridFlats/Step.lean), [induction](../../lean/Conjectures/StretchedGridFlats/Induction.lean)).
+- The gluing lemma has [explicit margins](../../lean/Conjectures/StretchedGridFlats/Glue.lean), so it needs neither compactness nor Tarski's theorem. Farkas' lemma, reused from another module of the package, gives the version without margins.
+- The passage to the real numbers uses [germs of real sequences](../../lean/Conjectures/StretchedGridFlats/Transfer.lean) along an ultrafilter. For Theorem 2 the point sets are real from the start, so Tarski's theorem is not needed there either.
+
+## Not covered
+
+The reduction of a scaled system to its residue field in Section 2 of the text is not formalized, since the Lean proof does not use it. The existence of a $`k`$-flat of this depth in every point set is not claimed. It is known for $`k\in\{0,d-2,d-1\}`$ and open for $`1\le k\le d-3`$.

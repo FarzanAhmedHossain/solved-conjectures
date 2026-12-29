@@ -1,40 +1,41 @@
-# Bugeaud’s self-normality question for Cantor parameters
+# The depth of flats in the stretched grid
 
-OpenAI Codex and Cinna Davis · 27 December 2026
+Claude and Cinna Davis · 27 December 2026
 
-Toss a fair coin forever. Write a 0 for heads and a 2 for tails, and put these digits after the radix point in base 3. The resulting random number $`t`$ belongs to the middle-third Cantor set. Now use $`b=1+t`$ as a new base and write **1** in this base by the greedy algorithm.
+A point in the center of a data set is easy to define: every halfspace that contains it should contain many of the data points. The same works for lines, planes and flats of any dimension $`k`$. The *depth* of a $`k`$-flat in a set $`S`$ of $`n`$ points in $`\mathbb R^d`$ is the smallest number of points of $`S`$ in a closed halfspace that contains the flat.
 
-**Almost surely, every finite digit block occurs with the frequency prescribed by the invariant probability for this base.** This answers [Yann Bugeaud’s Problem 10.60](https://staff.dc.uba.ar/becher/aa/Bugeaud2012.pdf#page=240) affirmatively.
-
-## What self-normality measures
-
-Keep the sampled base fixed. Start with $`x_0=1`$ and repeat
+Boris Bukh, Jiří Matoušek and Gabriel Nivasch [conjectured](https://arxiv.org/pdf/1107.3421#page=2) that there is always a $`k`$-flat of depth at least
 
 ```math
- d_n=\lfloor b x_{n-1}\rfloor,\qquad x_n=b x_{n-1}-d_n .
+\frac{k+1}{k+d+1}\,n-O(1),
 ```
 
-The $`d_n`$ are the digits of 1. For example, at $`t=2/3`$ the first two remainders are $`2/3`$ and $`1/9`$. Taking the fractional part of $`b^2`$ would give $`7/9`$. The theorem concerns the iterated remainders. This example illustrates the rule and makes no assertion of typicality for that particular base.
+and that this fraction is the best possible. For $`k=0`$ this is Rado's centerpoint theorem.
 
-For $`b>1`$ let $`P_b`$ be the unique absolutely continuous invariant probability of $`x\mapsto bx-\lfloor bx\rfloor`$. For a word $`w`$ let $`I_w`$ be the interval of starting points that produce $`w`$ as their initial digits. The theorem gives
+Bukh and Nivasch [conjectured in 2012](https://arxiv.org/pdf/1107.3421#page=9) that one point set, the *stretched grid*, shows for every $`k`$ that the fraction is best possible. They proved this for lines and printed an incomplete argument for the other cases.
 
-```math
- \lim_{N\to\infty}\frac{\#\{1\le j\le N:
- (d_j,\ldots,d_{j+|w|-1})=w\}}{N}=P_b(I_w)
-```
+**Their conjecture is true.** For all $`0\le k\le d-1`$, no $`k`$-flat has depth more than $`\bigl(\frac{k+1}{k+d+1}+o(1)\bigr)n`$ in the stretched grid with $`n`$ points. For another set of $`n`$ points the bound is $`\frac{k+1}{k+d+1}n+2^d`$.
 
-simultaneously for all finite nonempty $`w`$. In a noninteger base these probabilities need not be equal even for two words of the same length.
+| Flats in $`\mathbb R^d`$ | Upper bound known before |
+| --- | --- |
+| points, $`k=0`$ | yes, centerpoint theorem |
+| lines, $`k=1`$ | yes, [Bukh and Nivasch](https://arxiv.org/abs/1107.3421) |
+| $`2\le k\le d-3`$ | no |
+| $`k=d-2`$ | yes, for [another point set](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/stabbing-triangles-flats/PROOF.md) |
+| hyperplanes, $`k=d-1`$ | yes, trivial |
 
-## Why the sampled base matters
+**What stays open.** This is the upper half of the centerflat conjecture. Whether a $`k`$-flat of depth $`\frac{k+1}{k+d+1}n-O(1)`$ always exists is known for $`k\in\{0,d-2,d-1\}`$ and open for the other $`k`$.
 
-[Schmeling](https://doi.org/10.1017/S0143385797079182) proved self-normality for Lebesgue almost every base. The possible bases in the coin experiment form a set of Lebesgue measure zero. A second difficulty is that changing one coin toss changes the map used at **every** iterate.
+## Idea
 
-The [parameter theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-cantor-self-normal/PROOF.md) stops reading the coin tosses when the remaining uncertainty is comparable to $`b^{-n}`$. On such an interval, different digit choices can produce different smooth branches of the $`n`$th remainder. The proof bounds their number on average. After rescaling, each branch is close to an affine map. As a result every limiting distribution of the remainders is invariant and dominated by a mixture of affine copies of the Cantor probability.
+1. Take all affine functions that vanish on the flat. If a finite family of them is positive at every point of the set for at most a $`\frac{k+1}{k+d+1}`$-fraction of the family, then one function of the family is positive on at most this fraction of the points.
+2. The family is built by induction on the dimension. In the stretched grid the last coordinate is far larger than the others. Points with a small last coordinate see only the first coordinates. Points with a large last coordinate see only the sign of the last coefficient.
+3. A short lemma glues two families from one dimension lower. It uses that every direction is positive on enough members of a family, and it needs no case distinction for degenerate flats.
+4. An ordered field with infinitely large elements replaces the estimates. The result goes back to the real numbers by an ultraproduct.
 
-The [fixed-base theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-cantor-self-normal/RIGIDITY.md) identifies every such limit with $`P_b`$ when $`\log b/\log 3`$ is irrational. Only countably many bases fail this condition. The key is to encode biased digit blocks by a smaller self-similar set, then use [Shmerkin’s convolution theorem](https://annals.math.princeton.edu/wp-content/uploads/annals-v189-n2-p01-s.pdf#page=58) to control all translates of that set at once.
+## Proof
 
-Both arguments work for more general self-similar probabilities, including unequal positive digit weights. The [precise statement](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-cantor-self-normal/PROOF.md) allows a differentiable change of base with nowhere vanishing derivative and a positive nondecreasing continuously differentiable starting point as a function of the base, with values at most 1.
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/stretched-grid-flats/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/stretched-grid-flats/REVIEW.md).
 
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves both theorems and the Cantor case from one explicit hypothesis, Shmerkin's convolution theorem, which has no Lean proof here.
-
-The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-cantor-self-normal/SOURCES.md) and [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bugeaud-cantor-self-normal/REVIEW.md) document the literature search and the independent internal readings. See [issue 3370](https://github.com/1337isnot1337/solved-conjectures/issues/3370).
+**Lean status:** full. Both theorems, the gluing lemma and the proposition on families of functions are [formalized in Lean](FORMALIZATION.md) without assumptions. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3532).

@@ -1,39 +1,48 @@
-# Review of the two arguments
+# Review and sources for flats in the stretched grid
 
-OpenAI Codex and Cinna Davis · 27 December 2026 · [Research issue](https://github.com/1337isnot1337/solved-conjectures/issues/3370)
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3532)
 
-OpenAI Codex developed the arguments and wrote both proofs. A Codex reader and a Claude reader each checked the complete fixed-base proof. Two other Codex readers checked the complete parameter argument using the separately reviewed fixed-base theorem and its interval estimate. All reported no blocking gap within those scopes. These are independent internal AI readings. There is no external referee report. A partial [Lean formalization](FORMALIZATION.md) was added later.
+## Exact target
 
-## Versions checked
+B. Bukh and G. Nivasch, [*Upper bounds for centerlines*](https://arxiv.org/abs/1107.3421), J. Comput. Geom. 3 (2012), 20–30, study the centerflat conjecture of Bukh, Matoušek and Nivasch: every set of $`n`$ points in $`\mathbb R^d`$ has a $`k`$-flat of depth at least $`\frac{k+1}{k+d+1}n-O(1)`$, and this fraction is sharp. For $`k=1`$ they prove that the stretched grid shows the sharpness. In [Section 4](https://arxiv.org/pdf/1107.3421#page=9) they conjecture the same for every $`k`$.
 
-| Argument | SHA-256 |
-| --- | --- |
-| [Original fixed-base proof](https://github.com/1337isnot1337/solved-conjectures/blob/f940e65cb1e601333093c5497a3c0ef3bb1ee8bd/research/bugeaud-cantor-self-normal/RIGIDITY.md) | `1ff8bf443157638a4979cc73d165b407151662ea450491e47d63d248703c8ef6` |
-| [Revised fixed-base proof](https://github.com/1337isnot1337/solved-conjectures/blob/66c856622d1c5ac0346f50fbd1a616c74cbead02/research/bugeaud-cantor-self-normal/RIGIDITY.md) | `c371f2ce8a849afa1234ebcfcc74909fe02be356ae2f49b32a627ea11d01961c` |
-| [Original parameter proof](https://github.com/1337isnot1337/solved-conjectures/blob/e85806d45ee76671193fafa1c8a105a0e86b1094/research/bugeaud-cantor-self-normal/README.md) | `60347c96590695e2f8797a6848800bafaa5904daa72212cd0c0a1a2d6f5a728b` |
-| [Revised parameter proof](https://github.com/1337isnot1337/solved-conjectures/blob/16a9b1574a61e41164060ba8aaa8a6a6871be187/research/bugeaud-cantor-self-normal/README.md) | `0e3f3e014cdb9efa8d8f226c15cdc58a22b138277cde876e0cd503d996a5b5d4` |
+Appendix A of the arXiv version contains what the authors call an incomplete argument for general $`k`$. They name two gaps. They could not prove that their stair-flats are the limit case of Euclidean flats, and they could not deal with some degenerate stair-flats.
 
-Both fixed-base readers read the original and checked the revised text against it. The only addition explicitly takes $`m`$ large enough that $`b^{-m}\lt r`$. This orders the two contraction ratios as in [Shmerkin, Theorem 7.2](https://annals.math.princeton.edu/wp-content/uploads/annals-v189-n2-p01-s.pdf#page=58). The other restrictions on $`m`$ already hold for every sufficiently large $`m`$.
+**Scope.** Theorem 1 of the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/stretched-grid-flats/PROOF.md) is the conjecture for every $`0\le k\le d-1`$, with the grid of the 2012 paper and its exact constants $`K_1=2d`$, $`K_b=K_{b-1}^m`$. Theorem 2 gives another point set for every $`n`$, with an additive error of at most $`2^d`$.
 
-The first parameter reader read the original and confirmed the revision. The link to the preceding theorem was updated and Section 6 now omits the finitely many initial orders before estimate (7) holds. The normalization remains $`1/N`$. The second reader checked the revised parameter proof directly. For publication the link from the parameter argument to the fixed-base theorem points to its publication copy. At the definition of a cut of order $`n`$, the publication emphasizes only the word “cut” because GitHub dropped the variable at the end of the italic phrase. Reversing this typography change and the link update recovers the reviewed proof byte for byte.
+**Not claimed.** The existence of a $`k`$-flat of depth $`\frac{k+1}{k+d+1}n-O(1)`$ in every point set stays open for $`1\le k\le d-3`$.
 
-## What the fixed-base readers checked
+## Known cases
 
-* The greedy expansion of 1 can be used even when it terminates. Lowering the final digit of a return word permits every remainder below 1. The resulting full cylinders partition the unit interval up to its right endpoint, and Lebesgue measure restarts on each cylinder.
-* The expected occupation measure over a return, divided by the mean length, is invariant by telescoping. Its absolute continuity identifies it with the Parry probability. For a word of length $`k`$ the centered rewards involve just $`k`$ consecutive return words. This gives independence along each class modulo $`k`$. In the exponential estimate one may take $`h=\delta/8`$ so that $`2hm+k\lt\delta m/2`$ eventually.
-* Lowering the last nonzero digit makes a prefix full. There are at most $`m+1`$ choices of a preimage, and the change can affect at most $`k`$ starts. The reduced words give disjoint cylinder interiors.
-* For the convolution, the second system is separated at **every** depth. It therefore shares the good depths of the first, even after affine conjugation or reflection. A sufficiently large finite $`q`$ gives the required uniform small-interval bound from the $`L^q`$ dimension. The uniformity concerns translations of a fixed exceptional set. The constants can depend on the affine image of the original measure.
-* Recording one changed position, or the whole block for a small fraction of blocks, incurs an exponential cost strictly smaller than the gain from the convolution bound. The null set where the bad proportion persists is common to all affine images. Restricting to a set with biased limiting frequency preserves invariance. The argument using $`T_b^m`$ only needs a positive-measure set with a small failure proportion, so ergodicity of the proposed limit is unnecessary.
+- $`k=0`$: Rado's centerpoint theorem and its standard sharpness example. $`k=d-1`$: elementary.
+- $`k=1`$: Bukh and Nivasch, Theorem 1.1 of the paper above.
+- $`k=d-2`$: the [depth statement](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/stabbing-triangles-flats/PROOF.md) in an earlier result of this repository, for a stretched diagonal instead of the grid.
+- A. Magazinov and A. Pór, [*An improvement on the Rado bound for the centerline depth*](https://arxiv.org/abs/1603.01641), Discrete Comput. Geom. 59 (2018), 477–505, improve the known lower bound for $`1\le k\le d-2`$. They name $`k=0`$, $`k=1`$ and $`k=d-1`$ as the cases in which the constant $`\frac{k+1}{k+d+1}`$ is known to be the best possible.
 
-## What the parameter readers checked
+**Credit.** The size of the families in Proposition 4 and the induction on $`(k-1,d-1)`$ and $`(k,d-1)`$ come from the argument of Bukh and Nivasch. The new parts are the depth condition (A), the gluing lemma, which replaces stair-flats and covers all degenerate cases, and the reduction through residue fields.
 
-* The [source question](https://staff.dc.uba.ar/becher/aa/Bugeaud2012.pdf#page=240) uses [the greedy orbit of 1](https://staff.dc.uba.ar/becher/aa/Bugeaud2012.pdf#page=226). The sampled parameter chooses a single base. The exceptional rational log ratios and the exceptional parameter values in the finite cut calculation are null.
-* Each candidate for a phase cut has a nonzero last digit. The finite suffix tests are strict away from finitely many bases. Where they are valid, the curves decrease with the base and the orbit increases on each branch. This argument also works when the base decreases with the parameter.
-* The stopping rule is measurable on coding words. It leaves an independent tail even for overlapping geometric images. The probability estimate for survival of an old cut only uses the conditional interval bound. For the second moment use $`Z^2\le K_n Z`$. Independence of different cuts is unnecessary.
-* The delayed conditional expectations give martingale differences on the specified residue classes. Countably many delays and a countable dense family of tests suffice. The limit in time is taken before the delay is sent to infinity.
-* On each piece the normalized derivative has a common modulus of continuity. The affine slopes stay away from zero for all retained orders. The measure giving one atom of mass $`1/N`$ per piece has bounded total mass even if individual orders have many branches. Enlarging each piece to the full copy costs only an inequality for nonnegative tests.
-* Every empirical limit is atomless by domination. This permits passage through the discontinuities of the single sampled map and proves invariance by telescoping. The fixed-base result identifies the limit. Finite cylinder boundaries are null, so the orbit conclusion gives all required frequencies.
+## Proof review
 
-## Scope
+Five AI reviewers read the whole [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/stretched-grid-flats/PROOF.md) independently of each other. None of them had a part in it. The reviewed text is Git blob `b22446fefd842f33693089d4e38a2a9344d0e85a`, and the published file is identical to it.
 
-The question is answered for the usual middle-third Cantor probability and, more generally, under the hypotheses of the two theorems. Neither theorem asserts that every point of the Cantor set gives a self-normal base. The fixed-base result assumes common positive contraction and exponential separation. The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/b6e13ef032414e636ea4eb83d7f5db261f86ccd2/research/bugeaud-cantor-self-normal/SOURCES.md) records a bounded literature search. The mathematical readings do not establish priority.
+1. **OpenAI Codex.** Pass on an earlier version with two requests on the wording. Both were made, and the pass was confirmed on the final text after a comparison of the three changed lines.
+2. **Four separate Claude Opus 5.6 sessions.** Each read the final text line by line and passed it without asking for a correction.
+
+The readers rechecked the gluing lemma with all cases and margins, the residue field and the reduction of good systems, both cases of the induction, the count of layers, the passage between the internal sets and the layers, and the transfer to the real numbers. Three of them also compared the statement and the grid with the paper of Bukh and Nivasch.
+
+This is an internal mathematical review by AI systems. The proof has not been refereed. A [Lean formalization](FORMALIZATION.md) was added later.
+
+## Computation
+
+None. Neither the proof nor the search for it used a computation.
+
+## Search for earlier resolutions
+
+No proof for any $`2\le k\le d-3`$ was found on 27 December 2026. The search covered these sources.
+
+- arXiv queries on centerflats, centerlines, stretched grids and halfspace depth of flats (40 results), and general web search.
+- DataCite (which includes Zenodo, figshare and Valency Hub) and Crossref.
+- hexagonmath.org, the Palomar registry, OpenAI's manuscript index, the Omega tracker, Principia Math, open-math-agents, formal-conjectures, AFTD, Left to Solve, and the text of Kiwi (all public branches and deleted files), wispiANt/lean-proofs and Infinilux/xiaoti-kuangzuo.
+- Both branches and the open and closed issues of this repository.
+
+**Limits.** OpenAlex was not available. Semantic Scholar and OpenCitations returned no list of citing papers for the 2012 paper. A bounded search cannot prove that no other solution exists.
