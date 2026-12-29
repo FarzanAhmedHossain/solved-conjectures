@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-450-divisor-windows",
-      "title": "Formalize the quantitative bounds for Erdős 450 in part in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-450-divisor-windows.md"
+      "head": "FarzanAhmedHossain:claude/lean-just-infinite-commensurator-types",
+      "title": "Formalize the commensurator types of just infinite groups in Lean",
+      "body_file": ".github/upstream-pr/lean-just-infinite-commensurator-types.md"
     }
   ]
 }
