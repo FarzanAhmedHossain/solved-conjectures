@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-acyclic-genus-universal",
-      "title": "Formalize a universal graph for Euler genus g in Lean",
-      "body_file": ".github/upstream-pr/lean-acyclic-genus-universal.md"
+      "head": "FarzanAhmedHossain:claude/lean-tree-treewidth-3d-grids",
+      "title": "Formalize tree-treewidth of three-dimensional grids in Lean",
+      "body_file": ".github/upstream-pr/lean-tree-treewidth-3d-grids.md"
     }
   ]
 }
