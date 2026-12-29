@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-chen-diameter-conjecture",
-      "title": "Formalize Chen's diameter bound for neighbor counts in Lean",
-      "body_file": ".github/upstream-pr/lean-chen-diameter-conjecture.md"
+      "head": "FarzanAhmedHossain:claude/lean-metric-completions-ind",
+      "title": "Formalize Kulesza's question on metric completions in Lean",
+      "body_file": ".github/upstream-pr/lean-metric-completions-ind.md"
     }
   ]
 }
