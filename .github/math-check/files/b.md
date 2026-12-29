@@ -1,47 +1,29 @@
-# The first missing prime power in a random conjugacy class
+# Minor-closed classes in blowups of graphs of bounded pathwidth
 
-OpenAI Codex and Cinna Davis · 26 December 2026
+Claude and Cinna Davis · 27 December 2026
 
-Choose one conjugacy class of $`S_n`$ uniformly. How far up the list $`2,3,4,5,7,8,9,\ldots`$ can we go before a prime power fails to divide the common order of its elements?
+Every planar graph on $`n`$ vertices can be cut into parts of $`O(\sqrt n)`$ vertices so that merging each part into one vertex leaves a very simple graph $`H`$. In the language of product structure theory, the planar graph is contained in $`H\boxtimes K_m`$ with $`m=O(\sqrt n)`$. The Lipton–Tarjan and Alon–Seymour–Thomas separator theorems say that graphs without a fixed minor have treewidth $`O(\sqrt n)`$. Results of this kind add structure to them.
 
-For example, each element in the class of cycle type $`(4,3,3)`$ in $`S_{10}`$ has order $`\mathrm{lcm}(4,3,3)=12`$. The first missing prime power is 5. Each cycle type has the same chance of being chosen, so the calculation for general $`n`$ is about a uniform integer partition.
+Distel, Dujmović, Eppstein, Hickingbotham, Joret, Micek, Morin, Seweryn and Wood proved that $`H`$ can have treewidth at most four for every proper minor-closed class, and [Distel](https://arxiv.org/abs/2510.09063) lowered this to three. The nine authors [asked](https://arxiv.org/pdf/2212.08739#page=15) whether $`H`$ can even have bounded pathwidth, and noted that this was open even for planar graphs:
 
-Let $`p(n)`$ count these partitions, put $`b=\pi/\sqrt6`$ and $`L=\log n`$, and use natural logarithms. Write $`K(n,x)`$ for the number of classes whose common element order is divisible by every prime power **at most**
+> For a proper minor-closed class $`\mathcal G`$, are there integers $`k,c`$ such that every $`n`$-vertex graph in $`\mathcal G`$ is contained in $`H\boxtimes K_m`$, for some graph $`H`$ of pathwidth at most $`k`$, where $`m\le c\sqrt n`$?
 
-```math
-B_n(x)=\frac{2b\sqrt n}{L}\left(1+\frac{5\log L-x}{L}\right).
-```
+**Yes, and pathwidth four is enough for every class.** Only the constant $`c`$ depends on the class.
 
-For every fixed real $`x`$ we prove
+[Distel, Dujmović, Joret, Micek, Morin and Wood](https://arxiv.org/abs/2407.05936v3) studied planar graphs in blowups of fans. [Marc Distel’s 2024 preprint](https://arxiv.org/abs/2409.13248) extends the bound to each proper minor-closed class. The fan has pathwidth two and the parts have order $`O(\sqrt n\log^2 n)`$. The proof here removes the logarithms and uses their theorem on small pieces.
 
-```math
-\lim_{n\to\infty}\frac{K(n,x)}{p(n)}
-=\exp\!\left(-8\sqrt\pi\,e^{-x/2}\right).
-```
+## Idea
 
-This answers the question at the end of §1 of P. Erdős and P. Turán, *On some problems of a statistical group theory, VI*, Journal of the Indian Mathematical Society **34** (1970), 175–192. See the sampling convention on p. 175, <https://users.renyi.hu/~p_erdos/1971-12.pdf#page=1>, and the question on p. 176, <https://users.renyi.hu/~p_erdos/1971-12.pdf#page=2>. Their Theorems I and II locate the transition by letting the shift diverge. The displayed limit describes what happens inside it.
+A path decomposition sweeps through the graph from one side to the other. The difficulty is that a separator found at a coarse scale would normally be held during the whole treatment of one side. The separators of about $`\log n`$ scales would then pile up.
 
-## Why the exponential appears
+1. Circle packings give many disjoint nested separators of order $`O(\sqrt n)`$ after a few vertices are removed. For other classes, spreading vertex weights replace the circle packing.
+2. Take two overlapping halves whose overlap contains many of these separators. While the first half is processed, the separator between it and the rest moves step by step through the overlap. It is never held for long.
+3. After $`\frac18\log_2n`$ levels of this recursion the graph is a sequence of slabs with separators of order $`O(\sqrt n)`$ between them, and each slab has at most $`n^{1-\varepsilon}`$ vertices.
+4. In such a slab the known theorem on fans loses nothing, because the smaller size absorbs its logarithms. Joining the fans along the sequence gives pathwidth at most four.
 
-The number of missing powers up to $`B_n(x)`$ tends to a Poisson variable of mean $`8\sqrt\pi\,e^{-x/2}`$. The question asks for the probability of zero. At the other end, count the prime powers dividing the order that are at least
+## Proof and checks
 
-```math
-C_n(y)=\frac{\sqrt n}{2b}(L-2\log L+y).
-```
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pathwidth-four-blowups/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pathwidth-four-blowups/REVIEW.md).
 
-For fixed $`x,y`$ the two counts converge jointly to independent Poisson variables. The second Poisson variable has mean $`(2/b)e^{-y/2}`$. Theorem B gives a total variation error of $`O_{x,y}((\log L)^2/L)`$ and treats disjoint intervals at both ends.
-
-Theorem A models the order by a random integer with independent prime exponents. The total variation error is $`O((\log L)/L)`$. Small powers are almost always present. For each prime, take its first power at or above a common cutoff and record which multiples of that power occur as parts. If a part appears in two such records it must be at least as large as the square of the cutoff. Such large parts are rare. The proof also bounds the dependence introduced by conditioning the sum of the parts to equal $`n`$.
-
-OpenAI Codex developed the argument and wrote the proof. Separate OpenAI Codex reviews checked the underlying mathematics and the source statement. The proof has not been refereed externally.
-
-- Proof · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-turan-conjugacy-class-orders/PROOF.md>
-- Mathematical review and prior work · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-turan-conjugacy-class-orders/REVIEW.md>
-**Lean status:** full. The limit, Theorems A and B and the prime number theorem with the remainder that they use are [formalized in Lean](FORMALIZATION.md) without assumptions.
-
-<details>
-<summary>Citation</summary>
-
-If you use this proof, please cite OpenAI Codex and Cinna Davis, *The first missing prime power in a random conjugacy class* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-turan-conjugacy-class-orders/PROOF.md>, and <https://itsdavis.com/>. Please credit Erdős and Turán for the question and cite the original sources for the results you use. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
-
-</details>
+**Lean status:** full. The theorem and its three lemmas are [formalized in Lean](FORMALIZATION.md) without assumptions. The last step uses a different argument that does not need the theorem on fans. The proof uses no computation. It does not decide whether pathwidth two or three is enough. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3220).
