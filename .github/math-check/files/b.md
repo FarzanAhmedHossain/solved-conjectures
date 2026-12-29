@@ -1,29 +1,43 @@
-# Fremlin’s question on liftings that respect coordinates
+# Bugeaud’s unequal approximation exponents on the middle-third Cantor set
 
-Claude and Cinna Davis · 27 December 2026
+OpenAI Codex and Cinna Davis · 27 December 2026
 
-A measurable set is often considered only up to null sets. A *lifting* chooses one representative $`\theta(E)`$ of every measurable set $`E`$, such that sets that differ by a null set have the same representative and $`\theta`$ respects finite unions, finite intersections and complements. Von Neumann and Maharam proved that every complete probability space has a lifting.
+The middle-third Cantor set consists of the numbers in $`[0,1]`$ that can be written in base three using only 0 and 2. Can a number in this set make integer polynomials unusually small without being correspondingly close to a real algebraic number of the same degree bound?
 
-Now let the space be a product, for example the space of all sequences $`x_1,x_2,x_3,\dots`$ of coin tosses. If a set depends only on some of the coordinates, its representative should depend only on the same coordinates. In his treatise [*Measure Theory*](https://www1.essex.ac.uk/maths/people/fremlin/chap34.pdf) (Volume 3, 346Z(a)) David Fremlin asks:
+**Yes.** For a set of points of positive Hausdorff dimension the exponents in [Bugeaud’s Problem 10.38](https://staff.dc.uba.ar/becher/aa/Bugeaud2012.pdf#page=238) satisfy
 
-> Let $`\langle(X_i,\Sigma_i,\mu_i)\rangle_{i\in I}`$ be a family of probability spaces, with product $`(X,\Sigma,\mu)`$. Is there always a lifting for $`\mu`$ which respects coordinates in the sense of 346A?
+```math
+ w_1=w_1^*=100,\qquad w_2^*=101,\qquad w_2=101.5.
+```
 
-**The answer is yes.** The definition 346A asks for the property above for every subset $`J`$ of the index set at the same time. For sequences of spaces this is also Problem EU in Fremlin’s [list of problems](https://www1.essex.ac.uk/maths/people/fremlin/problems.pdf), which mentions a biased coin with probabilities $`\frac13`$ and $`\frac23`$ as a special case.
+Here $`w_n`$ measures how small $`|P(\xi)|`$ can be compared with $`H(P)^{-w}`$ for integer polynomials of degree at most $`n`$. Its counterpart $`w_n^*`$ uses $`|\xi-\alpha|`$ and $`H(\alpha)^{-w-1}`$ for real algebraic numbers of degree at most $`n`$. The height is the largest absolute coefficient, using the primitive minimal polynomial for $`\alpha`$.
 
-Fremlin proved this for spaces with a homogeneous measure algebra, such as fair coins. There one can use translations. He calls 346Z(a) “the easiest natural question which does not appear amenable to the methods I describe”. Macheras, Musiał and Strauss proved in [2000](https://doi.org/10.1006/aima.2000.1928) that there is always a *linear* lifting with this property.
+## Prescribing the size of the gap
 
-## Idea
+The [finite-degree theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/cantor-mahler-koksma/PROOF.md) realizes every quadratic difference in $`[0,1)`$. More generally, fix a largest degree $`D`$ and choose
 
-1. A lifting is the same as a choice of an ultrafilter $`z_x`$ of measurable sets modulo null sets for every point $`x`$, close enough to $`x`$. The lifting respects coordinates if for any two points $`x`$ and $`x'`$ the ultrafilters $`z_x`$ and $`z_{x'}`$ agree on the sets that depend only on the coordinates where $`x`$ and $`x'`$ agree.
-2. This condition relates two points at a time. So by compactness it is enough to find $`z_x`$ for finitely many points $`x`$.
-3. For a finite set $`F`$ of points take a larger product. For each coordinate $`i`$ it has one independent copy of $`X_i`$ for each of the different values $`x(i)`$, $`x\in F`$. Choose one ultrafilter $`w`$ there. Each $`x\in F`$ selects one copy for each coordinate, and $`z_x`$ is the image of $`w`$ under this selection. If $`x(i)=x'(i)`$, then $`x`$ and $`x'`$ select the same copy. So $`z_x`$ and $`z_{x'}`$ agree where they should.
-4. The ultrafilters $`z_x`$ must be close to $`x`$. For sequences of coin tosses this means that $`z_x`$ contains all sets that have density 1 at $`x`$ along the first $`n`$ coordinates, and step 3 works directly, also for a biased coin. For arbitrary spaces and index sets one needs a notion of density that is compatible with the copies in step 3 at every single point. It is constructed by a recursion along a well-ordering of the coordinates, together with Maharam’s theorem.
+```math
+ 0\le\Delta_k<2(k-1)/k\qquad(2\le k\le D).
+```
 
-## Proof and checks
+We can prescribe sufficiently large values $`V_k`$ for the algebraic exponents and $`V_k+\Delta_k`$ for the polynomial exponents, with $`\Delta_1=0`$. For the ordinary exponents both target lists must be nondecreasing. For primitive irreducible polynomials and algebraic numbers of each exact degree, any order is allowed. The construction gives a positive lower bound for the dimension. In the example above it is $`\log 2/(1224\log 3)`$.
 
-- [Full proof](PROOF.md).
-- [Review and sources](REVIEW.md).
+The [all-degree theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/cantor-mahler-koksma/ALLDEGREES.md) gives a simultaneous version with an explicit cubic threshold. For example, a set of full packing dimension in the same Cantor set satisfies
 
-The proof uses no computation.
+```math
+ w_k^*(\xi)=30000\,k^3,\qquad
+ w_k(\xi)=30000\,k^3+\frac{3(k-1)}{2k}
+ \qquad(k\ge1).
+```
 
-**Lean status:** full. The theorem, both propositions, the example and Remark 1 are [formalized in Lean](FORMALIZATION.md) without assumptions. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3489).
+This set has Hausdorff dimension zero. The free stretches in its ternary expansion grow long enough to give the full packing dimension $`\log 2/\log 3`$.
+
+## How the construction works
+
+An algebraic approximation with several close conjugates supplies several small factors of its minimal polynomial. To realize these approximations in the fixed digit set, we expand a radical into a list of signed changes to a periodic background. Each change starts from a digit chosen to keep its replacement in the alphabet. An extra prescribed digit sets the error scale. Most of the following digits remain free.
+
+The upper bounds matter just as much. An unplanned sequence of better algebraic approximations could close the gap. For finitely many degrees we exclude competitors by resultants. In the infinite construction we also use a binomial Hermite–Padé determinant and remove words near unwanted algebraic roots.
+
+The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/cantor-mahler-koksma/SOURCES.md) discusses Baker, Bugeaud, Huang, Anand and Long. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/cantor-mahler-koksma/REVIEW.md) gives the versions read, checks and limits. The results answer the fixed-set existence question and leave the unrestricted two-sequence problem open. See [issue 3312](https://github.com/1337isnot1337/solved-conjectures/issues/3312).
+
+**Lean status:** full. Both theorems and their examples are [formalized in Lean](FORMALIZATION.md) without assumptions.

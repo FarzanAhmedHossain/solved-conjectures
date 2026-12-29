@@ -1,57 +1,74 @@
-# Lean formalization: liftings that respect coordinates
+# Lean formalization of the prescribed Mahler and Koksma exponents
 
-The [written proof](PROOF.md) is completely formalized: the theorem, Propositions 1 and 2, the lower density of Section 3, the example of sequences of finite spaces and Remark 1. No published theorem is assumed. The formal proof uses only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The [Lean source](../../lean/Conjectures/CantorMahlerKoksma.lean) proves the theorem and example of the [finite-degree text](PROOF.md) and the theorem and example of the [all-degree text](ALLDEGREES.md). No hypothesis stands in for a published result. All names below are in the namespace `CantorMahlerKoksma`.
 
-The main module is [LiftingsRespectCoordinates.lean](../../lean/Conjectures/LiftingsRespectCoordinates.lean), with the namespace `LiftingsRespectCoordinates`.
+## Definitions
 
-## The theorem
+The [definitions module](../../lean/Conjectures/CantorMahlerKoksma/Defs.lean) contains the following.
 
-For every family of probability spaces $`(X_i,\Sigma_i,\mu_i)_{i\in I}`$, the completed product measure has a lifting $`\theta`$ such that, for every $`J\subseteq I`$ and every set $`E`$ in the domain of the completed product measure, $`\theta E`$ is determined by coordinates in $`J`$ if $`E`$ is. This is a positive answer to Fremlin's Problem 346Z(a). One lifting $`\theta`$ works for all sets $`J`$.
+* `height P` is the largest absolute coefficient of an integer polynomial. `intMinpoly α` is the primitive integer multiple of the rational minimal polynomial of a real number, and `algHeight α` is its height.
+* `wExp n ξ` and `wStar n ξ` are $`w_n(\xi)`$ and $`w_n^*(\xi)`$. They are suprema in the extended reals of the real exponents for which infinitely many integer polynomials, or real algebraic numbers, of degree at most $`n`$ satisfy the inequalities of the text.
+* `eExp n ξ` and `eStar n ξ` are $`e_n(\xi)`$ and $`e_n^*(\xi)`$, with primitive irreducible polynomials and algebraic numbers of degree exactly $`n`$.
+* `digitSet b A` is the set $`K`$ of sums $`\sum_{i\ge1}a_ib^{-i}`$ with digits in $`\mathcal A`$. `DigitCondition b A c` is condition (1) of the finite-degree text.
+* `packingDim` is the packing dimension of a set of real numbers. It comes from the packing premeasure, with disjoint closed balls centred in the set, and from countable covers. The Hausdorff dimension is Mathlib's `dimH`.
+
+## Finitely many degrees
+
+`prescribed_exponents` is the theorem with the explicit condition (4). Let $`D\ge2`$, $`\Delta_1=0`$ and $`0\le\Delta_k\lt 2(k-1)/k`$ for $`2\le k\le D`$. With the parameters $`u_k,A_k,p_k,R_k`$ of the text (`uPar`, `aPar`, `pPar`, `rPar`), suppose that every $`V_i`$ with $`i\le D`$ exceeds
+
+```math
+\max\left\{2D,\ \max_{1\le k\le D}\left(k-1+\frac{D A_k}{p_k}\right)\right\}.
+```
+
+Then a set $`E\subseteq K`$ of transcendental numbers satisfies
+
+```math
+\dim_{\mathrm H}E\ \ge\ \frac{\log\lvert\mathcal A\rvert}{\log b}\min_{1\le k\le D}\frac{u_k}{2R_k}\ >\ 0,
+```
+
+and every $`\xi\in E`$ has, for all $`1\le k\le D`$,
+
+```math
+\begin{aligned}
+e_k^*(\xi)&=V_k, & e_k(\xi)&=V_k+\Delta_k,
+\\ w_k^*(\xi)&=\max_{i\le k}V_i, & w_k(\xi)&=\max_{i\le k}(V_i+\Delta_i).
+\end{aligned}
+```
+
+* `prescribed_exponents_of_large` has a threshold chosen before the base, the digit set and the $`V_i`$. It depends only on $`D`$ and the differences.
+* `prescribed_exponents_monotone` gives $`w_k^*=V_k`$ and $`w_k=V_k+\Delta_k`$ when both lists are nondecreasing.
+
+## The middle-third Cantor set
+
+* `cantor_digitDiffs` and `cantor_digitCondition` show that $`c=2`$ gives $`\mathcal D=\{-1,0,1\}`$ and satisfies condition (1).
+* `digitSet_eq_cantorSet` identifies the digit set with Mathlib's `cantorSet`.
+* `cantor_quadratic_difference` realizes every $`w_2-w_2^*`$ in $`[0,1)`$ on a subset of positive Hausdorff dimension.
+* `cantor_example` gives $`w_1=w_1^*=100`$, $`w_2^*=101`$ and $`w_2=203/2`$ on a set of transcendental numbers of dimension at least $`(\log2/\log3)/1224`$. `example_params` computes the threshold $`97`$, $`R_1=101/2`$, $`R_2=306`$ and the factor $`1/1224`$.
+* `cantor_unequal` answers the existence question in Bugeaud's Problem 10.38, already in degree two. `dimH_cantor_unequal_pos` says that the transcendental points of the Cantor set with $`w_2\ne w_2^*`$ have positive Hausdorff dimension.
+* `cantor_unequal_every_degree` gives one transcendental point of the Cantor set with $`w_n\ne w_n^*`$ for all $`n\ge2`$.
 
 **Lean excerpt**
 
 ```lean
-theorem exists_lifting_respectsCoordinates (μ : ∀ i, Measure (X i))
-    [∀ i, IsProbabilityMeasure (μ i)] :
-    ∃ θ : Lifting (Measure.infinitePi μ).completion,
-      ∀ (J : Set ι) (E : {E : Set (NullMeasurableSpace (∀ i, X i) (Measure.infinitePi μ)) //
-        MeasurableSet E}), DeterminedBy (X := X) J E.1 →
-          DeterminedBy (X := X) J (θ.toFun E).1
+theorem cantor_unequal : ∃ ξ ∈ cantorSet, Transcendental ℚ ξ ∧ wExp 2 ξ ≠ wStar 2 ξ
 ```
 
-Here `ι` is an arbitrary type and `X i` are arbitrary measurable spaces. There is no condition on the cardinality of the index set, on the σ-algebras or on the measures. The factors need not be complete.
+## All degrees
 
-## What the definitions model
+`prescribed_all_degrees` is the all-degree theorem. Let $`0\lt u\le1/2`$ and $`s=\log\lvert\mathcal A\rvert/\log b`$. Suppose $`V_k\ge4096k^3/(us)`$ for all $`k\ge1`$, $`\Delta_1=0`$, and $`0\le k\Delta_k/(k-1)\lt2/(1+u)`$ for all $`k\ge2`$. Then a set $`E\subseteq K`$ of transcendental numbers has Hausdorff dimension zero and packing dimension $`s`$, and the four formulas above hold on $`E`$ in every degree $`k\ge1`$.
 
-- **The product.** `Measure.infinitePi μ` is Mathlib's product of an arbitrary family of probability measures, on the σ-algebra generated by the coordinate maps. `Measure.completion` is its completion. The measurable sets of `NullMeasurableSpace` are the sets that differ from a set of the product σ-algebra by a null set. So $`\Sigma`$ is the completion of the product σ-algebra $`\widehat{\bigotimes}_i\Sigma_i`$.
-- **Why this is the product in 346A.** Fremlin defines the product measure by Carathéodory's method from measurable cylinders (254C in Volume 2). By his Theorem 254F it is complete, its domain contains $`\widehat{\bigotimes}_i\Sigma_i`$, every set in its domain lies between two sets of this σ-algebra whose difference is a null set, and it has the product value on measurable cylinders. These properties determine the measure, and they are the properties of the completion above. This comparison is an argument on this page and not a Lean theorem. It makes no difference whether the factors are completed first (254I). This is the Lean theorem `completion_factors`.
-- **`Lifting P`** is a homomorphism of Boolean algebras from the algebra of measurable sets to itself, as Mathlib's `BoundedLatticeHom`. It maps null sets to $`\emptyset`$, and $`P(E\mathbin{\triangle}\theta E)=0`$ for all $`E`$. It also preserves complements (`Lifting.compl`).
-- **`DeterminedBy J E`** is the definition recalled in 346A: if $`x\in E`$ and $`x'`$ agrees with $`x`$ on $`J`$, then $`x'\in E`$.
-- **`IsLifting P θ`** and **`IsLowerDensity P φ`** are the same notions, for functions on all subsets, with conditions only for the null-measurable sets, which are the sets in the domain of the completion. `IsLowerDensity` contains the condition $`\varphi X=X`$, as in the written proof.
+`cantor_all_degrees` is the example $`w_k^*=30000k^3`$ and $`w_k=30000k^3+3(k-1)/(2k)`$ on the middle-third set. It also states $`w_k^*\lt w_k`$ for $`k\ge2`$.
 
-## Other statements
+`radical_form_lower` in the [Hermite–Padé module](../../lean/Conjectures/CantorMahlerKoksma/HermitePade.lean) is estimate (3) of the all-degree text.
 
-| Written proof | Lean theorem | Module |
-| --- | --- | --- |
-| Theorem, for functions on subsets | `exists_isLifting_respectsCoordinates` | [Density](../../lean/Conjectures/LiftingsRespectCoordinates/Density.lean) |
-| Proposition 1 | `exists_lifting_of_propertyStar` | [Reduction](../../lean/Conjectures/LiftingsRespectCoordinates/Reduction.lean) |
-| Proposition 2 | `exists_compatible_lowerDensities` | [Compat](../../lean/Conjectures/LiftingsRespectCoordinates/Compat.lean) |
-| Section 3, a lower density with property (∗) | `isLowerDensity_productDensity`, `propertyStar_productDensity` | [Density](../../lean/Conjectures/LiftingsRespectCoordinates/Density.lean) |
-| Example after Proposition 1 | `isLowerDensity_densityPoints`, `propertyStar_densityPoints`, `exists_lifting_densityPoints` | [Example](../../lean/Conjectures/LiftingsRespectCoordinates/Example.lean) |
-| Remark 1, partial products | `induced_liftings` | [Remarks](../../lean/Conjectures/LiftingsRespectCoordinates/Remarks.lean) |
-| Remark 1, functions | `liftFun_spec`, `liftFun_respectsCoordinates` | [Remarks](../../lean/Conjectures/LiftingsRespectCoordinates/Remarks.lean) |
+## Differences between the written and formal proofs
 
-- **Proposition 1.** `PropertyStar μ φ` is property (∗) for the product $`X_F`$ over the pairs $`(i,c)`$ with $`c\in F_i`$. The theorem also gives $`\varphi E\subseteq\theta E`$ for all $`E`$ in the domain.
-- **Proposition 2.** The index set is an arbitrary well-ordered type instead of an ordinal $`\zeta`$. The theorem gives one assignment for all families of finite nonempty sets with the uniform distributions, and equality of the sets for every coordinatewise map with measure preserving components.
-- **Example.** The Lean version allows countable factors in which every point has positive measure. The set $`\varphi E`$ is defined by the relative measures in the cylinders $`C_n(x)`$. A biased coin is a special case. For the coin with probabilities $`\frac13`$ and $`\frac23`$ that Fremlin names, `exists_lifting_biasedCoin` states the main theorem.
-- **Remark 1.** The induced lifting $`\theta_J`$ satisfies $`r_J^{-1}[\theta_JE]=\theta(r_J^{-1}[E])`$ for the restriction map $`r_J`$. The induced liftings respect coordinates, and those for $`J\subseteq J'`$ are compatible. For functions, `EssBounded` describes the real functions that are measurable for the completion and essentially bounded. The extension to them is linear, multiplicative, positive and bounded by the essential bound. It depends only on the class modulo null functions and changes a function only on a null set. It maps the indicator function of $`E`$ to that of $`\theta E`$. If $`\theta`$ respects coordinates, then so does the extension.
+The statements of the theorems and examples agree with the texts. The Lean proofs differ in these steps.
 
-Remark 2 is a comment on the proof, and Remark 3 reports results of other authors. Neither is a claim to formalize.
+* Both theorems use the algebraic numbers of the all-degree text, with the extra factor $`B=1+b^z`$. The finite-degree text has no such factor.
+* The digit corrections come from one lemma on Laurent polynomials in three powers of the base.
+* In all degrees the digits between stages are left free. A Borel–Cantelli argument for the uniform measure replaces the choice of retained words. The degree at stage $`j`$ is one plus the exponent of two in $`j`$, without the truncation used in the text.
+* Hausdorff dimension zero follows from covers by digit prefixes at the stages of one recurring degree, not from the count of polynomial roots.
+* The products of polynomials needed for $`w_n`$ are handled by the Mahler measure, not by compactness.
 
-## Where the formal proof differs
-
-- **No use of Maharam's theorem.** The written proof takes a map from $`X_i\times X_i^{\mathbb N}`$ to a power of $`\{0,1\}`$ that induces an isomorphism of the measure algebras. The [Coupling](../../lean/Conjectures/LiftingsRespectCoordinates/Coupling.lean) module replaces it by a direct construction. It well-orders all measurable sets $`e`$ of $`X_i`$ and lets $`p_e`$ be a conditional probability of $`e`$ given the earlier sets. For a point $`x`$ it chooses independently for each $`e`$ a sequence of coins, conditioned on its binary number being less than $`p_e(x)`$ if $`x\in e`$ and on the opposite if $`x\notin e`$. For random $`x`$ all coins together are fair and independent (`lintegral_kap`). For almost every $`x`$ the coins determine almost surely whether $`x\in E`$, for every $`E`$ in the domain (`exists_representative`). Section 3 needs only these two facts and the product form of the conditional laws, which makes them compatible with the selection of copies (`map_selectCoins_kap` in the Density module). The auxiliary space $`Y`$ is replaced by the conditional laws of the coins.
-- **Proposition 2.** The recursion acts on product-measurable sets that are literally determined by the coordinates below $`\eta`$, and not on the σ-algebras $`\mathrm T_\eta`$. The conditional expectations are the section measures from Fubini's theorem. The intermediate theorem allows countable factors and arbitrary distributions with positive point masses.
-- **Proposition 1.** Compactness is applied to families of functions from sets to `Bool`. An ultrafilter is needed only on the product $`X_F`$.
-
-The martingale convergence theorem, Tychonoff's theorem and the infinite product measure are taken from Mathlib, where they are proved.
+The numbered estimates inside the written proofs, other than estimate (3) above, have formal counterparts in the submodules only where the Lean proof needs them, and their constants and form can differ. The right endpoint $`\Delta_k=2(k-1)/k`$ is outside both the text and the formalization.
