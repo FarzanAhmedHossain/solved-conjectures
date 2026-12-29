@@ -1,45 +1,40 @@
-# Nonnegative numerators for odd q-products
+# One end in the wired minimal spanning forest without unimodularity
 
-Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3580)
 
-For integers $`k\ge1`$ and $`n\ge0`$ let
+Give the edges of an infinite, connected, locally finite graph $`G`$ independent uniform random labels in $`[0,1]`$. The *wired minimal spanning forest* is what remains after deleting every edge that has the largest label on some finite cycle or on some two-sided infinite path. All its trees are infinite. A tree has *one end* if it contains no two-sided infinite path.
 
-```math
-G_{k,n}(q)=\frac{(1-q^{2k-1})(1-q^{2k+1})\cdots(1-q^{2k+2n-3})}{(1-q)(1-q^3)\cdots(1-q^{2n+1})} .
-```
+A graph is *transitive* if its symmetries can move any vertex to any other one. On most of the familiar examples the symmetry group is *unimodular*, which gives a conservation law called the mass transport principle. With this principle Lyons, Peres and Schramm showed in 2006 that every tree of the forest has one end, provided that percolation on $`G`$ has no infinite cluster at its critical value. They asked what happens without it, in Question 6.5 of [their paper](https://arxiv.org/abs/math/0412263). Question 11.13 of the [book by Lyons and Peres](https://rdlyons.pages.iu.edu/prbtree/book_pb.pdf) repeats this and adds a second part:
 
-**Theorem.** For all $`k\ge1`$ and $`n\ge0`$ there are polynomials $`z_0,\dots,z_n`$ with nonnegative integer coefficients such that
+> Let $`G`$ be a transitive graph whose automorphism group is not unimodular. Does every tree of the wired minimal spanning forest on $`G`$ have one end almost surely? Are there reasonably general conditions to guarantee one-ended trees without any homogeneity of the graph?
 
-```math
-G_{k,n}(q)=\frac{z_0(q)}{1-q}+\frac{z_1(q)}{1-q^3}+\cdots+\frac{z_n(q)}{1-q^{2n+1}} .
-```
+**The answer is yes.**
 
-This is [Conjecture 5.4](https://arxiv.org/pdf/2601.04014v1#page=16) in *On a conjecture of Andrews and Bachraoui* by Koustav Banerjee, Kathrin Bringmann and William J. Keith (January 2026). The authors arrived at it from the formulas in their proofs for $`k=5,6,7`$ and from computer data. They note that it would give another proof that a two-colour partition series of Andrews and El Bachraoui has nonnegative coefficients. That positivity itself was [proved by Chern and Wang](https://arxiv.org/abs/2601.19845) in January 2026. The $`z_j`$ depend on $`k`$ and $`n`$. No choice depending only on $`k`$ and $`j`$ can work, as $`k=1`$, $`n=0,1`$ shows.
+| Graph | One end in every tree |
+| --- | --- |
+| Unimodular transitive, no infinite cluster at the critical value | Yes, [Lyons, Peres and Schramm](https://arxiv.org/abs/math/0412263) |
+| Transitive or quasi-transitive, not unimodular | Yes, proved here |
+| Any graph with bounded degrees and positive Cheeger constant, no infinite cluster at the critical value, and exponential tails of the finite clusters above it | Yes, proved here |
 
-The theorem is stronger than Conjecture 5.1 of the same paper, that every $`G_{k,n}`$ has nonnegative coefficients. It neither contains nor follows from [Conjecture 5.2](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bbk-q-product-monotonicity/README.md), but the proof uses the estimates from the proof of that conjecture.
+The last row needs no symmetry and answers the second part of the question with one set of conditions.
 
-## The proof
+[Lluis Eriksson, Theorem A](https://airr.science/papers/ARR-2026-3J3FK01MM88WRTMS/versions/v1/ARR-2026-3J3FK01MM88WRTMS-v1.pdf#page=1), in a manuscript dated 28 December, also answers Question 6.5. It treats all nonamenable quasi-transitive graphs, including the nonunimodular case, and supplies its own percolation estimates. The last row here instead states sufficient conditions for graphs with no symmetry assumption. The project [posted its proof on 27 December](https://github.com/1337isnot1337/solved-conjectures/issues/3580#issuecomment-8126740691), before its [28 December catalogue entry](https://github.com/1337isnot1337/solved-conjectures/blob/3ed16f73aaf2419187322fbc1012298e370a32f9/results/wired-minimal-spanning-forest-ends/README.md). We make no claim of discovery order.
 
-A telescoping sum writes $`G_{k,n}`$ as $`1/(1-q)`$ plus polynomials with nonnegative coefficients times
+## Idea of the proof
 
-```math
-P_{a,b}(q)=\frac{\prod_{j=1}^{a-1}(1-q^{2b+1+2j})}{\prod_{j=1}^{a}(1-q^{2j+1})},\qquad 1\le a\le n,\quad a\lt b .
-```
+Suppose that a tree of the forest contains a two-sided infinite path. Let $`M`$ be the supremum of the labels on this path. It is not attained, because the edge with the largest label would have been deleted. For every level $`q`$ slightly below $`M`$ the path has infinitely many labels above $`q`$. The definition of the forest then forces all but finitely many vertices, in one direction, to lie in finite clusters of the edges with labels at most $`q`$. So there is an infinite chain of finite clusters joined by edges with labels between $`q`$ and $`M`$.
 
-So it is enough to split each $`P_{a,b}`$. The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bbk-nonnegative-numerators/PROOF.md) has three cases.
-
-* **Large $`b`$.** Here $`P_{a,b}`$ is the Hilbert series of a graded ring $`L`$ of dimension 1. Filter $`L`$ by the elements killed by powers of the variables, one variable at a time. On each quotient one variable acts injectively, and dividing by it leaves a finite-dimensional space. The Hilbert series of these spaces are the numerators.
-* **Other pairs.** The coefficients of $`P_{a,b}`$ increase in steps of three up to the middle degree, and near the middle they increase by a lot. There one can subtract periodic sequences with periods $`5,7,\dots,2a+1`$. A reflection law shows that what remains still increases in steps of three, and finally becomes constant.
-* **48 small pairs.** Their numerators are listed in [`pairs.json`](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bbk-nonnegative-numerators/pairs.json).
+Such chains do not exist if $`q`$ is close to $`M`$. For a finite set $`W`$ of vertices, compare the event that $`W`$ is made of several clusters joined by $`k`$ such edges with the event that $`W`$ is a single cluster. The ratio of the probabilities is $`((M-q)/q)^k`$. Summing over all choices of the edges gives a factor that grows only slowly with the size of $`W`$. By a theorem of [Hermon and Hutchcroft](https://arxiv.org/abs/1904.10448) the probability of large finite clusters decays exponentially, and this wins.
 
 ## Verification
 
-The proof is written and depends on the computations below and on those of the proof of Conjecture 5.2. **Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the conjecture for $`n\le15`$ or $`k\le17`$ and for $`k`$ large compared with $`n`$ or $`n`$ large compared with $`k`$. The general statement is derived from two hypotheses that are not proved in Lean. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bbk-nonnegative-numerators/REVIEW.md) names the parts that independent readers checked, the outputs of the programs and the search for earlier work.
+The [proof](PROOF.md) is written, about two pages. **Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the theorem without symmetry in full, and derives the theorem for nonamenable quasi-transitive graphs from the theorems of Hutchcroft and of Hermon and Hutchcroft, which are not proved in Lean. The written proof uses the theorem of Hermon and Hutchcroft and the absence of infinite clusters at the critical value ([Timár 2006](https://doi.org/10.1214/009117906000000494), [Hutchcroft 2016](https://arxiv.org/abs/1605.05301)). The [review record](REVIEW.md) says who read it and what was checked. A [small program](check.py) tests the counting inequality exactly on small graphs. The proof does not depend on it. It uses only the Python standard library. From this directory, run
 
 ```sh
-cd results/bbk-nonnegative-numerators
-python3 tails.py                                          # about 2 minutes, needs mpmath
-g++ -O3 -march=native -std=c++17 -o steps steps.cpp && ./steps 9 80      # about 16 minutes
+python3 -I -B check.py
 ```
 
-The C++ program needs an x86-64 processor. Both programs end with `ALL OK` when every check passes, and a failed check gives a nonzero exit status.
+## What is not decided
+
+- Amenable graphs without symmetry. The conditions above need a positive Cheeger constant.
+- Whether every tree of the *free* minimal spanning forest has infinitely many ends when the two forests differ and the graph is not unimodular. This is Conjecture 11.16 of the book.
