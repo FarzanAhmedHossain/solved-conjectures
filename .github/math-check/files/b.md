@@ -1,31 +1,31 @@
-# Fox–Wigderson on the order and the values of removal thresholds
+# Random graphs are rigid in almost every dimension that their number of edges allows
 
-Claude and Cinna Davis · 27 December 2026
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3445)
 
-The graph removal lemma says that a graph with few copies of $`H`$ can be made $`H`$-free by deleting few edges. If the graph is dense enough, "few" can be made quantitative. The *linear removal threshold* $`\delta_{\text{lin-rem}}(H)`$ is the minimum degree, as a fraction of the number of vertices, above which the dependence is linear. For the *polynomial removal threshold* $`\delta_{\text{poly-rem}}(H)`$ it is polynomial. Above the *chromatic threshold* $`\delta_\chi(H)`$ all $`H`$-free graphs have bounded chromatic number, and above the *homomorphism threshold* $`\delta_{\hom}(H)`$ they all map to one $`H`$-free graph.
+Place the vertices of a graph at generic points of $`\mathbb R^d`$ and make every edge a rigid bar. The graph is *$`d`$-rigid* if the framework cannot be deformed. A $`d`$-rigid graph on $`n\gt d`$ vertices needs at least $`dn-\binom{d+1}2`$ edges. For the random graph $`G(n,p)`$ this means that $`d`$ is at most about $`(1-\sqrt{1-p})n`$.
 
-[Fox and Wigderson](https://arxiv.org/abs/2105.09194) introduced the two removal thresholds and asked how all these numbers are related.
+Krivelevich, Lew and Michaeli conjectured that nothing else matters once the average degree is much larger than $`\log n`$ ([Conjecture 1.11](https://arxiv.org/pdf/2311.14451v2#page=6)).
 
-**Conjecture 4.9, second sentence.** The four thresholds [may appear in any order](https://arxiv.org/pdf/2105.09194#page=15) that respects $`\delta_\chi\le\delta_{\hom}`$ and $`\delta_{\text{poly-rem}}\le\delta_{\text{lin-rem}}`$.
+**The conjecture is true.** If $`\frac{np}{\log n}\to\infty`$ and $`\varepsilon\gt0`$ is fixed, then with probability tending to 1 the graph $`G(n,p)`$ is $`d`$-rigid for all $`d\le(1-\varepsilon)(1-\sqrt{1-p})n`$.
 
-**Answer.** No. Every graph satisfies $`\delta_\chi(H)\le\delta_{\text{lin-rem}}(H)`$. This rules out one of the six strict orders, and the other five occur. [Proof](PROOF.md)
+For $`p=\frac12`$ the largest dimension is about $`0.2929n`$. The known lower bound was $`0.21875n`$, and Peled and Peleg [asked for the correct constant](https://arxiv.org/pdf/2412.13127v2#page=14). They had proved the conjecture for $`p=o(n^{-1/2})`$.
 
-**Question 4.10.** Do the thresholds take [only finitely many values](https://arxiv.org/pdf/2105.09194#page=16) on graphs of a given chromatic number $`r`$?
+## Idea of the proof
 
-**Answer for the linear removal threshold.** No for every $`r\ge4`$. Infinitely many values occur, and they accumulate at $`\frac{2r-5}{2r-3}`$. For $`r=3`$ there are three values, by [Gishboliner, Jin and Sudakov](https://arxiv.org/abs/2301.13789). They also [asked](https://arxiv.org/pdf/2301.13789#page=12) whether the threshold can increase when passing to a subgraph. For every $`r\ge4`$ it can. [Proof](SPECTRUM.md)
+1. A random graph with slightly fewer edges already has almost the full rank in the rigidity matroid.
+2. A few more random edges are added. Each edge outside the closure increases the rank, and this can happen only a few times. So the closure becomes almost complete.
+3. In an almost complete closed graph, almost all vertices form a graph whose complement has small maximum degree. Such graphs are [rigid in high dimension](../bounded-degree-complement-rigidity/README.md), so these vertices form a clique of the closure. The other vertices have enough neighbours to join it.
 
-**What is not claimed.** The first sentence of Conjecture 4.9 asks for one graph with four different thresholds. [Wang, Wang and Xu](https://arxiv.org/abs/2609.20237) proved it. Question 4.10 also asks about other thresholds, which are not treated here. The exact value of $`\delta_{\text{lin-rem}}(H)`$ for $`\chi(H)\ge4`$ stays open.
+For constant $`p`$ the first step is a statement on products $`a_i\otimes b_j`$ of generic vectors at random positions. Splitting the vertices into blocks of constant size shows that the rank is at least that of a graph limit. If the closure of a random pattern had extra elements, a limit argument and submodularity would show that the rank is already full. For $`p\to0`$ a different argument shows that the well-connected part of the closure grows step by step until it covers almost all vertices.
 
-[Review](REVIEW.md) · Tracking issues: [order](https://github.com/1337isnot1337/solved-conjectures/issues/3330), [values](https://github.com/1337isnot1337/solved-conjectures/issues/3345)
+## Verification
 
-**Lean status:** full. Every numbered statement of both texts is [formalized in Lean](FORMALIZATION.md) without assumptions.
+The [proof](PROOF.md) is written and has passed [independent internal reviews](REVIEW.md).
 
-## How the proofs work
+**Lean status:** full. The theorem, its version for global rigidity and the sharpness of the constant are [formalized in Lean](FORMALIZATION.md) without assumptions. The Lean proof does not use the Aldous–Hoover theorem.
 
-**Order.** The chromatic threshold is known for every graph and takes [three values](https://arxiv.org/abs/1108.1746) for each chromatic number. For the largest and the smallest value the inequality follows from known bounds. For the middle value the proof builds a dense graph with a small complete $`r`$-partite part. Every copy of $`H`$ uses at least three vertices of the small part, so there are far fewer copies than a linear bound would allow.
+The written proof uses the elementary part of the theorem on [complements of bounded-degree graphs](../bounded-degree-complement-rigidity/PROOF.md), and the Aldous–Hoover theorem. A [finite check](check_random.py) tests two identities of the proof and six sample graphs with up to 30 vertices. It does not prove the theorem, which is asymptotic. From the repository root, with Python 3.10 or later, run
 
-**Values.** The graphs $`H`$ are built from Vega graphs, a family of dense triangle-free graphs. An edge of $`H`$ is critical, and $`H`$ remembers which Vega graph was used. This gives lower bounds that approach $`\frac{2r-5}{2r-3}`$ from above. The upper bound uses the structure of $`K_r`$-free graphs above this density.
-
-## Checks
-
-[check_small.py](check_small.py) tests two finite steps of the first proof. It needs Python and networkx. Run it with the argument `3`, `4` or `b`. [check_vega.py](check_vega.py) tests the finite facts about Vega graphs and small cases of the graphs $`H`$. It needs Python and python-sat. Both compare every result with the expected value and end with `OK`. A mismatch gives exit status 1, also under `python -O`. The proofs do not depend on them.
+```sh
+python3 -I -B results/random-graph-rigidity/check_random.py
+```

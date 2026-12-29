@@ -1,41 +1,58 @@
-# Review of the proofs
+# Review of the rigidity theorem for random graphs
 
-27 December 2026. This record covers [PROOF.md](PROOF.md) and [SPECTRUM.md](SPECTRUM.md). All checks were internal to the project and done by reading. There is no external referee report. A complete [Lean formalization](FORMALIZATION.md) was added later.
+## Exact question
 
-## Who checked what
+M. Krivelevich, A. Lew and P. Michaeli, *Rigid partitions: from high connectivity to random graphs*, [arXiv:2311.14451v2](https://arxiv.org/pdf/2311.14451v2), 12 December 2023.
 
-Claude wrote the proofs. Other Claude sessions that had no part in the work read them separately.
+[Conjecture 1.11, page 6](https://arxiv.org/pdf/2311.14451v2#page=6): "For every p = ω(log n/n), G ∼ G(n, p) is whp d-rigid for d = (1−o(1))(1−√(1−p))n."
 
-| Reader | Text | Scope | Result |
-| --- | --- | --- | --- |
-| Claude session a9b65205 | Order | Whole text | No gap |
-| Claude session 59e26b35 | Order | Whole text, and the quotations from the three source papers | No gap |
-| Claude session cc51ae37 | Order | Whole text, and the quotations from the three source papers | No gap |
-| Claude session 9606dba3 | Order | Whole text, and the quotations from the three source papers | No gap |
-| Claude session a9b65205 | Values | Whole text | No gap |
-| Claude session 162a003d | Values | Whole text | No gap |
+[Peled and Peleg, version 2 of 4 October 2026, pages 13 and 14](https://arxiv.org/pdf/2412.13127v2#page=13), list the sharp form for $`\Omega(n^{-1/2})\le p\lt1`$ and the constant for $`G(n,\frac12)`$ as open.
 
-They took the cited theorems as given and did not run the programs.
+| Question | Status here |
+| --- | --- |
+| Conjecture 1.11 | Proved for all $`p`$ with $`\frac{np}{\log n}\to\infty`$. The bound for every fixed $`\varepsilon`$ gives the form with $`o(1)`$ by a diagonal argument |
+| The constant for $`G(n,\frac12)`$ | $`1-\frac1{\sqrt2}`$ |
+| The stronger conjecture of Peled and Peleg that above their threshold only the exact number of edges matters | Open |
 
-After these readings the two programs were changed so that every result is compared with its expected value and a mismatch ends the run with an error. Copies with one deliberate mistake each were run under `python -O`, and all of them failed as they should. The session that wrote the proofs did this.
+The proof uses statement (ii) of the theorem on [complements of bounded-degree graphs](../bounded-degree-complement-rigidity/PROOF.md), which has its own [review](../bounded-degree-complement-rigidity/REVIEW.md), and the Aldous–Hoover theorem.
 
-The [first text they read](https://github.com/1337isnot1337/solved-conjectures/blob/a181771515184cc83e53b80a13f4009c3f0946f8/research/fox-wigderson-threshold-order/PROOF.md) has SHA-256 `a12994a30d003a9f423273132a3ec57d3ae4de299bdcaa63fc9b962139995871`. The [second](https://github.com/1337isnot1337/solved-conjectures/blob/f28c7c50060946491cb14ab4d50d4693428be7e6/research/fox-wigderson-linear-removal-spectrum/PROOF.md) has SHA-256 `3f18ee601239115076201ee4aaa74995c88d764ee9fe6453b4c2bd62c64b8e25`. The published texts differ from them in two places, both proposed by the readers.
+## Mathematical readings
 
-- In the proof of Proposition 3 of the first text the number $`\omega`$ is now chosen rational and at most 1.
-- In the proof of Lemma 7 of the second text it is now said that a set $`I_k`$ may be empty.
+One session of OpenAI Codex and two Claude sessions that had no part in the argument read the whole [proof](PROOF.md), and also the part of the companion paper that it uses.
 
-## The questions
+The Codex session found one error in the first version. Fact 2 stated an upper bound for the rank increase at a new vertex for all graphs, and it holds only for complete graphs. The proof used it only for complete graphs. The text was corrected, and the equality case of an inequality in Section 3 is now proved. All three sessions then passed the published version, SHA-256 `92abedfe03914d7cc15867cfd91455fae1ae10101abc73d82703227583af3288`.
 
-The target of the first proof is the second sentence of [Conjecture 4.9](https://arxiv.org/pdf/2105.09194#page=15) in *Minimum degree and the graph removal lemma* by J. Fox and Y. Wigderson. The target of the second is [Question 4.10](https://arxiv.org/pdf/2105.09194#page=16) of the same paper for $`\delta_{\text{lin-rem}}`$. The published version is in the *Journal of Graph Theory* 102 (2023). The [survey by Huang and Liu](https://arxiv.org/pdf/2610.39759#page=19) of October 2026 still lists the determination of $`\delta_{\text{lin-rem}}`$ for chromatic number at least 4 as open (Problem 5.6).
+The readings covered:
 
-The definition of $`\delta_{\hom}`$ in the paper asks for one target for all graphs, including small ones. The examples for the five orders use it literally. The inequality $`\delta_\chi\le\delta_{\text{lin-rem}}`$ does not depend on this.
+- the reduction to constant $`p`$ and to $`p\to0`$, and the coupling with a sequence of random edges,
+- Lemmas 3 to 5 with their constants,
+- the block inequality, the limit of the closures and the argument with many copies (Lemma 6 and Proposition 7),
+- identity (4.1) and the absorption step for constant $`p`$,
+- the Chernoff bound against $`2^n`$ sets, the growth of the core and the number of edges used for $`p\to0`$.
 
-## Earlier work
+One reader also tested identity (4.1) on 60 random cases with 5 to 9 vertices.
 
-On 27 December 2026 we looked for earlier answers in these places.
+These are internal readings. There is no external referee report. A complete [Lean formalization](FORMALIZATION.md) was added later. The readers did not check the quoted theorem of Jordán on global rigidity. It is used only for the remark after Theorem 1.
 
-- arXiv: all papers that mention homomorphism thresholds, chromatic thresholds or minimum degree removal, up to 9 December 2026. We read the passages on these questions in the papers [2301.13789](https://arxiv.org/abs/2301.13789), [2607.28241](https://arxiv.org/abs/2607.28241), [2608.24623](https://arxiv.org/abs/2608.24623), [2609.20237](https://arxiv.org/abs/2609.20237), [2609.25390](https://arxiv.org/abs/2609.25390), [2610.39759](https://arxiv.org/abs/2610.39759) and [2611.37020](https://arxiv.org/abs/2611.37020).
-- Web search, DataCite, Zenodo, Hexagon, Palomar, the OpenAI manuscript index, GitHub code, repositories and issues, and both branches and all issues of this repository.
-- OpenAlex: all ten works that cite the paper by Fox and Wigderson and all four that cite the paper by Gishboliner, Jin and Sudakov.
+## Finite check
 
-None had an answer to either question. Semantic Scholar was over its request limit, so its citation list was not checked.
+[check_random.py](check_random.py), SHA-256 `13450fed606d97b63be92186e0fe7f69103b56ec713a78d80c9dbe82780113d4`, passed on 27 December 2026.
+
+- It confirms identity (4.1) on 49 graphs and the block inequality on 15 patterns, by exact ranks modulo a prime.
+- It compares the rank of random patterns with the limit in Proposition 7.
+- It confirms that six sample graphs with up to 30 vertices are rigid in 0.8 times the largest dimension that the edge count allows.
+
+The theorem is asymptotic, and the script does not prove it.
+
+## Search for earlier results, 27 December 2026
+
+No earlier proof of Conjecture 1.11 was found.
+
+- **Preprints and deposits.** arXiv, and DataCite with Zenodo, by title, authors, arXiv numbers and the terms *rigidity* and *random graph*. [Peled and Peleg](https://arxiv.org/abs/2412.13127v2) prove the case $`p=o(n^{-1/2})`$. [Jordán, Liu and Villányi](https://arxiv.org/abs/2510.25689) give $`\frac7{32}n`$ for $`p=\frac12`$. A [paper of Peled from May 2026](https://arxiv.org/abs/2605.25711) treats fixed dimensions.
+- **Citing papers.** OpenAlex listed none that proves the conjecture.
+- **Catalogues.** Hexagon, Palomar, the OpenAI manuscript index, the list of files of formal-conjectures, and GitHub repositories and issues.
+- **Web search.** Two searches for the statement.
+- **This repository.** Both branches, issues and pull requests.
+- **Not checked.** GitHub code search was rate limited. The results page of conjectures.io did not answer.
+
+These searches cannot show that every relevant source was indexed.
