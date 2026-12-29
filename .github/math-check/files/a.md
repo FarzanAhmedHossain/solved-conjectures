@@ -1,98 +1,72 @@
-# Lean formalization: one end in the wired minimal spanning forest
+# Lean formalization of the unitriangular clique asymptotics
 
-**Status: partial.** Theorem 2 of the [proof](PROOF.md), with Lemmas 1 and 2 and the general condition of Remark 2, is proved in Lean without further hypotheses. Theorem 1 is proved from two published percolation theorems, which are explicit hypotheses.
+The written result is in [the proof](proof.md). The Lean development is [UnitriangularCliques.lean](../../lean/Conjectures/UnitriangularCliques.lean) together with its submodules in [the UnitriangularCliques folder](../../lean/Conjectures/UnitriangularCliques). Everything is in the namespace `UnitriangularCliques` and works over every finite field `F`, with $`q`$ = `Fintype.card F`.
 
-The main module is [WiredMinimalSpanningForestEnds.lean](../../lean/Conjectures/WiredMinimalSpanningForestEnds.lean). It imports the modules named below. All names are in the namespace `WiredMinimalSpanningForestEnds`. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+**Status: partial.** Every written theorem is proved, except that the displayed inequality on odd orders with exponent $`M-7/4`$ takes the repository's [written deficiency theorem](../tallini-partial-ovoids/global-gap.md) for partial ovoids, which has no Lean proof, as an explicit hypothesis. In its place the development proves a weaker deficiency theorem, and this suffices for the theorem that no single polynomial gives $`\omega_n(q)`$.
 
 ## Definitions
 
-Except for `SumFinite`, these are in [Basic.lean](../../lean/Conjectures/WiredMinimalSpanningForestEnds/Basic.lean). A graph is a `SimpleGraph V` on any vertex type.
+- `U n F` is the subgroup of `GL (Fin n) F` of upper triangular matrices with ones on the diagonal, and `nil g` is the matrix $`g-1`$.
+- `ncMax S` is the largest size of a finite pairwise noncommuting subset of `S`, and `omega n F` is `ncMax` of all of `U n F`, so it models $`\omega_n(q)`$.
+- `topSet n F` is the set of `g` for which `nil g` has nilpotency index $`n`$ or $`n-1`$.
+- `symp` is the alternating form $`x_3y_0-x_0y_3+x_1y_2-x_2y_1`$ on `Fin 4 → F`. `ovoidNumber F` is the largest number of projective points of `Projectivization F (Fin 4 → F)` that are pairwise nonorthogonal for `symp`, so it models $`\mu(q)`$, the largest size of a partial ovoid of $`W(3,q)`$. `chartNumber F` is the same maximum in the affine chart of triples.
+- `expo n` is $`M=\binom{n-1}2`$. `mainTerm n q μ` is $`A+B+D(\mu-1)`$ with $`A`$, $`B`$, $`D`$ as in the theorem of the proof.
+- `deficiency F` is the real number $`\delta(q)=q^2+1-\mu(q)`$.
 
-- `Labels G` is the space of labellings of the edges of `G` by points of the unit interval, and `law G` is the product of the uniform measures.
-- `openGraph U p` is the graph $`G[p]`$ of the edges with label at most $`p`$, and `cluster U p x` is $`K_p(x)`$.
-- `ExtendedPath G x y` is a simple path from $`x`$ to $`y`$, or a pair of disjoint simple infinite paths that start at $`x`$ and at $`y`$.
-- `wmsf G U` is the wired minimal spanning forest, with the definition of the text.
-- `OneEnd c` says that the component `c` is infinite and contains no two-sided infinite simple path.
-- `criticalValue G` is the supremum of the $`p\in[0,1]`$ for which $`G[p]`$ almost surely has no infinite component.
-- `cheeger G` is the infimum of $`\lvert\partial W\rvert/\lvert W\rvert`$ over the finite nonempty sets $`W`$ of vertices. Nonamenable means that it is positive, as in the text.
-- `joinedGraph U q q'` is $`D_q[q']`$. The vertices outside $`D_q`$ are kept as isolated vertices.
-- `NoInfiniteClusterAtCriticality G` is assumption (A), and `ExponentialTails G` is assumption (B).
-- `SumFinite G d q q' x`, in [Joining.lean](../../lean/Conjectures/WiredMinimalSpanningForestEnds/Joining.lean), is condition (1) at the vertex $`x`$. The sum starts at $`m=0`$, where the term is zero.
+## Main statements
+
+For $`n\ge5`$:
+
+- `ncMax_topSet_eq`: `ncMax (topSet n F) = mainTerm n (Fintype.card F) (ovoidNumber F)`, the exact maximum on the two largest nilpotency indices. It rests on `ncMax_long` (the regular matrices and the boundary case together, that is, the matrices for which the entry $`(1,n-1)`$ or $`(2,n)`$ of $`X^{n-2}`$ is nonzero, contribute $`A+B`$), `ncMax_inner_eq` (the interior case contributes $`D`$ times `chartNumber F`), their sum `ncMax_top`, and `ovoidNumber_eq`, which says `ovoidNumber F = chartNumber F + 1`. The separate theorem `ncMax_regular` says that the regular matrices alone contribute $`A`$. `ncMax_topSet_five_two` evaluates the maximum for $`n=5`$ over a field with two elements: it is 44.
+- `ncMax_small_le`: the matrices with $`X^{n-2}=0`$ contribute at most `smallConst (n-1)` times $`q^{N-n-1}=q^{M-2}`$, where $`N=\binom n2`$, with a constant depending only on $`n`$. This covers the sections on smaller indices and on enlarging the commuting families.
+- `omega_bounds`: there is a natural number $`C`$, depending only on $`n`$, such that for every finite field
+
+```math
+\mathrm{mainTerm}\le\omega_n(q)\le\mathrm{mainTerm}+Cq^{M-2}.
+```
+
+- `omega_expansion`: there is a real $`C`$ such that for every finite field
+
+```math
+\left|\omega_n(q)-\big(q^M+q^{M-1}-(n-3)q^{M-3}\delta(q)\big)\right|\le Cq^{M-2}.
+```
+
+- `omega_leading`: for every $`\varepsilon\gt0`$ there is $`Q`$ such that $`\lvert\omega_n(q)/q^M-1\rvert\lt\varepsilon`$ for all finite fields with $`q\ge Q`$.
+- `chartNumber_le` and `chartNumber_of_char_two`: $`\mu(q)-1\le q^2`$, with equality in characteristic two. `omega_char_two` gives the even-order expansion $`\omega_n(q)=q^M+q^{M-1}+O_n(q^{M-2})`$.
+- `deficiency_lower_bound`: there is $`Q`$ such that $`\delta(q)\ge q^{9/8}/32`$ for every finite field of odd order $`q\ge Q`$. This is proved without hypotheses.
+- `omega_odd_bound`: there is $`Q`$ such that for every finite field of odd order $`q\ge Q`$
+
+```math
+\omega_n(q)\le q^M+q^{M-1}-\tfrac1{64}(n-3)q^{M-15/8}.
+```
+
+- `omega_odd_bound_of_deficiency`: assuming `DeficiencyTheorem`, there are $`c\gt0`$ and $`Q`$ such that for every finite field of odd order $`q\ge Q`$
+
+```math
+\omega_n(q)\le q^M+q^{M-1}-\tfrac12(n-3)cq^{M-7/4}.
+```
+
+- `omega_odd_bound_same_constant`: if the deficiency bound holds with a given constant $`c\gt0`$, then the last inequality holds with the same $`c`$.
+- `no_polynomial`: there is no real polynomial $`P`$ and no $`Q`$ such that $`\omega_n(q)=P(q)`$ for every finite field with $`q\ge Q`$.
 
 **Lean excerpt**
 
 ```lean
-def wmsf (G : SimpleGraph V) (U : Labels G) : SimpleGraph V where
-  Adj x y := ∃ h : G.Adj x y, ∀ P : ExtendedPath G x y, s(x, y) ∉ P.edges →
-    ∃ f : G.edgeSet, (f : Sym2 V) ∈ P.edges ∧ U ⟨s(x, y), h⟩ < U f
+theorem no_polynomial {n : ℕ} (hn : 5 ≤ n) :
+    ¬ ∃ (P : ℝ[X]) (Q : ℕ), ∀ (F : Type) [Field F] [Fintype F], Q ≤ Fintype.card F →
+      (omega n F : ℝ) = P.eval (Fintype.card F : ℝ)
 ```
 
-The excerpt leaves out the proofs that the relation is symmetric and irreflexive.
+The proof of `no_polynomial` compares the fields `GaloisField 2 k` with the prime fields `ZMod p` for odd primes $`p`$, using `omega_char_two` and `omega_odd_bound`.
 
-"Almost surely" is `∀ᵐ U ∂law G`: the exceptional set is contained in a measurable set of measure zero. The measurability of the events themselves is not claimed. The text needs countably many edges, and this is proved for every connected locally finite graph (`countable_of_connected`).
+## The assumed deficiency theorem
 
-## Theorem 2 and its lemmas
+`DeficiencyTheorem` states the [written theorem](../tallini-partial-ovoids/global-gap.md) used by the proof: there is an absolute $`c\gt0`$ such that for all sufficiently large odd $`q`$, every partial ovoid of $`W(3,q)`$ has at most $`q^2+1-cq^{5/4}`$ points, that is, $`\mu(q)\le q^2+1-cq^{5/4}`$. It is a hypothesis of `omega_odd_bound_of_deficiency` only. No other theorem uses it.
 
-**Lean excerpt**
+`deficiency_lower_bound` follows the same strategy with the exponent $`9/8`$. Its submodules prove a count of square values of polynomials of degree at most four, Segre's lemma of tangents in affine form, the interpolating plane curve and a component of odd multiplicity, which is a conic by a Stepanov bound for its rational points, and the passage from that conic to a hyperbola through almost all points of a polar section (`exists_hyperbola`). Two good polar sections then cannot share a ray (`no_common_ray`). Moments of the number of points in polar planes (`sum_deficit_sq`) and a polarity bound on collinear triples (`sum_nonSimple_le`) produce such a ray when $`\delta(q)`$ is at most of order $`q^{9/8}`$ (`core_contradiction`). The Stepanov bound requires the curve degree to satisfy $`(4t)^8\le q`$, which is why the exponent is $`9/8`$ and not $`5/4`$.
 
-```lean
-theorem ae_oneEnd_of_exponentialTails [Infinite V] {d : ℕ} (hc : G.Connected) (hd : DegreeLE G d)
-    (hh : 0 < cheeger G) (hA : NoInfiniteClusterAtCriticality G) (hB : ExponentialTails G) :
-    ∀ᵐ U ∂law G, ∀ c : (wmsf G U).ConnectedComponent, OneEnd c
-```
+## Not covered
 
-| Written statement | Lean theorem | Module |
-| --- | --- | --- |
-| Almost surely all labels are different and lie in the open interval | `ae_injective`, `ae_mem_Ioo` | [OneEnd](../../lean/Conjectures/WiredMinimalSpanningForestEnds/OneEnd.lean) |
-| The WMSF is a forest, for every labelling | `wmsf_isAcyclic` | [Forest](../../lean/Conjectures/WiredMinimalSpanningForestEnds/Forest.lean) |
-| All its trees are infinite, almost surely | `ae_supp_infinite` | [OneEnd](../../lean/Conjectures/WiredMinimalSpanningForestEnds/OneEnd.lean) |
-| Lemma 1 | `joinedGraph_finite` | [Joining](../../lean/Conjectures/WiredMinimalSpanningForestEnds/Joining.lean) |
-| Lemma 2, an interval around each value | `exists_interval` | [Intervals](../../lean/Conjectures/WiredMinimalSpanningForestEnds/Intervals.lean) |
-| Lemma 2, the last interval, and the critical value is less than 1 | `exists_last_interval` | [Intervals](../../lean/Conjectures/WiredMinimalSpanningForestEnds/Intervals.lean) |
-| The count of connected sets that contain a vertex | `card_connected_sets_le` | [Counting](../../lean/Conjectures/WiredMinimalSpanningForestEnds/Counting.lean) |
-| Steps (a) to (d), for a fixed labelling | `not_isLine` | [Lines](../../lean/Conjectures/WiredMinimalSpanningForestEnds/Lines.lean) |
-| Theorem 2 | `ae_oneEnd_of_exponentialTails` | [OneEnd](../../lean/Conjectures/WiredMinimalSpanningForestEnds/OneEnd.lean) |
-| Remark 2, the general condition | `ae_oneEnd_of_cover` | [OneEnd](../../lean/Conjectures/WiredMinimalSpanningForestEnds/OneEnd.lean) |
-| Remark 3, last statement | `ae_finite_behind` | [Behind](../../lean/Conjectures/WiredMinimalSpanningForestEnds/Behind.lean) |
+The landing page says that the correction eventually exceeds the error by a factor growing at least as $`q^{1/4}`$ on odd orders. This also needs `DeficiencyTheorem`. Without hypotheses the development gives the factor $`q^{1/8}`$.
 
-In these statements `d` is any upper bound of the degrees. The count and the second part of Lemma 2 assume $`d\ge2`$, which is no restriction for an upper bound.
-
-Two steps differ from the text.
-
-- In Lemma 1 the text sums over the sets $`S`$ of edges with labels in $`(q,q']`$ that join components of $`G[q]`$. The Lean proof sums over the sets of all edges inside $`W`$ with label at most $`q'`$. The factor $`(q'/q)^{d\lvert W\rvert/2}`$ is the same.
-- The text quotes the bound $`(ed)^m`$ for the number of connected sets of $`m`$ vertices that contain a given vertex. The Lean proof derives it from percolation at $`p=1/d`$.
-
-`ae_finite_behind` says: if almost surely every tree has one end, then almost surely every vertex has finitely many vertices behind it. It applies to the conclusions of both theorems. `existsUnique_ray` proves that in a locally finite tree with one end each vertex has exactly one path to infinity.
-
-## Theorem 1
-
-**Lean excerpt**
-
-```lean
-theorem ae_oneEnd_of_nonamenable (hH : HutchcroftTheorem.{u}) (hHH : HermonHutchcroftTheorem.{u})
-    (hc : G.Connected) (hG : LocallyFinite G) (hQ : QuasiTransitive G) (hh : 0 < cheeger G) :
-    ∀ᵐ U ∂law G, ∀ c : (wmsf G U).ConnectedComponent, OneEnd c
-
-theorem ae_oneEnd_of_not_unimodular (hH : HutchcroftTheorem.{u})
-    (hHH : HermonHutchcroftTheorem.{u}) (hc : G.Connected) (hG : LocallyFinite G)
-    (hQ : QuasiTransitive G) (hU : ¬ Unimodular G) :
-    ∀ᵐ U ∂law G, ∀ c : (wmsf G U).ConnectedComponent, OneEnd c
-```
-
-The two hypotheses are statements about all graphs in the class of the source, in the universe of `V`.
-
-- `HutchcroftTheorem` is Theorem 1 of [Hutchcroft 2016](https://arxiv.org/abs/1605.05301): on every connected locally finite quasi-transitive graph of exponential growth, critical percolation almost surely has no infinite component.
-- `HermonHutchcroftTheorem` is Theorem 4.1 of [Hermon and Hutchcroft 2021](https://arxiv.org/abs/1904.10448): on every connected locally finite nonamenable quasi-transitive graph, for every $`p\in(p_c,1)`$ and every vertex, the number of edges that touch a finite component has an exponential tail. The constant may depend on the vertex. The source also includes $`p=1`$. Its Cheeger constant divides by the sum of the degrees in $`W`$ instead of $`\lvert W\rvert`$, and for bounded degrees the two constants are positive together. `cheeger_pos_iff_volumeCheeger_pos` proves this, and `hermonHutchcroftTheorem_of_volumeCheeger` derives the hypothesis from the form with the constant of the source.
-
-The other steps of the proof of Theorem 1 are proved.
-
-- `exponentialTails_of_hermonHutchcroft` derives (B): it passes from edges to vertices and finds constants that do not depend on the vertex.
-- `exponentialGrowth_of_cheeger_pos` in [Amenability.lean](../../lean/Conjectures/WiredMinimalSpanningForestEnds/Amenability.lean) proves that a connected graph with bounded degrees and positive Cheeger constant has exponential growth.
-- `cheeger_pos_of_not_unimodular`, in the same module, proves the theorem of Soardi and Woess and of Salvatori that the text cites: a connected locally finite quasi-transitive graph whose automorphism group is not unimodular is nonamenable.
-
-`Unimodular G` is the usual condition on stabilizers, $`\lvert\mathrm{Stab}(x)y\rvert=\lvert\mathrm{Stab}(y)x\rvert`$ for all $`x,y`$ in the same orbit. Hermon and Hutchcroft use this condition as the definition for transitive graphs. Its equivalence with the definition by Haar measure on the automorphism group is not formalized.
-
-## What is not covered
-
-- The theorems of Hutchcroft and of Hermon and Hutchcroft are assumed, so Theorem 1 is conditional in Lean.
-- Remark 1, which describes the earlier proof for unimodular graphs, and the statement about invasion trees that Remark 3 cites from Lyons, Peres and Schramm are not formalized.
+The Python checks in dimension five are cross-checks and are not formalized. The open questions named in the source, such as the quasi-polynomial question, are not addressed.

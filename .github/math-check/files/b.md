@@ -1,40 +1,26 @@
-# One end in the wired minimal spanning forest without unimodularity
+# Pairwise noncommuting elements of upper unitriangular groups
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3580)
+Fix $`n\ge5`$ and let $`q`$ run through prime powers. Write $`\omega_n(q)`$ for the largest number of pairwise noncommuting elements of $`U_n(q)`$, the group of upper triangular matrices over $`\mathbb F_q`$ with ones on the diagonal. Put $`M=\binom{n-1}2`$.
 
-Give the edges of an infinite, connected, locally finite graph $`G`$ independent uniform random labels in $`[0,1]`$. The *wired minimal spanning forest* is what remains after deleting every edge that has the largest label on some finite cycle or on some two-sided infinite path. All its trees are infinite. A tree has *one end* if it contains no two-sided infinite path.
+**The asymptotic answer is $`q^M`$ in every fixed dimension. No single polynomial gives the exact answer for all sufficiently large prime powers.** These are the two questions after Question 53 in C. P. Anil Kumar and S. K. Prajapati’s [2016 preprint](https://arxiv.org/pdf/1601.04133v1#page=24). The leading-term question appears as Question 10.9(2) in their [2026 revision](https://arxiv.org/pdf/1601.04133v3#page=28).
 
-A graph is *transitive* if its symmetries can move any vertex to any other one. On most of the familiar examples the symmetry group is *unimodular*, which gives a conservation law called the mass transport principle. With this principle Lyons, Peres and Schramm showed in 2006 that every tree of the forest has one end, provided that percolation on $`G`$ has no infinite cluster at its critical value. They asked what happens without it, in Question 6.5 of [their paper](https://arxiv.org/abs/math/0412263). Question 11.13 of the [book by Lyons and Peres](https://rdlyons.pages.iu.edu/prbtree/book_pb.pdf) repeats this and adds a second part:
+The next term explains why the two answers go together. Let $`\mu(q)`$ be the largest number of pairwise nonorthogonal points in symplectic projective three-space over $`\mathbb F_q`$. We prove
 
-> Let $`G`$ be a transitive graph whose automorphism group is not unimodular. Does every tree of the wired minimal spanning forest on $`G`$ have one end almost surely? Are there reasonably general conditions to guarantee one-ended trees without any homogeneity of the graph?
-
-**The answer is yes.**
-
-| Graph | One end in every tree |
-| --- | --- |
-| Unimodular transitive, no infinite cluster at the critical value | Yes, [Lyons, Peres and Schramm](https://arxiv.org/abs/math/0412263) |
-| Transitive or quasi-transitive, not unimodular | Yes, proved here |
-| Any graph with bounded degrees and positive Cheeger constant, no infinite cluster at the critical value, and exponential tails of the finite clusters above it | Yes, proved here |
-
-The last row needs no symmetry and answers the second part of the question with one set of conditions.
-
-[Lluis Eriksson, Theorem A](https://airr.science/papers/ARR-2026-3J3FK01MM88WRTMS/versions/v1/ARR-2026-3J3FK01MM88WRTMS-v1.pdf#page=1), in a manuscript dated 28 December, also answers Question 6.5. It treats all nonamenable quasi-transitive graphs, including the nonunimodular case, and supplies its own percolation estimates. The last row here instead states sufficient conditions for graphs with no symmetry assumption. The project [posted its proof on 27 December](https://github.com/1337isnot1337/solved-conjectures/issues/3580#issuecomment-8126740691), before its [28 December catalogue entry](https://github.com/1337isnot1337/solved-conjectures/blob/3ed16f73aaf2419187322fbc1012298e370a32f9/results/wired-minimal-spanning-forest-ends/README.md). We make no claim of discovery order.
-
-## Idea of the proof
-
-Suppose that a tree of the forest contains a two-sided infinite path. Let $`M`$ be the supremum of the labels on this path. It is not attained, because the edge with the largest label would have been deleted. For every level $`q`$ slightly below $`M`$ the path has infinitely many labels above $`q`$. The definition of the forest then forces all but finitely many vertices, in one direction, to lie in finite clusters of the edges with labels at most $`q`$. So there is an infinite chain of finite clusters joined by edges with labels between $`q`$ and $`M`$.
-
-Such chains do not exist if $`q`$ is close to $`M`$. For a finite set $`W`$ of vertices, compare the event that $`W`$ is made of several clusters joined by $`k`$ such edges with the event that $`W`$ is a single cluster. The ratio of the probabilities is $`((M-q)/q)^k`$. Summing over all choices of the edges gives a factor that grows only slowly with the size of $`W`$. By a theorem of [Hermon and Hutchcroft](https://arxiv.org/abs/1904.10448) the probability of large finite clusters decays exponentially, and this wins.
-
-## Verification
-
-The [proof](PROOF.md) is written, about two pages. **Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the theorem without symmetry in full, and derives the theorem for nonamenable quasi-transitive graphs from the theorems of Hutchcroft and of Hermon and Hutchcroft, which are not proved in Lean. The written proof uses the theorem of Hermon and Hutchcroft and the absence of infinite clusters at the critical value ([Timár 2006](https://doi.org/10.1214/009117906000000494), [Hutchcroft 2016](https://arxiv.org/abs/1605.05301)). The [review record](REVIEW.md) says who read it and what was checked. A [small program](check.py) tests the counting inequality exactly on small graphs. The proof does not depend on it. It uses only the Python standard library. From this directory, run
-
-```sh
-python3 -I -B check.py
+```math
+ \omega_n(q)=q^M+q^{M-1}
+ -(n-3)q^{M-3}\big(q^2+1-\mu(q)\big)+O_n(q^{M-2}).
 ```
 
-## What is not decided
+The correction involving $`\mu(q)`$ vanishes for even $`q`$. For odd $`q`$ it eventually exceeds the error in magnitude by a factor growing at least as $`q^{1/4}`$. This uses the [superlinear deficiency bound](https://github.com/1337isnot1337/solved-conjectures/blob/555fcde9793f54d4903abe708f7f5a0ebd2a428a/results/tallini-partial-ovoids/global-gap.md).
 
-- Amenable graphs without symmetry. The conditions above need a positive Cheeger constant.
-- Whether every tree of the *free* minimal spanning forest has infinitely many ends when the two forests differ and the graph is not unimodular. This is Conjecture 11.16 of the book.
+The geometry enters through matrices $`I+X`$ with Jordan block sizes $`n-1`$ and $`1`$ for $`X`$. Certain connected components of their commuting graph reduce to an affine chart of the symplectic space. We count these components exactly. For smaller nilpotency indices we bound the contribution by enlarging a commuting set of polynomials in $`X`$ with maps from its cokernel to its kernel.
+
+The result leaves open the exact value in general, eventual polynomiality on even orders alone and the quasi-polynomial question. A quasi-polynomial can use a different polynomial in each residue class.
+
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the asymptotic formula, the exact count for the largest two indices and the theorem that no single polynomial works. The stronger bound for odd $`q`$, with the factor $`q^{1/4}`$, rests on the superlinear deficiency bound, which has no Lean proof.
+
+- [Proof and exact count for the largest two indices](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/unitriangular-cliques/proof.md)
+- [Scope, sources and verification](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/unitriangular-cliques/audit.md)
+- [Direct matrix checks in dimension five](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/unitriangular-cliques/check_strata.py)
+
+OpenAI Codex and Cinna Davis. OpenAI Codex developed the proof and wrote the checks. The tracking issue is https://github.com/1337isnot1337/solved-conjectures/issues/3091 .
