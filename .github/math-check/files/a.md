@@ -1,68 +1,87 @@
-# Lean formalization
+# Lean formalization of the discrepancy rate for self-similar measures
 
-The theorem of the [written proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/upe-higher-mixing/PROOF.md) is proved in Lean 4 with Mathlib, for every $`k\ge2`$ and without unproved hypotheses. The sources are
+Every numbered statement of [PROOF.md](PROOF.md), [AVERAGES.md](AVERAGES.md), [WALK.md](WALK.md) and [LATTICE.md](LATTICE.md) is proved in Lean 4 with Mathlib, together with the example in [README.md](README.md). No published theorem is assumed. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
 
-- [the main module](../../lean/Conjectures/UpeHigherMixing.lean) with Sections 4 to 6 for the subshift and the final theorems,
-- [entropy of covers and UPE](../../lean/Conjectures/UpeHigherMixing/Entropy.lean),
-- [block subshifts](../../lean/Conjectures/UpeHigherMixing/Blocks.lean),
-- [columns and the forbidden pattern](../../lean/Conjectures/UpeHigherMixing/Columns.lean),
-- [the construction of the levels](../../lean/Conjectures/UpeHigherMixing/Construction.lean).
+The main module is [EffectiveSelfSimilarNormality.lean](../../lean/Conjectures/EffectiveSelfSimilarNormality.lean), and all names below are in the namespace `EffectiveSelfSimilarNormality`. Codes, stopping rules and the coding map come from the package of [PisotRajchmanNormality.lean](../../lean/Conjectures/PisotRajchmanNormality.lean).
 
-The definitions of independence sets and IE-tuples, the shift action on a subshift and Lemma 2 come from the [module on independent pairs](../../lean/Conjectures/IndependentPairsMinimal/Defs.lean) and [its main file](../../lean/Conjectures/IndependentPairsMinimal.lean). All other names below are in the namespace `UpeHigherMixing`. The proofs depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+## What the definitions model
 
-## Main theorem
+- `IsSelfSimilar μ p r t`: $`\mu`$ is a Borel probability on the real line and is the invariant law of the maps $`x\mapsto r_jx+t_j`$ with weights $`p_j`$. The weights are positive with sum one, and $`0\lt|r_j|\lt1`$. The library proves that this is the same as being the law of the coded point (`IsSelfSimilar.map_pt`, `isSelfSimilar_map_pt`). No separation condition is imposed.
+- `NullSingletonClass μ`: points have measure zero, so $`\mu`$ has no atoms.
+- `IntervalMass μ σ`: for some constant $`C`$ every compact interval $`[x,y]`$ has mass at most $`C(y-x)^\sigma`$.
+- `Incommensurable r b`: some $`\log|r_j|/\log b`$ is irrational.
+- `NotPower B`: $`B`$ is not of the form $`c^k`$ with $`k\ge2`$. Every integer $`b\ge2`$ is $`B^v`$ with such a $`B\ge2`$ and $`v\ge1`$ (`exists_notPower`). The numbers $`a_j=-\log_B|r_j|`$ are `lens B r j`, and `nrm` is the distance to the nearest integer.
+- `rate c₀ σ B (lens B r) N`: the rate function $`Q_b(N)`$ of formula (2) in AVERAGES.md. It is a natural number, and `qStar` is the least denominator in that formula.
+- `disc y N`: the supremum of the error over all boxes $`\prod_i[a_i,b_i)`$ with $`0\le a_i\le b_i\le1`$, for the fractional parts of $`y_1,\ldots,y_N`$. The one-dimensional form over intervals is `disc₁`.
+- `HolderC1 α f S`: $`f`$ is differentiable on an open set containing $`S`$, and its derivative is Hölder continuous there with exponent $`\alpha`$. It is used with $`S`$ the topological support of $`\mu`$.
+- `PowerCondition r B`: condition (3) of PROOF.md. For some $`D>0`$ and all sufficiently large $`q`$ some $`\|qa_j\|`$ is at least $`\exp(-q^D)`$.
+
+## Main theorems
+
+In every statement "for almost every $`x`$" refers to $`\mu`$. The constant $`C`$ may depend on $`x`$, and the bound holds for all $`N`$ beyond a point that may also depend on $`x`$.
+
+**`discrepancy_rate`** (bound (1), and the answer to Problem 4.1). Let $`\mu`$ be self-similar without atoms, let $`0\lt\sigma\le1`$ satisfy `IntervalMass μ σ`, and let the integer $`b\ge2`$ satisfy `Incommensurable r b`. Then for almost every $`x`$ the discrepancy of $`(b^nx)`$ modulo one is at most $`C(\log\log N)^{-\sigma/8}`$.
 
 **Lean excerpt**
 
 ```lean
-theorem exists_minimal_subshift (k : ℕ) (hk : 2 ≤ k) :
-    ∃ (X : Subshift (Fin (k + 1)) ℤ) (a : ℕ → ℕ),
-      AddAction.IsMinimal ℤ X.carrier ∧
-      (∀ x : X.carrier, Dense (Set.range fun n : ℕ => (n : ℤ) +ᵥ x)) ∧
-      StrictMono a ∧ (∀ n, 1 ≤ a n) ∧
-      (∀ j, IsOpen (cylinder X j) ∧ (cylinder X j).Nonempty) ∧
-      (∀ x : Fin k → X.carrier, IsIETuple ℤ x) ∧
-      HasUPE (fun x : X.carrier => (1 : ℤ) +ᵥ x) k ∧
-      (∀ n, ⋂ i : Fin (k + 1), {x : X.carrier | ((i * a n : ℕ) : ℤ) +ᵥ x ∈ cylinder X i} = ∅) ∧
-      ¬ HasPositiveIndependenceDensity ℤ (cylinder X) ∧
-      ¬ HasUPE (fun x : X.carrier => (1 : ℤ) +ᵥ x) (k + 1)
+theorem discrepancy_rate (h : IsSelfSimilar μ p r t) [NullSingletonClass μ] {σ : ℝ}
+    (hσ0 : 0 < σ) (hσ1 : σ ≤ 1) (hμ : IntervalMass μ σ) {b : ℕ} (hb : 2 ≤ b)
+    (hr : Incommensurable r b) :
+    ∀ᵐ x ∂μ, ∃ C : ℝ, ∀ᶠ N : ℕ in atTop,
+      disc₁ (fun n => (b : ℝ) ^ n * x) N ≤ C * Real.log (Real.log N) ^ (-(σ / 8))
 ```
 
-For every $`k\ge2`$ there are a minimal subshift $`X`$ on the letters $`0,\dots,k`$ and integers $`1\le a_0\lt a_1\lt\cdots`$ such that
+**`exists_intervalMass`** proves that an exponent $`\sigma`$ always exists. **`exists_discrepancy_rate`** combines the two: one $`\kappa>0`$ gives the rate $`(\log\log N)^{-\kappa}`$ for all bases that satisfy the hypothesis. The null set may depend on the base.
 
-1. every tuple in $`X^k`$ is an IE-tuple, and $`X`$ has UPE of order $`k`$,
-2. for every $`n`$ no point has the letters $`0,1,\dots,k`$ at the places $`0,a_n,\dots,ka_n`$,
-3. $`([0],\dots,[k])`$ does not have positive independence density, and $`X`$ does not have UPE of order $`k+1`$.
+**`discrepancy_rate_Q`** is the sharper bound $`CQ_b(N)^{-\sigma/8}`$, for every sufficiently small $`c_0>0`$.
 
-The cylinders $`[j]`$ are open and nonempty. Every forward orbit is dense, which is the definition of minimality used by Zhang and Zhou.
+**`joint_discrepancy`** (bound (2)). Let $`b_i=B_i^{v_i}`$ be finitely many distinct bases, each satisfying the hypothesis. Let $`f_i`$ be of class $`C^{1,\alpha_i}`$ near the support with $`\alpha_i>0`$, and let $`f_i'\ne0`$ almost everywhere. For every sufficiently small $`c_0>0`$ and almost every $`x`$, the discrepancy of the points $`(b_i^nf_i(x))_i`$ is at most $`CQ(N)^{-\sigma/8}`$, where $`Q(N)=\min_iQ_{b_i}(N)`$. The version **`joint_discrepancy_loglog`** has the rate $`(\log\log N)^{-\sigma/8}`$.
 
-## Consequences
+**`joint_discrepancy_power`** and **`discrepancy_power`** (power saving). If `PowerCondition r (B i)` holds for every base, there is one $`\delta>0`$ such that for almost every $`x`$ the discrepancy is at most $`CN^{-\delta}`$. A polynomial lower bound implies the condition (`powerCondition_of_polynomial`).
 
-- `problem_7_4_false` negates the statement asked for in Problem 7.4 of [Zhang and Zhou](https://arxiv.org/abs/2611.24665). It holds already for homeomorphisms of compact metrizable spaces.
-- `exists_minimal_hasUPE_not_succ` says that for every $`k\ge2`$ there is a minimal homeomorphism of a compact metrizable space that has UPE of order $`k`$ and not of order $`k+1`$.
-- `exists_minimal_hasUPE_iff_le` sharpens this: such a system can be chosen to have UPE of order $`r`$ exactly for $`1\le r\le k`$. It uses `HasUPE.mono`, that UPE of one order implies UPE of all smaller orders.
-- `not_isIETuple_of_mem_cylinder` is the last sentence of the proof: if $`([0],\dots,[k])`$ does not have positive independence density, as in the example, then a tuple with one point in each of $`[0],\dots,[k]`$ is not an IE-tuple.
+**`continuous_error_le`** (estimate (4)). For a continuous function $`f`$ on the circle with values in a Banach space, any points $`y_n`$, and all $`N,k\ge1`$, the average over $`n=0,\ldots,N-1`$ differs from the integral by at most
 
-## Definitions
+```math
+2\omega_f(1/k)+k\|f\|_\infty D_N+2\|f\|_\infty/N .
+```
 
-- `Subshift` is Mathlib's type of closed shift-invariant sets of sequences, and `AddAction.IsMinimal` says that every orbit is dense. The action is $`(n\cdot x)_m=x_{n+m}`$, so the map $`\sigma`$ is the action of $`1`$.
-- `IsIndependenceSet`, `HasPositiveIndependenceDensity` and `IsIETuple` are the definitions of Section 1 of the written proof, for actions of any additive group.
-- `coverEntropy T V` is the topological entropy of the cover $`V`$. It is the upper limit of $`\tfrac1n\log N_n`$, where $`N_n`$ (`coverCount`) is the least number of members of the $`n`$-fold join that cover the space. `tendsto_coverEntropy` proves that this is a limit for finite covers. `coverEntropy_id` checks that finite covers have entropy 0 for the identity map.
-- `HasUPE T r` says that every cover by $`r`$ open sets, none of them dense, has positive entropy. `IsEntropyTuple` is the definition of entropy tuples in [Kerr and Li](https://arxiv.org/abs/math/0603585), Section 3. `hasUPE_iff_isEntropyTuple` proves for compact Hausdorff spaces and $`r\ge1`$ that UPE of order $`r`$ holds if and only if every $`r`$-tuple whose entries are not all equal is an entropy tuple.
+**`continuous_rate`** takes $`k=\max(1,\lfloor Q^{\sigma/16}\rfloor)`$ with $`Q=Q_b(N)`$, and bounds the error by $`2\omega_f(1/k)+C\|f\|_\infty Q^{-\sigma/16}`$. The null set, $`C`$ and the range of $`N`$ are the same for all $`f`$ with values in a fixed Banach space. **`continuous_rate_loglog`** is the same bound with $`Q=\log\log N`$, for every integer base $`b\ge2`$ that satisfies the hypothesis.
 
-## The steps of the written proof
+**`koksma`** and **`bounded_variation_rate`**. In dimension one, the error for a function of bounded variation on $`[0,1]`$ is at most its variation times $`D_N`$. For the samples $`n=0,\ldots,N-1`$ of the orbit it is at most the variation times $`CQ_b(N)^{-\sigma/8}`$, uniformly in the function.
 
-- **Lemma 1:** `BlockSystem.exists_window_eq`, `BlockSystem.isMinimal` and `BlockSystem.dense_forward_orbit`, for all block systems over a discrete alphabet.
-- **Lemma 2:** `exists_independenceSet_of_intervals`, with the constant $`d`$. The proof of part 1 uses the version `IndependentPairsMinimal.hasPositiveIndependenceDensity_of_intervals`, whose conclusion does not display the constant.
-- **Section 3:** `Level` with the properties (P) and (Q), `exists_next` for the step and `exists_tower` for the whole sequence. The Lean index $`n`$ of a level is the index $`n+1`$ of the text.
-- **Proposition 3:** the field `IsNext.noPattern`, proved in `exists_next`, for finite concatenations, and `Tower.not_pattern` for the points of the subshift.
-- **Section 5:** `Tower.exists_free_places` is the claim with the lower bound for the set of places, and `Tower.isIETuple` is part 1.
-- **Section 6:** `Tower.coverCount_le_types` is the count, and `Tower.coverEntropy_cylinder` says that the cover by the complements of $`[0],\dots,[k]`$ has entropy $`0`$.
+**`no_uniform_rate`**. For every orbit $`(b^nx)`$ and every positive sequence $`\rho_N\to0`$ there is a continuous real function on the circle whose error is not $`O(\rho_N)`$. The proof uses `norm_errorFunctional`: the error functional on continuous real functions has norm exactly two for every $`N\ge1`$. The general form for arbitrary points is `exists_not_isBigO`.
 
-## Differences from the written proof
+**`example_power_rate`**. For the maps $`x\mapsto2x/3`$ and $`x\mapsto1-x/2`$ with probabilities $`9/10`$ and $`1/10`$, some $`\delta>0`$ satisfies the following. For almost every $`x`$ the discrepancy of the pairs $`(2^nx,4^nx)`$ over axis-parallel rectangles is at most $`CN^{-\delta}`$. The invariant probability exists by `exists_example`.
 
-The written proof translates IE-tuples into entropy tuples by Theorem 3.16 of Kerr and Li. The formalization does not use this theorem and does not prove it in general. It proves the elementary direction, from independence to positive entropy (`hasUPE_of_isIETuple`), which gives UPE of order $`k`$. For order $`k+1`$ the count of Section 6 bounds the number of names of the cover directly, so the entropy is $`0`$, and the lack of positive independence density follows from the elementary direction.
+## The supporting files
 
-The proof of Proposition 3 cuts the words at the long stretches $`b^D`$ and $`c_\tau^D`$ and treats the pieces separately, where the text distinguishes cases for the position of the pattern. The bound (2) is replaced by an induction for the number of types.
+| Written statement | Lean theorem | Source |
+| --- | --- | --- |
+| AVERAGES (1), interval estimate | `exists_intervalMass` | [Interval](../../lean/Conjectures/EffectiveSelfSimilarNormality/Interval.lean) |
+| AVERAGES, Proposition and (3) | `exponential_sum_bound` | [Joint](../../lean/Conjectures/EffectiveSelfSimilarNormality/Joint.lean), [Sums](../../lean/Conjectures/EffectiveSelfSimilarNormality/Sums.lean) |
+| AVERAGES (4) and (5) | `exists_averages`, `code_azuma` | [Averages](../../lean/Conjectures/EffectiveSelfSimilarNormality/Averages.lean), [Azuma](../../lean/Conjectures/EffectiveSelfSimilarNormality/Azuma.lean) |
+| AVERAGES (6) | `ae_condAvg_sub` | [Conditional](../../lean/Conjectures/EffectiveSelfSimilarNormality/Conditional.lean) |
+| AVERAGES (7) | `norm_condAvg_le_ft`, `orbitPhase_linear` | [Orbit](../../lean/Conjectures/EffectiveSelfSimilarNormality/Orbit.lean) |
+| WALK (2) | `exists_energy`, `exists_unit_sup` | [Energy](../../lean/Conjectures/EffectiveSelfSimilarNormality/Energy.lean), [Transfer](../../lean/Conjectures/EffectiveSelfSimilarNormality/Transfer.lean) |
+| WALK (6) | `exists_concentration` | [Spread](../../lean/Conjectures/EffectiveSelfSimilarNormality/Spread.lean) |
+| WALK, Lemma and (4) | `walk_lemma_one`, `walk_lemma_two` | [WalkScale](../../lean/Conjectures/EffectiveSelfSimilarNormality/WalkScale.lean) |
+| LATTICE, Lemma and (1) | `lattice_decay`, `lattice_decay_of_no_common_fixedPoint` | [Lattice](../../lean/Conjectures/EffectiveSelfSimilarNormality/Lattice.lean) |
+| LATTICE (2) and (3) | `norm_ft_le_two`, `norm_ft_le_sum` | [Freeze](../../lean/Conjectures/EffectiveSelfSimilarNormality/Freeze.lean) |
+| LATTICE (4) | `exists_good_level` | [Radical](../../lean/Conjectures/EffectiveSelfSimilarNormality/Radical.lean) |
+| LATTICE (5) and section 4 | `visit_step`, `visits` | [Visit](../../lean/Conjectures/EffectiveSelfSimilarNormality/Visit.lean) |
+| Exponential sums to discrepancy | `disc_le_of_sums` | [Discrepancy](../../lean/Conjectures/EffectiveSelfSimilarNormality/Discrepancy.lean) |
 
-The remark that the example is topologically mixing, which the text takes from Theorem 1.1 of Zhang and Zhou, is not formalized.
+In `exponential_sum_bound` the base with index $`i_0`$ satisfies the hypothesis and is larger than the other bases with nonzero coefficients. The other functions only need to be Lipschitz on the support. The coefficients may be as large as $`Q^{1/2}`$, which includes the written range $`Q^{1/8}`$.
+
+## Where the Lean proof differs from the written one
+
+- The written walk has an additional identity map. The Lean proof uses the maps $`F_i`$ and $`F_i\circ F_j`$ with weights $`w_i/2`$ and $`w_iw_j/2`$. This system has the same invariant law, all its maps are contractions, and two of its letters differ in length by any given $`a_j`$. The walk lemmas are stated for a hypothesis `Table` that covers both systems (`table_still` is the written one).
+- The sum over $`z`$ in WALK (3) is replaced by `perio`, a sum over the first $`A`$ nonnegative numbers congruent to $`u`$ modulo one, for a natural number $`A`$.
+- The written proof cites the Erdős–Turán–Koksma inequality. The Lean proof shows a weaker form, with $`H^{-1/3}`$ in place of $`H^{-1}`$, from a Fejér kernel majorant. The larger coefficient range compensates for the loss, so the final exponents are the written ones.
+- The first case of the walk lemma uses a bound for the mass of short arcs in place of the Erdős–Turán inequality. The number of letters read before a given time is bounded by the shortest length, so the strong law of large numbers is not needed.
+- `lattice_decay` does not need the assumption $`q\le\log H`$. Its hypothesis names two maps with different fixed points. `lattice_decay_of_no_common_fixedPoint` has the written hypothesis that the maps have no common fixed point.
+
+## Not covered
+
+The comparison with earlier work in [SOURCES.md](SOURCES.md) is not a mathematical statement of this package and is not formalized. The bounds are stated for all sufficiently large $`N`$, as in the written proof, and nothing is claimed about optimality.
