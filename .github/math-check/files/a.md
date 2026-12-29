@@ -18,6 +18,7 @@ Orders of magnitude are stated with Mathlib's `=Θ[Filter.atTop]`, for a fixed n
 ## Results of PROOF.md
 
 - `tendsto_Es_div` (Theorem 1): for every totally real algebraic integer, $`E_s(n,\mu)/n`$ tends to $`1/d`$.
+- `Es_le_div`: $`E_s(n,\mu)\le n/d`$ for every $`n`$.
 - `exists_matrix` (Theorem 2): for every natural number $`m`$ there is a symmetric integer matrix of order $`4dm`$ with multiplicity at least $`4m-1`$ at `μ`.
 - `isGreatest_mult_of_not_representable`: if `μ` is not representable and $`m\ge1`$, then $`4m-1`$ is the largest multiplicity over all symmetric integer matrices of order $`4dm`$.
 - `rank_one_correction` (Lemma 3): let $`B`$ be a symmetric rational matrix such that for every prime $`p`$ some orthogonal $`g_p`$ over the $`p`$-adic numbers makes $`g_pBg_p^{\mathsf T}`$ integral. Then $`gBg^{\mathsf T}-czz^{\mathsf T}`$ is an integer matrix for some rational orthogonal $`g`$, rational $`c`$ and rational column $`z`$.
@@ -46,6 +47,8 @@ c\,n\le(n-dm)\log(2+nH)
 
 - `interlacers_cosNum_of_squarefree`: there are no interlacing polynomials for $`2\cos(2\pi/Q)`$ if $`Q\gt20`$ is square-free, neither prime nor twice a prime, and $`Q\ne30`$. The written proof cites Yatsyna for this statement. `interlacers_cosNum_eq_empty` proves it for every positive $`Q`$ divisible by two different odd primes, one of them at least 7. `deficit_cosNum_isTheta` is the resulting order of the deficit.
 - `minpoly_cosNum_21` and `Es_cos_21`: the minimal polynomial of $`2\cos(2\pi/21)`$ and the example $`n/6-E_s(n,2\cos(2\pi/21))=\Theta(n/\log n)`$.
+- `bukh_question`: for the number $`\mu=2\cos(2\pi/21)`$ of degree six and every real $`C`$, $`E_s(n,\mu)\le n/d-C\sqrt n`$ for all large $`n`$. This answers Bukh's question on the second term.
+- `infinite_deficit_isTheta_log`: infinitely many `μ` have a deficit of order $`n/\log n`$. By `not_representable_of_isTheta_log` such numbers are not representable.
 - `deficit_lower_sqrt` and `deficit_isTheta_sqrt` (Theorem 2): if the conjugates have sum positive or less than $`-d`$, the deficit is at least $`c\sqrt n`$ for some $`c\gt0`$ and all large $`n`$. If `μ` is also representable, the order is exactly $`\sqrt n`$.
 - `representable_of_deg_two`, `deficit_bounded` and `deficit_isTheta_of_deg_two` (Section 4): every totally real quadratic integer is representable. In degree two the deficit is bounded if the conjugates have sum $`-2`$, $`-1`$ or $`0`$, and has order $`\sqrt n`$ otherwise.
 
