@@ -1,34 +1,40 @@
-# When do random monomial algebras have the weak Lefschetz property?
+# Removing one set: the Kim–Lew bound for Leray numbers
 
-Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3504)
 
-**Answer.** Nagel and Petrović’s [Conjecture 3.9](https://arxiv.org/pdf/2402.17618#page=10) is true. In $`n\ge3`$ variables with $`p=1/D^2`$, random monomial algebras fail the weak Lefschetz property with probability tending to 1. In characteristic zero this happens exactly when $`p\to0`$ and $`pD^n\to\infty`$. Their [Question 5.4(i)](https://arxiv.org/pdf/2402.17618#page=17) on random level algebras has a negative answer for every fixed $`0\lt p\lt1`$.
+Helly's theorem says that a finite family of convex sets in $`\mathbb R^d`$ has a common point if every $`d+1`$ of them have one. Suppose we only want a point that lies in all sets of the family except one. How large are the subfamilies that must be tested? Montejano and Oliveros found the answer, $`\lfloor\frac{(d+3)^2}4\rfloor`$.
 
-An algebra has the weak Lefschetz property if some linear form multiplies each graded piece into the next with the largest possible rank. Its Hilbert function, the sequence of dimensions of the pieces, is then unimodal. This means that it never rises after a fall.
+Such theorems have topological versions. The *nerve* of a family records which subfamilies have a common point. For convex sets in $`\mathbb R^d`$ the nerve is *$`d`$-Leray*: no induced subcomplex has homology in dimension $`d`$ or higher. For a complex $`K`$ let $`T_1(K)`$ consist of all sets that become faces of $`K`$ after the removal of at most one element. Kim and Lew [conjectured](https://arxiv.org/pdf/2109.03030v1#page=3) that the number of Montejano and Oliveros also controls the homology: if $`K`$ is $`d`$-Leray, then $`T_1(K)`$ should be $`(\lfloor\frac{(d+3)^2}4\rfloor-1)`$-Leray. They proved it for $`d`$-collapsible complexes with $`d\le2`$. In November 2026 Selvaraja [reduced](https://arxiv.org/pdf/2611.14384v1#page=20) the problem for all $`d`$-collapsible complexes to a question about intersections of links.
 
-## Results
+**The answer to that question is yes, and the conjectured bound holds for every $`d`$-Leray complex, every $`d`$ and every field.** Both bounds are attained.
 
-In the first model each non-constant monomial of degree at most $`D`$ becomes a relation with probability $`p`$, and the powers $`x_i^D`$ are added. In the second model the algebra is level. We choose each monomial of degree $`D`$ independently with probability $`p`$ for its socle and condition on choosing at least one monomial. In both models $`0\lt p=p(D)\lt1`$, $`n\ge3`$ is fixed and $`D\to\infty`$.
-
-| Model | Question | Answer |
-| --- | --- | --- |
-| First | Does the property fail almost surely for $`p=1/D^2`$? (Conjecture 3.9) | **Yes**, and whenever $`p\to0`$ and $`pD^n\to\infty`$ |
-| First, $`n=3`$ | Is the Hilbert function [almost surely unimodal](https://arxiv.org/pdf/2402.17618#page=4)? | **No.** It is almost surely not unimodal if $`p\to0`$ and $`pD^3\to\infty`$ |
-| Second | Does the property always hold with probability tending to 1? (Question 5.4(i)) | **No** for every fixed $`0\lt p\lt1`$ |
-| Second | Does it hold for all $`p`$ far below, or far above, some threshold? (Question 5.4(ii)) | **Below $`D^{-(n-1)}`$ yes** in characteristic zero, and this order is best possible. In positive characteristic there is **no** lower threshold. An upper threshold does **not** exist over any field |
-
-The other negative results also hold over every field. For $`n\ge4`$ and $`p\to0`$ we do not know how often the Hilbert function in the first model is unimodal.
+One consequence is a colourful Helly theorem. Let $`m=\lfloor\frac{(d+3)^2}4\rfloor`$ and colour a family of convex sets in $`\mathbb R^d`$ with $`m`$ colours. If any $`m`$ sets of different colours have a point in all but at most one of them, then in some colour class all sets but at most one have a common point.
 
 ## Idea of the proof
 
-A monomial that is nonzero in the algebra but killed by every variable makes multiplication by a linear form non-injective. Such a monomial already appears in degree about $`p^{-1/n}`$. If we set all variables except $`x_1,x_2`$ to zero, the first relation appears only in degree about $`p^{-1/2}`$. Until then multiplication by a linear form cannot be surjective. For $`n\ge3`$ the first degree is much smaller, so in between the map is neither injective nor surjective.
+Fix a set $`Y`$ of $`r`$ vertices. Consider the sets $`F`$ for which $`F\cup Y`$ is not a face but becomes one after the removal of any single element of $`Y`$. For such $`F`$ the faces of $`K`$ inside $`F\cup Y`$ that contain $`F`$ form the boundary of a simplex, a sphere of dimension $`r-2`$.
 
-For three variables, the Hilbert function rises to order $`p^{-2/3}`$ and then falls on average. At every scale between $`p^{-1/3}`$ and $`p^{-1/2}`$ there is a fixed positive chance that it rises for one step. These chances are independent for well separated scales, and the number of scales grows.
+The cochain complexes of all these small pieces form one complex $`D`$ of modules over the lattice of subsets, and $`D`$ has regularity at most $`d`$ because $`K`$ is $`d`$-Leray. The sphere is seen in the lowest degree of $`D`$. Each of its $`r`$ facets gives its own map into $`D`$, and each map hits the generator of the cohomology of the sphere. The $`r`$ facets together pin down exactly the sets $`F`$ above. So the module of these sets is a direct summand of the $`r`$-th tensor power of $`D`$, moved by $`r(r-1)`$ degrees. This gives the bound $`rd-r(r-1)=r(d+1-r)`$, which answers Selvaraja's question. An inclusion–exclusion sequence over all $`Y`$ gives the bound for $`T_1(K)`$.
 
-For level algebras with constant $`p`$ there are infinitely many $`D`$ such that in some degree the dimension already falls, while all monomials in $`x_1,x_2`$ still survive with probability about $`e^{-n}`$ or more.
+## The stronger form
 
-The complete argument is in the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/random-monomial-lefschetz/PROOF.md).
+Kim and Lew also made a conjecture of a more combinatorial kind. A complex is *$`d`$-collapsible* if it can be taken apart by removing, again and again, a face with at most $`d`$ elements that lies in only one maximal face, together with all faces above it. This property is stronger than $`d`$-Leray. If $`K`$ is $`d`$-collapsible, then $`T_t(K)`$, the complex for the removal of at most $`t`$ elements, should satisfy the same bound as a collapsible complex.
+
+A [second proof](COLLAPSE.md) settles this for $`d=1`$ and all $`t`$, where the bound is $`2t+1`$, and for $`d=2`$ and $`t=1`$, where it is 5. For $`d=1`$ the complexes are the clique complexes of chordal graphs. Selvaraja had proved the cases $`t\le3`$ and some classes of chordal graphs.
+
+## What remains open
+
+The conjecture for Leray numbers is open for $`t\ge2`$. There the note proves a weaker bound for all $`d`$-Leray complexes. For fixed $`t`$ it has the right order $`d^{t+1}`$. Kim and Lew had such a bound for $`d`$-collapsible complexes. The conjecture for collapsibility is open in all cases not listed above.
 
 ## Verification
 
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves every numbered statement of the written proof without assumed results. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/random-monomial-lefschetz/AUDIT.md) records the sources, the search for earlier answers and the computer checks on samples.
+The proofs are written. 
+
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves all theorems, propositions and consequences of both notes without assumed results.
+
+ The [main proof](PROOF.md) uses only standard facts on squarefree modules, with proofs or short reasons, and for the colourful theorem a published theorem of Kalai and Meshulam. Two finite checks accompany the proofs. [One](check_leray.py) computes Leray numbers of random complexes and of the extremal examples for $`d\le3`$. [The other](check_collapse.py) carries out the collapses of the second proof on random examples. They do not prove the theorems. From the repository root, with Python 3.10 or later, run
+
+```sh
+python3 -I -B results/tolerance-one-leray/check_leray.py
+python3 -I -B results/tolerance-one-leray/check_collapse.py
+```
