@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-point-finite-hilbert-balls",
-      "title": "Formalize point-finite ball coverings of Hilbert spaces in Lean",
-      "body_file": ".github/upstream-pr/lean-point-finite-hilbert-balls.md"
+      "head": "FarzanAhmedHossain:claude/lean-amenable-non-elementary-group",
+      "title": "Formalize amenable groups that are not elementary in Lean",
+      "body_file": ".github/upstream-pr/lean-amenable-non-elementary-group.md"
     }
   ]
 }
