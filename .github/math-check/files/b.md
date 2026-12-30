@@ -1,29 +1,28 @@
-# García-Ramos–Li on minimal actions with uniformly positive mean dimension
+# Absolutely convergent Taylor series and the choice of the centre
 
-Claude and Cinna Davis · 27 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
 
-**Mean dimension** counts how many real parameters per unit of time are needed to describe a dynamical system. It was introduced by Gromov and developed by Lindenstrauss and Weiss, and it makes sense for actions of all amenable groups. A system has **uniformly positive mean dimension** if this count is already positive for every rough way of looking at the system, namely for every cover by two open sets of which neither is dense.
-
-The shift on sequences of numbers in $`[0,1]`$ has this property, but it contains many smaller systems. A **minimal** system contains no smaller one. F. García-Ramos and H. Li ask in their survey (Question 4.48) whether an amenable group has a non-trivial minimal action with uniformly positive mean dimension. **The answer is yes, for every countably infinite amenable group.**
-
-## The result
-
-For every countably infinite group $`\Gamma`$ there is a minimal closed invariant set $`X\subset[0,1]^\Gamma`$ with more than one point and the following property. For any two different points of $`X`$ with neighbourhoods $`O_0`$ and $`O_1`$ there is $`q>0`$ such that every finite $`F\subset\Gamma`$ contains a set $`J`$ of at least $`q|F|`$ elements and a continuous map
+For an analytic function $`f`$ in the unit disc $`\mathbb D`$ and $`w\in\mathbb D`$ let
 
 ```math
-\Phi:[0,1]^J\to X\qquad\text{with}\qquad h^{-1}\Phi(t)\in O_0\ \text{if}\ t_h=0,\quad h^{-1}\Phi(t)\in O_1\ \text{if}\ t_h=1 .
+f\Bigl(\frac{z-w}{1-\bar wz}\Bigr)=\sum_{n\ge0}a_n^{(w)}z^n,\qquad W_f=\Bigl\{w\in\mathbb D:\ \sum_{n\ge0}|a_n^{(w)}|\lt\infty\Bigr\}.
 ```
 
-So at each time $`h\in J`$ one can move continuously and independently from one region to the other. If $`\Gamma`$ is amenable, Lebesgue’s covering theorem turns this into uniformly positive mean dimension.
+**Theorem 1.** For every nonempty finite set $`E\subset\mathbb D`$ there is an analytic function $`f`$ with $`W_f=\mathbb D\setminus E`$.
 
-Finite groups have to be excluded. Their minimal actions live on finite sets, where all mean dimensions are zero.
+**Theorem 2.** There is a bounded univalent function $`f`$ such that $`0\in W_f`$ and $`W_f`$ has area 0.
 
-## How the construction works
+[Problem 5.21](https://arxiv.org/pdf/1809.07200v2#page=93) in *Research Problems in Function Theory* by Hayman and Lingham asks two questions. Is $`W_f`$ the whole disc if it is dense, or uncountable, or of positive measure? Is $`W_f`$ always empty or the whole disc if $`f`$ is univalent? The 2018 edition reports no progress. Both answers are no.
 
-The set $`X`$ is the intersection of a decreasing sequence of systems. At each step a sparse set of markers is added, and at each marker a fixed finite pattern is written that nearly contains everything seen in the previous system. This forces minimality.
+So absolute convergence of the Taylor series can fail at a single centre and hold at every other one. For univalent functions it can hold at 0 and fail at almost every other centre.
 
-The difficulty is to keep enough continuous freedom. Every system in the sequence has the property that two of its points that differ only in some region can be joined by a path that moves only near this region. For the next system one has to move from one set of markers to another. The path first writes the pattern at a third set of markers, far from both. Then the old markers are no longer needed and can be overwritten. Since the markers become rarer very quickly, a positive proportion of the free places survives all steps.
+## The proof
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/minimal-upmd/PROOF.md) is self-contained apart from Lebesgue’s covering theorem. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/minimal-upmd/REVIEW.md) describes two independent internal readings, and the [sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/minimal-upmd/SOURCES.md) give the exact question and the literature search. 
+* **Theorem 1.** Take a polynomial with frequencies near a large $`N`$ that lives on an arc of length about $`N^{-1/2}`$. A change of the centre $`w`$ multiplies it by a quadratic phase, whose strength depends only on a hyperbolic geodesic through $`w`$. We build packets that are sums of $`J`$ pieces with disjoint frequencies at one strength. At all other strengths in a given range these pieces are pressed into a small part of the frequencies, as the lines in a Besicovitch set. There they add up like random numbers, and the sum of the absolute values of the coefficients becomes small. A series of such packets for geodesics through one point diverges only at this point.
+* **Theorem 2.** We use the [univalent function with absolutely convergent series whose boundary curve has positive area](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/univalent-positive-area-boundary/PROOF.md). It is built in stages. In stage $`j`$ there are $`2^j`$ thin channels at boundary points with a product structure, and this structure makes the coefficients small. After a change of the centre the product structure is lost for almost every $`w`$. Then each stage contributes at least a constant. The free parameters of the construction are chosen so that different stages use different blocks of coefficients. We use that construction as a tool and claim no priority for it. It answers Problem 6.19 of the same list, and a [Kiwi draft recorded on 25 December 2026](https://github.com/1337isnot1337/solved-conjectures/blob/main/docs/verification/kiwi-sources.md#univalent-functions) had already given a similar construction.
 
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves all numbered statements without assumed results, Lebesgue’s covering theorem included. See [issue 3563](https://github.com/1337isnot1337/solved-conjectures/issues/3563).
+## Verification
+
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/taylor-series-centre/PROOF.md) is complete and uses no computation. 
+
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves both theorems and all four lemmas without assumed results. For the second theorem it uses a different and simpler univalent function. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/taylor-series-centre/REVIEW.md) describes the independent readings and the search for earlier answers. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3349).
