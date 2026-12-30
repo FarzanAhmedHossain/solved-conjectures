@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-gtz-expansion-matching",
-      "title": "Prove the Gerbner-Tompkins-Zhou expansion conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-gtz-expansion-matching.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-nathanson-simultaneous-orders",
+      "title": "Formalize minimal bases at consecutive orders in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-nathanson-simultaneous-orders.md"
     }
   ]
 }
