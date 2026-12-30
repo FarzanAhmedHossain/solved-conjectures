@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-non-elementary-group-without-urs",
-      "title": "Formalize a non-elementary group without nontrivial URS in Lean",
-      "body_file": ".github/upstream-pr/lean-non-elementary-group-without-urs.md"
+      "head": "FarzanAhmedHossain:claude/lean-bounded-degree-complement-rigidity",
+      "title": "Formalize the rigidity of complements of bounded-degree graphs in Lean",
+      "body_file": ".github/upstream-pr/lean-bounded-degree-complement-rigidity.md"
     }
   ]
 }
