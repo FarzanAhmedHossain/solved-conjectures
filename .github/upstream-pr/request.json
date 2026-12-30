@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-purdy-straus-areas",
-      "title": "Formalize part of the Erdős–Purdy–Straus area ratio theorem in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-purdy-straus-areas.md"
+      "head": "FarzanAhmedHossain:claude/lean-johansen-helleseth-kholosha",
+      "title": "Formalize the Johansen-Helleseth-Kholosha reductions in Lean",
+      "body_file": ".github/upstream-pr/lean-johansen-helleseth-kholosha.md"
     }
   ]
 }
