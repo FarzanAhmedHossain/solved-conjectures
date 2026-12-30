@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-pure-o-unimodality",
-      "title": "Formalize pure O-sequences of socle degree four in Lean",
-      "body_file": ".github/upstream-pr/lean-pure-o-unimodality.md"
+      "head": "FarzanAhmedHossain:claude/lean-latin-square-symbol-coverage",
+      "title": "Formalize symbol coverage in submatrices of Latin squares in Lean",
+      "body_file": ".github/upstream-pr/lean-latin-square-symbol-coverage.md"
     }
   ]
 }
