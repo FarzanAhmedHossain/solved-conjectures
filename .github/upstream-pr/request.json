@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-tolerance-one-leray",
-      "title": "Formalize the Kim-Lew bound for tolerance one in Lean",
-      "body_file": ".github/upstream-pr/lean-tolerance-one-leray.md"
+      "head": "FarzanAhmedHossain:claude/lean-zanello-gorenstein-interval",
+      "title": "Disprove Zanello's Gorenstein Interval Conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-zanello-gorenstein-interval.md"
     }
   ]
 }
