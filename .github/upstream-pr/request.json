@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-periodic-decomposition-abelian-groups",
-      "title": "Formalize the periodic decomposition property on abelian groups in Lean",
-      "body_file": ".github/upstream-pr/lean-periodic-decomposition-abelian-groups.md"
+      "head": "FarzanAhmedHossain:claude/lean-non-elementary-group-without-simple-sections",
+      "title": "Formalize a non-elementary group without simple sections in Lean",
+      "body_file": ".github/upstream-pr/lean-non-elementary-group-without-simple-sections.md"
     }
   ]
 }
