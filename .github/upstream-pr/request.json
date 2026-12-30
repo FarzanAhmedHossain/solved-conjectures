@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-simple-elementary-groups-rank",
-      "title": "Formalize topologically simple elementary groups of large rank in Lean",
-      "body_file": ".github/upstream-pr/lean-simple-elementary-groups-rank.md"
+      "head": "FarzanAhmedHossain:claude/lean-deep-intersecting-shadows",
+      "title": "Formalize intersecting families with bounded chains in Lean",
+      "body_file": ".github/upstream-pr/lean-deep-intersecting-shadows.md"
     }
   ]
 }
