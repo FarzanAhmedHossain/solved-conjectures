@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-latin-square-symbol-coverage",
-      "title": "Formalize symbol coverage in submatrices of Latin squares in Lean",
-      "body_file": ".github/upstream-pr/lean-latin-square-symbol-coverage.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-purdy-straus-areas",
+      "title": "Formalize part of the Erdős–Purdy–Straus area ratio theorem in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-purdy-straus-areas.md"
     }
   ]
 }
