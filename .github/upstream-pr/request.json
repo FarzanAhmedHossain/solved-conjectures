@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-separable-packing-constant",
-      "title": "Formalize the packing constant of separable spaces in Lean",
-      "body_file": ".github/upstream-pr/lean-separable-packing-constant.md"
+      "head": "FarzanAhmedHossain:claude/lean-minimal-upmd",
+      "title": "Formalize minimal actions with uniformly positive mean dimension in Lean",
+      "body_file": ".github/upstream-pr/lean-minimal-upmd.md"
     }
   ]
 }
