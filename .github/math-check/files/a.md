@@ -1,66 +1,76 @@
-# Lean formalization of the two invariant measures on a homogeneous compact space
+# Lean formalization of the graphs without a least planar universal graph
 
-The Lean development proves Theorem 1 and Theorem 2 of the [written proof](PROOF.md), the answers to Problem 442Z and Problem FK, and Remark 1. It assumes no cited theorem as a hypothesis. All names below are in the namespace `HomogeneousCompactTwoInvariantMeasures`.
+The Lean development proves the theorem of the [written proof](PROOF.md), its Lemmas 1 to 8 and the remarks of its Section 6. One clause, the description of the faces in Lemma 3(1), is proved for rotation systems of genus zero instead of topological drawings, and the main theorem does not use it. No cited theorem is assumed as a hypothesis. All names below are in the namespace `LeastPlanarUniversal`, and the main module is [LeastPlanarUniversal.lean](../../lean/Conjectures/LeastPlanarUniversal.lean).
 
 ## Main theorems
 
-* `theorem1`: there is a compact Hausdorff space $`X`$ that is zero-dimensional, separable, first countable and not metrizable, such that any two points of $`X`$ are exchanged by a homeomorphism. There are two different measures on $`X`$ such that the set of all Radon probability measures that are invariant under all homeomorphisms of $`X`$ is the segment between them.
-* `theorem2`: on every space that is homeomorphic to Mathlib's `cantorSet` there are two different atomless Borel probability measures such that for all points $`x,y`$ some homeomorphism preserves both measures and maps $`x`$ to $`y`$.
-* `problem_442Z`: it is not true that every compact Hausdorff space with a transitive group of all homeomorphisms has at most one Radon probability measure that is invariant under this group.
-* `problem_FK`: there are a transitive subgroup of the group of homeomorphisms of the Cantor set and two nonzero invariant Radon measures such that neither is a multiple of the other.
-* `not_invariant_of_perfect` and `not_metrizable_of_invariant` (Remark 1): on a compact zero-dimensional second countable Hausdorff space without isolated points no Borel probability measure is invariant under all homeomorphisms. An infinite homogeneous zero-dimensional compact Hausdorff space with an invariant probability measure is not metrizable.
+* `exists_two_universal`: there are two universal graphs $`U`$ and $`V`$ such that no universal graph is contained in both.
+* `no_least_universal`: no graph contains every planar graph and is a subgraph of every countable graph that contains every planar graph. This is the answer to the question of Huynh, Mohar, Šámal, Thomassen and Wood.
+* `exists_partner`: let $`V`$ be a countable graph in which every three vertices have only finitely many common neighbours. Then there is a universal graph $`U`$ such that no universal graph is contained in both $`U`$ and $`V`$.
+* `exists_two_graphs`: there are two graphs that contain every countable graph without $`K_5`$ and $`K_{3,3}`$ minors, such that no graph that contains all graphs $`G_w`$ is contained in both.
+* `Universal.induce_compl` and `Universal.deleteEdges`: a universal graph without one vertex, or without one edge, is universal.
 
 **Lean excerpt**
 
 ```lean
-theorem theorem1 : ∃ (X : Type) (_ : TopologicalSpace X) (_ : MeasurableSpace X)
-    (_ : BorelSpace X), CompactSpace X ∧ T2Space X ∧ ZeroDimensionalSpace X ∧ SeparableSpace X ∧
-      FirstCountableTopology X ∧ ¬ MetrizableSpace X ∧
-      (∀ x y : X, ∃ h : X ≃ₜ X, h x = y ∧ h y = x) ∧
-      ∃ μ₁ μ₂ : Measure X, μ₁ ≠ μ₂ ∧
-        {ν : Measure X | IsProbabilityMeasure ν ∧ ν.Regular ∧ ∀ h : X ≃ₜ X, ν.map h = ν} =
-          segment ℝ≥0 μ₁ μ₂
+def Planar (G : SimpleGraph V) : Prop :=
+  ∀ s : Finset V, IsPlanar (G.induce (s : Set V))
+
+def Universal {α : Type*} (U : SimpleGraph α) : Prop :=
+  ∀ (β : Type) [Countable β] (G : SimpleGraph β), Planar G → G ⊑ U
+
+theorem exists_two_universal : ∃ U V : SimpleGraph ℕ, Universal U ∧ Universal V ∧
+    ∀ {α : Type*} (W : SimpleGraph α), Universal W → ¬ (W ⊑ U ∧ W ⊑ V)
+
+theorem no_least_universal : ¬ ∃ (α : Type*) (U₀ : SimpleGraph α), Universal U₀ ∧
+    ∀ U : SimpleGraph ℕ, Universal U → U₀ ⊑ U
 ```
 
 ## What the definitions model
 
-* A Radon probability measure on a compact Hausdorff space is a Borel measure with `IsProbabilityMeasure` and `Measure.Regular`. A measure is invariant under a homeomorphism `h` if `ν.map h = ν`.
-* `ZeroDimensionalSpace` is Mathlib's class of spaces with a basis of clopen sets. `X ≃ₜ X` is the type of all homeomorphisms.
-* `segment ℝ≥0 μ₁ μ₂` is the set of all combinations $`p\mu_1+q\mu_2`$ with $`p,q\ge0`$ and $`p+q=1`$.
-* `B` is the Cantor set of Section 2 and `Lam` is the group $`\Lambda`$. The measures `m false` and `m true` are $`\mu_+`$ and $`\mu_-`$. The type 0 of a cell is `false`. The number `K n` is $`k_{n+1}`$.
-* `Spl A` is the space $`X_A`$ of Section 4. A point is a point of `B` with a side, and the side is a choice only over `A`. The topology is induced by the embedding in $`B\times\{0,1\}^A`$.
+* `G ⊑ H` is Mathlib's `SimpleGraph.IsContained`: there is an injective map that sends edges to edges. The copy need not be induced.
+* `IsPlanar` is the definition of the module [PlanarFanBlowups/Planar.lean](../../lean/Conjectures/PlanarFanBlowups/Planar.lean): a straight-line drawing in the plane without crossings. `Planar G` says that every finite induced subgraph of $`G`$ has such a drawing. For a finite graph this says that the graph itself has one (`planar_iff_of_finite`). By Fáry's theorem this is the usual planarity of finite graphs. A countable graph is planar if and only if all its finite subgraphs are planar, as the written proof also uses. These two facts justify the definition. They are not used in the Lean proof.
+* `Universal U` quantifies over all finite and countably infinite planar graphs. The vertex types are in `Type`, and `Universal.isContained` extends this to all universes. The graphs `W` and `U₀` may have any vertex type.
+* `MinorFree` says that there is no $`K_5`$ minor and no $`K_{3,3}`$ minor, with the minors of the module `KrillMinorClass`. The Lean proof shows that planar graphs have this property (`Planar.minorFree`).
+
+The answer does not depend on the choice of the definition of planarity. The graphs in `exists_two_graphs` contain all countable graphs without the two minors. The graphs $`G_w`$, which cannot all be contained in a common subgraph, have a straight-line drawing of the whole infinite graph (`isPlanar_tube`). So the same two graphs work for every class of countable graphs between these two.
+
+Other definitions of planarity in this collection were not chosen. The rotation systems in `ProductStructureSizeOfH` are for finite graphs. The definition in `AcyclicGenusUniversal` uses cellular embeddings, which are farther from a drawing in the plane.
 
 ## The steps of the proof
 
 | Written proof | Lean |
 | --- | --- |
-| Properties (Λ1), (Λ2), (Λ3) | `map_m`, `eq_on_cell`, `exists_mem_cell` |
-| Lemma 1 | `exists_mem_Lam`, `exists_clopen_subset` |
-| Lemma 2 | `exists_halves`, `v_halves_mem_Gam` |
-| Lemma 3 | `Spl.isClopen_nb`, `Spl.nhds_hasBasis`, `Spl.dense_lift`, `Spl.hat` |
-| Lemma 4 | `Spl.finite_cut`, `Spl.exists_lift`, `ext_of_clopen`, `Spl.lift_singleton`, `Spl.lift_injective`, `Spl.map_hat_lift`, `Spl.existsUnique_lift` |
-| Lemma 5 | `Spl.exists_exchange` |
-| Lemma 6 | `exists_set` |
-| Proposition 7 | `Spl.map_homeo` |
-| Classification of the invariant measures | `exists_combination`, `Spl.mem_segment` |
+| Section 1, strong sets | `Strong`, `strong_empty`, `inc_self_le` |
+| Lemma 1 | `exists_strong`, `Strong.insert`, `Strong.of_le` |
+| Lemma 2 | `exists_universal_fewCommon`, `capGraph_fewCommon`, `isContained_capGraph` |
+| Lemma 3(1), planar | `planar_partialTube`, `isPlanar_tube`, `planar_wordGraph` |
+| Lemma 3(1), number of edges | `card_edges_partialTube` |
+| Lemma 3(1), 3-connected | `connected_partialTube_compl` |
+| Lemma 3(1), faces (for rotation systems of genus zero) | `faces_partialTube` |
+| Lemma 3(2) | `not_adj_opposite` |
+| Lemma 3(3) | `connected_compl_triangle` |
+| Lemma 3(4) | `later_vertices` |
+| Lemma 4 | `take_eq_of_agree` |
+| Lemma 5 | `split_word` |
+| Chains and the graph $`U(g)`$ | `IsChain`, `Commit`, `chainGraph` |
+| Lemma 6 | `isContained_chainGraph` |
+| Lemma 7 | `inc_chainGraph_le`, `exists_chain` |
+| Lemma 8 | `exists_committed_word`, `commitment` |
+| Section 5, the theorem | `not_contained_in_both`, `exists_partner`, `exists_two_universal` |
+| Section 6 | `no_least_universal`, `Universal.induce_compl`, `Universal.deleteEdges` |
 
-There are small differences from the written proof. Lemma 5 is proved for all atomless probability measures on `Spl A` that are invariant under the action of `Lam`. In Lemma 6 the set `Q` is any countable dense set and not only an orbit. The recursion uses the uncountable Borel sets in place of the perfect sets. The proof of Proposition 7 uses only that the fibres in statement (7) are finite. The written bound of two points is `Spl.encard_limit_fiber_le_two`.
+The number `inc G X X` is twice the number of edges inside $`X`$, and `inc G X S` is the number of edges between disjoint sets $`X`$ and $`S`$. So the inequality $`e(X)+e(X,S)\le3\lvert X\rvert`$ appears in Lean as `inc G X X + 2 * inc G X S ≤ 6 * X.card`.
 
-Brouwer's characterization of the Cantor set is proved as `nonempty_homeomorph_cantor`. It is needed to compare `B` with `cantorSet` and for Remark 1.
+All tubes have natural numbers as vertices. The rim of the wheel is `0, 1, 2, 3`, the hub is `4`, and step number `k` adds the vertex `5 + k`. The graph $`J(v)`$ consists of the vertices smaller than `size v`, and `Emb (pos v) (size v) G φ` says that `φ` embeds $`J(v)`$ in $`G`$.
 
-## Not covered
+## Differences from the written proof
 
-The historical and bibliographical statements are not formalized. These are the comparison with Fremlin's note on metric spaces in Section 1 and Remarks 2 and 3. Neither the written proof nor the Lean development answers Problem 442Z for metrizable spaces.
+* The written proof argues with faces of drawings. The Lean proofs of Lemmas 4 and 5 use $`K_{3,3}`$ minors and edge counts instead. They do not use Lemma 3(1), Euler's formula, or Whitney's theorem.
+* The bound on the number of edges is proved for graphs without a $`K_5`$ minor. That planar graphs have neither of the two minors is proved by counting crossings modulo two.
+* The faces in Lemma 3(1) are stated for rotation systems of genus zero, the combinatorial form of a drawing in the sphere from the module `ProductStructureSizeOfH.Planar`. In every such system of a partial tube, one face is bounded by the rim, and all other faces are triangles. The statement for topological drawings and the translation between the two are not formalized. That a partial tube has a rotation system of genus zero is not proved in Lean either. Nothing else in the development uses this theorem.
+* The vertices of $`V`$ are an inductive type instead of a union of stages. This $`V`$ has caps for every triple of vertices, and blocks are labelled by pairs of older vertices. The property in Lemma 2 is the same.
+* A chain is a list of finite sets with edge sets, and restrictions are prefixes. Every prefix must satisfy the conditions.
+* The measure argument at the end is replaced by the construction of one word that avoids the sets $`A_1,A_2,\dots`$ one after the other.
 
-## Source
-
-The main file is [HomogeneousCompactTwoInvariantMeasures.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures.lean). The parts of the proof are in these files:
-
-* [Clopen.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Clopen.lean): Radon measures from finitely additive functions on clopen sets
-* [Cells.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Cells.lean), [Values.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Values.lean), [Group.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Group.lean): Section 2 and Lemma 1
-* [Halves.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Halves.lean): Lemma 2
-* [Space.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Space.lean): Lemma 3 and most of Lemma 4
-* [Homogeneous.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Homogeneous.lean): Lemma 5 and the rest of Lemma 4
-* [Recursion.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Recursion.lean): Lemma 6
-* [Invariant.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Invariant.lean): Proposition 7 and the invariant measures on `B`
-* [Cantor.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Cantor.lean): Brouwer's theorem and Remark 1
+The third reading of the word "minimal" in Section 6, which the written proof leaves open, is not treated.
