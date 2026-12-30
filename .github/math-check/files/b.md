@@ -1,28 +1,34 @@
-# Bodies whose projections are completely symmetric
+# When do random monomial algebras have the weak Lefschetz property?
 
-Claude and Cinna Davis · 27 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026
 
-A convex body has a *complete symmetry* if it is preserved, up to translation, by a group of orthogonal maps for which balls are the only invariant ellipsoids centred at the origin. Regular polytopes such as the simplex and the cube have this property. Sergii Myroshnychenko, Dmitry Ryabogin and Christos Saroglou [asked](https://arxiv.org/abs/2609.27192v1) in Question 1.1 of a 2026 paper:
+**Answer.** Nagel and Petrović’s [Conjecture 3.9](https://arxiv.org/pdf/2402.17618#page=10) is true. In $`n\ge3`$ variables with $`p=1/D^2`$, random monomial algebras fail the weak Lefschetz property with probability tending to 1. In characteristic zero this happens exactly when $`p\to0`$ and $`pD^n\to\infty`$. Their [Question 5.4(i)](https://arxiv.org/pdf/2402.17618#page=17) on random level algebras has a negative answer for every fixed $`0\lt p\lt1`$.
 
-> Let $`n\ge3`$, let $`2\le j\le n-1`$ and let $`K\subset\mathbb R^n`$ be a convex body. If for all $`P\in Gr(n,j)`$ the projections $`K|P`$ have a complete symmetry, does it follow that $`K`$ is an Euclidean ball?
+An algebra has the weak Lefschetz property if some linear form multiplies each graded piece into the next with the largest possible rank. Its Hilbert function, the sequence of dimensions of the pieces, is then unimodal. This means that it never rises after a fall.
 
-The symmetry group may change from one projection to the next. The question goes back to [Question 4.6](https://arxiv.org/abs/1611.09443) of their 2016 paper. They proved that the answer is yes for bodies with a centre of symmetry, and that it is no for $`j=2`$.
+## Results
 
-**The answer is yes for every $`j\ge3`$.** So planar projections are the only exception, and the question is settled.
+In the first model each non-constant monomial of degree at most $`D`$ becomes a relation with probability $`p`$, and the powers $`x_i^D`$ are added. In the second model the algebra is level. We choose each monomial of degree $`D`$ independently with probability $`p`$ for its socle and condition on choosing at least one monomial. In both models $`0\lt p=p(D)\lt1`$, $`n\ge3`$ is fixed and $`D\to\infty`$.
 
-For $`j=2`$ the body with support function $`1+\varepsilon x_1x_2x_3`$ is not a ball, but each of its planar projections has the symmetry of an equilateral triangle. No such body exists for projections of dimension three or more. For example, if every three-dimensional projection of a body has the rotations of a regular tetrahedron, then the body is a ball.
+| Model | Question | Answer |
+| --- | --- | --- |
+| First | Does the property fail almost surely for $`p=1/D^2`$? (Conjecture 3.9) | **Yes**, and whenever $`p\to0`$ and $`pD^n\to\infty`$ |
+| First, $`n=3`$ | Is the Hilbert function [almost surely unimodal](https://arxiv.org/pdf/2402.17618#page=4)? | **No.** It is almost surely not unimodal if $`p\to0`$ and $`pD^3\to\infty`$ |
+| Second | Does the property always hold with probability tending to 1? (Question 5.4(i)) | **No** for every fixed $`0\lt p\lt1`$ |
+| Second | Does it hold for all $`p`$ far below, or far above, some threshold? (Question 5.4(ii)) | **Below $`D^{-(n-1)}`$ yes** in characteristic zero, and this order is best possible. In positive characteristic there is **no** lower threshold. An upper threshold does **not** exist over any field |
 
-## Idea
+The other negative results also hold over every field. For $`n\ge4`$ and $`p\to0`$ we do not know how often the Hilbert function in the first model is unimodal.
 
-1. It is enough to study projections to hyperplanes $`u^\perp`$ in dimension at least 4. The body has constant width, so its support function is a constant plus an odd function $`g`$.
-2. After subtracting a linear function $`\langle c(u),x\rangle`$, the function $`g`$ is symmetric on the equator $`u^\perp`$. If the derivative of $`c`$ is a multiple of the identity for all $`u`$, then $`g`$ is linear and the body is a ball.
-3. Look at the maximum points of the symmetric function on the equator. If the maximum changes with $`u`$, then these points form a regular simplex. The symmetry type is locally constant, and this gives linear equations for the motion of the simplex. They have no solution when the simplex has at least four vertices. A triangle is possible, which explains the exception.
-4. If the maximum does not change, then the maximum points lie in the eigenspaces of the derivative of $`c`$. Comparing the function on nearby equators shows that there is only one eigenspace.
+## Idea of the proof
 
-## Proof and checks
+A monomial that is nonzero in the algebra but killed by every variable makes multiplication by a linear form non-injective. Such a monomial already appears in degree about $`p^{-1/n}`$. If we set all variables except $`x_1,x_2`$ to zero, the first relation appears only in degree about $`p^{-1/2}`$. Until then multiplication by a linear form cannot be surjective. For $`n\ge3`$ the first degree is much smaller, so in between the map is neither injective nor surjective.
 
-- [Full proof](PROOF.md).
-- [Review and sources](REVIEW.md).
-- [Checker](check.py) for the formulas on the known planar example and for the linear equations with sample groups. The proof does not use it.
+For three variables, the Hilbert function rises to order $`p^{-2/3}`$ and then falls on average. At every scale between $`p^{-1/3}`$ and $`p^{-1/2}`$ there is a fixed positive chance that it rises for one step. These chances are independent for well separated scales, and the number of scales grows.
 
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves Theorem 1 and the counterexample for planar projections without assumed results. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3264).
+For level algebras with constant $`p`$ there are infinitely many $`D`$ such that in some degree the dimension already falls, while all monomials in $`x_1,x_2`$ still survive with probability about $`e^{-n}`$ or more.
+
+The complete argument is in the [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/random-monomial-lefschetz/PROOF.md).
+
+## Verification
+
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves every numbered statement of the written proof without assumed results. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/random-monomial-lefschetz/AUDIT.md) records the sources, the search for earlier answers and the computer checks on samples.
