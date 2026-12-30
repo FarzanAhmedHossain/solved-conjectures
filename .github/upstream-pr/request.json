@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-homogeneous-compact-two-invariant-measures",
-      "title": "Formalize two invariant measures on a homogeneous compact space in Lean",
-      "body_file": ".github/upstream-pr/lean-homogeneous-compact-two-invariant-measures.md"
+      "head": "FarzanAhmedHossain:claude/lean-least-planar-universal",
+      "title": "Formalize that no graph containing every planar graph is least in Lean",
+      "body_file": ".github/upstream-pr/lean-least-planar-universal.md"
     }
   ]
 }
