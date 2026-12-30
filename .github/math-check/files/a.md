@@ -1,84 +1,61 @@
-# Lean formalization of the Erdős–Rogers star number results
+# Lean formalization: no point-finite covering of a Hilbert space by closed balls
 
-The Lean development covers the three written proofs in this folder.
+The written theorem is completely proved in Lean 4 with Mathlib. The main file is [`PointFiniteHilbertBalls.lean`](../../lean/Conjectures/PointFiniteHilbertBalls.lean). The proof uses no hypothesis from the literature and depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-- [PROOF.md](PROOF.md) and [SIX.md](SIX.md), the tilings below the conjectured bound, have no unproved hypothesis.
-- [TRANSLATES.md](TRANSLATES.md), tilings by translates of one convex body, is proved without unproved hypotheses for zonotopes. For general convex bodies in dimensions one through five it is proved from two published theorems, which are named hypotheses.
-
-The entry point is [ErdosRogersStarNumber.lean](../../lean/Conjectures/ErdosRogersStarNumber.lean). All names below are in the namespace `ErdosRogersStarNumber`. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
-
-## What the definitions model
-
-- `star T C` is the number of members of the family `T` that meet `C`, as an extended natural number. A nonempty member counts itself, and one common point is enough. `starNumber T` is the supremum over the members.
-- `IsConvexTiling T` says that `T` is a cover of the space by convex hulls of finite sets with nonempty, pairwise disjoint interiors, uniformly bounded diameters, finitely many members meeting each compact set, and a full lattice of periods. The tiles need not meet face to face.
-- `AllSymmetric T` says that every tile is centrally symmetric about some point. `HasNoncongruentTiles T` says that no isometry of the space carries one of two particular tiles to the other.
-- `ErdosRogersBound n` is the conjectured lower bound $`2^{n+1}-1`$ for all covers of $`\mathbb R^n`$ by nonempty closed sets of uniformly bounded diameter that are locally finite.
-- `IsTranslativeTiling K X` says that `K` is a compact convex set with nonempty interior and that the translates of `K` by the vectors in `X` cover the space with pairwise disjoint interiors. The set `X` need not be a lattice or periodic.
-- `HasMultiplicity K X m` says that almost every point lies in exactly $`m^d`$ of the bodies $`mK+x`$ with $`x\in X`$.
-- `ContactBounds K X x` is the full conclusion of the star theorem at the tile `x`. If the tile meets $`s`$ tiles, itself included, and $`H`$ other tiles in dimension $`d-1`$, then $`H\le 2(2^d-1)`$ and $`2^{d+1}-1\le s`$. Equality in either bound holds exactly when every contact with another tile has dimension $`d-1`$.
-
-## Tilings with small star number
-
-| Lean theorem | Statement |
-|---|---|
-| `exists_tiling_six` | A tiling of $`\mathbb R^6`$ has star number at most 123. |
-| `exists_tiling_of_six_le` | For every $`d\ge6`$ a tiling of $`\mathbb R^d`$ has star number at most $`124\cdot2^{d-6}-1`$, which is below $`2^{d+1}-1`$. |
-| `not_erdosRogersBound`, `not_bound_all_closed_covers` | The conjectured bound fails for every $`n\ge6`$, for locally finite covers and so for all covers by closed sets of uniformly bounded diameter. |
-| `exists_symmetric_tiling` | For every $`n\ge64`$ a tiling by centrally symmetric polytopes, two of them noncongruent, has a finite star number $`S`$ with $`625(S+1)\lt 624\cdot2^{n+1}`$. |
-| `exists_symmetric_tiling_exponential` | For $`r\ge1`$ and every $`t\ge0`$ such a tiling of $`\mathbb R^{8r+t}`$ has $`12(S+1)\le169\cdot2^t\cdot204^r`$. |
-| `exists_symmetric_tiling_72` | A tiling of $`\mathbb R^{72}`$ by centrally symmetric polytopes has star number below $`2^{73}-1`$. |
-| `exists_grid_tiling` | The integer-grid example in $`\mathbb R^{9r}`$ has $`S\le58(512-1/3)^r`$. |
-| `exists_grid_counterexample` | With $`r=5k`$ blocks and $`k\ge1536`$ the grid example is below the conjectured bound. |
-| `exists_add` | Staggered prisms add $`t`$ dimensions and give $`S'+1=2^t(S+1)`$. |
-| `exists_fine_cover` | For $`n\ge64`$ and $`\eta\gt0`$ the unit cube has a finite cover by closed convex sets of diameter less than $`\eta`$ in which every member meets fewer than $`2^{n+1}-2`$ members, itself included. |
-| `not_lichtenbaumLower` | Lichtenbaum's lower condition fails at $`2^{n+1}-2`$ for $`n\ge64`$, with the member itself counted. |
-
-Every periodic convex tiling has finitely many tiles up to translation, by `IsConvexTiling.finite_translation_classes`, and inradii bounded away from zero, by `IsConvexTiling.exists_inradius`.
-
-## Tilings by translates
-
-| Lean theorem | Statement |
-|---|---|
-| `zonotope_weighted` | For a full-dimensional zonotope and a locally finite real weight, constant multiplicity $`c`$ almost everywhere becomes $`m^dc`$ after dilation by a positive integer $`m`$. |
-| `zonotope_multiplicity`, `zonotope_contacts` | The multiplicity theorem and the contact bounds for zonotopal tiles in every dimension. |
-| `brick_tiling`, `brick_star` | The brick tiling, in which every tile meets exactly $`2^{d+1}-1`$ tiles, itself included. |
-| `brickCenters_sub`, `brick_contactDim` | The brick centers are closed under subtraction, and every contact between different bricks has dimension $`d-1`$. |
-| `contacts_of_multiplicity` | Multiplicity $`2^d`$ of the doubled tiles implies the contact bounds. |
-| `dichotomy` | The separation of opposite facets by packing, equation (6) of the written proof. |
-| `paired_smul` | The lemma for three-dimensional faces, equation (7). |
-| `nonsymmetric_smul` | The equation for faces without central symmetry, equation (10). |
-| `multiplicity_of_finrank_le_four` | Multiplicity in dimensions through four for a centered polytope with the classical symmetry conditions. |
-| `multiplicity_voronoi_five` | Multiplicity in dimension five for lattice Voronoi cells with these conditions, for every tiling by translates. |
-| `translates_multiplicity`, `translates_contacts` | The multiplicity theorem and the contact bounds for every convex body in dimensions $`1\le d\le5`$, from the two hypotheses below. |
-| `translates_multiplicity_four`, `translates_contacts_four` | The same for $`1\le d\le4`$, from the first hypothesis only. |
-| `translates_star_five` | In dimension five every tile meets at least 63 tiles, itself included. |
+## Main theorem
 
 **Lean excerpt**
 
 ```lean
-theorem translates_contacts (hM : MinkowskiVenkovMcMullen) (hG : GarberVoronoiFive) (hd : 1 ≤ d)
-    (hd5 : d ≤ 5) (h : IsTranslativeTiling K X) {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ X) :
-    ContactBounds K X x
+structure IsPointFiniteBallCovering {X : Type*} [PseudoMetricSpace X] (𝓑 : Set (Set X)) : Prop where
+  isBall : ∀ B ∈ 𝓑, ∃ (c : X) (ρ : ℝ), 0 < ρ ∧ B = closedBall c ρ
+  cover : ⋃₀ 𝓑 = univ
+  pointFinite : ∀ x, {B ∈ 𝓑 | x ∈ B}.Finite
+
+variable (𝕜 : Type*) [RCLike 𝕜]
+
+theorem no_pointFinite_closedBall_covering {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace 𝕜 H] [CompleteSpace H] (hH : ¬ FiniteDimensional 𝕜 H) :
+    ¬ ∃ 𝓑 : Set (Set H), IsPointFiniteBallCovering 𝓑
 ```
 
-## The two published theorems
+This is Theorem 1 of the proof for every real or complex Hilbert space of infinite dimension. The space may have any density and may live in any universe. A covering is a set of subsets of the space, so equal balls count once.
 
-These two statements are hypotheses of the general theorems in dimensions one through five. They are not proved in Lean.
+The main file also proves three variants and a remark:
 
-- `MinkowskiVenkovMcMullen`. If translates of a convex body tile $`\mathbb R^d`$ with $`d\ge1`$, not necessarily face to face, then the body is a centrally symmetric polytope with centrally symmetric facets, and it also has a face-to-face lattice tiling. The published theorem also describes the belts of the polytope and has a converse. Neither is used, so neither is part of the hypothesis.
-- `GarberVoronoiFive`. A convex body that tiles $`\mathbb R^5`$ face to face by translates is affinely equivalent to the Voronoi cell of a full lattice.
+- `no_pointFinite_closedBall_family` treats indexed families, in which balls may repeat. If such a family of closed balls of positive radius covers the space, then some point lies in infinitely many members.
+- `no_pointFinite_closedBall_covering_l2` is the case of real or complex $`\ell_2(\Gamma)`$ for every infinite index set $`\Gamma`$.
+- `no_pointFinite_closedBall_covering_l2_continuum` is the case of real $`\ell_2(\mathbb R)`$. The index set has cardinality $`\mathfrak c`$, so this answers Problem 6.3 of De Bernardi, Russo and Somaglia.
+- `singletons_pointFinite` shows that the single points form a point-finite covering by closed balls of radius $`0`$ (Remark 3).
 
-The first hypothesis supplies the face-to-face tiling that the second one needs. The multiplicity theorem then applies to the given set of centers, which can be different from that lattice.
+Two further theorems are not part of the written result. `exists_pointFinite_closedBall_covering_of_finiteDimensional` covers every finite-dimensional real or complex normed space by closed balls of radius 1 so that the covering is point-finite. So `exists_pointFinite_closedBall_covering_iff` holds: a real or complex Hilbert space has a point-finite covering by closed balls of positive radius if and only if its dimension is finite.
 
-## Differences from the written proofs
+## Where each step is proved
 
-- The six-dimensional construction uses a sufficiently small $`\epsilon`$ instead of $`10^{-6}`$. A check of residues replaces the volume argument for the eight cubes.
-- The bound for eight blocks checks all 256 words in the two-state count instead of the products of run factors.
-- The statements about faces use almost everywhere equalities along translates of a subspace instead of distributional gradients. The weighted theorem for zonotopes needs only a locally finite weight, not a uniform bound on its total variation.
-- In dimension five the written proof counts the faces of a dual polytope. The Lean proof compares classes of tight lattice vectors modulo twice the lattice. Three nonzero tight vectors that are orthogonal to each other force central symmetry of the face.
+| Written step | Lean theorem | File |
+| --- | --- | --- |
+| Lemma 2 | `slices_miss_sphere` | [`Slices.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/Slices.lean) |
+| Lemma 3 | `balls_miss_sphere`, `power_pos` | [`Spheres.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/Spheres.lean) |
+| Section 3 | `uncovered_nonempty`, `exists_large_radius_region` | [`GoodPairs.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/GoodPairs.lean) |
+| Section 4, good pairs and formula (6) | `exists_good`, `Good.sphereData` | [`GoodPairs.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/GoodPairs.lean) |
+| Lemma 4 | `subset_ballsAt`, `good_transfer`, `good_contact` | [`GoodPairs.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/GoodPairs.lean) |
+| Lemma 5 | `exists_final_good` | [`GoodPairs.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/GoodPairs.lean) |
+| Formula (9) | `SphereData.exists_point` | [`Touching.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/Touching.lean) |
+| Lemma 6 | `touch_only` | [`Touching.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/Touching.lean) |
+| Lemma 7 | `finite_large_balls` | [`Touching.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/Touching.lean) |
+| Statement (10) | `exists_small_ball_region` | [main file](../../lean/Conjectures/PointFiniteHilbertBalls.lean) |
+| Section 7 | `not_covering_of_pairs` | [main file](../../lean/Conjectures/PointFiniteHilbertBalls.lean) |
 
-## What is not covered
+In these steps the space is real and a ball is given by the pair of its centre and radius. The set `uncovered 𝓑` is $`S`$, the set `ballsAt 𝓑 x` is $`\mathcal D(x)`$, and `commonBoundary 𝓓` is $`E_{\mathcal D}`$. Complex spaces are reduced to real ones at the end.
 
-- The two published theorems above.
-- The sizes 240 and 2160 of the two shells of the $`E_8`$ lattice, and the remark that the grid construction in Section 3 of PROOF.md has two cells that are not translates. The main bounds do not need them.
-- The theorem of Erdős and Rogers for lattice covers, which the written proofs mention only as background.
+## Differences from the written proof
+
+- Lemma 2 uses no gauge. The closed pieces of the facet are written as intersections of half-spaces. The functionals may be zero.
+- Lemma 4(b) uses one auxiliary direction and needs no case distinction on the span.
+- Lemma 7 covers a bounded part of a finite-dimensional space by finitely many small balls. The written proof passes to convergent subsequences.
+
+Baire's theorem, the uniform boundedness principle and the Banach–Alaoglu theorem come from Mathlib. The facts that closed convex sets are weakly closed and that weak compactness passes to closed convex subsets come from [`DisjointConvexTilings/Basic.lean`](../../lean/Conjectures/DisjointConvexTilings/Basic.lean).
+
+## Not covered
+
+The Lean files treat closed balls of the Hilbert norm only. Like the written proof, they say nothing about $`\ell_p(\Gamma)`$ with $`p\ne2`$ or about coverings that use both open and closed balls. The earlier theorems that the landing page and the source list cite are not formalized, and the proof does not use them. Klee's 1986 covering is not constructed in Lean either. That it is not point-finite for $`p=2`$ follows from the main theorem.

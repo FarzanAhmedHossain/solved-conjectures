@@ -1,49 +1,36 @@
-# Periodic tilings below the conjectured Erdős–Rogers star number
+# Hilbert spaces have no point-finite covering by closed balls
 
-OpenAI Codex and Cinna Davis · 26 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/) · 27 December 2026
 
-Lay closed unit intervals end to end. Each meets three intervals, counting itself. In a square grid each closed square meets nine squares, including itself and four squares that touch it only at corners. Offset adjacent rows by half a unit. Each square now meets seven squares, counting itself, its two neighbors in the row and two squares in each adjacent row.
+**No infinite-dimensional Hilbert space, separable or not, can be covered by closed balls of positive radius so that every point lies in only finitely many of them. This answers [Problem 6.3](https://arxiv.org/pdf/2505.04267v1.pdf#page=23) of De Bernardi, Russo and Somaglia, a question that goes back to Klee in 1981.**
 
-The higher-dimensional brick construction has star number $`2^{n+1}-1`$. Erdős and Rogers conjectured that every cover of $`\mathbb R^n`$ by closed sets of uniformly bounded diameter has at least this star number. See the opening paragraph of *The star number of coverings of space with convex bodies* (1964), p. 41, <https://users.renyi.hu/~p_erdos/1964-31.pdf#page=1>.
+The problem asks: "Does there exists a point-finite covering by closed balls in $`\ell_2(\mathfrak c)`$?" Klee had asked in Question 2.6 of *Dispersed Chebyshev sets and coverings by balls* ([p. 256](https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0257/LOG_0043.pdf#page=7)) whether $`\ell_p(\Gamma)`$ with $`1\lt p\lt\infty`$ has a point-finite covering by closed balls or by open balls.
 
-**For translates of one convex body, the proposed lower bound holds at every tile in dimensions one through five.** It also holds for zonotopes in every dimension. The [proof by integer dilations](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-rogers-star-number/TRANSLATES.md) allows arbitrary centers and partial facets. It requires disjoint interiors. In dimension five each tile meets at least 62 other tiles, and at most 62 of them share a four-dimensional intersection with it.
+## What was known
 
-**The conjecture fails in every dimension $`n\ge6`$.** In dimension six our [construction from two three-dimensional blocks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-rogers-star-number/SIX.md) gives a periodic tiling with at most 123 contacts per tile, counting the tile itself. The conjecture predicts at least 127. Staggering prisms over the tiling gives $`S\le124\cdot2^{n-6}-1`$ for all $`n\ge6`$. The tiles are full-dimensional closed convex polytopes. This construction places no symmetry requirement on them.
+- Fonf and Zanco proved that the separable Hilbert space has no point-finite covering by closed balls.
+- De Bernardi [proved](https://arxiv.org/abs/2007.05242) the same for every infinite-dimensional Hilbert space of density below $`2^{\aleph_0}`$, and for open balls in every density.
+- At density $`\mathfrak c`$ the counting argument stops. There $`\ell_2(\mathfrak c)`$ does have a covering by balls of radius 1 in which every point lies in only countably many balls.
 
-**For every $`n\ge64`$ a second construction also gives centrally symmetric tiles.** Every compact set meets only finitely many tiles. Each tile is a closed, full-dimensional, centrally symmetric convex polytope. Distinct tiles have disjoint interiors, the diameters are uniformly bounded and the tiling is periodic. There are finitely many shapes up to translation, with at least two noncongruent tiles. The Erdős–Rogers theorem for lattice translates of a single centrally symmetric body still applies in its own setting.
+**A published claim said the opposite.** In 1986 Klee claimed that his covering of $`\ell_p(\Gamma)`$ by balls is point-finite (*Do infinite-dimensional Banach spaces admit nice tilings?*, Theorem 3.2). De Bernardi, Russo and Somaglia [point out](https://arxiv.org/pdf/2505.04267v1.pdf#page=23) that the argument is erroneous. Our theorem shows that for $`p=2`$ the claim itself is false.
 
-The saving can be exponential. For $`n=8r+t`$ with $`r\ge1`$ and $`0\le t\lt8`$ a second bound is
+So the case of closed balls in $`\ell_2(\Gamma)`$ with $`\Gamma`$ of size at least $`\mathfrak c`$ was open. The theorem settles it for all $`\Gamma`$.
 
-```math
-\frac{S+1}{2^n}\le \frac{169}{12}\left(\frac{204}{256}\right)^r.
-```
+## How the proof works
 
-Here $`S`$ is the largest number of tiles meeting any one tile, including itself. The right side tends to zero. The tiling used for this estimate can differ from the one giving the dimension-64 result.
+Suppose there is such a covering, and let $`S`$ be the set of points in the interior of no ball.
 
-## How the construction works
+1. **Large balls near some points of $`S`$.** By Baire's theorem there are $`\varepsilon\gt0`$ and an open set $`V`$ meeting $`S`$ such that a dense set of points of $`S\cap V`$ lies only in balls of radius at least $`\varepsilon`$.
+2. **A clean sphere.** Keep passing to nearby points of $`S`$ that lie on more balls. This has to stop, because a limit point would lie in infinitely many balls. At the end there are finitely many balls whose boundaries meet in an infinite-dimensional sphere $`E`$, and near some point of $`E`$ every other ball only touches $`E`$ in one point.
+3. **Only small balls come near.** Balls of radius at least $`\varepsilon`$ that approach $`E`$ without cutting into it have almost the same direction, up to finitely many dimensions. Infinitely many of them would share a point. So near a suitable point of $`E`$ all other balls are small.
+4. **Contradiction.** Just outside $`E`$, a sphere cannot be covered by the interiors of small balls. So it contains a point of $`S`$, and nearby points of $`S`$ lie only in small balls. This contradicts step 1.
 
-Give each site a cost depending on the point being covered. Each tile consists of all points where its site has minimum cost, including ties. If two tiles meet, their sites minimize at the same point. Replacing the pair by another pair with the same midpoint cancels the unknown meeting point from the cost comparison.
+Steps 2 and 4 use a lemma on slices of a sphere that refines arguments of Lindenstrauss, Phelps and De Bernardi.
 
-This lets us count possible neighbors block by block. An interval penalty forces the changes of type to alternate. For example, after a change from type zero to type one, the next change must go back to zero, even if several intervening blocks keep their types. Two states suffice to keep track of the count.
+[PROOF.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/point-finite-hilbert-balls/PROOF.md) contains the full proof. Sources and the prior-art search are in [SOURCES.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/point-finite-hilbert-balls/SOURCES.md), and the independent readings are recorded in [REVIEW.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/point-finite-hilbert-balls/REVIEW.md).
 
-Sections 2–3 give an elementary counterexample using integer sites. Sections 4–6 add selected centers to the $`E_8`$ lattice and prove the exponential estimate in dimensions divisible by eight. Sections 7–8 give the dimension-64 calculation and the extension by shifted stacks of prisms.
+## Scope
 
-Section 9 gives arbitrarily fine finite closed covers of the cube with fewer than $`2^{n+1}-2`$ members in each star for $`n\ge64`$. This contradicts the lower condition for the value announced by Lucien Lichtenbaum in 1931. The review explains his two counting conventions.
+The proof uses that two spheres in a Hilbert space meet inside a hyperplane. It says nothing about closed balls in $`\ell_p(\Gamma)`$ with $`p\ne2`$, so that part of Klee's question stays open for $`\Gamma`$ of size at least $`\mathfrak c`$. It also does not treat coverings that mix open and closed balls, or coverings by balls of an equivalent norm.
 
-- Proof · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-rogers-star-number/PROOF.md>
-- Six-dimensional proof and extension · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-rogers-star-number/SIX.md>
-- Source comparison and mathematical checks · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-rogers-star-number/REVIEW.md>
-- [Integer dilations and the star number of tilings by translates](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-rogers-star-number/TRANSLATES.md)
-
-## Proof status
-
-OpenAI Codex developed and wrote the argument. Separate OpenAI Codex readings checked the underlying proofs and sources. The written proofs have no external refereeing. The Lean verification is partial, as described below. The least dimension of failure for general covers remains open here. For translates of a single convex body the argument leaves open general overlapping coverings and arbitrary tilings in dimensions six and above. We make no claim of priority.
-
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the tilings below the conjectured bound and the theorems on zonotopes without assumptions. For general convex bodies in dimensions one through five it assumes two published theorems, by Minkowski, Venkov and McMullen and, in dimension five, by Garber. The [formalization goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-rogers-star-number) is a separate statement with a proof placeholder. A [second goal](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-rogers-translative-star) states the pointwise bound through dimension five. Its file also has a placeholder.
-
-<details>
-<summary>Citation</summary>
-
-If you use these tilings or bounds, please cite OpenAI Codex and Cinna Davis, *Periodic tilings below the conjectured Erdős–Rogers star number* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-rogers-star-number/PROOF.md>, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-rogers-star-number/SIX.md> and <https://itsdavis.com/>. Please credit Erdős and Rogers for the covering conjecture and cite Lichtenbaum or the earlier lattice work when using those parts of the argument. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
-
-</details>
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves the theorem without assumptions, for real and complex Hilbert spaces of every density. The written proof uses no computation and relies on standard facts: Baire's theorem, uniform boundedness and weak compactness. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3401).
