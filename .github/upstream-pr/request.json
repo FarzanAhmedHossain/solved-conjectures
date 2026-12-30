@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-hausdorff-measures-plane-line",
-      "title": "Formalize Hausdorff measures of the plane and the line in Lean",
-      "body_file": ".github/upstream-pr/lean-hausdorff-measures-plane-line.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-rogers-star-number",
+      "title": "Formalize the Erdős–Rogers star number results in part in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-rogers-star-number.md"
     }
   ]
 }
