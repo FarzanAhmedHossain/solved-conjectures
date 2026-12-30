@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-zanello-gorenstein-interval",
-      "title": "Disprove Zanello's Gorenstein Interval Conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-zanello-gorenstein-interval.md"
+      "head": "FarzanAhmedHossain:claude/lean-pure-o-unimodality",
+      "title": "Formalize pure O-sequences of socle degree four in Lean",
+      "body_file": ".github/upstream-pr/lean-pure-o-unimodality.md"
     }
   ]
 }
