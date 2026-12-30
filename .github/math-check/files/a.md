@@ -1,63 +1,67 @@
-# Lean formalization of the results on multi-word-representability
+# Lean formalization
 
-The module [MultiWordRepresentability.lean](../../lean/Conjectures/MultiWordRepresentability.lean) and its submodules prove Theorem 1, Theorem 2 and every part of Corollary 3 of the [written proof](PROOF.md). No published theorem is assumed. The axioms are `propext`, `Classical.choice` and `Quot.sound`. All names below are in the namespace `MultiWordRepresentability`.
+The Lean development covers all numbered statements of [PROOF.md](PROOF.md) and [LATTICE.md](LATTICE.md). The [main module](../../lean/Conjectures/SeparablePackingConstant.lean) holds the final theorems, and its submodules are in [this folder](../../lean/Conjectures/SeparablePackingConstant). No published theorem is assumed. Three unnumbered remarks are not covered or only partly covered; see the last section.
 
 ## Definitions
 
-- `IsWordRep G` says that there is a word over the vertices in which two letters alternate exactly when they are adjacent. This is `WordRepresentable` from [SimplifiedDeBruijn.lean](../../lean/Conjectures/SimplifiedDeBruijn.lean). The written proof uses semi-transitive orientations instead. That module also proves the theorem of Halldórsson, Kitaev and Pyatkin that both definitions agree for finite graphs.
-- `IsComparability G` says that the edges of the graph are the comparable pairs of a partial order on its vertices.
-- `mu G` is $`\mu(G)`$ and `cc G` is $`c(G)`$. Each is the least $`k`$ such that $`G`$ is the union of $`k`$ subgraphs with the property. The subgraphs may have fewer vertices than $`G`$. For the graph without vertices both numbers are 0. All theorems below concern graphs with at least one vertex.
-- `chif G` is the fractional chromatic number `FractionalErdosHajnal.fracChromaticNumber`, the infimum of the total weight of a fractional colouring.
-- `IsMinimalNonWordRep G` says that $`G`$ is not word-representable and that all its proper induced subgraphs are. By `isMinimalNonWordRep_iff` it is enough to delete single vertices.
-- `lex G₁ G₂` is the lexicographic product, `lexPi F` the lexicographic product of a finite family, and `corona G₁ G₂` the corona product.
-- `CoverWithComparability k G` says that $`G`$ is the union of $`k`$ word-representable graphs one of which is a comparability graph.
+All spaces are real. The constants are the definitions `L1SumsPackingConstant.gamma` and `L1SumsPackingConstant.gammaStar` from [an earlier module](../../lean/Conjectures/L1SumsPackingConstant/Basic.lean). `gamma X` is the infimum of all $`r \gt 0`$ for which some 2-separated subset of `X` is $`r`$-dense, and `gammaStar X` is the same infimum over additive subgroups. Both take values in `ℝ≥0∞`, so an empty family of radii would give infinity.
 
-The index of a family starts at 0 in Lean and at 1 in the written proof.
+- `ContainsC0 X`: there is a bounded linear map from Mathlib's `C₀(ℕ, ℝ)` to `X` that is bounded below, that is, an isomorphic copy of $`c_0`$.
+- `IsSuperReflexive X`: every Banach space (in the universe of `X`) that is finitely representable in `X` is reflexive. Reflexive means that the canonical map into the second dual is onto.
+- `IsEquivalentNorm N`, `modulus N s`, `IsUniformlyConvexNorm N`: a second norm, given as a seminorm that is equivalent to the norm of `X`, its modulus of convexity, and positivity of the modulus on $`(0,2]`$.
+- `PropertyS X`: property (S) of Section 4, with the two lower limits as Mathlib's `liminf`.
+- `IsFront N F`, `RankGE α T`, `cubes A`: fronts on a set of natural numbers, the statement that a tree has rank at least the ordinal `α`, and the tree of cubes in `A`. Sums over $`\{0,1\}^n`$ are written as sums of sublists.
 
-## Main theorems
+## Final theorems
 
-| Written statement | Lean theorem |
-| --- | --- |
-| Theorem 1 | `exists_minimal_nonWordRep` |
-| Theorem 2, first part | `not_coverWithComparability_lexPi` |
-| Theorem 2, second part | `mu_lexPi` |
-| Question 1, the sum | `question_one_sum` |
-| Question 1, the maximum | `question_one_max` |
-| Question 1, no formula in three numbers | `question_one_same_numbers`, `question_one_not_determined` |
-| Question 2 | `question_two` |
-| Question 3 | `question_three` |
-| Question 4 | `question_four` |
-| Corona products | `corona_products` |
-
-- `exists_minimal_nonWordRep`: for every real $`K`$ there is a finite triangle-free minimal non-word-representable graph with fractional chromatic number at least $`K`$.
-- `not_coverWithComparability_lexPi` and `mu_lexPi`: let $`k\ge1`$ and let $`F_1,\dots,F_k`$ be finite nonempty triangle-free graphs that satisfy the bound of Theorem 2, with the written constants. Their product is not the union of $`k`$ word-representable graphs one of which is a comparability graph. If all $`F_j`$ are word-representable, then $`\mu`$ of the product is $`k`$.
-- `question_one_sum`: for all $`a,b\ge1`$ and every $`C`$ there are graphs with $`\mu(G_1)=a`$, $`\mu(G_2)=b`$, $`\mu(G_1\circ G_2)=a+b`$, $`c(G_2)\gt\max\{a,b\}`$ and $`c(G_2)\ge C`$. For $`a=1`$ or $`b=1`$ the sum is the maximum plus one.
-- `question_one_max`: for every $`b\ge2`$ and every $`C`$ there are graphs with $`\mu(G_1)=1`$, $`\mu(G_2)=b`$, $`\mu(G_1\circ G_2)=b`$, $`c(G_2)\gt b`$ and $`c(G_2)\ge C`$.
-- `question_one_same_numbers`: for every $`b\ge2`$ there are $`G_1`$, $`G_2`$ and $`G_2'`$ with $`\mu(G_1)=1`$, $`\mu(G_2)=\mu(G_2')=b`$ and $`c(G_2)=c(G_2')\gt b`$ for which $`\mu(G_1\circ G_2)=b+1`$ and $`\mu(G_1\circ G_2')=b`$. So no function of $`\mu(G_1)`$, $`\mu(G_2)`$ and $`c(G_2)`$ gives $`\mu(G_1\circ G_2)`$, which is `question_one_not_determined`.
-- `question_one_parts`: with a maximum of at least two and $`c(G_2)`$ above it, the maximum, the maximum plus one and the sum all occur, as asked in Question 1.
-- `question_two`: for every $`C`$ there is a minimal non-word-representable graph $`M`$ with $`c(M)\ge C`$.
-- `question_three`: for every finite minimal non-word-representable $`G_1`$ there is a finite minimal non-word-representable $`G_2`$ with $`\mu(G_1\circ G_2)=3`$. `question_three_exists` is the question as asked.
-- `question_four`: for every $`k\ge2`$ there is a graph with $`\mu(G)=k`$ that is not the union of $`k`$ word-representable graphs one of which is a comparability graph.
-- `corona_products`: for every $`k\ge1`$ there is a $`G_2`$ with $`\mu(G_2)=k`$ such that $`\mu(G_1\odot G_2)=k+1`$ for every finite nonempty $`G_1`$ with $`\mu(G_1)\le k`$.
+| Lean name | Statement |
+|---|---|
+| `theorem_1` | $`\gamma(X)\lt 2`$ for every separable normed space, of finite or infinite dimension, complete or not. |
+| `theorem_1_c0` | $`\gamma(X)\le 16/9`$ if `X` is separable and its completion contains $`c_0`$. |
+| `theorem_2` | $`\gamma(X)\lt 2`$ for every super-reflexive Banach space, of any density and dimension. |
+| `theorem_2_modulus` | $`\gamma(X)\le 2-\Delta(1/3)/20`$ for infinite-dimensional `X` and the modulus $`\Delta`$ of any equivalent uniformly convex norm. |
+| `theorem_3_separable` | $`\gamma^*(X)\lt 2`$ for every separable infinite-dimensional Banach space. |
+| `theorem_3_c0` | $`\gamma^*(X)\le 16/9`$ for every separable normed space that contains $`c_0`$. |
+| `theorem_3_superReflexive` | $`\gamma^*(X)\lt 2`$ for every infinite-dimensional super-reflexive Banach space. |
+| `theorem_3_modulus` | $`\gamma^*(X)\le 2-\Delta(1/3)/20`$ under the hypotheses of `theorem_2_modulus`. |
+| `proposition_6_1` | $`\gamma^*(C(K))=1`$ for every nonempty compact metrisable space `K`. |
+| `le_gamma_lp` | $`\gamma(\ell_p)\ge2^{1-1/p}`$ for $`1\le p\lt\infty`$. |
+| `exists_separable_lt_gamma` | For every $`c\lt2`$ some separable $`\ell_p`$ has $`\gamma(\ell_p)\gt c`$, so no bound below 2 holds for all separable Banach spaces. |
+| `gamma_mem_Icc` | $`1\le\gamma(X)\le 2`$ for every nonzero normed space. |
 
 **Lean excerpt**
 
 ```lean
-theorem question_three {V : Type u} [Finite V] (G₁ : SimpleGraph V)
-    (h₁ : IsMinimalNonWordRep G₁) : ∃ (W : Type) (_ : Finite W) (G₂ : SimpleGraph W),
-      IsMinimalNonWordRep G₂ ∧ mu (lex G₁ G₂) = 3
+theorem theorem_1 [TopologicalSpace.SeparableSpace X] : gamma X < 2
+
+theorem theorem_3_separable [CompleteSpace X] [TopologicalSpace.SeparableSpace X]
+    (hdim : ¬ FiniteDimensional ℝ X) : gammaStar X < 2
+
+theorem theorem_3_modulus (hdim : ¬ FiniteDimensional ℝ X) {N : Seminorm ℝ X}
+    (hN : IsEquivalentNorm N) (hc : IsUniformlyConvexNorm N) :
+    gammaStar X ≤ ENNReal.ofReal (2 - modulus N (1 / 3) / 20)
 ```
 
-## Lemmas and results of other authors
+## Lemmas of the written proof
 
-Lemma A, Lemma B and Proposition C are `lemma_A`, `lemma_B` and `prop_C`. A $`k`$-level graph is modelled by the inductive predicate `IsLevel`, up to isomorphism.
+- PROOF.md, Section 1: `gamma_lt_two_of_finiteDimensional` (Fact 5.15 of the source paper) and `gamma_le_completion`.
+- PROOF.md, Sections 2 to 5: `lemma_2_1`, `lemma_2_2`, `lemma_3_1`, `proposition_4_1`, `lemma_4_3`, `lemma_4_4`, `proposition_4_2`, `proposition_5_1`. `lemma_3_1` keeps the lower constant of the equivalent norm, which the written proof scales to 1.
+- LATTICE.md: `lattice_lemma_1`, `lattice_lemma_2`, `lattice_lemma_3`, `gammaStar_le_of_isSpread` (Section 3) and `ContainsC0.gammaStar_le` (Section 4).
 
-The bounds of Kenkireth, Sajith and Sasidharan are proved for finite nonempty graphs. These are `max_mu_le_mu_lex`, `mu_lex_le_add`, `mu_lex_eq_max` (equality on the left when $`c(G_2)\le\max\{\mu(G_1),\mu(G_2)\}`$), `max_mu_le_mu_corona` and `mu_corona_le`. The facts (F1) to (F7) are proved as well, including the theorem of Kitaev and Pyatkin on neighbourhoods and the duality for the fractional chromatic number. The duality comes from the finite minimax theorem in [SampleCompressionVotes.lean](../../lean/Conjectures/SampleCompressionVotes.lean).
+## Published theorems that the written proof cites
 
-## Differences from the written proof
+- **Nash-Williams.** `nash_williams` is the partition theorem for families in which no member is a proper initial segment of another. The proof uses an ultrafilter.
+- **Bessaga–Pełczyński.** `containsC0_of_bounded_sums` is the case that is needed: a Banach space with a sequence that is bounded away from 0 and has bounded finite subset sums contains $`c_0`$.
+- **James' distortion theorem.** `IsC0Seq.james` is the version for $`c_0`$.
+- **Enflo.** The renorming theorem is neither proved nor assumed. `theorem_2` and `theorem_3_superReflexive` use another argument. In a super-reflexive space the depth of separated dyadic trees in a ball is bounded, by an ultrapower and a direct proof that reflexive spaces contain no bounded infinite separated tree. This bound replaces the uniformly convex norm in the choice of displacements. The bound with $`\Delta(1/3)`$ is proved for every equivalent uniformly convex norm, but the Lean theorems do not say that a super-reflexive space has one.
 
-- **Theorem 1.** Lemma 4 and Lemma 5 are not formalized as written. The Lean proof also uses a random graph, but with other parameters: for a large integer $`t`$ it has $`D=t^8`$, $`\tau=t^2`$, $`n=16D^{2\tau+1}`$ and edge probability $`D/n`$. One property replaces (R2) and (R3): any two disjoint sets of $`tn/D`$ vertices are joined by an edge. For sparse sets the Lean proof bounds the minimum degree instead of the number of edges. The theorem `not_semi_of_edgeDense` takes the place of Lemma 5. It deletes a largest set with few neighbours from every layer and lets the remaining sets grow by a fixed factor.
-- **Building blocks.** The word-representable graphs of large fractional chromatic number are the graphs $`M-v`$ with $`M`$ from Theorem 1. The written proof names this choice as an alternative to the graphs of Suk and Tomon, whose theorem is not formalized.
-- **Question 3.** In the covering by three graphs all copies of $`M-v`$ are in the third graph.
+## Other differences from the written proof
 
-The remarks in Section 5 of the written proof are not formalized. As in the written result, the general value of $`\mu(G_1\circ G_2)`$ is left open.
+- The recursions are instances of two abstract ones. `gamma_le_of_choice` is for sets and is used for `proposition_4_1`. `gammaStar_le_of_choice` is for subgroups and is used for Sections 2 and 3 of LATTICE.md and for the argument with dyadic trees. The recursion for sets in Section 3 of PROOF.md is not carried out separately. Bounds for $`\gamma`$ in infinite dimension follow from those for $`\gamma^*`$, except in `proposition_4_1`, which has its own proof with the written constant.
+- For spaces that contain $`c_0`$ a deterministic lemma on avoiding sign patterns replaces the random signs, and one weighted sum over the short elements of the group replaces the numbers $`K_b`$ and $`M_b`$ of LATTICE.md. `proposition_5_1` follows from the lattice version.
+
+## Not covered
+
+- The upper bound in $`\gamma(\ell_p)=2^{1-1/p}`$ and the fact that $`\ell_p`$ is super-reflexive for $`1\lt p\lt\infty`$. Lean proves the lower bound.
+- The cited bound $`\gamma^*(X)\le 2`$ for arbitrary infinite-dimensional Banach spaces, which the proofs do not use.
+- The remark on Faber–Schauder functions after Proposition 6.1.

@@ -1,43 +1,33 @@
-# Kenkireth–Sajith–Sasidharan’s questions on multi-word-representability
+# Separable and super-reflexive spaces have packing and covering constant below 2
 
-Claude and Cinna Davis · 27 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/) · 27 December 2026
 
-A graph is word-representable if some word over its vertices has the property that two letters alternate in the word exactly when the vertices are adjacent. Not every graph has such a word. The number $`\mu(G)`$ is the least number of word-representable graphs whose union is $`G`$. The number $`c(G)`$ is the least number of comparability graphs whose union is $`G`$. Every comparability graph is word-representable, so $`\mu(G)\le c(G)`$.
+**No separable normed space and no super-reflexive space has simultaneous packing and covering constant 2. This answers both questions in [Problem 7.5](https://arxiv.org/pdf/2602.12934v2.pdf#page=38) of De Bernardi, Russo, Sezgek and Somaglia in the negative.**
 
-[Kenkireth, Sajith and Sasidharan](https://arxiv.org/abs/2603.29629v6) studied how $`\mu`$ behaves under graph products. For the lexicographic product, in which every vertex of $`G_1`$ is replaced by a copy of $`G_2`$, they proved
+For a normed space $`X`$, the constant $`\gamma(X)`$ is the infimum of the $`r`$ for which some set $`D\subseteq X`$ has all distances at least 2 and comes within $`r`$ of every point of $`X`$. In other words, unit balls centred at $`D`$ do not overlap, and balls of radius $`r`$ cover the space. Every maximal packing gives $`\gamma(X)\le2`$. The source paper builds reflexive spaces of density at least $`\omega_\omega`$ with $`\gamma(X)=2`$, so for them no packing does better than an arbitrary maximal one. The paper also shows $`\gamma(X)\lt2`$ when the norm of $`X`$ is itself uniformly convex. It asks whether a separable or super-reflexive space can have $`\gamma(X)=2`$.
 
-```math
-\max\{\mu(G_1),\mu(G_2)\}\le\mu(G_1\circ G_2)\le\mu(G_1)+\mu(G_2).
-```
+## Results
 
-They showed that the lower bound is exact when $`c(G_2)\le\max\{\mu(G_1),\mu(G_2)\}`$, and asked four questions. A graph is minimal non-word-representable if it is not word-representable but becomes so when any vertex is deleted.
+1. If $`X`$ is a separable normed space, then $`\gamma(X)\lt2`$. If in addition its completion contains $`c_0`$, then $`\gamma(X)\le16/9`$.
+2. If $`X`$ is a super-reflexive Banach space, of any density, then $`\gamma(X)\lt2`$. If $`X`$ is infinite-dimensional and $`\Delta`$ is the modulus of convexity of any equivalent uniformly convex norm, then $`\gamma(X)\le2-\Delta(1/3)/20`$.
+3. For infinite-dimensional Banach spaces the same bounds hold for the lattice constant $`\gamma^*(X)\ge\gamma(X)`$, where $`D`$ must be a subgroup.
+4. If $`K`$ is a nonempty compact metrisable space, then $`\gamma^*(C(K))=1`$. This is the metrisable case of [Problem 7.3](https://arxiv.org/pdf/2602.12934v2.pdf#page=38).
 
-| Question | Answer |
-| --- | --- |
-| **1.** If $`c(G_2)>\max\{\mu(G_1),\mu(G_2)\}`$, what is $`\mu(G_1\circ G_2)`$? With a maximum of at least two, can it be the maximum, the maximum plus one, or the sum? | All three occur. The sum occurs for every pair of values $`\mu(G_1)=a`$, $`\mu(G_2)=b`$. The value is not determined by $`\mu(G_1)`$, $`\mu(G_2)`$ and $`c(G_2)`$. |
-| **2.** Is $`c(G)\le2`$ for every minimal non-word-representable graph? | No, $`c`$ is unbounded on these graphs. |
-| **3.** Are there minimal non-word-representable graphs with $`\mu(G_1\circ G_2)=3`$? | Yes. Every minimal non-word-representable $`G_1`$ has a partner $`G_2`$. |
-| **4.** Can every $`G`$ with $`\mu(G)\ge2`$ be covered by $`\mu(G)`$ word-representable graphs, one of them a comparability graph? | No. There are counterexamples for every value of $`\mu(G)\ge2`$. |
+No bound below 2 works for all separable spaces at once, since $`\gamma(\ell_p)=2^{1-1/p}`$ tends to 2.
 
-The method also decides a case the authors left open for the corona product $`G_1\odot G_2`$, where every vertex of $`G_1`$ is joined to its own copy of $`G_2`$. For every $`k`$ there is a $`G_2`$ with $`\mu(G_2)=k`$ and $`\mu(G_1\odot G_2)=k+1`$ whenever $`\mu(G_1)\le k`$.
+## How the proof works
 
-## The idea
+The set $`D`$ is built greedily. When a point $`x`$ is farther than $`2-\varepsilon`$ from the current set, we add $`x+d`$ for a displacement $`d`$ of length just below 2.
 
-In a word-representable graph the neighbours of a vertex induce a comparability graph. If the graph has no triangle, a comparability graph is bipartite. So when $`G_2`$ has no triangle and a covering graph $`H`$ joins a vertex to many vertices of a copy of $`G_2`$, then $`H`$ is bipartite on these vertices. It covers few edges inside the copy.
+- **One blocking point is harmless.** If only one point of the current set is too close to $`x\pm d`$, a small extra push away from it restores distance 2. So it is enough to find displacements that are never blocked by two different points.
+- **Super-reflexive spaces.** Choose displacements whose distance from everything built so far is nearly maximal in an equivalent uniformly convex norm. Two blocking points would produce a midpoint that is too short.
+- **Separable spaces, first case.** Suppose $`X`$ has no copy of $`c_0`$. If no good sequence of displacements exists, Nash-Williams' partition theorem gives bounded cubes $`z+\sum\epsilon_iw_i`$ with long edges, organised in trees of every countable rank. In a separable space this forces an infinite cube, hence a copy of $`c_0`$.
+- **Separable spaces, second case.** If $`X`$ contains $`c_0`$, take random signs on a long block of an almost isometric $`c_0`$ basis. Points already in the set differ in many coordinates, so with positive probability at most one of them blocks.
 
-Take $`G_2`$ with very large fractional chromatic number, and call the graphs of the covering colours. In every copy at least one colour must then stay useful for the edges inside the copy. That colour cannot be used by many edges that leave the copy. Choosing one vertex at random from every copy gives a copy of $`G_1`$ in which every vertex has a colour that none of its edges needs. Repeating this along a product of $`k`$ suitable graphs removes one colour at a time and shows that $`k`$ covering graphs are needed.
-
-For Question 3 both factors have to be minimal non-word-representable. Such graphs with large fractional chromatic number come from random graphs.
+[PROOF.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/separable-packing-constant/PROOF.md) proves results 1, 2 and 4. [LATTICE.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/separable-packing-constant/LATTICE.md) proves result 3 by running the same greedy step with a discrete group. Sources and the prior-art search are in [SOURCES.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/separable-packing-constant/SOURCES.md), and the independent readings are recorded in [REVIEW.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/separable-packing-constant/REVIEW.md).
 
 ## Scope
 
-- Question 1 also asks for the exact value of $`\mu(G_1\circ G_2)`$. We show that the three numbers in the question do not determine it. We do not describe it by other invariants.
-- The answer to Question 2 follows from published results on graphs of large girth, for example Theorem 6 of [Hefty, Horn, Muir and Owens](https://doi.org/10.37236/12806).
-- The answers to Questions 1 and 4 use explicit Hasse diagrams of [Suk and Tomon](https://doi.org/10.1112/blms.12457). All examples are very large.
+The result does not cover nonseparable spaces that are not super-reflexive. Whether $`\gamma(X)=2`$ can occur for a space of density between $`\omega_1`$ and $`\omega_n`$ is not addressed. This argument leaves out the nonmetrisable case of Problem 7.3. The [separate work on sums with ℓ₁](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/l1-sums-packing-constant/README.md) answers Problems 7.1 and 7.2.
 
-## Proof and review
-
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/multi-word-representability/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/multi-word-representability/REVIEW.md).
-
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves both theorems and the answers to all four questions without assumed results. The proof does not depend on any computation. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3291).
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves all numbered statements without assumed results. Of the formula for $`\gamma(\ell_p)`$ it proves only the lower bound. The written proof uses no computation. It relies on published theorems of Enflo, Nash-Williams, Bessaga–Pełczyński and James. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3261).
