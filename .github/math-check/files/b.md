@@ -1,28 +1,28 @@
-# Absolutely convergent Taylor series and the choice of the centre
+# Bodies whose projections are completely symmetric
 
-Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
+Claude and Cinna Davis · 27 December 2026
 
-For an analytic function $`f`$ in the unit disc $`\mathbb D`$ and $`w\in\mathbb D`$ let
+A convex body has a *complete symmetry* if it is preserved, up to translation, by a group of orthogonal maps for which balls are the only invariant ellipsoids centred at the origin. Regular polytopes such as the simplex and the cube have this property. Sergii Myroshnychenko, Dmitry Ryabogin and Christos Saroglou [asked](https://arxiv.org/abs/2609.27192v1) in Question 1.1 of a 2026 paper:
 
-```math
-f\Bigl(\frac{z-w}{1-\bar wz}\Bigr)=\sum_{n\ge0}a_n^{(w)}z^n,\qquad W_f=\Bigl\{w\in\mathbb D:\ \sum_{n\ge0}|a_n^{(w)}|\lt\infty\Bigr\}.
-```
+> Let $`n\ge3`$, let $`2\le j\le n-1`$ and let $`K\subset\mathbb R^n`$ be a convex body. If for all $`P\in Gr(n,j)`$ the projections $`K|P`$ have a complete symmetry, does it follow that $`K`$ is an Euclidean ball?
 
-**Theorem 1.** For every nonempty finite set $`E\subset\mathbb D`$ there is an analytic function $`f`$ with $`W_f=\mathbb D\setminus E`$.
+The symmetry group may change from one projection to the next. The question goes back to [Question 4.6](https://arxiv.org/abs/1611.09443) of their 2016 paper. They proved that the answer is yes for bodies with a centre of symmetry, and that it is no for $`j=2`$.
 
-**Theorem 2.** There is a bounded univalent function $`f`$ such that $`0\in W_f`$ and $`W_f`$ has area 0.
+**The answer is yes for every $`j\ge3`$.** So planar projections are the only exception, and the question is settled.
 
-[Problem 5.21](https://arxiv.org/pdf/1809.07200v2#page=93) in *Research Problems in Function Theory* by Hayman and Lingham asks two questions. Is $`W_f`$ the whole disc if it is dense, or uncountable, or of positive measure? Is $`W_f`$ always empty or the whole disc if $`f`$ is univalent? The 2018 edition reports no progress. Both answers are no.
+For $`j=2`$ the body with support function $`1+\varepsilon x_1x_2x_3`$ is not a ball, but each of its planar projections has the symmetry of an equilateral triangle. No such body exists for projections of dimension three or more. For example, if every three-dimensional projection of a body has the rotations of a regular tetrahedron, then the body is a ball.
 
-So absolute convergence of the Taylor series can fail at a single centre and hold at every other one. For univalent functions it can hold at 0 and fail at almost every other centre.
+## Idea
 
-## The proof
+1. It is enough to study projections to hyperplanes $`u^\perp`$ in dimension at least 4. The body has constant width, so its support function is a constant plus an odd function $`g`$.
+2. After subtracting a linear function $`\langle c(u),x\rangle`$, the function $`g`$ is symmetric on the equator $`u^\perp`$. If the derivative of $`c`$ is a multiple of the identity for all $`u`$, then $`g`$ is linear and the body is a ball.
+3. Look at the maximum points of the symmetric function on the equator. If the maximum changes with $`u`$, then these points form a regular simplex. The symmetry type is locally constant, and this gives linear equations for the motion of the simplex. They have no solution when the simplex has at least four vertices. A triangle is possible, which explains the exception.
+4. If the maximum does not change, then the maximum points lie in the eigenspaces of the derivative of $`c`$. Comparing the function on nearby equators shows that there is only one eigenspace.
 
-* **Theorem 1.** Take a polynomial with frequencies near a large $`N`$ that lives on an arc of length about $`N^{-1/2}`$. A change of the centre $`w`$ multiplies it by a quadratic phase, whose strength depends only on a hyperbolic geodesic through $`w`$. We build packets that are sums of $`J`$ pieces with disjoint frequencies at one strength. At all other strengths in a given range these pieces are pressed into a small part of the frequencies, as the lines in a Besicovitch set. There they add up like random numbers, and the sum of the absolute values of the coefficients becomes small. A series of such packets for geodesics through one point diverges only at this point.
-* **Theorem 2.** We use the [univalent function with absolutely convergent series whose boundary curve has positive area](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/univalent-positive-area-boundary/PROOF.md). It is built in stages. In stage $`j`$ there are $`2^j`$ thin channels at boundary points with a product structure, and this structure makes the coefficients small. After a change of the centre the product structure is lost for almost every $`w`$. Then each stage contributes at least a constant. The free parameters of the construction are chosen so that different stages use different blocks of coefficients. We use that construction as a tool and claim no priority for it. It answers Problem 6.19 of the same list, and a [Kiwi draft recorded on 25 December 2026](https://github.com/1337isnot1337/solved-conjectures/blob/main/docs/verification/kiwi-sources.md#univalent-functions) had already given a similar construction.
+## Proof and checks
 
-## Verification
+- [Full proof](PROOF.md).
+- [Review and sources](REVIEW.md).
+- [Checker](check.py) for the formulas on the known planar example and for the linear equations with sample groups. The proof does not use it.
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/taylor-series-centre/PROOF.md) is complete and uses no computation. 
-
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves both theorems and all four lemmas without assumed results. For the second theorem it uses a different and simpler univalent function. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/taylor-series-centre/REVIEW.md) describes the independent readings and the search for earlier answers. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3349).
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves Theorem 1 and the counterexample for planar projections without assumed results. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3264).

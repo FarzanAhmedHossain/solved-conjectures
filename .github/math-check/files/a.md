@@ -1,73 +1,63 @@
-# Lean formalization of the results on Taylor series and the choice of the centre
+# Lean formalization of the theorem on symmetric projections
 
-The module [TaylorSeriesCentre.lean](../../lean/Conjectures/TaylorSeriesCentre.lean) and its submodules prove both theorems of the [written proof](PROOF.md), all four lemmas and formula (5). There are no hypotheses that stand for unproved results. The proof of Theorem 2 in Lean uses a different construction from the text; see [below](#what-differs-from-the-text). All names below are in the namespace `TaylorSeriesCentre`.
+Theorem 1 of the [written proof](PROOF.md), the counterexample for planar projections and Remarks 2 and 3 at the end of the proof are formalized in Lean 4 with Mathlib. Of Remark 1 only the example for $`j=2`$ is covered. The proofs use no `sorry` and no unproved hypothesis. The results of the literature that the written proof cites are proved in Lean, taken from Mathlib or replaced by other arguments.
+
+The statements are in [SymmetricProjections.lean](../../lean/Conjectures/SymmetricProjections.lean). The proof is in the files of the folder `lean/Conjectures/SymmetricProjections/`. All names below are in the namespace `SymmetricProjections`.
 
 ## Definitions
 
-- `disc` is the open unit disc, and `mob w z` is $`\varphi_w(z)=\frac{z-w}{1-\bar wz}`$.
-- `centers f` is the set $`W_f`$. It contains the points $`w`$ of the disc for which there are coefficients $`a_n`$ with $`\sum|a_n|\lt\infty`$ and $`f(\varphi_w(z))=\sum a_nz^n`$ in the disc.
-- `tc g n` is the Taylor coefficient of `g` at 0 with index `n`, and `taylorNorm g` is the sum of the absolute values of these coefficients, possibly infinite. The theorem `mem_centers_iff` shows for analytic $`f`$ and $`w`$ in the disc that $`w\in W_f`$ exactly if `taylorNorm (fun z => f (mob w z))` is finite.
-- `hat F` is $`\hat F(\xi)=\frac1{2\pi}\int F(x)e^{-i\xi x}dx`$, and `chirpNorm c F` is $`\mathcal N_c(F)`$.
-- `wave F ζ N` is the wave packet $`g_N`$, `chirpRate ζ w` is $`c_\zeta(w)`$, and `circleNorm g` is the sum of the absolute values of the Fourier coefficients of `g` on the unit circle.
-- `point lam j ε` is $`\zeta_\varepsilon`$ for an address `ε : Fin j → Bool`. The letter `true` stands for 1 and `false` for −1. The angles are `lam 0, …, lam (j - 1)`.
-- `stage ζ v s ω` is the function $`G[\zeta,v,s,\omega]`$.
+The definitions are in [Complete.lean](../../lean/Conjectures/SymmetricProjections/Complete.lean) and [Body.lean](../../lean/Conjectures/SymmetricProjections/Body.lean).
 
-## The theorems
+- A convex body is Mathlib’s `ConvexBody`, a nonempty compact convex set. The interior may be empty, so nonempty interior is a separate hypothesis where it matters. The space is `EuclideanSpace ℝ (Fin n)`.
+- `proj P K` is the orthogonal projection of $`K`$ to the subspace $`P`$, as a subset of $`P`$.
+- `IsEllipsoid S` says that $`S`$ is the image of the closed unit ball under an invertible linear map. These are the ellipsoids centred at the origin.
+- `Complete G`, for a subgroup $`G`$ of the group of linear isometries of $`P`$, says that every centred ellipsoid that is invariant under $`G`$ is a ball centred at the origin.
+- `CompleteSymmetry L` says that there is a complete group $`G`$ such that for every $`\varphi\in G`$ some translate of $`\varphi(L)`$ is $`L`$. The translation may depend on $`\varphi`$, and the group may depend on the subspace.
+- `CompletelySymmetric L` says that a complete group maps $`L`$ to itself. The lemma `CompletelySymmetric.completeSymmetry` shows that a translate of a completely symmetric set has a complete symmetry.
+- `supp K` is the support function of $`K`$.
 
-**Theorem 1** is `exists_centers_eq_compl_finite`. For every nonempty finite subset $`E`$ of the disc there is an analytic function $`f`$ in the disc with $`W_f=\mathbb D\setminus E`$.
+## Theorems
 
-**Theorem 2** is `exists_univalent_centers_null`. There is a function that is analytic, injective and bounded in the disc, with $`0\in W_f`$, such that $`W_f`$ has Lebesgue measure 0.
+- `theorem_1` is Theorem 1. Let $`3\le j\lt n`$ and let $`K`$ be a convex body in $`\mathbb R^n`$. If the projection of $`K`$ to every subspace of dimension $`j`$ has a complete symmetry, then $`K`$ is a closed ball of some radius $`r\ge0`$. The version `body_ball` holds in every finite-dimensional real inner product space.
+- `theorem_1_iff` adds the converse: for $`3\le j\lt n`$ a convex body is a closed ball, of radius at least 0, exactly if all its $`j`$-dimensional projections have a complete symmetry.
+- `theorem_1_of_interior` adds that the radius is positive if $`K`$ has nonempty interior.
+- `planar_counterexample` is the example for $`j=2`$. For every $`n\ge3`$ and $`0\lt\varepsilon\le1/12`$ there is a convex body with nonempty interior whose support function on the unit sphere is $`1+\varepsilon x_1x_2x_3`$. It is not a ball, and each of its projections to planes is a translate of a completely symmetric set. The Lean statement numbers the coordinates from 0.
+- `question_1_1` is the answer to Question 1.1 of the source. Let $`2\le j\lt n`$. Every convex body in $`\mathbb R^n`$ with nonempty interior and with completely symmetric projections to all subspaces of dimension $`j`$ is a ball if and only if $`j\ge3`$.
+- `question_4_6` is Remark 2. Let $`n\ge3`$. Every convex body in $`\mathbb R^n`$ with nonempty interior, whose projections to all subspaces of dimension 2 to $`n-1`$ are translates of completely symmetric sets, is a ball if and only if $`n\ge4`$.
+- `odd_linear` is Remark 3, for a space $`E`$ of dimension at least 4. The odd function on the sphere is represented by its extension $`g`$ with $`g(tx)=t\,g(x)`$ for all real $`t`$. The condition of class $`C^{1,1}`$ is stated for the extension: $`g`$ is differentiable away from the origin, and its derivative is Lipschitz on the unit sphere. If for every unit vector $`u`$ the restriction of $`g`$ to $`u^\perp`$ is the sum of a linear function and a function that is invariant under an irreducible group, then $`g`$ is linear.
+- `complete_iff` says that a group of linear isometries of a nonzero space is complete if and only if it is irreducible over the reals.
 
 **Lean excerpt**
 
 ```lean
-theorem exists_centers_eq_compl_finite (E : Finset ℂ) (hne : E.Nonempty)
-    (hE : ∀ w ∈ E, w ∈ disc) :
-    ∃ f : ℂ → ℂ, DifferentiableOn ℂ f disc ∧ centers f = disc \ (↑E : Set ℂ)
-
-theorem exists_univalent_centers_null :
-    ∃ f : ℂ → ℂ, DifferentiableOn ℂ f disc ∧ Set.InjOn f disc ∧
-      (∃ B : ℝ, ∀ z ∈ disc, ‖f z‖ ≤ B) ∧ 0 ∈ centers f ∧ volume (centers f) = 0
+theorem theorem_1 {n j : ℕ} (hj : 3 ≤ j) (hjn : j < n) (K : ConvexBody (EuclideanSpace ℝ (Fin n)))
+    (h : ∀ P : Submodule ℝ (EuclideanSpace ℝ (Fin n)), Module.finrank ℝ P = j →
+      CompleteSymmetry (proj P (K : Set (EuclideanSpace ℝ (Fin n))))) :
+    ∃ (b : EuclideanSpace ℝ (Fin n)) (r : ℝ), 0 ≤ r ∧
+      (K : Set (EuclideanSpace ℝ (Fin n))) = Metric.closedBall b r
 ```
 
-Two corollaries state the answers to the two questions of Problem 5.21. In `exists_centers_large_ne_disc` the set $`W_f`$ is dense in the disc, uncountable and of positive area, but it is not the whole disc. In `exists_univalent_centers_ne` the function is univalent, and $`W_f`$ is neither empty nor the whole disc.
+## The proof
 
-## The lemmas
+The formal proof has the structure of the written proof, with these correspondences and changes.
 
-- **Lemma 1** is `circleNorm_wave_tendsto`. Let $`F`$ be a Schwartz function and $`|\zeta|=1`$. Then $`\|g_N\circ\varphi_w\|_A\to\mathcal N_{c_\zeta(w)}(F)`$ uniformly for $`w`$ in a compact subset of the disc. The compact support of $`\hat F`$, which the text assumes, is not needed. The theorem `summable_circleCoeff_wave` shows that the Fourier coefficients of $`g_N\circ\varphi_w`$ are absolutely summable for $`N\ge1`$, so the norms are finite.
-- **Lemma 2** is `exists_packet`. For $`\eta\gt0`$, $`B\ge1`$ and $`\varepsilon\gt0`$ there is a Schwartz function $`F`$ such that $`\hat F`$ has compact support, $`\mathcal N_0(F)=1`$, and $`\mathcal N_c(F)\le\varepsilon`$ whenever $`\eta\le|c|\le B`$.
-- **Formula (5)** is `centers_comp_mob`. For $`a`$ in the disc $`W_{f\circ\varphi_a}=\varphi_a(W_f)`$.
-- **Lemma 3** is `exists_null_set`. If the points $`\zeta_\varepsilon`$ with $`|\varepsilon|=j`$ are different, then there is a subset $`Z`$ of the disc of measure 0 such that for all $`a\in\mathbb D\setminus Z`$ the relation $`\xi_{\varepsilon^1}\xi_{\varepsilon^2}=\xi_{\varepsilon^3}\xi_{\varepsilon^4}`$ implies that the multisets $`\{\varepsilon^1,\varepsilon^2\}`$ and $`\{\varepsilon^3,\varepsilon^4\}`$ are equal. The theorem `point_injective` shows that the points are different if $`\lambda_1,\dots,\lambda_j,\pi`$ are linearly independent over the rational numbers, which is the assumption of the text.
-- **Lemma 4** is `liminf_stage_ge`. Let $`a`$ be a point of the disc for which the conclusion of Lemma 3 holds, and let $`s\ge0`$. Let $`v_\varepsilon`$ be Lipschitz functions on $`[0,1]`$ with $`0.99L\le|v_\varepsilon|\le1.01L`$ and $`L\ge0.8\cdot2^{-j/2}`$. Then the following bound holds.
+- **Integrals.** Integrals over an equator $`S\cap u^\perp`$ are replaced by integrals over the unit ball of the whole space of functions composed with the orthogonal projection to $`u^\perp`$. So no measure on the equators is needed.
+- **Cited theorems.** `radon_injective` is the injectivity of the spherical Radon transform on even continuous functions. `even_constant` is Theorem 1.9 of the 2016 paper for continuous functions, which is the case used here. The theorem is stated in the paper for bounded functions. Both are proved in [Radon.lean](../../lean/Conjectures/SymmetricProjections/Radon.lean). Rademacher’s theorem is taken from Mathlib.
+- **Lemmas 1 to 3.** The derivative of the centroid map and the derivative along a great circle are in [Calculus.lean](../../lean/Conjectures/SymmetricProjections/Calculus.lean) and [Flow.lean](../../lean/Conjectures/SymmetricProjections/Flow.lean). The conclusion that $`g`$ is linear is `Data.linear` in [Core.lean](../../lean/Conjectures/SymmetricProjections/Core.lean).
+- **Lemma 5 and Proposition 6.** `Data.const_scalar` in [ConstMax.lean](../../lean/Conjectures/SymmetricProjections/ConstMax.lean) is Proposition 6. It compares the largest eigenvalue with the other eigenvalues, so it does not need the joint eigenspaces of Lemma 5.
+- **Lemmas 4 and 7.** The maximum $`E(u)`$ is compared with a smooth function that touches it from above, so its points of differentiability are not used. The theorem of Montgomery and Zippin is not used. At a touching point where the derivative is not zero the symmetry group is finite, and `Data.gam_near` in [Groups.lean](../../lean/Conjectures/SymmetricProjections/Groups.lean) shows directly that nearby groups of the same order are close to it. The first-order equation is `Data.first_order` in [Variation.lean](../../lean/Conjectures/SymmetricProjections/Variation.lean).
+- **Proposition 8.** `exists_simplex` is Step 1, `Data.exists_forms` is the smoothing in Step 2, `Simplex.exists_pairs` is Step 3, and `simplex_false` contains the contradiction of Steps 4 and 5.
+- **Reductions.** `Supp.ball` in [Support.lean](../../lean/Conjectures/SymmetricProjections/Support.lean) is the case of hyperplanes. `body_ball` applies it to all subspaces of dimension $`j+1`$.
 
-```math
-\liminf_{\omega\to0+}\Bigl\|\sum_{|\varepsilon|=j}G[\zeta_\varepsilon,v_\varepsilon,s,\omega]\circ\varphi_a\Bigr\|_A\ge0.55
-```
+So the lemmas of the written proof are not all present in their exact form. Every theorem stated in the note is.
 
-The auxiliary formulas are proved in the form in which the Lean proof needs them. Formula (1) is `wave_eq_tsum`. Formula (6) is `kernel_norm_le`, which follows from the coefficient version `kernel_compare`. The number $`P_\varepsilon`$ of the text is the reciprocal of `pois a ζ` (`pois_eq_inv`). The formulas (2), (3), (4) and (7) are steps inside the proofs of Lemmas 1, 2 and 4 in the text and have no separate Lean statement in that form.
+## Not covered
 
-## What differs from the text
+- The sentences of the [landing page](README.md) about examples of completely symmetric sets, such as cubes, simplices and the rotations of a regular tetrahedron.
+- The results of the source papers that the note only quotes, such as the theorem on $`q`$-fold symmetry with $`q\ge4`$.
+- The remark that the symmetry type of the example for $`j=2`$ is a triangle with a nonzero gradient of $`E`$. The body itself is covered.
+- The numerical [checker](check.py), which is not part of the proof.
 
-The text takes the function for Theorem 2 from the construction of a univalent function whose boundary curve has positive area. The facts about that construction in Section 4.1 of the text are not formalized, and Lean does not prove that they allow the choice in Section 4.4. Lean proves the same statement of Theorem 2 with a simpler function:
+## Verification
 
-```math
-f(z)=z+\sum_{j\ge0}h_j(z),\qquad h_j=\sum_{|\varepsilon|=j}G[\zeta_\varepsilon,2^{-j/2}\zeta_\varepsilon,s_j,\omega_j],\qquad\lambda_l=\frac{2\pi}{10^l}\quad(l\ge1).
-```
-
-- *Univalence.* The real part of $`h_j'`$ is at least $`-2^{j/2}e^{s_j}\omega_j`$. For small $`\omega_j`$ the sum of these bounds is at least $`-\frac12`$, so $`f`$ is injective.
-- *The norm at 0.* The numbers $`\sum_\varepsilon\zeta_\varepsilon\bar\zeta_\varepsilon^{\,n}`$ are products of factors $`2\cos((n-1)\lambda_l)`$. A trigonometric polynomial with mean 1.36 is an upper bound for $`|2\cos\theta|`$. Since $`1.36\lt\sqrt2`$, the norms of the $`h_j`$ have a finite sum if the $`s_j`$ are large.
-- *The other centres.* This part follows Sections 4.4 and 4.5 of the text, with Lemmas 3 and 4 and the Borel–Cantelli lemma.
-
-Some proofs of the lemmas are also different. Lemma 1 is proved with Poisson summation and dominated convergence for the Riemann sums. Lemma 3 uses that the zero set of a nonzero polynomial in two real variables has measure 0. Lemma 4 uses logarithmic means over $`n`$ and a pointwise inequality in place of almost periodic means and Hölder’s inequality.
-
-The remarks in Section 5 of the text are not formalized.
-
-## Source files
-
-- [Basic.lean](../../lean/Conjectures/TaylorSeriesCentre/Basic.lean): the definitions, formula (5) and the step from one point to finite sets.
-- [Compression.lean](../../lean/Conjectures/TaylorSeriesCentre/Compression.lean) and [Packet.lean](../../lean/Conjectures/TaylorSeriesCentre/Packet.lean): Lemma 2.
-- [Lift.lean](../../lean/Conjectures/TaylorSeriesCentre/Lift.lean), [Wavelet.lean](../../lean/Conjectures/TaylorSeriesCentre/Wavelet.lean), [WaveletLimit.lean](../../lean/Conjectures/TaylorSeriesCentre/WaveletLimit.lean) and [Transfer.lean](../../lean/Conjectures/TaylorSeriesCentre/Transfer.lean): Lemma 1.
-- [FiniteSets.lean](../../lean/Conjectures/TaylorSeriesCentre/FiniteSets.lean): Theorem 1.
-- [Points.lean](../../lean/Conjectures/TaylorSeriesCentre/Points.lean): Lemma 3.
-- [Kernel.lean](../../lean/Conjectures/TaylorSeriesCentre/Kernel.lean), [LogSums.lean](../../lean/Conjectures/TaylorSeriesCentre/LogSums.lean), [Moments.lean](../../lean/Conjectures/TaylorSeriesCentre/Moments.lean) and [Stage.lean](../../lean/Conjectures/TaylorSeriesCentre/Stage.lean): Lemma 4.
-- [Product.lean](../../lean/Conjectures/TaylorSeriesCentre/Product.lean), [StageChoice.lean](../../lean/Conjectures/TaylorSeriesCentre/StageChoice.lean) and [Univalent.lean](../../lean/Conjectures/TaylorSeriesCentre/Univalent.lean): Theorem 2.
+From the folder `lean` run `lake build Conjectures.SymmetricProjections`. Every theorem in the list above depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`.

@@ -1,33 +1,47 @@
-# Review record for the choice of the centre of an absolutely convergent Taylor series
+# Review and sources for bodies with symmetric projections
 
-Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC. Claude found and wrote the proof for Cinna Davis’s project.
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3264)
 
-## Statement checked
+## Exact target
 
-[Problem 5.21 in arXiv:1809.07200v2](https://arxiv.org/pdf/1809.07200v2#page=93) takes an analytic function $`f`$ in the unit disc and the set $`W_f`$ of all centres $`w`$ for which the Taylor series of $`f((z-w)/(1-\bar wz))`$ converges absolutely on the closed disc. It asks whether $`W_f`$ is the whole disc if it is dense, or uncountable, or of positive measure, and whether it is empty or the whole disc if $`f`$ is univalent. The theorems here answer both questions no.
+[Question 1.1 of Myroshnychenko, Ryabogin and Saroglou, *On convex bodies with rotationally symmetric planar projections*](https://arxiv.org/abs/2609.27192v1), version 1 of 23 September 2026. The definitions of a complete group and of a complete symmetry of a projection are those of the source. In particular the group may depend on the subspace, and translations are allowed.
 
-## Mathematical readings
+The source answers the question for $`j=2`$. Its Theorem 1.2 proves that $`q`$-fold symmetry with $`q\ge4`$ in every plane forces a ball, and its Theorem 5.4 gives bodies that are not balls with 3-fold symmetry in every plane. The case $`K=-K`$ was settled in the 2016 paper. [Theorem 1](PROOF.md) answers the question for all $`j`$ with $`3\le j\le n-1`$.
 
-Three reviewers from other campaign assignments read the complete argument against the text with SHA-256 `1e3625d8314de5d19ed3f935e7c8011f6b85364674ae7518f553b9706cbc088b`. None found a gap.
+[Question 4.6 of the 2016 paper](https://arxiv.org/abs/1611.09443) asks the same for all projections of a body in $`\mathbb R^n`$, $`n\ge3`$. The answer is no for $`n=3`$ by the example in the 2026 paper and yes for $`n\ge4`$ by Theorem 1. Question 4.8 of the 2016 paper, on affine images of completely symmetric sets, is not addressed.
 
-* **First reader** (session `codex.12f422876e04d288`, 27 December 2026). Read Sections 1 to 4 and took the lemmas of the earlier construction with positive boundary area as given. Asked for one change of wording in the proof of Lemma 4.
-* **Second reader** (session `claude.a9b652054d6bd62d`, 27 December 2026). This is the author of that earlier construction. Read Sections 1 to 4, checked that Section 4.1 states the construction correctly, and followed the losses in Section 4.5.
-* **Third reader** (session `claude.953211b8ca024898`, 27 December 2026). Read all lines, and compared the facts recalled in Section 4.1 with the proof of the earlier construction. Did not check that earlier proof again.
+## Proof review
 
-The published text has SHA-256 `96809f93da96a84d3e95d6e1809b4216012c4c270a7f212cdb0ca190eb857c62`. It differs from the text that was read in two places. The introduction now names an earlier public draft with a construction like the one that Section 4 uses. The sentence in the proof of Lemma 4 on the coefficients of the first function in (6) now says that $`E`$ is large, so that $`\theta\ne0`$.
+Claude wrote the proof. A separate Claude session that did not develop it read the complete argument in the version with SHA-256 `f33748cc786b83b50dbcb44e65df693d9f0b4ca6c2871627a26dc3d1f948069b` and found no gap. It checked these points.
 
-These are internal readings of the mathematics. They do not judge priority.
+- The derivatives and signs in Lemmas 1 to 4.
+- Lemma 5, including transitivity on the joint eigenspaces and the one-dimensional case.
+- Proposition 6, including both expansions, the choice of $`\delta`$, the sign for either sign of $`\mu`$ and the uniformity of the error terms.
+- Lemma 7, including the splitting of the conjugating maps, the injectivity argument and the linearity of $`A`$.
+- Proposition 8, all five steps. It repeated the calculation of equations (4) and (5) and the parity argument.
+- The reduction to hyperplanes and Section 6.
 
-## Numerical checks
+It did not check the literature, the wording of the source or the checker.
 
-These are not part of the proof. For a packet at frequency $`N=6400`$ and four centres, the coefficient sums agree with the limits in Lemma 1 to within 1 per cent. For $`J=3^{12}`$ the points in Lemma 2 fill all unit intervals at $`c=0`$ and between 11 and 33 per cent of them for $`0.5\le|c|\le2.2`$. For $`j=2,4,6,8`$ the mean values in Lemma 4, divided by $`2^{j/2}L_j`$, decrease from 0.80 to 0.43 for the centre 0 and stay between 0.88 and 0.90 for the other centres that we tried. The proof gives the lower bound 0.70 for them.
+A separate Codex session read the same version, compared the statement with Question 1.1 and also found no gap. It checked the use of Theorem 1.9 for the even part, Proposition 6 with moving maximum points, the bound on the conjugating maps in Lemma 7, the error terms and both cases in Proposition 8, and the regularity used in Section 6. It did not run the checker or assess priority. It suggested the word “locally” before “Lipschitz” in the proof of Proposition 6 and a second reference for the theorem of Montgomery and Zippin. Both are included.
 
-## Search for earlier answers
+The published proof differs from that version in the author line, the layout of the claim in Step 2 of Proposition 8, the size of two pairs of brackets, four small changes of wording, one added reference and two links in the list of sources. These are internal mathematical reviews by AI systems. The proof has not been refereed. It was [formalized in Lean](FORMALIZATION.md) after these readings.
 
-The search ran on 27 December 2026 UTC and found no earlier answer.
+## Computation
 
-* **The source.** The 2018 edition says that no progress has been reported.
-* **Papers read.** Halász’s papers from [1967](https://publi.math.unideb.hu/paper/3029) and [1968](https://publi.math.unideb.hu/paper/3067) and the [2026 preprint of Charpentier, Espoullier and Zarouf](https://arxiv.org/abs/2611.38611) contain no statement that answers either question. We did not see the third part of Halász’s work from 1974.
-* **Databases.** zbMATH, DataCite, web searches and the issues of this repository contain no answer.
-* **Public proof collections.** The full text of the [Kiwi collection](https://github.com/1337isnot1337/solved-conjectures/blob/main/docs/verification/kiwi-sources.md#repository-and-branches) of 27 December 2026 was searched for the names and terms of the problem. The titles and summaries of the Principia, Omega, AFTD, alvinhhh, shalunov and wispiANt collections were searched as well. They contain no answer to this problem.
-* **The construction used in Section 4.** It answers Problem 6.19, whether a univalent function with summable coefficients can map the circle to a curve of positive area. The Kiwi collection has an [earlier draft](https://github.com/1337isnot1337/solved-conjectures/blob/main/docs/verification/kiwi-sources.md#univalent-functions) on that problem, published on 25 December 2026. Its construction is similar. So the present result claims no priority for the construction, only for the answer to Problem 5.21. The draft does not consider other centres.
+The proof does not depend on the [checker](check.py). It tests three things in about a second.
+
+- The derivative formula of Lemma 2 for a random odd polynomial on the three-dimensional sphere, against finite differences.
+- The equation of Lemma 7 and equation (1) for the planar example $`x_1x_2x_3`$ of the source.
+- Equation (3) for nine groups acting on the vertices of a simplex. The linear system has no solution for the seven groups with at least four vertices. These include groups of order 21 and 55 for case (B). It has a solution for the two groups of the triangle.
+
+## Earlier work
+
+- The 2016 paper proves the statement for functions and bodies whose symmetry has a fixed centre. The proof here uses its Theorem 1.9 for the even part of the support function.
+- Google DeepMind has a [Lean formalization](https://github.com/google-deepmind/formal-papers-2026/blob/main/arxiv/2609.27192/README.md) of the 2026 paper. It covers the results of that paper, including the counterexample for $`j=2`$, and does not treat $`j\ge3`$ for bodies without a centre of symmetry.
+- Yuji Onoda, [*Four circular shadows and a sharp volume bound*](https://hexagonmath.org/abs/2612.02754v1) (December 2026), studies the bodies in the exceptional case. It considers planar projections only.
+- The theorem of [Montgomery and Zippin](https://doi.org/10.1090/S0002-9904-1942-07699-3) on nearby subgroups and the injectivity of the spherical Radon transform are standard.
+
+## Search for earlier resolutions
+
+No earlier answer for $`j\ge3`$ was found on 27 December 2026. The search covered the papers that Semantic Scholar lists as citing the two source papers, arXiv listings of the three authors, DataCite (which includes Zenodo and figshare), general web search, GitHub code, repositories and issues for both arXiv identifiers and the author names, the Omega tracker, Principia, open-math-agents, Kiwi, AFTD, the Hexagon and Palomar registries, the campaign’s local indexes of other proof collections, and both branches and the issues of this repository.
