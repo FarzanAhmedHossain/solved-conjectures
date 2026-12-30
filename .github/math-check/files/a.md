@@ -1,74 +1,86 @@
-# Lean formalization of the self-similar chief factor
+# Lean formalization
 
-The Lean code proves the Theorem of the [written proof](PROOF.md), its Lemmas 1 to 4 and the three remarks in Section 4. No published theorem is a hypothesis. The construction uses the wreath powers of the [formalization on simple elementary groups](../simple-elementary-groups-rank/FORMALIZATION.md), and the facts on elementary groups and their rank come from the module on [amenable non-elementary groups](../../lean/Conjectures/AmenableNonElementaryGroup.lean).
-
-Main source: [ElementarySelfChiefFactor.lean](../../lean/Conjectures/ElementarySelfChiefFactor.lean). All names below are in the namespace `ElementarySelfChiefFactor`.
-
-## Main statements
-
-`exists_self_chief_factor` is the Theorem. There is a topologically characteristically simple elementary group $`P`$ with $`\xi(P)\gt\omega+1`$ that is not of semisimple type. It has a non-abelian robust chief factor $`K/L`$ and an isomorphism of topological groups from $`K/L`$ to $`P`$.
-
-**Lean excerpt**
-
-```lean
-theorem exists_self_chief_factor :
-    ∃ (P : Type) (_ : Group P) (_ : TopologicalSpace P) (_ : IsTopologicalGroup P), Elementary P ∧
-      TopCharSimple P ∧ ω + 1 < xi P ∧ ¬ SemisimpleType P ∧
-      ∃ (K L : Subgroup P) (_ : L.Normal), IsChiefFactor K L ∧ NonAbelian (Factor K L) ∧ Robust K L ∧
-        Nonempty (Factor K L ≃ₜ* P)
-```
-
-`question_8_25` is the answer to both parts of Question 8.25. An `InfiniteProcess` is a sequence $`G_0,G_1,\dots`$ of locally compact second countable Hausdorff groups such that $`G_0`$ is topologically characteristically simple, no $`G_n`$ is abelian, elementary of rank at most $`\omega+1`$ or of semisimple type, and $`G_{n+1}`$ is isomorphic to a robust non-abelian chief factor of $`G_n`$. The theorem gives such a sequence in which every $`G_n`$ is elementary.
-
-**Lean excerpt**
-
-```lean
-theorem question_8_25 : ∃ S : InfiniteProcess.{0}, ∀ n, Elementary (S.G n)
-```
+The Lean modules prove Theorem 1, Theorem 2 and the negative answer to Problem 6.3 of the [written proof](PROOF.md). There are no hypotheses for published theorems: weaker or explicit forms of all cited results are proved too. The main module is [FaithfulUniversalGraphs.lean](../../lean/Conjectures/FaithfulUniversalGraphs.lean).
 
 ## Definitions
 
-The definitions of chief factors and their properties are in [ChiefFactors.lean](../../lean/Conjectures/ElementarySelfChiefFactor/ChiefFactors.lean). They follow Reid and Wesolek, [*Dense normal subgroups and chief factors in locally compact groups*](https://arxiv.org/abs/1601.07317).
+- `NoMinor t G` says that $`G`$ has no $`K_t`$ minor: there are no $`t`$ pairwise disjoint, nonempty connected sets of vertices with an edge between any two of them.
+- `G ⊑ U` is Mathlib's `SimpleGraph.IsContained`: $`G`$ is isomorphic to a subgraph of $`U`$, not necessarily induced.
+- `PathwidthLE G k` says that $`G`$ has a path-decomposition whose bags have at most $`k+1`$ vertices.
+- `IsFaithfulUniversal t n U` says that $`U`$ has no $`K_t`$ minor and contains every graph on `Fin n` without a $`K_t`$ minor.
+- `minOrder t n` is $`u_t(n)`$, the least $`N`$ such that some graph on `Fin N` is faithful universal. `exists_minOrder` shows for $`t\ge1`$ that the minimum is attained, and `minOrder_le` shows that it is a lower bound for faithful universal graphs on every finite vertex type.
+- `Real.logb 2` is the logarithm to base $`2`$.
 
-* `IsChiefFactor K L` says that $`L\lt K`$ are closed normal subgroups with no closed normal subgroup strictly between them. `Factor K L` is the topological group $`K/L`$.
-* `Associated` is the relation of association of two factors, given by the three equations in Section 7 of the paper.
-* `QuasiDiscrete` says that the elements with open centraliser are dense.
-* `Robust K L` says that no non-abelian chief factor associated with $`K/L`$ is compact or quasi-discrete.
-* `IsComponent` and `SemisimpleType` are Definitions 6.10 and 6.11 of the paper.
-* `StackingType` is Definition 8.19 (2) of the paper. A chief block is given by a non-abelian chief factor that represents it, and the order of the blocks is the inclusion of their centralisers. `MinCovered` says that the block is minimally covered.
-* `TopCharSimple P` says that the only closed subgroups of $`P`$ that are invariant under all automorphisms of the topological group are the trivial group and $`P`$.
+## Main theorems
 
-`Elementary` and the rank `xi` are defined in the module on amenable non-elementary groups. The theorem `SimpleElementaryGroupsRank.elementary_iff_wesolek` shows that `Elementary` is Wesolek's class.
+All names are in the namespace `FaithfulUniversalGraphs`.
 
-## The lemmas and remarks
+`theorem_one` is Theorem 1. The constant $`C`$ depends only on $`t`$.
 
-| Written proof | Lean theorem | File |
-| --- | --- | --- |
-| Section 1, statement (S5) | `exists_sg_mem` | [NormalSubgroups.lean](../../lean/Conjectures/ElementarySelfChiefFactor/NormalSubgroups.lean) |
-| Section 2, the order of the sequences | `consIso` | [Levels.lean](../../lean/Conjectures/ElementarySelfChiefFactor/Levels.lean) |
-| Formula (1) and Lemma 1, the groups | `omE`, `NA_W0`, `NA_H0` | [SelfSimilar.lean](../../lean/Conjectures/ElementarySelfChiefFactor/SelfSimilar.lean) |
-| Lemma 1, the topology | `isHomeomorph_sW` | [SelfSimilarTopology.lean](../../lean/Conjectures/ElementarySelfChiefFactor/SelfSimilarTopology.lean) |
-| Lemma 2 | `lemma_2` | [SelfSimilarTopology.lean](../../lean/Conjectures/ElementarySelfChiefFactor/SelfSimilarTopology.lean) |
-| Lemma 3 (1) | `center_eq_bot` | [NormalSubgroups.lean](../../lean/Conjectures/ElementarySelfChiefFactor/NormalSubgroups.lean) |
-| Lemma 3 (2) | `xi_le_xi_wreath` | [ElementarySelfChiefFactor.lean](../../lean/Conjectures/ElementarySelfChiefFactor.lean) |
-| Formula (2) | `LL_conj` | [NormalSubgroups.lean](../../lean/Conjectures/ElementarySelfChiefFactor/NormalSubgroups.lean) |
-| Section 3, the isomorphism with the local direct product | `exists_labelMap` | [Factor.lean](../../lean/Conjectures/ElementarySelfChiefFactor/Factor.lean) |
-| Lemma 4 | `lemma_4` | [Factor.lean](../../lean/Conjectures/ElementarySelfChiefFactor/Factor.lean) |
-| Remark 1 | `stackingType` | [Stacking.lean](../../lean/Conjectures/ElementarySelfChiefFactor/Stacking.lean) |
-| Remark 2 | `remark_2` | [ElementarySelfChiefFactor.lean](../../lean/Conjectures/ElementarySelfChiefFactor.lean) |
-| Remark 3 | `exists_of_admissible`, `exists_self_chief_factor_omega_pow` | [ElementarySelfChiefFactor.lean](../../lean/Conjectures/ElementarySelfChiefFactor.lean) |
+**Lean excerpt**
 
-Lemma 3 (2) is stated as $`\xi(H)\le\xi(G)`$. The bound $`\xi(H)\ge\xi(B)`$ follows from the closed embedding of $`B`$ in $`H`$ in `lemma_2`.
+```lean
+theorem theorem_one : ∀ t : ℕ, 4 ≤ t → ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, t ≤ n →
+    ∀ {V : Type u} [Fintype V] (U : SimpleGraph V), NoMinor t U →
+      (∀ G : SimpleGraph (Fin n), PathwidthLE G (t - 2) → G ⊑ U) →
+        C⁻¹ * ((t : ℝ) - 2) ^ (((n : ℝ) - t + 1) / 2) ≤ Fintype.card V
+```
 
-`remark_2` states that the rank of an elementary group is a countable ordinal, and that no infinite sequence of nontrivial elementary groups passes at each step to the discrete residual of a compactly generated open subgroup. `xi_eq_of_equiv` shows that isomorphic groups have the same rank, so the chief factor has the rank of $`P`$.
+`noMinor_of_pathwidthLE` shows that graphs of pathwidth at most $`t-2`$ have no $`K_t`$ minor, and `minOrder_ge` is the resulting bound for $`u_t(n)`$.
 
-`exists_of_admissible` starts with any admissible group $`B`$ of rank greater than $`\omega+1`$. It gives a group $`P`$ as in the Theorem that is also of stacking type and contains a closed subgroup isomorphic to $`B`$. `exists_of_admissible_any_rank` has no condition on the rank of $`B`$. It gives such a group with $`\xi(B)\le\xi(P)`$, and the chief factor is robust if $`\xi(P)\gt3`$. `exists_self_chief_factor_rank` gives such a group with $`\xi(P)\ge\alpha`$ for every countable ordinal $`\alpha`$, which is stronger than the bound $`\omega^n+2`$ in Remark 3.
+`theorem_two` is Theorem 2.
+
+**Lean excerpt**
+
+```lean
+theorem theorem_two : ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ t : ℕ, 4 ≤ t → ∃ n₀ : ℕ, ∀ n ≥ n₀,
+    (2 : ℝ) ^ (c * t * n) ≤ minOrder t n ∧
+      (minOrder t n : ℝ) ≤ 2 ^ (C * t * Real.logb 2 t ^ (3 / 2 : ℝ) * n)
+```
+
+`theorem_two_pathwidth` is the stronger form of the lower bound, in which $`U`$ only has to contain the graphs of pathwidth less than $`2t`$.
+
+**Lean excerpt**
+
+```lean
+theorem theorem_two_pathwidth : ∃ c : ℝ, 0 < c ∧ ∀ t : ℕ, 4 ≤ t → ∃ n₀ : ℕ, ∀ n ≥ n₀,
+    ∀ {V : Type u} [Fintype V] (U : SimpleGraph V), NoMinor t U →
+      (∀ G : SimpleGraph (Fin n), NoMinor t G → PathwidthLE G (2 * t - 1) → G ⊑ U) →
+      (2 : ℝ) ^ (c * t * n) ≤ Fintype.card V
+```
+
+`problem_6_3` is the negative answer to Problem 6.3. It refutes the statement even if it is only required for $`t\ge4`$ and for large $`n`$. `exists_lt_minOrder` says more: for every real $`c`$ there is a $`t\ge4`$ with $`u_t(n)\gt 2^{cn}`$ for all large $`n`$. `problem_6_3_all` is the form with all $`t\ge1`$ and all $`n`$.
+
+**Lean excerpt**
+
+```lean
+theorem problem_6_3 : ¬ ∃ c : ℝ, ∀ t : ℕ, 4 ≤ t → ∃ n₀ : ℕ, ∀ n ≥ n₀,
+    ∃ (N : ℕ) (U : SimpleGraph (Fin N)), IsFaithfulUniversal t n U ∧ (N : ℝ) ≤ 2 ^ (c * n)
+```
+
+## The lemmas of the written proof
+
+- The claim in the proof of Theorem 1 is `claim` in [ShortProof.lean](../../lean/Conjectures/FaithfulUniversalGraphs/ShortProof.lean).
+- Lemma 3 is `lemma_three` in [Matrices.lean](../../lean/Conjectures/FaithfulUniversalGraphs/Matrices.lean). At least half of all matrices have the three properties. Probabilities are replaced by counting.
+- Lemmas 4 and 5 are `lemma_four` and `lemma_five` in [Minors.lean](../../lean/Conjectures/FaithfulUniversalGraphs/Minors.lean). They are stated for cliques in $`U`$ that are linked as in $`G_w`$ (`Link`, `Chain`). `IsWordCopy.chain` in [Words.lean](../../lean/Conjectures/FaithfulUniversalGraphs/Words.lean) shows that the copies of $`G_w`$ have this form.
+- Lemma 6 is `lemma_six` in [Chains.lean](../../lean/Conjectures/FaithfulUniversalGraphs/Chains.lean).
+- The counting in Section 5 is `card_words_le_of_copies` in [WordCount.lean](../../lean/Conjectures/FaithfulUniversalGraphs/WordCount.lean), and the lower bound is completed in [LowerBound.lean](../../lean/Conjectures/FaithfulUniversalGraphs/LowerBound.lean).
+- Lemma 7 is `lemma_seven` in [UpperBound.lean](../../lean/Conjectures/FaithfulUniversalGraphs/UpperBound.lean), for all large $`t`$ and all $`n\ge1`$. Here $`g(n)`$ is `numClasses t n`, the number of isomorphism classes. The bound $`u_t(n)\le n\,g(n)`$ is `minOrder_le_numClasses`.
+
+The words "for large $`t`$" are replaced by explicit inequalities between the parameters: `RandParams` in Lemma 3, `Params` in Lemmas 4 to 6, and `Low` at the end of Section 5. `exists_params` in [Parameters.lean](../../lean/Conjectures/FaithfulUniversalGraphs/Parameters.lean) proves, with the values from Section 2, that such parameters exist for all large $`t`$.
+
+## Cited theorems
+
+- Kostochka and Thomason: `arcs_le_sqrt_log` proves that a graph with $`N`$ vertices and without a $`K_t`$ minor has at most $`480\,t\sqrt{\log t}\,N`$ edges, for $`t\ge2`$. The proof in [KostochkaThomason.lean](../../lean/Conjectures/FaithfulUniversalGraphs/KostochkaThomason.lean) follows [Alon, Krivelevich and Sudakov](https://arxiv.org/abs/2202.08530). `card_cliques_le_sqrt_log` is the bound for the number of cliques. Both are in [UpperBound.lean](../../lean/Conjectures/FaithfulUniversalGraphs/UpperBound.lean), and the main step is `arcs_le` in the first file.
+- Alon, Seymour and Thomas: `exists_separation` in [Separation.lean](../../lean/Conjectures/FaithfulUniversalGraphs/Separation.lean) gives a balanced separation with at most $`(t+1)^2\sqrt n`$ common vertices. The published bound is $`t^{3/2}\sqrt n`$. The weaker one suffices for Lemma 7.
+- Menger's theorem and the separator theorem with weights come from the modules for apex-forest blowups and pathwidth-four blowups in this repository. Hall's theorem is in Mathlib.
 
 ## Differences from the written proof
 
-* **The first group.** The written proof takes a group of rank $`\omega+2`$ from the literature. The Lean proof takes groups of arbitrarily large countable rank from the module on amenable non-elementary groups (`AmenableNonElementaryGroup.proposition_8`), and passes to an admissible group with `SimpleElementaryGroupsRank.lemma_1`.
-* **Robustness.** The written proof cites Lemma 3.14 and Proposition 7.9 of Reid and Wesolek. The file [QuasiDiscrete.lean](../../lean/Conjectures/ElementarySelfChiefFactor/QuasiDiscrete.lean) proves what is needed. If a t.d.l.c.s.c. group has a compact or quasi-discrete t.d.l.c.s.c. group as a dense normal subgroup, by an injective continuous homomorphism, then its rank is at most 3 (`rankLE_three`). So a factor of a t.d.l.c.s.c. group that is associated with a compact or quasi-discrete one has rank at most 3 (`rankLE_three_of_associated`).
-* **Semisimple type.** The written proof uses Theorem 6.12 of the paper. The file [RestrictedPower.lean](../../lean/Conjectures/ElementarySelfChiefFactor/RestrictedPower.lean) shows directly that $`P`$ has no components at all (`not_isComponent`), by the argument of the written proof.
-* **Stacking type.** The written remark cites Theorem 8.21 of the paper. The Lean proof is direct. It compares the centralisers of all minimally covered blocks with those of the chief factors constructed here and uses automorphisms of $`P`$ that move the coordinates and the levels.
+- In the proofs of Theorem 1 and of the lower bound in Theorem 2 the number of cliques is bounded with $`2^{2^t}`$ instead of $`2^{2d_t}`$. In Theorem 1 the factor $`(t-1)!`$ is replaced by $`(t-1)^{t-1}`$. These changes affect only the constants that depend on $`t`$.
+- In Lemma 4 the sets $`S_1,\dots,S_\kappa`$ are chosen one after the other instead of at random.
+- In Theorem 1 the constant $`C_t`$ is not given explicitly in the statement. The letters of a word refer to the older vertices of the clique in an order that depends on the construction, not in the order of their indices.
+- The written proof derives the answer to Problem 6.3 from Theorem 1. The Lean proof derives it from Theorem 2.
+- For small $`t`$ the upper bound in Theorem 2 uses that a graph without a $`K_t`$ minor has no $`K_T`$ minor for $`T\ge t`$. The written proof does not spell out this step.
 
-Lemma 3.14, Proposition 7.9 and Theorems 6.12 and 8.21 of Reid and Wesolek are not formalized in general.
+The remarks at the end of the written proof about other papers and the finite checks in `check.py` are not formalized.
