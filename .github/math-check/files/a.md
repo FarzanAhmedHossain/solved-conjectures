@@ -1,61 +1,68 @@
-# Lean formalization: no point-finite covering of a Hilbert space by closed balls
+# Lean formalization
 
-The written theorem is completely proved in Lean 4 with Mathlib. The main file is [`PointFiniteHilbertBalls.lean`](../../lean/Conjectures/PointFiniteHilbertBalls.lean). The proof uses no hypothesis from the literature and depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The module [`AmenableNonElementaryGroup`](../../lean/Conjectures/AmenableNonElementaryGroup.lean) proves all numbered statements of the [written proof](PROOF.md). It has no hypotheses for published theorems and uses only the axioms `propext`, `Classical.choice` and `Quot.sound`. All names below are in the namespace `AmenableNonElementaryGroup`.
 
-## Main theorem
+## Definitions
+
+- `TDLC G` and `TDLCSC G`: the topological group `G` is Hausdorff, totally disconnected and locally compact, and in the second case also second countable. `CG G`: some compact subset generates `G`.
+- `Elementary G` is Wesolek's class $`\mathcal E`$. It is the smallest class of t.d.l.c.s.c. groups that contains the profinite and the discrete ones and is closed under extensions, closed subgroups, Hausdorff quotients and directed unions of open subgroups.
+- `Amenable G`: there is a left-invariant mean on the bounded continuous real functions on `G`.
+- `ProP p G`: `G` is compact and its quotients by open normal subgroups are `p`-groups.
+- `Res G` is the intersection of all open normal subgroups. `RankLE α G` says that the decomposition rank of `G` is at most the ordinal `α`, and `xi G` is the rank $`\xi(G)`$. For a group without a rank, `xi G` is 0. The theorems (R1) and (R2) assume that the group has a rank (`Ranked G`).
+- `AE L` is the class $`\mathcal{AE}`$. It is the smallest class of locally compact Hausdorff groups that contains the compact groups and the discrete amenable groups and is closed under closed subgroups, Hausdorff quotients, directed unions of open subgroups and extensions.
+- `ClassA G`: `G` is a t.d.l.c.s.c. group that is elementary and amenable. This is the class $`\mathcal A`$.
+- `ClassS S`: `S` is a non-discrete, compactly generated, topologically simple t.d.l.c. group. This is the class $`\mathcal S`$.
+- `Problem92`: every non-elementary t.d.l.c.s.c. group $`G`$ has closed subgroups $`K\trianglelefteq H`$ with $`H/K\in\mathcal S`$.
+
+## Main results
 
 **Lean excerpt**
 
 ```lean
-structure IsPointFiniteBallCovering {X : Type*} [PseudoMetricSpace X] (𝓑 : Set (Set X)) : Prop where
-  isBall : ∀ B ∈ 𝓑, ∃ (c : X) (ρ : ℝ), 0 < ρ ∧ B = closedBall c ρ
-  cover : ⋃₀ 𝓑 = univ
-  pointFinite : ∀ x, {B ∈ 𝓑 | x ∈ B}.Finite
+theorem theorem_1 (p : ℕ) [Fact p.Prime] :
+    ∃ (G : Type) (_ : Group G) (_ : TopologicalSpace G) (_ : TDLCSC G), CG G ∧ Amenable G ∧
+      (∃ V : Subgroup G, IsOpen (V : Set G) ∧ IsCompact (V : Set G) ∧ ProP p V) ∧
+        ¬ Elementary G
 
-variable (𝕜 : Type*) [RCLike 𝕜]
+theorem proposition_2 (G : Type u) [Group G] [TopologicalSpace G] [TDLCSC G] (h : AE G) :
+    Elementary G
 
-theorem no_pointFinite_closedBall_covering {H : Type*} [NormedAddCommGroup H]
-    [InnerProductSpace 𝕜 H] [CompleteSpace H] (hH : ¬ FiniteDimensional 𝕜 H) :
-    ¬ ∃ 𝓑 : Set (Set H), IsPointFiniteBallCovering 𝓑
+theorem corollary_3 :
+    ¬ Problem92 ∨ ∀ p : ℕ, p.Prime → ∃ (S : Type) (_ : Group S) (_ : TopologicalSpace S)
+      (_ : IsTopologicalGroup S), ClassS S ∧ Amenable S ∧
+        ∃ V : Subgroup S, IsOpen (V : Set S) ∧ IsCompact (V : Set S) ∧ ProP p V
 ```
 
-This is Theorem 1 of the proof for every real or complex Hilbert space of infinite dimension. The space may have any density and may live in any universe. A covering is a set of subsets of the space, so equal balls count once.
+`theorem_1` says that for every prime $`p`$ there is a compactly generated amenable t.d.l.c.s.c. group that has a pro-$`p`$ compact open subgroup and is not elementary. `problem_9_6_negative` states the negative answer to Problem 9.6 of Caprace and Monod, and `kourovka_19_107_negative` states the negative answer to Problem 19.107 of the Kourovka Notebook.
 
-The main file also proves three variants and a remark:
+These statements are about groups in `Type`. `theorem_1_universe`, `problem_9_6_negative_universe` and `kourovka_19_107_negative_universe` give the same results in every universe, and `proposition_2` holds in every universe.
 
-- `no_pointFinite_closedBall_family` treats indexed families, in which balls may repeat. If such a family of closed balls of positive radius covers the space, then some point lies in infinitely many members.
-- `no_pointFinite_closedBall_covering_l2` is the case of real or complex $`\ell_2(\Gamma)`$ for every infinite index set $`\Gamma`$.
-- `no_pointFinite_closedBall_covering_l2_continuum` is the case of real $`\ell_2(\mathbb R)`$. The index set has cardinality $`\mathfrak c`$, so this answers Problem 6.3 of De Bernardi, Russo and Somaglia.
-- `singletons_pointFinite` shows that the single points form a point-finite covering by closed balls of radius $`0`$ (Remark 3).
+## Other statements
 
-Two further theorems are not part of the written result. `exists_pointFinite_closedBall_covering_of_finiteDimensional` covers every finite-dimensional real or complex normed space by closed balls of radius 1 so that the covering is point-finite. So `exists_pointFinite_closedBall_covering_iff` holds: a real or complex Hilbert space has a point-finite covering by closed balls of positive radius if and only if its dimension is finite.
-
-## Where each step is proved
-
-| Written step | Lean theorem | File |
+| Written proof | Lean | File |
 | --- | --- | --- |
-| Lemma 2 | `slices_miss_sphere` | [`Slices.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/Slices.lean) |
-| Lemma 3 | `balls_miss_sphere`, `power_pos` | [`Spheres.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/Spheres.lean) |
-| Section 3 | `uncovered_nonempty`, `exists_large_radius_region` | [`GoodPairs.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/GoodPairs.lean) |
-| Section 4, good pairs and formula (6) | `exists_good`, `Good.sphereData` | [`GoodPairs.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/GoodPairs.lean) |
-| Lemma 4 | `subset_ballsAt`, `good_transfer`, `good_contact` | [`GoodPairs.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/GoodPairs.lean) |
-| Lemma 5 | `exists_final_good` | [`GoodPairs.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/GoodPairs.lean) |
-| Formula (9) | `SphereData.exists_point` | [`Touching.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/Touching.lean) |
-| Lemma 6 | `touch_only` | [`Touching.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/Touching.lean) |
-| Lemma 7 | `finite_large_balls` | [`Touching.lean`](../../lean/Conjectures/PointFiniteHilbertBalls/Touching.lean) |
-| Statement (10) | `exists_small_ball_region` | [main file](../../lean/Conjectures/PointFiniteHilbertBalls.lean) |
-| Section 7 | `not_covering_of_pairs` | [main file](../../lean/Conjectures/PointFiniteHilbertBalls.lean) |
+| (R1) | `xi_eq_iSup_add_one`, `xi_res_lt` | [Elementary](../../lean/Conjectures/AmenableNonElementaryGroup/Elementary.lean) |
+| (R2) | `xi_le_of_injective`, `xi_le_of_quotient` | [Elementary](../../lean/Conjectures/AmenableNonElementaryGroup/Elementary.lean) |
+| (E1) | `Elementary.of_injective` | [Elementary](../../lean/Conjectures/AmenableNonElementaryGroup/Elementary.lean) |
+| (E2) | `Elementary.of_denseNormal` | [DenseNormal](../../lean/Conjectures/AmenableNonElementaryGroup/DenseNormal.lean) |
+| Fact 4 | `fact_4` | [Glue](../../lean/Conjectures/AmenableNonElementaryGroup/Glue.lean) |
+| (S1), (S2), (S3) | `SplitInclusion.mem_normalizer`, `SplitInclusion.not_normal`, `SplitInclusion.comp` | [Glue](../../lean/Conjectures/AmenableNonElementaryGroup/Glue.lean) |
+| Lemma 5 | `lemma_5` | [Completion](../../lean/Conjectures/AmenableNonElementaryGroup/Completion.lean) |
+| Lemma 6 | `lemma_6` | [TreeRank](../../lean/Conjectures/AmenableNonElementaryGroup/TreeRank.lean) |
+| Lemma 7 | `lemma_7` | [CompactGeneration](../../lean/Conjectures/AmenableNonElementaryGroup/CompactGeneration.lean) |
+| Proposition 8 | `proposition_8` | [LargeRank](../../lean/Conjectures/AmenableNonElementaryGroup/LargeRank.lean) |
+| Lemma 9, Lemma 10 | `lemma_9`, `lemma_10` | [BorelSets](../../lean/Conjectures/AmenableNonElementaryGroup/BorelSets.lean) |
+| Kunen–Martin theorem | `kunen_martin` | [KunenMartin](../../lean/Conjectures/AmenableNonElementaryGroup/KunenMartin.lean) |
+| Theorem 1 | `theorem_1` | [Boundedness](../../lean/Conjectures/AmenableNonElementaryGroup/Boundedness.lean) |
+| Proposition 2 | `proposition_2` | [ClassAE](../../lean/Conjectures/AmenableNonElementaryGroup/ClassAE.lean) |
 
-In these steps the space is real and a ball is given by the pair of its centre and radius. The set `uncovered 𝓑` is $`S`$, the set `ballsAt 𝓑 x` is $`\mathcal D(x)`$, and `commonBoundary 𝓓` is $`E_{\mathcal D}`$. Complex spaces are reduced to real ones at the end.
+The decomposition rank is defined by recursion on ordinals from (R1). `elementary_iff_ranked` proves that a t.d.l.c.s.c. group is elementary if and only if it has a rank, and `xi_lt_omega_one` proves that the rank is a countable ordinal.
+
+`lemma_9` says that the set $`\mathcal M`$ is Borel in the space of all closed subgroups of $`\mathrm{Sym}(\mathbb N)`$ with the Effros Borel structure. `lemma_10` holds for every Polish topology that generates this Borel structure.
 
 ## Differences from the written proof
 
-- Lemma 2 uses no gauge. The closed pieces of the facet are written as intersections of half-spaces. The functionals may be zero.
-- Lemma 4(b) uses one auxiliary direction and needs no case distinction on the span.
-- Lemma 7 covers a bounded part of a finite-dimensional space by finitely many small balls. The written proof passes to convergent subsequences.
+- Lemma 10: the Lean proof projects along the closed subgroup $`O`$ and not along finite tuples of generators. It describes compact generation of $`O`$ and the inclusion $`M'\le\mathrm{Res}(O)`$ by paths in countable graphs on finite tuples of natural numbers.
+- Proposition 2: the Lean proof uses neither the Kakutani–Kodaira theorem nor the Gleason–Yamabe theorem. It shows by induction on $`\mathcal{AE}`$ that every σ-compact locally compact group with an injective continuous homomorphism to a group in $`\mathcal{AE}`$ has only elementary t.d.l.c.s.c. quotients. For compact groups this needs two facts that are proved in the module. The finite-dimensional representations of a compact group separate its points (`exists_rep`), and a totally disconnected quotient of a locally compact group with a faithful finite-dimensional representation is discrete (`discrete_of_linear`).
 
-Baire's theorem, the uniform boundedness principle and the Banach–Alaoglu theorem come from Mathlib. The facts that closed convex sets are weakly closed and that weak compactness passes to closed convex subsets come from [`DisjointConvexTilings/Basic.lean`](../../lean/Conjectures/DisjointConvexTilings/Basic.lean).
-
-## Not covered
-
-The Lean files treat closed balls of the Hilbert norm only. Like the written proof, they say nothing about $`\ell_p(\Gamma)`$ with $`p\ne2`$ or about coverings that use both open and closed balls. The earlier theorems that the landing page and the source list cite are not formalized, and the proof does not use them. Klee's 1986 covering is not constructed in Lean either. That it is not point-finite for $`p=2`$ follows from the main theorem.
+The remarks in Section 9 of the written proof are not formalized. `theorem_1` is a pure existence statement, as in the written proof.
