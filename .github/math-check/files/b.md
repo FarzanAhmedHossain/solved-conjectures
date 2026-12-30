@@ -1,25 +1,31 @@
-# Topologically simple elementary groups of large rank
+# The odd-order maximum for intersecting families with bounded chains
 
-Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
+OpenAI Codex and Cinna Davis · 27 December 2026
 
-Wesolek’s *elementary* groups are the totally disconnected locally compact second countable groups that can be built from profinite and discrete groups by extensions and increasing unions. Their decomposition rank is a countable ordinal that measures how many steps are needed. Caprace and Monod ask in [Problem 9.3](https://arxiv.org/pdf/1801.05187#page=8) of their problem list for a characterisation of the topologically simple ones, and then whether they are all of rank 2.
+How many subsets of an $`n`$-element set can we take if each two meet in at least $`t`$ points and no $`k+1`$ form a chain? For fixed positive $`t,k`$, we give the exact answer for all sufficiently large $`n`$ with $`n+t`$ odd.
 
-**Answer to the question.** No. Every elementary group is a quotient of a closed subgroup of a topologically simple elementary group. In particular there are topologically simple elementary groups of rank at least $`\omega+1`$.
+Write $`n=2r+t+1`$ and $`a=r+t`$. The key number is
+```math
+ I=\left\lfloor\frac{(t-1)(k-1)}2\right\rfloor .
+```
+Mark $`t+2I`$ points. An optimal family consists of
 
-The characterisation is not given here.
+* the $`a`$-sets containing at least $`t+I`$ marked points,
+* all sets of sizes $`a+1,\ldots,a+k-1`$,
+* the $`(a+k)`$-sets containing fewer than $`t+I`$ marked points.
 
-## What follows
+[Balogh, Linz and Patkós, Conjecture 3.1](https://escholarship.org/content/qt8236n14k/qt8236n14k.pdf?t=s0ycfj#page=14) proposed using $`I=0`$. [Yang and Zhang](https://arxiv.org/pdf/2607.03026#page=3) showed that $`I=1`$ beats that choice whenever $`(t-1)(k-1)\ge2`$. The optimum may require more marked points. For instance $`t=4,k=3`$ gives $`I=3`$, so the lower level requires seven of ten marked points.
 
-Reid and Wesolek list seven kinds of topologically characteristically simple groups. They [did not know](https://arxiv.org/pdf/1601.07317#page=47) whether the sixth kind, built from topologically simple groups of rank greater than $`\omega+1`$, contains elementary groups. It does, because e Silva constructed elementary groups of rank $`\omega^n+2`$ for every $`n`$ ([Main Theorem](https://arxiv.org/abs/2310.13239)), and the theorem applies to them.
+**Which families are compared?** [Lluis Eriksson, Theorem 4.6](https://airr.science/papers/ARR-2026-2ZPF8A4YW99NZRJP/ARR-2026-2ZPF8A4YW99NZRJP-v1.pdf#page=14), obtained the same eventual index $`I`$ among the Frankl candidates in a [26 December 2026 deposit](https://airr.science/papers/ARR-2026-2ZPF8A4YW99NZRJP/). He asks in [Section 6, item 3](https://airr.science/papers/ARR-2026-2ZPF8A4YW99NZRJP/ARR-2026-2ZPF8A4YW99NZRJP-v1.pdf#page=18) whether that candidate is optimal among **all** intersecting families. [Theorem 3 here](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/deep-intersecting-shadows/PROOF.md) gives this global conclusion for fixed $`t,k\ge2`$ and sufficiently large $`r`$.
 
-## Idea of the proof
+## The shadow problem
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/simple-elementary-groups-rank/PROOF.md) starts from an elementary group $`H`$ and forms an infinite wreath power of $`H`$ whose levels are the dyadic rationals between 0 and 1. The commutator subgroup of Thompson’s group $`F`$ moves the levels. In the resulting group $`H'`$ every nontrivial closed normal subgroup is large: it contains an open subgroup that maps onto $`H`$ with compact kernel.
+[Li and Wu](https://arxiv.org/pdf/2612.34910v1#page=4) reduced the problem to maximizing the size of an intersecting family of $`(r+1)`$-sets minus the size of its shadow $`k`$ levels below. For $`t,k\ge2`$ and sufficiently large $`r`$ the only shadow optimizers, up to permutation, are the families meeting the marked set in at most $`I`$ points.
 
-Repeating this step gives groups $`H_1,H_2,H_3,\dots`$. They fit together, up to compact kernels that shrink to the identity, to one group $`S`$, an increasing union of open elementary subgroups. A nontrivial closed normal subgroup of $`S`$ has to contain each of these open subgroups, so $`S`$ is topologically simple.
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/deep-intersecting-shadows/PROOF.md) compares the gains at two levels of the Boolean lattice when a coordinate is removed. It also settles several finite ranges. For $`t=k=2`$, the shadow optimizer can be taken to be a full star when $`r=3,4`$ and a clique on $`2r+1`$ points for every $`r\ge5`$. The [general finite question of Li and Wu](https://arxiv.org/pdf/2612.34910v1#page=5) remains open.
 
-Reid and Wesolek used wreath powers with the integers as levels. The integers then appear as a quotient, which stops the repetition. The dyadic rationals with a perfect group acting on them avoid this.
+[Sources and independent readings](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/deep-intersecting-shadows/REVIEW.md) · [Research record](https://github.com/1337isnot1337/solved-conjectures/issues/3383)
 
-## Verification
+The proof has internal mathematical review. There is no external referee report.
 
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves all numbered statements without assumed results. The proof has no external refereeing. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/simple-elementary-groups-rank/AUDIT.md) records the independent internal readings and the search for earlier work.
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves all numbered theorems without assumptions, including the reduction of Li and Wu.
