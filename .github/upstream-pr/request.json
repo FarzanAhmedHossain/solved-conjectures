@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-random-monomial-lefschetz",
-      "title": "Formalize the results on random monomial algebras in Lean",
-      "body_file": ".github/upstream-pr/lean-random-monomial-lefschetz.md"
+      "head": "FarzanAhmedHossain:claude/lean-tolerance-one-leray",
+      "title": "Formalize the Kim-Lew bound for tolerance one in Lean",
+      "body_file": ".github/upstream-pr/lean-tolerance-one-leray.md"
     }
   ]
 }
