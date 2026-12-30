@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-amenable-non-elementary-group",
-      "title": "Formalize amenable groups that are not elementary in Lean",
-      "body_file": ".github/upstream-pr/lean-amenable-non-elementary-group.md"
+      "head": "FarzanAhmedHossain:claude/lean-ordered-star-cliques",
+      "title": "Formalize the star-colored clique conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-ordered-star-cliques.md"
     }
   ]
 }
