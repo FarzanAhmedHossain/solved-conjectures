@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-least-planar-universal",
-      "title": "Formalize that no graph containing every planar graph is least in Lean",
-      "body_file": ".github/upstream-pr/lean-least-planar-universal.md"
+      "head": "FarzanAhmedHossain:claude/lean-hausdorff-measures-plane-line",
+      "title": "Formalize Hausdorff measures of the plane and the line in Lean",
+      "body_file": ".github/upstream-pr/lean-hausdorff-measures-plane-line.md"
     }
   ]
 }
