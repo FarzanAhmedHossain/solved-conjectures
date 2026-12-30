@@ -1,32 +1,51 @@
-# Zanello’s Gorenstein Interval Conjecture
+# When pure O-sequences must be unimodal
 
-OpenAI Codex and [Cinna Davis](https://itsdavis.com/), 27 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
 
-**The conjecture is false.** For every socle degree $`d\ge14`$ and every $`m\ge1`$ there are two Gorenstein Hilbert functions agreeing except at $`h_5=h_{d-5}`$ such that $`m`$ consecutive integers between the two values are impossible with the other entries fixed.
+Take finitely many monomials of degree $`e`$ in $`r`$ variables, each variable being used. Let $`h_i`$ be the number of monomials of degree $`i`$ that divide at least one of them. Then $`(h_0,\ldots,h_e)`$ is a pure $`O`$-sequence of codimension $`r`$ and socle degree $`e`$. It is unimodal if it does not rise again after a fall.
 
-[Fabrizio Zanello’s Conjecture 1.1(ii)](https://arxiv.org/pdf/0705.0806#page=3) asks for interpolation at one symmetric pair in the Hilbert function of a standard graded Artinian Gorenstein algebra over a field of characteristic zero. The examples work over every such field. [Park, Stanley and Zanello](https://arxiv.org/pdf/1804.08745v2#page=6) proved interpolation through socle degree five. We do not determine the first socle degree where it fails.
+[Migliore, Nagel and Zanello](https://arxiv.org/pdf/1204.5247#page=16) asked two questions about this.
 
-## A missing value in socle degree 14
+* **Problem 4.** What is the smallest codimension of a nonunimodal pure $`O`$-sequence of socle degree four? **Answer: $`13`$.**
+* **Problem 3.** For fixed codimension $`r`$, what is the largest socle degree $`e(r)`$ for which all pure $`O`$-sequences are unimodal? **Answer:**
 
-Let $`N_i(k)=\binom{k+i-1}{i}`$ for $`i\ge0`$ and zero for negative $`i`$. For $`0\le l\le13`$ put
-```math
- C_l=N_l(39)-N_{l-3}(39)-N_{l-6}(38)+N_{l-6}(36),
- \qquad C_{14}=0.
+| $`r`$ | $`1,2`$ | $`3`$ | $`4`$ | $`5`$ | $`6`$ to $`12`$ | at least $`13`$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| $`e(r)`$ | no limit | $`11`$ | $`6`$ | $`5`$ | $`4`$ | $`3`$ |
+
+The values for three and four variables rely on external finite computations. In three variables, [alinamuliak’s submission for degrees 10 and 11](https://github.com/Okidoki9903/unsolved-science/pull/4880) was still open on 29 December. For four variables, [Chuang](https://doi.org/10.5281/zenodo.24052129) reports degrees 5 and 6. The separate Lean result below covers degree 5.
+
+In every socle degree above $`e(r)`$ there are nonunimodal ones.
+
+## What is new
+
+The survey had an example of socle degree four in codimension $`49`$, later improved to [codimension 19](https://github.com/Okidoki9903/unsolved-science/pull/483), and a [computation by Chuang](https://doi.org/10.5281/zenodo.24052129) had excluded codimension five. Here is an example in codimension $`13`$ and a [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pure-o-unimodality/PROOF.md) that there is none in codimension at most $`12`$. The proof uses no computer calculation.
+
+The entries of the table for $`r\ge5`$ are new. The entry for $`r=3`$ is due to Boyle, Boij, Zanello and [alinamuliak](https://github.com/Okidoki9903/unsolved-science/pull/4880), and the one for $`r=4`$ to Boyle and [Chuang](https://doi.org/10.5281/zenodo.24052129). The [second note](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pure-o-unimodality/CODIMENSION.md) puts everything together. That all pure $`O`$-sequences of socle degree five in five variables are unimodal is shown there by a complete computer search, which takes less than a minute.
+
+[Lluis Eriksson’s 24 December paper](https://airr.science/papers/ARR-2026-04Q9BV2Y2P9VP8WS/ARR-2026-04Q9BV2Y2P9VP8WS-v1.pdf#page=1) reports a Lean proof for four variables and socle degree five. It credits Chuang for settling degrees five and six. That formalization covers one input to Problem 3. The minimum codimension in Problem 4 requires a separate argument.
+
+## Examples
+
+* **Codimension 13, socle degree four.** Use variables $`a_1,\ldots,a_5`$ and a variable $`y_v`$ for each of the eight nonzero points $`v`$ of the plane over the field with three elements. Take the $`65`$ monomials of degree four in the $`a_i`$ in which $`a_5`$ has exponent at most two, the four monomials $`y_v^2y_{-v}^2`$, and $`a_iy_uy_vy_w`$ for the eight lines $`\{u,v,w\}`$ that miss the origin, where $`i\le4`$ stands for the direction of the line. This gives $`(1,13,75,74,77)`$.
+* **Codimension 6, socle degree five.** All monomials of degree five in $`a,b,c`$, together with $`a^2b^2x`$ and $`acxyz`$, give $`(1,6,16,23,22,23)`$.
+* **Codimension 5, socle degree six.** All monomials of degree six in $`a,b,c`$, together with $`a^3b^2x`$ and $`abcx^2y`$, give $`(1,5,14,25,29,28,30)`$.
+
+## Why twelve variables are not enough
+
+Suppose $`h_2>h_3`$ and $`h_3\lt h_4`$ in twelve variables. A charging argument shows that no five variables carry $`30`$ of their $`35`$ cubic monomials. Now consider $`3h_2+2h_4-5h_3`$, minus one half for each square that occurs. The assumption makes this at least $`-1`$. Taking the family apart, one monomial or one variable at a time, shows that it is at most $`-3/2`$.
+
+## Verification
+
+Problem 4 has a written proof. The answer to Problem 3 also uses the computer search for $`r=5`$ and, for $`r=3,4`$, the cited computations of others. 
+
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves Problem 4 and the entries of the table for r at most 2 and r at least 6. The entries for r = 3, 4, 5 are proved there from explicit hypotheses. Nothing here is externally refereed. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pure-o-unimodality/AUDIT.md) records the independent internal readings, the tests of the search program and the search for earlier work.
+
+A [short program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pure-o-unimodality/check_codim13.py) verifies the examples and recomputes the finite tables of the proof. It needs Python 3.10 or later and no other packages. The [search program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pure-o-unimodality/five_variables.cpp) needs an x86 processor and a C++17 compiler.
+
+```sh
+cd results/pure-o-unimodality
+python3 -I -B -O check_codim13.py
+g++ -O3 -march=native -fopenmp -o /tmp/five_variables five_variables.cpp
+/tmp/five_variables 1 1
 ```
-Take the vector
-```math
- a=(0,0,0,1,36,H,24,4,24,H,36,1,0,0,0)
-```
-and put $`h_l=C_l+C_{14-l}+a_l`$. Then $`H=28`$ and $`H=30`$ give Gorenstein Hilbert functions. The vector with $`H=29`$ is impossible.
-
-## Why the gap survives
-
-The [quartic gap theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-level-interval/GAPS.md) gives ordinary level Hilbert functions $`(1,36,H,24,2)`$ with the same gap. To exclude every Gorenstein realization of the intermediate vector, we recover the level Hilbert function from the Gorenstein one.
-
-1. The [initial drop lemma](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-gorenstein-interval/RIGIDITY.md) forces a square-zero subspace in degree one. Removing its contribution and that of its dual leaves a smaller multiplication pairing.
-2. The [transfer theorem](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-gorenstein-interval/PROOF.md) shows that the ranks of this pairing encode a level Hilbert function. It also constructs the Gorenstein algebra for each attainable level vector. Applied to quartics, it gives the result for all $`d\ge15`$.
-3. In [degree 14](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-gorenstein-interval/OVERLAP.md) the two reflected copies of the level vector meet in the middle. A rank bound there and a growth bound on the number of variables exclude an extra contribution to the pairing.
-
-The [source and review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/zanello-gorenstein-interval/AUDIT.md) distinguishes the initial drop and quartic inputs from the transfer. 
-
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves all the statements. The contraction observation alone needs characteristic zero.
