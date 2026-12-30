@@ -1,28 +1,37 @@
-# Paths of finite length to the boundary of a finely open set
+# Farkas–Révész on sums of periodic functions on abelian groups
 
-Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
+Claude and Cinna Davis · 27 December 2026
 
-In 1951 Brelot and Choquet proved that the boundary points of an open set in $`\mathbb R^n`$ that can be reached from the inside by paths of finite length carry the whole harmonic measure. T. Lyons and B. Øksendal asked whether the same is true for finely open sets and the Keldysh measure. This is [Problem 7.50](https://arxiv.org/pdf/1809.07200v2#page=176) in *Research Problems in Function Theory* by Hayman and Lingham. The 2018 edition reports no progress.
+If a function $`f`$ is a sum of a function with period $`a`$ and a function with period $`b`$, then taking the difference $`f(x+a)-f(x)`$ and after that the difference with step $`b`$ gives $`0`$. Is every bounded continuous $`f`$ with this property such a sum, with continuous summands? On the real line the answer is yes, by a theorem of Laczkovich and Révész, and the same holds for any number of periods. [B. Farkas and Sz. Révész](https://arxiv.org/abs/1312.3798) asked in 2013 whether it also holds on all locally compact abelian groups, and in particular on the plane (Problem 5.4).
 
-A set is finely open if it is open in the coarsest topology that makes all superharmonic functions continuous. Such a set need not contain any ball. A Brownian motion that starts in the set stays in it for some positive time, and the Keldysh measure is the law of the point at which it leaves.
+**The answer is no, already for two periods in the plane.** For the periods $`(1,0)`$ and $`(\sqrt2,0)`$ there is a bounded continuous function that satisfies the difference equation but is not such a sum.
 
-**Theorem.** The answer is yes in every dimension $`n\ge2`$. Let $`V\subset\mathbb R^n`$ be finely open with a complement that is not polar, and let $`x\in V`$. For almost every point $`y`$ with respect to the Keldysh measure at $`x`$ there is a path of finite length from $`x`$ to $`y`$ that stays in $`V`$ until it reaches $`y`$.
+**All groups for two periods.** The property for two periods holds exactly for these locally compact abelian groups:
 
-If $`V`$ lies in a ball of radius $`R`$, there is a random path of this kind whose end has the Keldysh measure as its law and whose mean length is at most $`C_nR`$.
+- groups in which every element generates a subgroup with compact closure, for example all compact groups,
+- groups with an open subgroup that is a compact torsion group, for example all discrete groups,
+- groups with an open subgroup isomorphic to the real line, the circle or the $`p`$-adic integers.
 
-For continuous paths without a bound on the length the result was known. Eremenko, Fuglede and Sodin (1992) used the Brownian path itself, which has infinite length.
+**Three or more periods.** This is a stronger condition. The product of the real line and the integers has the property for two periods but not for three. A group with the property for three periods has it for any number. These are exactly the following groups:
 
-## The proof
+- the groups of the first two kinds above,
+- the products of the real line with a discrete torsion group,
+- the groups with an open subgroup $`U`$ that is isomorphic to the circle or the $`p`$-adic integers, for which the quotient by $`U`$ does not contain $`\mathbb Z^2`$.
 
-* **Green lines.** In a smooth domain the gradient lines of the Green function $`g`$ with pole $`x`$ lead from $`x`$ to the boundary. Almost all of them have finite length, and their ends have the harmonic measure as their law. This is the method of Brelot and Choquet.
-* **A bound that does not depend on the domain.** The integral of $`|\nabla g|^2`$ over the set where $`g\lt t`$ is $`t`$. So the final piece of a Green line, where $`g`$ is smaller than $`t`$, has a mean length of at most a constant times $`\sqrt t`$.
-* **Limit.** The set $`V`$ is approximated by smooth domains. Their Green lines have a limit path. Because the final pieces are short, the limit of the Green functions is positive along the path until its end. This keeps the path away from all points at which the complement of $`V`$ is not thin.
-* **The polar set.** The other points of the complement form a polar set. An $`L^2`$ estimate shows that the path does not meet it.
+In particular a connected group has the property exactly if it is compact or isomorphic to the real line.
 
-## Verification
+## The idea
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/finely-open-finite-paths/PROOF.md) is complete and uses no computation.
+The functions $`\cos(2\pi q x)`$ and $`\cos(2\pi px/\sqrt2)`$ have the periods $`1`$ and $`\sqrt2`$. If $`p/q`$ is a good approximation of $`\sqrt2`$, they almost agree on a long interval, so their difference is close to $`0`$ there. But the two summands themselves oscillate between $`-1`$ and $`1`$, and up to constants there is no other way to write the difference as such a sum. In the plane we put infinitely many of these differences on lines that converge to the $`x`$-axis. The sum is continuous. The summands cannot be.
 
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves both statements of the theorem from four published theorems of classical potential theory, which are explicit hypotheses.
+If the closed subgroup generated by the two periods is open, this cannot happen. Then any bounded decomposition can be made continuous by taking the upper envelope of one summand.
 
-The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/finely-open-finite-paths/REVIEW.md) describes the independent readings and the search for earlier answers. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3483).
+For three periods there is a second obstruction. It comes from a function on the circle with a single jump. The sums of its values along an irrational rotation can be replaced by continuous functions with a bounded error. But no continuous function on the circle has sums that stay at a bounded distance from them.
+
+## Proofs and checks
+
+- [Written proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/periodic-decomposition-abelian-groups/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/periodic-decomposition-abelian-groups/REVIEW.md).
+- Related result from the same survey: [Farkas–Révész on periodic decomposition for one-parameter semigroups](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/periodic-decomposition-semigroups/README.md).
+
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves all numbered statements without assumed results. The proof uses no computation. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3620).

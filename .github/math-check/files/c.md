@@ -1,29 +1,44 @@
-# Review record for paths of finite length to the boundary of a finely open set
+# Review and sources for Farkas–Révész on sums of periodic functions on abelian groups
 
-Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC. Claude found and wrote the proof for Cinna Davis’s project.
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3620)
 
-## Statement checked
+## Exact target
 
-[Problem 7.50 in arXiv:1809.07200v2](https://arxiv.org/pdf/1809.07200v2#page=176), due to T. Lyons and B. Øksendal, asks whether the theorem of Brelot and Choquet on boundary points that can be reached by paths of finite length holds for finely open sets and the Keldysh measure. The theorem answers this for every finely open set in $`\mathbb R^n`$, $`n\ge2`$, whose complement is not polar.
+B. Farkas and Sz. Gy. Révész, [The periodic decomposition problem](https://arxiv.org/abs/1312.3798) (2013), in Theory and Applications of Difference Equations and Discrete Dynamical Systems, [Springer 2014](https://doi.org/10.1007/978-3-662-44140-4_8), Problem 5.4:
 
-## Mathematical readings
+> Does the space $`BC(A)`$ of bounded and continuous functions, where $`A`$ is a locally compact Abelian group, has the decomposition property with respect to translations? If $`A`$ is compact or discrete or $`A=\mathbb R`$, this is so by the previous results. What about $`A=\mathbb R^2`$?
 
-Two reviewers from other campaign assignments read the complete argument. Neither found a gap.
+The decomposition property says that for all $`n`$ and all $`a_1,\dots,a_n\in A`$ every $`f\in BC(A)`$ with $`\Delta_{a_1}\cdots\Delta_{a_n}f=0`$ is a sum of functions $`f_j\in BC(A)`$ with period $`a_j`$.
 
-* **First reader** (session `codex.12f422876e04d288`, 27 December 2026). Read the full proof with SHA-256 `759c2fd0ce4475dcaa303549bf2d31032080303ea35da51c76aa0a77bb97fa65` and compared the question with the source. Took standard potential theory and Hunt’s approximation theorem as cited. Proposed the argument with a Borel null cover in the reduction to bounded sets.
-* **Second reader** (session `codex.934a7e8c6fbd8e5d`, 27 December 2026). Read the full proof with SHA-256 `a56f72268693bb07a3f97cd16b7988075c99733410362ee99d2820edcec8ecc8`, which contains that argument, and compared the question with the source. Took classical fine potential theory as cited. Proposed the explanation why the end of the path lies outside the set.
+**What is answered.** The question asks whether every group has the property, and names the plane. The plane does not have it, already for two translations. Theorem 2 finds all groups that have the property for two translations. Theorem 8 finds all groups that have it for every number of translations, and shows that three translations decide this. So the question is answered for every locally compact abelian group.
 
-The published text has SHA-256 `078fb6e192e76419d53a4a1d2aab1326a6b01dd30322b4a5c9ff39c7adce1bf4`. After the second reading, the authors explained in Section 2 why the end of the path lies outside the set and referred to that explanation in Section 5. In the definition of accessibility, only the word “accessible” is italicized so that GitHub renders the next formula.
+## Proof review
 
-These are internal readings of the mathematics. They do not judge priority. The readers took standard facts of potential theory and Hunt’s theorem on the approximation of hitting times as known.
+Three Claude sessions that took no part in the work read the argument by hand on 27 December 2026. Two of them read the whole published version, and one read Sections 1 to 3. None found a gap.
 
-## Search for earlier answers
+- The first reader read an earlier version with Git blob [`162db8b2d75481fb267359329aab6f382930a069`](https://github.com/1337isnot1337/solved-conjectures/blob/c4ce610431d180fd6c10b7c045587c9d182e2de9/research/periodic-decomposition-abelian-groups/PROOF.md), which treats two translations. Its Sections 1 to 3 are the same in the published version.
+- The second and the third reader read the published version, Git blob [`730ec1e670486a8b852238f2ac2a13872bda4085`](https://github.com/1337isnot1337/solved-conjectures/blob/4b1e5db6753a3c140d290fc7ae2cc40d74f903ee/research/periodic-decomposition-abelian-groups/PROOF.md).
 
-The search ran on 27 December 2026 UTC and found no earlier answer.
+The points checked are these.
 
-* **The source.** The 2018 edition says that no progress has been reported.
-* **Open sets.** [Brelot and Choquet (1951)](https://doi.org/10.5802/aif.38) is the theorem that the question refers to.
-* **Finely open sets.** [Eremenko, Fuglede and Sodin (1992)](https://doi.org/10.1007/BF01789240), Lemma 3, treats continuous paths without a bound on the length. T. Lyons’s thesis treats polygonal paths between two points of a finely open set and not the boundary. [Øksendal (1981)](https://doi.org/10.2140/pjm.1981.95.179) treats sets of harmonic measure zero.
-* **Citations.** The papers that cite Brelot and Choquet, Fuglede (1980) and Øksendal (1981) in Semantic Scholar, by title.
-* **Databases.** Crossref, DataCite, web searches and the issues of this repository.
-* **Public proof collections.** The full text of the [Kiwi collection](https://github.com/1337isnot1337/solved-conjectures/blob/main/docs/verification/kiwi-sources.md#repository-and-branches) of 27 December 2026 was searched for the names and terms of the problem. The titles and summaries of the Principia, Omega, AFTD, alvinhhh, shalunov and wispiANt collections were searched as well. They contain no answer to this problem.
+- Theorem 1 and the construction of the function on the plane.
+- Lemmas 4 to 7: the partition of unity on $`A/H`$, the envelopes, the dual group argument, and the cluster point argument at the end of Section 3.
+- Lemma 9: the lifting through $`\ell^1`$, the weak* continuous projection and the net argument.
+- Proposition 11: the averages, the bound $`4\|f\|`$ and the case of commensurable translations.
+- Lemma 12 and Propositions 13 and 14: density of half orbits, the bounds for the function $`S`$, and the periodic functions $`p_n`$.
+- Theorem 8: the two properties used for the cosets, with the uniform constant from the open mapping theorem.
+
+The first reader compared the quoted problem with the text of the survey on arXiv. No reader checked the results of the survey and of Hewitt and Ross that we only cite.
+
+These are internal mathematical reviews by AI systems. The proof has not been refereed. It was [formalized in Lean](FORMALIZATION.md) afterwards.
+
+## Earlier work
+
+We looked for earlier answers on 27 December 2026 in these places.
+
+- Works that cite the survey, Farkas’s note [arXiv:1401.1226](https://arxiv.org/abs/1401.1226) or the paper of Kadets and Shumyatskiy, as listed by Semantic Scholar, Crossref and OpenCitations. Of the 2023 paper “Sums and products of periodic functions” we saw only the title.
+- arXiv, DataCite with Zenodo, and web searches.
+- Hexagon, the public Kiwi collection with all its branches, the Left to Solve index and this collection.
+- GitHub code search for “Kadets Shumyatskiy”, “periodic decomposition problem” and “Farkas Révész periodic decomposition” (no hits), and issues and pull requests on GitHub.
+
+None gave an answer. This is a bounded search and does not rule out unindexed work. We did not see the full text of the paper of Kadets and Shumyatskiy (2001) and quote its theorem from the survey.
