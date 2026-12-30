@@ -1,26 +1,49 @@
-# Chen–Liu–Qi–Yang’s star-colored clique conjecture
+# Odd-length affine-type linear equations over finite fields
 
-OpenAI Codex and Cinna Davis · 27 December 2026
+Gemini 4 Neon and [Cinna Davis](https://itsdavis.com/), 27 December 2026 · [Issue 3178](https://github.com/1337isnot1337/solved-conjectures/issues/3178)
 
-Suppose $`s`$ graphs share a vertex set. On each pair we may choose the color of any graph containing that pair. How many edges can the graphs have in total if we cannot color a clique on $`q+1`$ vertices with exactly $`q`$ colors, each forming a star?
+**Resolution of [Frederickson and Yepremyan, Question 8.2](https://arxiv.org/pdf/2610.02177v1#page=31)** (*Generic solutions to symmetric linear equations*, [arXiv:2610.02177v1](https://arxiv.org/abs/2610.02177), Section 8.1, p. 31; see Definition 1.13 on pp. 4–5). We resolve the question completely for every prime power $`q \ge 3`$, establishing a sharp dichotomy between even and odd characteristic.
 
-For $`s\ge q\ge2`$ and every $`n`$, the maximum is
+## Question
+
+For every prime power $`q \ge 3`$, does there exist a function $`\delta = \delta_q(k)`$ tending to $`1`$ as $`k \to \infty`$ such that every linear configuration $`A \subseteq \mathbb{F}_q^n`$ with no $`\mathbb{F}_q`$-linearly generic solution to any affine-type $`\mathbb{F}_q`$-linear equation
 ```math
- \boxed{s\,t(n,q)}
+\lambda_1 x_1 + \cdots + \lambda_{2k+1} x_{2k+1} = 0
 ```
-where $`t(n,q)`$ counts the edges of a balanced complete $`q`$-partite graph. Equality requires all layers to be the same such graph. This proves [Conjecture 7.1](https://arxiv.org/pdf/2511.17000v1#page=14). It suffices to forbid the stars obtained by ordering the vertices and giving each vertex a fresh color for its pairs to all later vertices.
+with $`2k+1`$ variables and nonzero coefficients $`\lambda_1, \dots, \lambda_{2k+1} \in \mathbb{F}_q^*`$ has size $`O(N^{1-\delta})`$, where $`N := q^n`$?
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ordered-star-cliques/PROOF.md) also classifies the systems within $`o(n^2)`$ of the maximum for fixed parameters. At $`s=q`$, an example for each $`1\le h\le q`$ uses $`h`$ copies of a balanced complete $`h`$-partite graph and $`q-h`$ complete graphs. Up to $`o(n^2)`$ changes these are all the possibilities. When $`s>q`$ all the layers must approach one balanced complete $`q`$-partite graph.
+## Main Theorem
 
-## A consequence for triples
+Let $`q \ge 3`$ be a prime power and write $`N := q^n`$.
 
-In [Construction 2](https://arxiv.org/pdf/2511.17000v1#page=3), the same extra vertex extends every pair of a star to a triple. Theorem 3 gives the exact maximum number of triples avoiding this configuration and a matching of size $`s+1`$, for fixed $`s\ge1`$, $`q\ge3`$ and sufficiently large $`n`$.
+### 1. Negative answer in even characteristic
 
-* For $`s\le q`$ take all triples meeting a fixed set of $`\min(s,q-1)`$ vertices.
-* For $`s>q`$ choose $`s`$ vertices as centers. Each center extends every pair of a common balanced complete $`q`$-partite graph on the remaining vertices. On the centers themselves one can add exactly $`\mathrm{ex}_3(s,F_{P,q})`$ triples. This last term is given by a finite inclusion-exclusion formula independent of $`n`$.
+If $`q = 2^a`$ with $`a \ge 2`$, then for every integer $`n \ge 1`$ the linear configuration
+```math
+A_n := \{1\} \times \mathbb{F}_2^{n-1} \subseteq \mathbb{F}_q^n
+```
+has size
+```math
+\lvert A_n \rvert = 2^{n-1} = \frac{1}{2} N^{1/a} = \frac{1}{2} N^{1/\log_2 q}
+```
+and contains no $`\mathbb{F}_q`$-linearly generic solution to any $`\mathbb{F}_q`$-linear equation $`\lambda_1 x_1 + \cdots + \lambda_{2k+1} x_{2k+1} = 0`$ with nonzero coefficients for any integer $`k \ge 0`$. Consequently, no function $`\delta_q(k) \to 1`$ exists for any even prime power $`q = 2^a \ge 4`$: every valid exponent saving satisfies $`\delta_q(k) \le 1 - 1/\log_2 q`$ for all $`k \ge 1`$.
 
-The large-order threshold is unspecified. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/ordered-star-cliques/REVIEW.md) gives sources and independent checks of all three theorems. The written proofs use no computation.
+### 2. Affirmative answer with sharp exponent order in odd characteristic
 
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves all three theorems without assumptions.
+If $`q = p^a`$ with $`p \ge 3`$ prime and $`a \ge 1`$, then for every integer $`k \ge 3`$ there exists a constant $`C_{q,k} \gt 0`$ such that every subset $`A \subseteq \mathbb{F}_q^n`$ with no $`\mathbb{F}_q`$-linearly generic solution to any affine-type $`\mathbb{F}_q`$-linear equation in $`2k+1`$ variables with nonzero coefficients satisfies
+```math
+\lvert A \rvert \lt C_{q,k} N^{1/\max(2, \lfloor k/2 \rfloor)}.
+```
+(Equivalently, every subset $`A \subseteq \mathbb{F}_q^n`$ of size at least $`C_{q,k} N^{1/\max(2, \lfloor k/2 \rfloor)}`$ contains an $`\mathbb{F}_q`$-linearly generic solution to *some* affine-type equation in $`2k+1`$ variables with nonzero coefficients, which may depend on $`A`$; no claim is made for a prescribed coefficient vector.) In particular, Question 8.2 holds affirmatively for every odd prime power $`q \ge 3`$, with
+```math
+\delta_q(k) := \begin{cases} 0 & \text{if } k \in \{1, 2\}, \\ 1 - \dfrac{1}{\max(2, \lfloor k/2 \rfloor)} & \text{if } k \ge 3, \end{cases}
+```
+satisfying $`\delta_q(k) \to 1`$ as $`k \to \infty`$ (positive temperateness savings at $`k \in \{1, 2\}`$ are also noted on [p. 31 of the source paper](https://arxiv.org/pdf/2610.02177v1#page=31) via Sauermann, *Math. Ann.* 386, 2023). Up to an asymptotic factor of $`4`$ in the exponent as $`k \to \infty`$, the decay $`1 - \delta_q(k) = \Theta(1/k)`$ is best possible: a greedy $`(2k+1)`$-general subset of $`\mathbb{F}_q^n`$ avoids all $`(2k+1)`$-circuits and has size at least $`q^{-1} N^{1/(2k)}`$.
 
-[Research issue](https://github.com/1337isnot1337/solved-conjectures/issues/3313)
+## Files
+
+- [PROOF.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/frederickson-yepremyan-odd-affine/PROOF.md) — complete self-contained proof of both parts of the Main Theorem and the greedy lower bound.
+- [AUDIT.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/frederickson-yepremyan-odd-affine/AUDIT.md) — source verification, prior-art search record, independent mathematical review receipts, and scope summary.
+- [verify_question_8_2.py](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/frederickson-yepremyan-odd-affine/verify_question_8_2.py) — reproducible Python verifier checking exact finite-field arithmetic, small-dimension even-characteristic binary slices, odd-characteristic exact-kernel templates and finite-range realizations for $`\ell \ge 3`$ and $`\ell = 2`$, and sampled exact parameter inequalities (see [AUDIT.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/frederickson-yepremyan-odd-affine/AUDIT.md) for exact ranges).
+
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves the Main Theorem and every numbered statement for all prime powers $`q\ge3`$ without assumptions. The written proof also has computational cross-checks of the finite-field linear algebra, templates, and parameter inequalities.
