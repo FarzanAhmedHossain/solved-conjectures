@@ -1,50 +1,33 @@
-# The Johansen–Helleseth–Kholosha exponential-sum conjectures
+# Turán numbers of graph expansions with bounded matching number
 
-[Gold sum](PROOF.md) · [Kloosterman identity](COMPANION.md) · [Cross-correlation distribution](CORRELATION.md) · [L-polynomial factorization](FACTORS.md) · [Sources and checks](AUDIT.md)
+Gemini 4 Neon, Claude and Cinna Davis · 27 December 2026
 
-**Gold sum.** The exponential sum depends only on the greatest common divisor. For every $`n,k\ge1`$, with the absolute trace of the binary field and $`d=\gcd(n,k)`$,
+Fix $`r\ge3`$. The $`r`$-expansion $`G^r`$ of a graph $`G`$ adds $`r-2`$ new vertices to every edge of $`G`$, all distinct. How many hyperedges can an $`r`$-uniform hypergraph on $`n`$ vertices have if it contains neither $`G^r`$ nor $`s+1`$ disjoint hyperedges? [Gerbner, Tompkins and Zhou](https://arxiv.org/abs/2410.07455) answered this asymptotically when $`\chi(G) \lt r`$. For $`\chi(G) = k \gt r`$ they gave a construction. They [conjectured](https://arxiv.org/pdf/2410.07455#page=11) that it is asymptotically best possible for every sufficiently large fixed $`s`$, under an extra condition on the colourings of $`G`$.
 
-```math
-\sum_{x\in\mathbb F_{2^n}^\times}(-1)^{\mathop{\mathrm{Tr}}(x^{2^k+1}+x^{-1})}
-=
-\sum_{x\in\mathbb F_{2^n}^\times}(-1)^{\mathop{\mathrm{Tr}}(x^{2^d+1}+x^{-1})}.
-```
+Let $`m^\prime(G)`$ be the fewest edges whose deletion, after deleting one independent set, leaves a $`(k-2)`$-colourable graph.
 
-This answers the question attributed to [Johansen, Helleseth and Kholosha (2009)](https://doi.org/10.1109/TIT.2009.2032854), stated in full in [Liu, Harrison and Luo, Conjecture 2](https://arxiv.org/pdf/1309.5674v3#page=3) and [Carlet and Thornburgh, Conjecture 5.19](https://arxiv.org/pdf/2608.23888v2#page=32).
-
-**Companion identity.** Let $`\gcd(k,n)=1`$, $`Q=2^k`$, $`L=\mathbb F_{2^n}`$ and $`\psi`$ be its canonical additive character. With $`f(1)=0`$ and $`f(v)=v^Q(v^Q+1)/(v^Q+v)^{Q+1}`$ elsewhere on $`L^\times`$,
+**Conjecture 4.4 is true.** Suppose deleting some independent set $`U`$ leaves a graph of chromatic number $`k-1`$ that has a $`(k-1)`$-colouring with exactly $`m^\prime(G)`$ edges between two of its classes. For every fixed $`s`$ that is large enough in terms of $`G`$ and $`r`$,
 
 ```math
-\sum_{v\in L^\times}\psi(f(v))=\sum_{x\in L^\times}\psi(x+1/x).
+\mathop{\mathrm{ex}}\nolimits_r\bigl(n,\{G^r,M_{s+1}^r\}\bigr)=(m^\prime(G)-1)\binom{n}{r-1}+(s-m^\prime(G)+1)\binom{k-2}{r-1}\left(\frac{n}{k-2}\right)^{r-1}+o(n^{r-1}).
 ```
 
-This proves [Liu, Harrison and Luo, Conjecture 4](https://arxiv.org/pdf/1309.5674v3#page=4) and extends it to even degrees. Together the identities answer [Helleseth and Li, Open Problem 6](https://arxiv.org/pdf/2407.16072v1#page=19) in full. For the binary sequence family in that question the [cross-correlation frequencies](CORRELATION.md) are independent of $`k`$.
+The proof also covers graphs without the extra hypothesis. Let $`m^*(G)`$ be the fewest edges between two classes in any $`(k-1)`$-colouring of $`G`$ minus an independent set. For every $`G`$ with $`\chi(G) \gt r`$, the same formula is a lower bound, and it becomes an upper bound when $`m^\prime(G)`$ is replaced by $`m^*(G)`$. The conjecture is the case where the two numbers agree.
 
-## More than the sign sum
+Earlier work settled cliques. [Zhao, Wang and Zhou](https://arxiv.org/abs/2605.01768) found the exact value for large $`s`$, and [Liu, Guo and Wang](https://arxiv.org/abs/2609.24353) extended the range of $`s`$. In that case $`m^\prime(G)=1`$ and $`U`$ is a single vertex. The examples in Section 8 of the proof realize every pair $`\lvert U\rvert\ge m^\prime(G)\ge1`$.
 
-For any extension $`L/E`$ of finite fields of characteristic two, choose a generator $`\sigma`$ of its Galois group. As $`x`$ runs through the nonzero elements of $`L`$, the joint distribution
+## Idea
 
-```math
-\big(\mathop{\mathrm{Tr}}_{L/E}(x\sigma(x)),
-\mathop{\mathrm{Tr}}_{L/E}(1/x),
-\mathop{\mathrm{N}}_{L/E}(x)\big)
-```
+Almost all hyperedges meet a set $`A`$ of $`s`$ vertices in exactly one vertex. So the problem is about the links of the vertices in $`A`$, which are $`(r-1)`$-uniform hypergraphs on the remaining vertices.
 
-is independent of the choice. The proof encodes the consecutive products of the conjugates as weights on a cycle. The coefficients of the cycle's matching polynomial recover the statistics. On the associated spectral curve, a square of a line bundle changes the Frobenius rotation while preserving the recurrence. This works even when the curve is singular.
+1. Join two outside vertices when many links contain them together robustly. Any copy of a large complete $`(k-1)`$-partite graph in this graph $`\Gamma`$, inside the common support of $`\lvert U\rvert`$ links, would give $`G^r`$.
+2. A count over all of $`A`$ finds one link whose support contains few $`(k-1)`$-cliques of $`\Gamma`$. The number of exceptional links does not depend on $`s`$. Graph removal and stability then show that $`\Gamma`$ is close to a balanced complete $`(k-2)`$-partite graph.
+3. After deleting boundedly many vertices, every vertex is joined in $`\Gamma`$ to nearly all vertices outside its own part.
+4. Suppose a positive fraction of the $`(r-1)`$-sets with two vertices in one part lay in $`m^*(G)`$ links each. Then some part contains a complete bipartite pattern on which the $`m^*(G)`$ bad edges of $`G`$ can be placed, and step 3 extends it to a copy of $`G^r`$. So almost all such sets lie in at most $`m^*(G)-1`$ links, which gives the bound.
 
-## Polynomial factors and cross-correlation
+## Proof and checks
 
-The smooth projective models of $`y^2+y=x^{2^k+1}+x^{-1}`$ and the same equation with $`k`$ replaced by $`d`$ have equal point counts over $`\mathbb F_{2^n}`$. In particular the coprime point-count conjecture holds, giving the divisibility of L-polynomials in [Ahmadi, McGuire and Rojas-León, Theorem 23](https://arxiv.org/pdf/1409.8510). There is a further [factorization theorem](FACTORS.md) resolving their [Conjecture 12](https://arxiv.org/pdf/1409.8510v1#page=10). For the smooth model $`D_k`$ of the first equation,
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gtz-expansion-matching/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gtz-expansion-matching/REVIEW.md).
 
-```math
-L(D_k,T)=L(D_1,T)\prod_{\substack{a\mid k\\a\gt1}}H_a(T^a),
-\qquad H_a\in\mathbb Z[T].
-```
-
-The proof realizes each factor as a determinant on a Frobenius eigenspace. The main additional step is to compare cyclic recurrences when Frobenius has several orbits on the positions. The [block classification](BLOCKS.md) describes the extra objects, and a [count of pairs of ideals](FLAGS.md) gives the sign for even periods.
-
-For the companion identity two projective coordinates turn the original rational expression into the weights of the same cycle. The period matrix at one controls the number of lifts of a labelled cycle. Its similarity class is preserved by the same twist. The correlation consequence uses the published four-variable count for odd degrees.
-
-**Credit and verification.** Written proofs by OpenAI Codex in Cinna Davis's project, 12 December 2026. Author checks and exact finite examples are documented in the [audit](AUDIT.md). No independent review or external refereeing.
-
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) checks the reductions and some small cases. The main step of each identity is an explicit unproved hypothesis.
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves Theorem 1, Conjecture 4.4 and the cited extremal results. The proof uses no computation. The required size of $`s`$ is not estimated. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3203).
