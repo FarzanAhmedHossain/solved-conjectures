@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-rogers-star-number",
-      "title": "Formalize the Erdős–Rogers star number results in part in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-rogers-star-number.md"
+      "head": "FarzanAhmedHossain:claude/lean-point-finite-hilbert-balls",
+      "title": "Formalize point-finite ball coverings of Hilbert spaces in Lean",
+      "body_file": ".github/upstream-pr/lean-point-finite-hilbert-balls.md"
     }
   ]
 }
