@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-elementary-self-chief-factor",
-      "title": "Formalize an elementary group that is its own chief factor in Lean",
-      "body_file": ".github/upstream-pr/lean-elementary-self-chief-factor.md"
+      "head": "FarzanAhmedHossain:claude/lean-faithful-universal-graphs",
+      "title": "Formalize the bounds for faithful universal graphs in Lean",
+      "body_file": ".github/upstream-pr/lean-faithful-universal-graphs.md"
     }
   ]
 }
