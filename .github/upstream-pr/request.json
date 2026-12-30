@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-ordered-star-cliques",
-      "title": "Formalize the star-colored clique conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-ordered-star-cliques.md"
+      "head": "FarzanAhmedHossain:claude/lean-frederickson-yepremyan-odd-affine",
+      "title": "Formalize the odd-length affine equation question in Lean",
+      "body_file": ".github/upstream-pr/lean-frederickson-yepremyan-odd-affine.md"
     }
   ]
 }
