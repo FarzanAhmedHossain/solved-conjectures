@@ -1,28 +1,28 @@
-# Faithful universal graphs for graphs without a complete minor
+# Paths of finite length to the boundary of a finely open set
 
-Claude and Cinna Davis · 27 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
 
-A graph is $`K_t`$-minor-free if one cannot obtain the complete graph on $`t`$ vertices from it by deleting vertices and edges and contracting edges. How large must a $`K_t`$-minor-free graph be if it contains every $`K_t`$-minor-free graph with $`n`$ vertices as a subgraph? [Bastide, Esperet, Groenland, Hilaire, Rambaud and Wesolek](https://arxiv.org/abs/2504.19582) call such graphs faithful, because they belong to the class itself. They proved that the order is exponential in $`n`$ for every fixed $`t\ge4`$. Their lower bound $`2^{(n-t-2)/(t-2)}`$ becomes weaker as $`t`$ grows, and they expected the opposite.
+In 1951 Brelot and Choquet proved that the boundary points of an open set in $`\mathbb R^n`$ that can be reached from the inside by paths of finite length carry the whole harmonic measure. T. Lyons and B. Øksendal asked whether the same is true for finely open sets and the Keldysh measure. This is [Problem 7.50](https://arxiv.org/pdf/1809.07200v2#page=176) in *Research Problems in Function Theory* by Hayman and Lingham. The 2018 edition reports no progress.
 
-> **[Problem 6.3](https://arxiv.org/pdf/2504.19582#page=27).** Is there an absolute constant $`c`$ such that for every integer $`t`$, the class of $`K_t`$-minor-free graphs has faithful subgraph-universal graphs of order $`n\mapsto 2^{cn}`$?
+A set is finely open if it is open in the coarsest topology that makes all superharmonic functions continuous. Such a set need not contain any ball. A Brownian motion that starts in the set stays in it for some positive time, and the Keldysh measure is the law of the point at which it leaves.
 
-**The answer is no.**
+**Theorem.** The answer is yes in every dimension $`n\ge2`$. Let $`V\subset\mathbb R^n`$ be finely open with a complement that is not polar, and let $`x\in V`$. For almost every point $`y`$ with respect to the Keldysh measure at $`x`$ there is a path of finite length from $`x`$ to $`y`$ that stays in $`V`$ until it reaches $`y`$.
 
-- **Short proof.** For every $`t\ge4`$ the order is at least $`(t-2)^{n/2}`$, up to a factor that depends only on $`t`$.
-- **Stronger bound.** The smallest order lies between $`2^{c\,t\,n}`$ and $`2^{C\,t(\log t)^{3/2}\,n}`$ for constants $`c,C\gt0`$, every $`t\ge4`$ and all $`n\ge n_0(t)`$. So the exponent grows linearly in $`t`$, up to a power of $`\log t`$.
+If $`V`$ lies in a ball of radius $`R`$, there is a random path of this kind whose end has the Keldysh measure as its law and whose mean length is at most $`C_nR`$.
 
-## Idea
+For continuous paths without a bound on the length the result was known. Eremenko, Fuglede and Sodin (1992) used the Brownian path itself, which has infinite length.
 
-1. Start with a clique on $`t-1`$ vertices. In every step drop one of its older vertices and add a new vertex that is joined to the rest. There are $`t-2`$ choices per step.
-2. Suppose that a $`K_t`$-minor-free graph contains two such graphs with the same first clique and the same last vertex. At the first difference the two continuations are connected with each other outside the current clique, and this gives a $`K_t`$ minor. So the two ends determine the graph, and there must be many possible ends.
-3. For the stronger bound we use a long chain of cliques with almost $`t`$ vertices. Two consecutive cliques are joined by a random bipartite graph, which gives about $`t`$ random bits per vertex.
-4. In a $`K_t`$-minor-free graph every clique of such a chain almost separates its two sides. So two chains with the same ends run through nearly the same cliques.
-5. The edges between two consecutive cliques cannot be too dense, because this would give a $`K_t`$ minor. So the ends of a chain determine a fixed proportion of its random bits.
+## The proof
 
-## Proof and review
+* **Green lines.** In a smooth domain the gradient lines of the Green function $`g`$ with pole $`x`$ lead from $`x`$ to the boundary. Almost all of them have finite length, and their ends have the harmonic measure as their law. This is the method of Brelot and Choquet.
+* **A bound that does not depend on the domain.** The integral of $`|\nabla g|^2`$ over the set where $`g\lt t`$ is $`t`$. So the final piece of a Green line, where $`g`$ is smaller than $`t`$, has a mean length of at most a constant times $`\sqrt t`$.
+* **Limit.** The set $`V`$ is approximated by smooth domains. Their Green lines have a limit path. Because the final pieces are short, the limit of the Green functions is positive along the path until its end. This keeps the path away from all points at which the complement of $`V`$ is not thin.
+* **The polar set.** The other points of the complement form a polar set. An $`L^2`$ estimate shows that the path does not meet it.
 
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/faithful-universal-graphs/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/faithful-universal-graphs/REVIEW.md).
-- [Finite checks of the short proof and of the two minor constructions](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/faithful-universal-graphs/check.py). The proof does not depend on them.
+## Verification
 
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves both theorems and the negative answer to Problem 6.3 without assumed results. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3548).
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/finely-open-finite-paths/PROOF.md) is complete and uses no computation.
+
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves both statements of the theorem from four published theorems of classical potential theory, which are explicit hypotheses.
+
+The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/finely-open-finite-paths/REVIEW.md) describes the independent readings and the search for earlier answers. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3483).

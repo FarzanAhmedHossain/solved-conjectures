@@ -1,86 +1,67 @@
-# Lean formalization
+# Lean formalization of the theorem on paths of finite length
 
-The Lean modules prove Theorem 1, Theorem 2 and the negative answer to Problem 6.3 of the [written proof](PROOF.md). There are no hypotheses for published theorems: weaker or explicit forms of all cited results are proved too. The main module is [FaithfulUniversalGraphs.lean](../../lean/Conjectures/FaithfulUniversalGraphs.lean).
-
-## Definitions
-
-- `NoMinor t G` says that $`G`$ has no $`K_t`$ minor: there are no $`t`$ pairwise disjoint, nonempty connected sets of vertices with an edge between any two of them.
-- `G ⊑ U` is Mathlib's `SimpleGraph.IsContained`: $`G`$ is isomorphic to a subgraph of $`U`$, not necessarily induced.
-- `PathwidthLE G k` says that $`G`$ has a path-decomposition whose bags have at most $`k+1`$ vertices.
-- `IsFaithfulUniversal t n U` says that $`U`$ has no $`K_t`$ minor and contains every graph on `Fin n` without a $`K_t`$ minor.
-- `minOrder t n` is $`u_t(n)`$, the least $`N`$ such that some graph on `Fin N` is faithful universal. `exists_minOrder` shows for $`t\ge1`$ that the minimum is attained, and `minOrder_le` shows that it is a lower bound for faithful universal graphs on every finite vertex type.
-- `Real.logb 2` is the logarithm to base $`2`$.
+The [Lean module](../../lean/Conjectures/FinelyOpenFinitePaths.lean) proves both statements of the theorem in the [written proof](PROOF.md) for every dimension $`n\ge2`$. It is a partial formalization: four published theorems of classical potential theory are explicit hypotheses. Everything else is proved, with the axioms `propext`, `Classical.choice` and `Quot.sound` only.
 
 ## Main theorems
 
-All names are in the namespace `FaithfulUniversalGraphs`.
+All names are in the namespace `FinelyOpenFinitePaths`.
 
-`theorem_one` is Theorem 1. The constant $`C`$ depends only on $`t`$.
-
-**Lean excerpt**
-
-```lean
-theorem theorem_one : ∀ t : ℕ, 4 ≤ t → ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, t ≤ n →
-    ∀ {V : Type u} [Fintype V] (U : SimpleGraph V), NoMinor t U →
-      (∀ G : SimpleGraph (Fin n), PathwidthLE G (t - 2) → G ⊑ U) →
-        C⁻¹ * ((t : ℝ) - 2) ^ (((n : ℝ) - t + 1) / 2) ≤ Fintype.card V
-```
-
-`noMinor_of_pathwidthLE` shows that graphs of pathwidth at most $`t-2`$ have no $`K_t`$ minor, and `minOrder_ge` is the resulting bound for $`u_t(n)`$.
-
-`theorem_two` is Theorem 2.
+* `exists_random_path`: there is a constant $`C\gt0`$ that depends only on $`n`$ with the following property. Let $`V`$ be a finely open set in an open ball of radius $`R`$, let $`x\in V`$, and let $`W`$ be a Brownian motion that starts at $`x`$. Then there is a probability measure on the space of continuous paths $`\gamma:[0,1]\to\mathbb R^n`$ such that almost every path starts at $`x`$, stays in $`V`$ before its end, ends outside $`V`$ and has finite length. The law of the end is the Keldysh measure, and the mean length is at most $`CR`$.
+* `ae_accessible`: let $`V`$ be any finely open set and $`x\in V`$. The set of all points that are not accessible from $`x`$ has outer measure $`0`$ for the Keldysh measure.
+* `aemeasurable_hittingPoint_compl`: the position of the Brownian motion at the time at which it reaches the complement of $`V`$ is almost everywhere measurable. So the Keldysh measure in the other two theorems is the law of this position and not the default value of an undefined image measure.
 
 **Lean excerpt**
 
 ```lean
-theorem theorem_two : ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ t : ℕ, 4 ≤ t → ∃ n₀ : ℕ, ∀ n ≥ n₀,
-    (2 : ℝ) ^ (c * t * n) ≤ minOrder t n ∧
-      (minOrder t n : ℝ) ≤ 2 ^ (C * t * Real.logb 2 t ^ (3 / 2 : ℝ) * n)
+theorem ae_accessible.{u} (hn : 2 ≤ n) (hFC : FundamentalConvergence n) (hB : BaseTheorem n)
+    (hS : HuntSweeping.{u} n) (hP : HuntHittingPoint.{u} n) (hVo : FinelyOpen V) (hx : x ∈ V)
+    {S : Type u} [MeasurableSpace S] {P : Measure S} [IsProbabilityMeasure P]
+    {W : ℝ≥0 → S → Eu n} (hW : IsBrownianFrom x W P) :
+    keldysh W P V {y | ¬ Accessible V x y} = 0
 ```
 
-`theorem_two_pathwidth` is the stronger form of the lower bound, in which $`U`$ only has to contain the graphs of pathwidth less than $`2t`$.
+The written theorem assumes that the complement of $`V`$ is not polar. The Lean theorems do not need this assumption. If the complement is polar, the Keldysh measure is $`0`$ (`keldysh_eq_zero_of_isPolar`, which uses `HuntSweeping`). `finelyOpen_of_isOpen` shows that open sets are finely open, so the classical case is included. `exists_random_path_closedBall` is the first theorem for a set in a closed ball.
 
-**Lean excerpt**
+## Definitions
 
-```lean
-theorem theorem_two_pathwidth : ∃ c : ℝ, 0 < c ∧ ∀ t : ℕ, 4 ≤ t → ∃ n₀ : ℕ, ∀ n ≥ n₀,
-    ∀ {V : Type u} [Fintype V] (U : SimpleGraph V), NoMinor t U →
-      (∀ G : SimpleGraph (Fin n), NoMinor t G → PathwidthLE G (2 * t - 1) → G ⊑ U) →
-      (2 : ℝ) ^ (c * t * n) ≤ Fintype.card V
+The [file of definitions](../../lean/Conjectures/FinelyOpenFinitePaths/Defs.lean) contains the following objects.
+
+* `SuperharmonicOn`: lower semicontinuous functions with values in $`(-\infty,\infty]`$ that are not identically $`\infty`$ on a component and satisfy the mean value inequality over closed balls. `fineTopology` is the coarsest topology that makes all superharmonic functions on $`\mathbb R^n`$ continuous, and `FinelyOpen` refers to it.
+* `IsPolar`: some superharmonic function on $`\mathbb R^n`$ is $`\infty`$ on the set. `base A` is the set of fine limit points of $`A`$, that is, of points at which $`A`$ is not thin.
+* `reduced` and `swept`: the infimum of the positive superharmonic functions that majorise a given function on $`A`$, and its lower semicontinuous regularization.
+* `IsGreenFunction`: the Green function up to a positive constant factor that depends only on $`n`$.
+* `IsBrownianFrom x W P`: all paths are continuous and start at $`x`$, and the coordinates of $`W-x`$ are independent real Brownian motions in the sense of Mathlib. The theorems hold for every such process; its existence is not part of the statements.
+* `hittingTime`, `hittingPoint` and `keldysh`: the time $`T=\inf\{s\gt0:W_s\notin V\}`$, the position $`W_T`$, and the law of $`W_T`$ on $`\{T\lt\infty\}`$.
+* `IsPathToBoundary` and `Accessible`: the paths of the theorem, with the length given by `eVariationOn`.
+
+## Hypotheses
+
+Each hypothesis is a proposition about the dimension $`n`$ and is stated in general form. None of them mentions paths of finite length.
+
+* `FundamentalConvergence n` (Brelot, Cartan): the infimum of a family of superharmonic functions on an open set that is locally uniformly bounded below differs from its lower semicontinuous regularization only on a polar set.
+* `BaseTheorem n`: the base of every set $`A`$ is a Borel set, and the points of $`A`$ outside the base form a polar set.
+* `HuntSweeping n` (Hunt): let $`G`$ be the Green function of an open set $`\Omega`$, and let $`A\subset\Omega`$ be a Borel set. For a Brownian motion that starts at $`x\in\Omega`$, the law of the position at the hitting time of $`A`$, on the event that $`A`$ is hit before $`\Omega`$ is left, has the swept function of $`G(x,\cdot)`$ on $`A`$ as its Green potential.
+* `HuntHittingPoint n`: at the hitting time of a Borel set $`A`$, if it is finite, the Brownian motion is almost surely in $`A`$ or in the base of $`A`$.
+
+The written proof cites the base theorem and Hunt's theorem on sweeping from Armitage and Gardiner, Doob, and Blumenthal and Getoor. It states the latter as a formula for the swept function at the starting point. The form used here follows from it by the symmetry of swept Green functions. It derives the last fact from the strong Markov property. It does not name the fundamental convergence theorem, and uses instead that the swept function equals the original function on the base.
+
+## The proof in Lean
+
+The Lean proof has the same structure as the written proof, but it does not use Green lines of smooth domains. Lemmas 1 to 4 of the written proof are therefore not stated in their original form.
+
+Let $`B`$ be the ball with the same centre and the radius $`2R`$, and let $`U`$ be the Green function of $`B`$ with pole $`x`$ minus its swept function on the part of the base of the complement of $`V`$ in $`B`$. Then, in the sense of distributions and with the right normalisation,
+
+```math
+\Delta U=\mu_x-\delta_x .
 ```
 
-`problem_6_3` is the negative answer to Problem 6.3. It refutes the statement even if it is only required for $`t\ge4`$ and for large $`n`$. `exists_lt_minOrder` says more: for every real $`c`$ there is a $`t\ge4`$ with $`u_t(n)\gt 2^{cn}`$ for all large $`n`$. `problem_6_3_all` is the form with all $`t\ge1`$ and all $`n`$.
+The paths are gradient lines of mollifications of $`U`$.
 
-**Lean excerpt**
+* In place of Lemma 1, the module studies the gradient flow of a smooth function with compact support and its transport of measures, and it proves a density bound for the time that the flow spends in a set.
+* In place of Lemma 2, `IsAdm.low` bounds the integral of $`|\nabla U|^2`$ over the set where $`U\lt t`$, and `exists_total` bounds the integral of $`|\nabla U|`$ over the whole space, both for smooth functions $`U`$ of this kind. With the density bound these give the bounds for the mean lengths.
+* In place of Lemmas 3 and 4, `exists_path_measure` gives a limit law of the paths. Its paths avoid a given polar set that does not contain $`x`$, and before their ends they avoid the points near which $`U`$ is small. This theorem has none of the four hypotheses.
+* `isGreenFunction_green` proves that the explicit formula for the ball gives a Green function, and `isSource_dif` proves the equation above for $`U`$.
+* `aemeasurable_hittingTime` proves that hitting times of Borel sets are almost everywhere measurable. It uses that analytic sets are measurable up to null sets, which is also proved here.
+* The reduction from general sets to bounded sets is the one in the written proof.
 
-```lean
-theorem problem_6_3 : ¬ ∃ c : ℝ, ∀ t : ℕ, 4 ≤ t → ∃ n₀ : ℕ, ∀ n ≥ n₀,
-    ∃ (N : ℕ) (U : SimpleGraph (Fin N)), IsFaithfulUniversal t n U ∧ (N : ℝ) ≤ 2 ^ (c * n)
-```
-
-## The lemmas of the written proof
-
-- The claim in the proof of Theorem 1 is `claim` in [ShortProof.lean](../../lean/Conjectures/FaithfulUniversalGraphs/ShortProof.lean).
-- Lemma 3 is `lemma_three` in [Matrices.lean](../../lean/Conjectures/FaithfulUniversalGraphs/Matrices.lean). At least half of all matrices have the three properties. Probabilities are replaced by counting.
-- Lemmas 4 and 5 are `lemma_four` and `lemma_five` in [Minors.lean](../../lean/Conjectures/FaithfulUniversalGraphs/Minors.lean). They are stated for cliques in $`U`$ that are linked as in $`G_w`$ (`Link`, `Chain`). `IsWordCopy.chain` in [Words.lean](../../lean/Conjectures/FaithfulUniversalGraphs/Words.lean) shows that the copies of $`G_w`$ have this form.
-- Lemma 6 is `lemma_six` in [Chains.lean](../../lean/Conjectures/FaithfulUniversalGraphs/Chains.lean).
-- The counting in Section 5 is `card_words_le_of_copies` in [WordCount.lean](../../lean/Conjectures/FaithfulUniversalGraphs/WordCount.lean), and the lower bound is completed in [LowerBound.lean](../../lean/Conjectures/FaithfulUniversalGraphs/LowerBound.lean).
-- Lemma 7 is `lemma_seven` in [UpperBound.lean](../../lean/Conjectures/FaithfulUniversalGraphs/UpperBound.lean), for all large $`t`$ and all $`n\ge1`$. Here $`g(n)`$ is `numClasses t n`, the number of isomorphism classes. The bound $`u_t(n)\le n\,g(n)`$ is `minOrder_le_numClasses`.
-
-The words "for large $`t`$" are replaced by explicit inequalities between the parameters: `RandParams` in Lemma 3, `Params` in Lemmas 4 to 6, and `Low` at the end of Section 5. `exists_params` in [Parameters.lean](../../lean/Conjectures/FaithfulUniversalGraphs/Parameters.lean) proves, with the values from Section 2, that such parameters exist for all large $`t`$.
-
-## Cited theorems
-
-- Kostochka and Thomason: `arcs_le_sqrt_log` proves that a graph with $`N`$ vertices and without a $`K_t`$ minor has at most $`480\,t\sqrt{\log t}\,N`$ edges, for $`t\ge2`$. The proof in [KostochkaThomason.lean](../../lean/Conjectures/FaithfulUniversalGraphs/KostochkaThomason.lean) follows [Alon, Krivelevich and Sudakov](https://arxiv.org/abs/2202.08530). `card_cliques_le_sqrt_log` is the bound for the number of cliques. Both are in [UpperBound.lean](../../lean/Conjectures/FaithfulUniversalGraphs/UpperBound.lean), and the main step is `arcs_le` in the first file.
-- Alon, Seymour and Thomas: `exists_separation` in [Separation.lean](../../lean/Conjectures/FaithfulUniversalGraphs/Separation.lean) gives a balanced separation with at most $`(t+1)^2\sqrt n`$ common vertices. The published bound is $`t^{3/2}\sqrt n`$. The weaker one suffices for Lemma 7.
-- Menger's theorem and the separator theorem with weights come from the modules for apex-forest blowups and pathwidth-four blowups in this repository. Hall's theorem is in Mathlib.
-
-## Differences from the written proof
-
-- In the proofs of Theorem 1 and of the lower bound in Theorem 2 the number of cliques is bounded with $`2^{2^t}`$ instead of $`2^{2d_t}`$. In Theorem 1 the factor $`(t-1)!`$ is replaced by $`(t-1)^{t-1}`$. These changes affect only the constants that depend on $`t`$.
-- In Lemma 4 the sets $`S_1,\dots,S_\kappa`$ are chosen one after the other instead of at random.
-- In Theorem 1 the constant $`C_t`$ is not given explicitly in the statement. The letters of a word refer to the older vertices of the clique in an order that depends on the construction, not in the order of their indices.
-- The written proof derives the answer to Problem 6.3 from Theorem 1. The Lean proof derives it from Theorem 2.
-- For small $`t`$ the upper bound in Theorem 2 uses that a graph without a $`K_t`$ minor has no $`K_T`$ minor for $`T\ge t`$. The written proof does not spell out this step.
-
-The remarks at the end of the written proof about other papers and the finite checks in `check.py` are not formalized.
+The remark at the end of the written proof, on sets that are not Borel sets, needs no separate statement, because `FinelyOpen` does not include measurability. The sets obtained by removing another polar set are also finely open, because polar sets are finely closed.
