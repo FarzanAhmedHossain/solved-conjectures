@@ -1,76 +1,71 @@
-# Lean formalization of the graphs without a least planar universal graph
+# Lean formalization
 
-The Lean development proves the theorem of the [written proof](PROOF.md), its Lemmas 1 to 8 and the remarks of its Section 6. One clause, the description of the faces in Lemma 3(1), is proved for rotation systems of genus zero instead of topological drawings, and the main theorem does not use it. No cited theorem is assumed as a hypothesis. All names below are in the namespace `LeastPlanarUniversal`, and the main module is [LeastPlanarUniversal.lean](../../lean/Conjectures/LeastPlanarUniversal.lean).
+The [Lean module](../../lean/Conjectures/HausdorffMeasuresPlaneLine.lean) proves all three parts of the theorem on Fremlin's question (*Measure Theory* 471Z(a), Problem GU) and Remark 2 of the written proof. There are no assumed theorems. The hypotheses on cardinals in parts 1 and 2 are hypotheses of the theorems themselves. All names below are in the namespace `HausdorffMeasuresPlaneLine`.
+
+## Definitions
+
+- `Plane` is `EuclideanSpace ℝ (Fin 2)`. The measures are Mathlib's Hausdorff measures `μH[1]` on the plane and `μH[1 / 2]` on the line. They use coverings with the sums of $`\mathrm{diam}^d`$ without a further constant, and their values on arbitrary sets are the outer measures.
+- `Cara d A` says that $`A`$ is measurable in the sense of Carathéodory for the $`d`$-dimensional outer measure.
+- `IsIsomorphism g`, for a bijection $`g`$ from the plane to the line, says that $`g(A)`$ is measurable if and only if $`A`$ is measurable, and that $`g`$ preserves the measure of every measurable set.
+- `nonN` is the least cardinal of a subset of $`[0,1]`$ that is not Lebesgue null. `covN` is the least number of null subsets of $`[0,1]`$ with union $`[0,1]`$.
+- `IsIsomorphismOntoRange g`, for a map $`g`$ from the plane to the line, says that $`g`$ is an isomorphism onto its range with the subspace measure. The measurable subsets of the range are the traces of the measurable subsets of the line.
 
 ## Main theorems
-
-* `exists_two_universal`: there are two universal graphs $`U`$ and $`V`$ such that no universal graph is contained in both.
-* `no_least_universal`: no graph contains every planar graph and is a subgraph of every countable graph that contains every planar graph. This is the answer to the question of Huynh, Mohar, Šámal, Thomassen and Wood.
-* `exists_partner`: let $`V`$ be a countable graph in which every three vertices have only finitely many common neighbours. Then there is a universal graph $`U`$ such that no universal graph is contained in both $`U`$ and $`V`$.
-* `exists_two_graphs`: there are two graphs that contain every countable graph without $`K_5`$ and $`K_{3,3}`$ minors, such that no graph that contains all graphs $`G_w`$ is contained in both.
-* `Universal.induce_compl` and `Universal.deleteEdges`: a universal graph without one vertex, or without one edge, is universal.
 
 **Lean excerpt**
 
 ```lean
-def Planar (G : SimpleGraph V) : Prop :=
-  ∀ s : Finset V, IsPlanar (G.induce (s : Set V))
+theorem exists_isomorphism_of_continuum_hypothesis (hCH : continuum.{0} = ℵ₁) :
+    ∃ g : Plane ≃ ℝ, IsIsomorphism g
 
-def Universal {α : Type*} (U : SimpleGraph α) : Prop :=
-  ∀ (β : Type) [Countable β] (G : SimpleGraph β), Planar G → G ⊑ U
+theorem not_exists_isomorphism_of_nonN_lt_covN (h : nonN < covN) :
+    ¬ ∃ g : Plane ≃ ℝ, IsIsomorphism g
 
-theorem exists_two_universal : ∃ U V : SimpleGraph ℕ, Universal U ∧ Universal V ∧
-    ∀ {α : Type*} (W : SimpleGraph α), Universal W → ¬ (W ⊑ U ∧ W ⊑ V)
+theorem IsIsomorphism.not_measurable {g : Plane ≃ ℝ} (hg : IsIsomorphism g) : ¬ Measurable g
 
-theorem no_least_universal : ¬ ∃ (α : Type*) (U₀ : SimpleGraph α), Universal U₀ ∧
-    ∀ U : SimpleGraph ℕ, Universal U → U₀ ⊑ U
+theorem IsIsomorphism.not_measurable_symm {g : Plane ≃ ℝ} (hg : IsIsomorphism g) :
+    ¬ Measurable g.symm
+
+theorem not_exists_isomorphism_onto_range_of_nonN_lt_covN (h : nonN < covN) :
+    ¬ ∃ g : Plane → ℝ, IsIsomorphismOntoRange g
+
+theorem IsIsomorphismOntoRange.not_measurable {g : Plane → ℝ} (hg : IsIsomorphismOntoRange g) :
+    ¬ Measurable g
 ```
 
-## What the definitions model
+1. Under the continuum hypothesis the two measure spaces are isomorphic.
+2. If `nonN` is less than `covN`, they are not isomorphic.
+3. No isomorphism is a Borel map, and neither is the inverse of an isomorphism.
+4. The last two theorems are Remark 2. Under the hypothesis of part 2 the plane is not isomorphic to any subset of the line with the subspace measure, and without this hypothesis no such isomorphism is a Borel map.
 
-* `G ⊑ H` is Mathlib's `SimpleGraph.IsContained`: there is an injective map that sends edges to edges. The copy need not be induced.
-* `IsPlanar` is the definition of the module [PlanarFanBlowups/Planar.lean](../../lean/Conjectures/PlanarFanBlowups/Planar.lean): a straight-line drawing in the plane without crossings. `Planar G` says that every finite induced subgraph of $`G`$ has such a drawing. For a finite graph this says that the graph itself has one (`planar_iff_of_finite`). By Fáry's theorem this is the usual planarity of finite graphs. A countable graph is planar if and only if all its finite subgraphs are planar, as the written proof also uses. These two facts justify the definition. They are not used in the Lean proof.
-* `Universal U` quantifies over all finite and countably infinite planar graphs. The vertex types are in `Type`, and `Universal.isContained` extends this to all universes. The graphs `W` and `U₀` may have any vertex type.
-* `MinorFree` says that there is no $`K_5`$ minor and no $`K_{3,3}`$ minor, with the minors of the module `KrillMinorClass`. The Lean proof shows that planar graphs have this property (`Planar.minorFree`).
+`covN_le_nonN_of_continuum_hypothesis` shows that the hypotheses of parts 1 and 2 exclude each other. `aleph0_lt_nonN` and `aleph0_lt_covN` show that both cardinals are uncountable. By `isIsomorphism_iff_outer`, an isomorphism is the same as a bijection that preserves the outer measure of every set.
 
-The answer does not depend on the choice of the definition of planarity. The graphs in `exists_two_graphs` contain all countable graphs without the two minors. The graphs $`G_w`$, which cannot all be contained in a common subgraph, have a straight-line drawing of the whole infinite graph (`isPlanar_tube`). So the same two graphs work for every class of countable graphs between these two.
-
-Other definitions of planarity in this collection were not chosen. The rotation systems in `ProductStructureSizeOfH` are for finite graphs. The definition in `AcyclicGenusUniversal` uses cellular embeddings, which are farther from a drawing in the plane.
-
-## The steps of the proof
+## Steps of the proof
 
 | Written proof | Lean |
 | --- | --- |
-| Section 1, strong sets | `Strong`, `strong_empty`, `inc_self_le` |
-| Lemma 1 | `exists_strong`, `Strong.insert`, `Strong.of_le` |
-| Lemma 2 | `exists_universal_fewCommon`, `capGraph_fewCommon`, `isContained_capGraph` |
-| Lemma 3(1), planar | `planar_partialTube`, `isPlanar_tube`, `planar_wordGraph` |
-| Lemma 3(1), number of edges | `card_edges_partialTube` |
-| Lemma 3(1), 3-connected | `connected_partialTube_compl` |
-| Lemma 3(1), faces (for rotation systems of genus zero) | `faces_partialTube` |
-| Lemma 3(2) | `not_adj_opposite` |
-| Lemma 3(3) | `connected_compl_triangle` |
-| Lemma 3(4) | `later_vertices` |
-| Lemma 4 | `take_eq_of_agree` |
-| Lemma 5 | `split_word` |
-| Chains and the graph $`U(g)`$ | `IsChain`, `Commit`, `chainGraph` |
-| Lemma 6 | `isContained_chainGraph` |
-| Lemma 7 | `inc_chainGraph_le`, `exists_chain` |
-| Lemma 8 | `exists_committed_word`, `commitment` |
-| Section 5, the theorem | `not_contained_in_both`, `exists_partner`, `exists_two_universal` |
-| Section 6 | `no_least_universal`, `Universal.induce_compl`, `Universal.deleteEdges` |
+| Lemma 1 | `Sys.be_le_diam` |
+| Lemma 2 | `le_hausdorff_of_density` |
+| Lemma 3 | `exists_borel_on_lines` |
+| Lemma 4 | `Core.ae_crv`, `Core.law_height` |
+| Lemma 5 | `Core.traj_bounds`, `Core.law_run_le`, `Core.prob_state` |
+| Lemma 6 | `Sys.ae_mem_cell`, `Sys.ae_mem_piece`, `Sys.ae_upperDensity` |
+| Lemma 7 | `exists_agrees`, `agrees_self` |
+| Lemma 8 | `Sys.image_hausdorff_le` |
+| Proposition 9, Corollary 10 | `exists_small_heavy`, `exists_part` |
+| Proposition 11 | `eventually_good` |
+| Three discs | `no_three_discs`, `not_agrees` |
 
-The number `inc G X X` is twice the number of edges inside $`X`$, and `inc G X S` is the number of edges between disjoint sets $`X`$ and $`S`$. So the inequality $`e(X)+e(X,S)\le3\lvert X\rvert`$ appears in Lean as `inc G X X + 2 * inc G X S ≤ 6 * X.card`.
+The auxiliary statements are adapted to the formal proof and are not literal copies.
 
-All tubes have natural numbers as vertices. The rim of the wheel is `0, 1, 2, 3`, the hub is `4`, and step number `k` adds the vertex `5 + k`. The graph $`J(v)`$ consists of the vertices smaller than `size v`, and `Emb (pos v) (size v) G φ` says that `φ` embeds $`J(v)`$ in $`G`$.
+- The isodiametric inequality in the plane (`isodiametric`) and the isomorphism theorem for infinite σ-finite measures without atoms on standard Borel spaces are proved in the module.
+- Part 1 does not use the theorem of Besicovitch and Davies. Translates of a line and of a Cantor set give the σ-finite sets of infinite measure that the method of Elekes needs.
+- Lemma 3 uses averages of $`\arctan g`$, the strong law of large numbers and Lebesgue's differentiation theorem instead of medians.
+- Lemma 5 is stated as bounds for the probabilities of the states after finitely many steps and for the distribution of the limit point.
 
-## Differences from the written proof
+## Not covered
 
-* The written proof argues with faces of drawings. The Lean proofs of Lemmas 4 and 5 use $`K_{3,3}`$ minors and edge counts instead. They do not use Lemma 3(1), Euler's formula, or Whitney's theorem.
-* The bound on the number of edges is proved for graphs without a $`K_5`$ minor. That planar graphs have neither of the two minors is proved by counting crossings modulo two.
-* The faces in Lemma 3(1) are stated for rotation systems of genus zero, the combinatorial form of a drawing in the sphere from the module `ProductStructureSizeOfH.Planar`. In every such system of a partial tube, one face is bounded by the rim, and all other faces are triangles. The statement for topological drawings and the translation between the two are not formalized. That a partial tube has a rotation system of genus zero is not proved in Lean either. Nothing else in the development uses this theorem.
-* The vertices of $`V`$ are an inductive type instead of a union of stages. This $`V`$ has caps for every triple of vertices, and blocks are labelled by pairs of older vertices. The property in Lemma 2 is the same.
-* A chain is a list of finite sets with edge sets, and restrictions are prefixes. Every prefix must satisfy the conditions.
-* The measure argument at the end is replaced by the construction of one word that avoids the sets $`A_1,A_2,\dots`$ one after the other.
+- The consistency of the hypothesis of part 2, for example after adding random reals, and the resulting independence of ZFC are statements about models of set theory. They are not formalized.
+- Remarks 1 and 3 of the written proof, which report results of other authors, are not formalized.
 
-The third reading of the word "minimal" in Section 6, which the written proof leaves open, is not treated.
+The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
