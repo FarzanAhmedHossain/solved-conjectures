@@ -1,37 +1,33 @@
-# Review of the proof
+# Review and sources for Fremlin’s question on homogeneous compact spaces
 
-27 December 2026. This record covers [PROOF.md](PROOF.md). All checks were internal to the project and done by reading. There is no external referee report. A complete [Lean formalization](FORMALIZATION.md) was added later.
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3432)
 
-## Who checked what
+## Exact target
 
-Claude wrote the proof. Two OpenAI Codex sessions and another Claude session, none of which had worked on it, read it separately.
+Problem 442Z in D. H. Fremlin, *Measure Theory*, Volume 4, [Chapter 44](https://www1.essex.ac.uk/maths/people/fremlin/chap44.pdf). The [landing page](README.md) quotes the question. The [errata](https://www1.essex.ac.uk/maths/people/fremlin/mterr4.06.pdf) for the volume correct one letter in it. [Theorem 1](PROOF.md) answers it in ZFC.
 
-| Reader | Text read (SHA-256) | Scope | Result |
-| --- | --- | --- | --- |
-| Codex session 9 | `132646b7e301a17d8c7d83ff2b8f67d8a35a2fb08e8549156104cd6573af9077` | Whole text | No gap |
-| Codex session 2 | `132646b7e301a17d8c7d83ff2b8f67d8a35a2fb08e8549156104cd6573af9077` | Whole text | No gap |
-| Claude session 20 | `c4fdbc14d88e35a057aead2368b0f7095082f86fba2e602cc84e567675bfddd4` | Whole text | No gap |
-| Codex session 2 | `b00b7ed1d0566c7aa0df0550148db8fa440a84ea3447c8d8112468021c9abaa2` | Changes listed below | No gap |
-| Codex session 9 | `b00b7ed1d0566c7aa0df0550148db8fa440a84ea3447c8d8112468021c9abaa2` | Changes listed below | No gap |
+Problem FK in Fremlin’s [list of problems](https://www1.essex.ac.uk/maths/people/fremlin/problems.pdf), version of 8 August 2025, asks for a Hausdorff space with a transitive group of homeomorphisms and two invariant Radon measures that are not proportional, and in particular for a compact one. Theorems 1 and 2 both give compact examples. The list says that there is no example on a locally compact metrizable space and refers to a [note](https://www1.essex.ac.uk/maths/people/fremlin/n98610.ps) from 2000. The note proves this for groups of isometries. Theorem 2 gives a transitive group of homeomorphisms of the Cantor set, so the remark needs this restriction.
 
-The [text the Codex sessions read](https://github.com/1337isnot1337/solved-conjectures/blob/98fe2bb6d4c2f599613085d6115e6dc60be81f44/research/3265-finite-width-aharoni-korman/FULL-PROOF.md) and the [text the Claude session read](https://github.com/1337isnot1337/solved-conjectures/blob/6b6ad04e9341ae99d84819b8827dfcf0232bf3b6/research/3265-finite-width-aharoni-korman/FULL-PROOF.md), which already had the credit to Shan, are on the research branch. The published text has SHA-256 `e79ef116c6e9260fe794f7faa9ad61f7d48fb7c10b628d686a678428decfbbb0`. It differs from the first of these texts in the following places.
+## Proof review
 
-- The introduction, one paragraph of Section 1 and Section 14 credit Shan's earlier proof for countable posets.
-- One sentence in Lemma 9 says more clearly that $`\kappa`$-down-ends in $`B`$ exist.
-- The hypothesis of Lemma 19 that the graph is connected is now a sentence of its own.
-- The last step of Proposition 27 treats a finite middle part separately.
-- The cofinality of a cardinal is written differently.
+Claude wrote the proof. Two separate Claude sessions that did not develop it each read the complete argument in the version with SHA-256 `b74a09e8b26903eae49070e4f00e0d15ef2d906adb6fca986deeddef63c11e11` and found no gap. The published proof is this version without changes. They rederived these points.
 
-The Codex sessions proposed the changes in Lemma 9, Lemma 19 and Proposition 27. No argument changed.
+- The counting of pieces of the two types, the limits of the proportions and the properties of the group $`\Lambda`$.
+- Lemma 1 (exchange and division of clopen sets) and Lemma 2 (the two halves at a point, and why matched halves are respected by the group).
+- Lemmas 3 and 4 on the space with split points and its two measures.
+- Lemma 5 (homogeneity), with the bookkeeping of the sequences and continuity at the two exchanged points, also when both come from the same split point.
+- Lemma 6, the transfinite recursion, with the bound on the number of forbidden points at every step. The argument does not need the continuum hypothesis or regularity of $`\mathfrak c`$.
+- Proposition 7 and both theorems, including the description of all invariant measures as a segment.
 
-After their second reading the italics in three definitions (stable, admissible, has room) were shortened so that GitHub shows the formula after them. A script confirmed that the two texts are the same once asterisks are removed.
+The readers did not check the wording of the question or earlier work.
 
-## The question
-
-The target is the statement that every poset of finite width has a spine. Aharoni states it as [Conjecture 2.2](https://arxiv.org/pdf/2206.02576#page=2) for "a poset with bounded width", and Hollom asks it as [Question 3.1](https://arxiv.org/pdf/2411.16844v5#page=8) for "a poset of some finite width". Neither restricts the cardinality.
+This is an internal mathematical review by AI systems. The proof has not been refereed. A complete [Lean formalization](FORMALIZATION.md) was added later.
 
 ## Earlier work
 
-The countable case is not new. Shan Chenxi proved it in [*Spines in countable posets of finite width*](https://doi.org/10.5281/zenodo.25251684), posted on Zenodo on 15 December 2026. A [second version](https://doi.org/10.5281/zenodo.25251924) of the same day adds Lean files. We did not run them. Our first searches missed this paper, and we found it after the proof had been written and before it was published here. It says that its proof uses countability, and it does not treat uncountable posets. [Section 14 of the proof](PROOF.md#14-earlier-work) compares the two arguments.
+- E. K. van Douwen, [*A compact space with a measure that knows which sets are homeomorphic*](https://doi.org/10.1016/0001-8708%2884%2990049-5), Adv. Math. 52 (1984). We know this paper only from its abstract and from descriptions by others.
+- E. Akin, [*Good measures on Cantor space*](https://doi.org/10.1090/S0002-9947-04-03524-X), Trans. Amer. Math. Soc. 357 (2005), and T. Ibarlucía and J. Melleray, [*Dynamical simplices and minimal homeomorphisms*](https://arxiv.org/abs/1511.09280). Theorem 2 is close to this work and is not the main claim here.
 
-On 27 December 2026 we looked for a proof of the uncountable case on arXiv, in web search, DataCite, Zenodo, Crossref, the Omega repository, Hexagon, Palomar, the OpenAI manuscript index, Left to Solve, and public GitHub code and issues. None had one. OpenAlex lists eight papers since June 2024 that cite Aharoni and Korman's 1992 paper, and none of them treats uncountable posets of finite width. Semantic Scholar was over its request limit and was not searched.
+## Search for earlier resolutions
+
+No earlier answer was found on 27 December 2026. The search covered Fremlin’s errata for the printings of 2003, 2006 and 2013, the works that OpenAlex lists as citing van Douwen’s paper (by title), J. van Mill’s [collection](https://staff.science.uva.nl/j.vanmill/Collections/eric.pdf) of open problems from van Douwen’s papers, arXiv by topic, DataCite (which includes Zenodo and figshare), general web search, GitHub code search, and both branches and the issues of this repository.

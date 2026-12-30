@@ -1,79 +1,66 @@
-# Lean formalization of the fish bone theorem for finite width
+# Lean formalization of the two invariant measures on a homogeneous compact space
 
-The Lean development proves [Theorem 1 and Theorem 2 of the written note](PROOF.md) for posets of every cardinality, without unproved hypotheses. The main file is [AharoniKormanFishBone.lean](../../lean/Conjectures/AharoniKormanFishBone.lean); the proof is in the files of the folder [AharoniKormanFishBone](../../lean/Conjectures/AharoniKormanFishBone/). All names below are in the namespace `AharoniKormanFishBone`.
+The Lean development proves Theorem 1 and Theorem 2 of the [written proof](PROOF.md), the answers to Problem 442Z and Problem FK, and Remark 1. It assumes no cited theorem as a hypothesis. All names below are in the namespace `HomogeneousCompactTwoInvariantMeasures`.
 
-## Main statements
+## Main theorems
 
-`finite_width_has_spine` is Theorem 1. Let `P` be a partially ordered type in any universe, and let `w` be a natural number such that every finite antichain of `P` has at most `w` elements. Then `P` has a chain `C` and a partition into antichains that all meet `C`.
-
-**Lean excerpt**
-
-```lean
-theorem finite_width_has_spine (w : ℕ)
-    (hw : ∀ s : Finset P, IsAntichain (· ≤ ·) (s : Set P) → s.card ≤ w) :
-    ∃ C : Set P, IsChain (· ≤ ·) C ∧ ∃ 𝒜 : Set (Set P), Setoid.IsPartition 𝒜 ∧
-      ∀ A ∈ 𝒜, IsAntichain (· ≤ ·) A ∧ (A ∩ C).Nonempty
-```
-
-`finite_width_has_stable` is Theorem 2. For the same posets and every infinite cardinal $`\kappa`$ there is a set $`T`$ whose elements are exactly the elements of `P` that are incomparable to fewer than $`\kappa`$ elements of $`T`$.
+* `theorem1`: there is a compact Hausdorff space $`X`$ that is zero-dimensional, separable, first countable and not metrizable, such that any two points of $`X`$ are exchanged by a homeomorphism. There are two different measures on $`X`$ such that the set of all Radon probability measures that are invariant under all homeomorphisms of $`X`$ is the segment between them.
+* `theorem2`: on every space that is homeomorphic to Mathlib's `cantorSet` there are two different atomless Borel probability measures such that for all points $`x,y`$ some homeomorphism preserves both measures and maps $`x`$ to $`y`$.
+* `problem_442Z`: it is not true that every compact Hausdorff space with a transitive group of all homeomorphisms has at most one Radon probability measure that is invariant under this group.
+* `problem_FK`: there are a transitive subgroup of the group of homeomorphisms of the Cantor set and two nonzero invariant Radon measures such that neither is a multiple of the other.
+* `not_invariant_of_perfect` and `not_metrizable_of_invariant` (Remark 1): on a compact zero-dimensional second countable Hausdorff space without isolated points no Borel probability measure is invariant under all homeomorphisms. An infinite homogeneous zero-dimensional compact Hausdorff space with an invariant probability measure is not metrizable.
 
 **Lean excerpt**
 
 ```lean
-theorem finite_width_has_stable (w : ℕ)
-    (hw : ∀ s : Finset P, IsAntichain (· ≤ ·) (s : Set P) → s.card ≤ w)
-    {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ) :
-    ∃ T : Set P, ∀ x, x ∈ T ↔ #{y ∈ T | ¬ x ≤ y ∧ ¬ y ≤ x} < κ
+theorem theorem1 : ∃ (X : Type) (_ : TopologicalSpace X) (_ : MeasurableSpace X)
+    (_ : BorelSpace X), CompactSpace X ∧ T2Space X ∧ ZeroDimensionalSpace X ∧ SeparableSpace X ∧
+      FirstCountableTopology X ∧ ¬ MetrizableSpace X ∧
+      (∀ x y : X, ∃ h : X ≃ₜ X, h x = y ∧ h y = x) ∧
+      ∃ μ₁ μ₂ : Measure X, μ₁ ≠ μ₂ ∧
+        {ν : Measure X | IsProbabilityMeasure ν ∧ ν.Regular ∧ ∀ h : X ≃ₜ X, ν.map h = ν} =
+          segment ℝ≥0 μ₁ μ₂
 ```
 
-`Setoid.IsPartition`, `IsChain`, `IsAntichain` and `Cardinal` are the Mathlib notions. The cardinal in Theorem 2 is in the universe of `P`. The bound on finite antichains is equivalent to a bound on all antichains. `exists_spine_of_mk_le` is Theorem 1 with the bound on arbitrary antichains, and it adds that every class meets the chain in exactly one element.
+## What the definitions model
 
-## Definitions
+* A Radon probability measure on a compact Hausdorff space is a Borel measure with `IsProbabilityMeasure` and `Measure.Regular`. A measure is invariant under a homeomorphism `h` if `ν.map h = ν`.
+* `ZeroDimensionalSpace` is Mathlib's class of spaces with a basis of clopen sets. `X ≃ₜ X` is the type of all homeomorphisms.
+* `segment ℝ≥0 μ₁ μ₂` is the set of all combinations $`p\mu_1+q\mu_2`$ with $`p,q\ge0`$ and $`p+q=1`$.
+* `B` is the Cantor set of Section 2 and `Lam` is the group $`\Lambda`$. The measures `m false` and `m true` are $`\mu_+`$ and $`\mu_-`$. The type 0 of a cell is `false`. The number `K n` is $`k_{n+1}`$.
+* `Spl A` is the space $`X_A`$ of Section 4. A point is a point of `B` with a side, and the side is a choice only over `A`. The topology is induced by the embedding in $`B\times\{0,1\}^A`$.
 
-- The proof works with subsets of one type `P`. The class `ChainCover P` says that `P` is a union of finitely many chains. `dilworth` derives it from the bound on finite antichains, by compactness from the finite Dilworth theorem in `ShatteredMatchings/Separable.lean`.
-- `Stable κ Q T` says that `T` is $`\kappa`$-stable in `Q`, and `Admissible κ Q K` that `K` is admissible in `Q`.
-- `DEnd κ e` and `UEnd κ e` are the down-ends and up-ends of Section 3 of the note. From Section 8 on, `BEnd κ b e` treats both types together: `b = false` is a down-end and `b = true` an up-end.
-- `SpinePartition T f` represents a spine partition of `T` by the function `f` that sends each element to the index of its class. `exists_isSpine_iff` shows that `P` has a spine in the sense of Theorem 1 if and only if the whole poset has such a partition.
-- `sig`, `Room`, `Good`, `Tower` and `Lhd` are $`\sigma(e)`$, room at an end, good ends, towers and the relation $`e\lhd f`$ of Sections 9 and 11. `SpineUpTo ν` and `TowerSplit ν` are the statements $`(\mathrm M_\nu)`$ and $`(\mathrm S_\nu)`$.
+## The steps of the proof
 
-## Numbered statements
-
-| Written note | Lean |
+| Written proof | Lean |
 | --- | --- |
-| Lemma 3 | `lemma_3` |
-| Lemma 4 | `lemma_4` |
-| Lemma 5 | `lemma_5_1`, `lemma_5_2` |
-| Lemma 6 | `lemma_6_1_down`, `lemma_6_1_up`, `lemma_6_2_down`, `lemma_6_2_up`, `lemma_6_3`, `lemma_6_3_glue` |
-| Lemmas 7 and 8 | `Bad.lemma_7`, `Bad.lemma_8` |
-| Lemma 9 | `Band.lemma_9` |
-| Lemma 10 | `Band.lemma_10_1`, `Band.lemma_10_2` |
-| Lemmas 11 to 14 | `Band.lemma_11`, `Band.lemma_12`, `Band.lemma_13`, `Band.lemma_14` |
-| Theorem 2 | `theorem_2`, `finite_width_has_stable` |
-| Lemma 15 | `lemma_15_1`, `lemma_15_2` |
-| Lemma 16 | `lemma_16` |
-| Proposition 17 | `proposition_17` |
-| Lemma 18 | `lemma_18` |
-| Lemma 19 | `lemma_19` |
-| Lemma 20 | `lemma_20` |
-| Lemma 21 | `lemma_21_1`, `lemma_21_2` |
-| Lemma 22 | `lemma_22` |
-| Proposition 23 | `proposition_23_1`, `proposition_23_2` |
-| Lemma 24 | `lemma_24` |
-| Corollary 25 | `corollary_25` |
-| Proposition 26 | `proposition_26`, `proposition_26_split` |
-| Proposition 27 | `proposition_27` |
-| Theorem 1 | `hasSpine`, `finite_width_has_spine` |
+| Properties (Λ1), (Λ2), (Λ3) | `map_m`, `eq_on_cell`, `exists_mem_cell` |
+| Lemma 1 | `exists_mem_Lam`, `exists_clopen_subset` |
+| Lemma 2 | `exists_halves`, `v_halves_mem_Gam` |
+| Lemma 3 | `Spl.isClopen_nb`, `Spl.nhds_hasBasis`, `Spl.dense_lift`, `Spl.hat` |
+| Lemma 4 | `Spl.finite_cut`, `Spl.exists_lift`, `ext_of_clopen`, `Spl.lift_singleton`, `Spl.lift_injective`, `Spl.map_hat_lift`, `Spl.existsUnique_lift` |
+| Lemma 5 | `Spl.exists_exchange` |
+| Lemma 6 | `exists_set` |
+| Proposition 7 | `Spl.map_homeo` |
+| Classification of the invariant measures | `exists_combination`, `Spl.mem_segment` |
 
-Some statements are arranged differently from the note.
+There are small differences from the written proof. Lemma 5 is proved for all atomless probability measures on `Spl A` that are invariant under the action of `Lam`. In Lemma 6 the set `Q` is any countable dense set and not only an orbit. The recursion uses the uncountable Borel sets in place of the perfect sets. The proof of Proposition 7 uses only that the fibres in statement (7) are finite. The written bound of two points is `Spl.encard_limit_fiber_le_two`.
 
-- Lemmas 7 to 14 are steps in a proof by contradiction. Their standing assumptions are the structures `Bad` (Section 4 of the note) and `Band` (the set $`B`$ and the up-end $`z`$ after Lemma 8). `Bad.false` and `Band.false` show that neither structure exists.
-- Lemma 12 is stated for a term that has the property in Lemma 11. Lemma 14 is stated for one step of the construction in Section 6, for terms with that property and for a finite set with the property in Lemma 13. The step itself, with (6.1) and (6.2), is `Band.exists_step`.
-- `lemma_19` uses, in place of connectedness of the incomparability graph, the weaker condition that the set is not a union of two nonempty parts with every element of the first smaller than every element of the second (`Light`). `light_of_connected` derives it from the hypotheses of the note.
-- `lemma_16` does not need the sets $`R_i`$ to be pairwise disjoint.
-- The induction on the cardinality is `spineUpTo_and_towerSplit`.
+Brouwer's characterization of the Cantor set is proved as `nonempty_homeomorph_cantor`. It is needed to compare `B` with `cantorSet` and for Remark 1.
 
-## Scope
+## Not covered
 
-All results that the note cites in its proofs are proved here: Dilworth's theorem for infinite posets, Kőnig's lemma in the form that is used, and Zaguia's theorem on posets in which every element is incomparable to only finitely many others (`hasSpine_of_finite_I`). The proofs use the axiom of choice, as in the note.
+The historical and bibliographical statements are not formalized. These are the comparison with Fremlin's note on metric spaces in Section 1 and Remarks 2 and 3. Neither the written proof nor the Lean development answers Problem 442Z for metrizable spaces.
 
-The remarks on earlier work in Section 14 of the note are not formalized. This includes the false statement for posets that only have no infinite antichain.
+## Source
+
+The main file is [HomogeneousCompactTwoInvariantMeasures.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures.lean). The parts of the proof are in these files:
+
+* [Clopen.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Clopen.lean): Radon measures from finitely additive functions on clopen sets
+* [Cells.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Cells.lean), [Values.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Values.lean), [Group.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Group.lean): Section 2 and Lemma 1
+* [Halves.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Halves.lean): Lemma 2
+* [Space.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Space.lean): Lemma 3 and most of Lemma 4
+* [Homogeneous.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Homogeneous.lean): Lemma 5 and the rest of Lemma 4
+* [Recursion.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Recursion.lean): Lemma 6
+* [Invariant.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Invariant.lean): Proposition 7 and the invariant measures on `B`
+* [Cantor.lean](../../lean/Conjectures/HomogeneousCompactTwoInvariantMeasures/Cantor.lean): Brouwer's theorem and Remark 1

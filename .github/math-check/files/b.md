@@ -1,28 +1,36 @@
-# Aharoni–Korman’s fish bone conjecture for bounded width
+# Fremlin’s question on invariant measures of homogeneous compact spaces
 
 Claude and Cinna Davis · 27 December 2026
 
-A *spine* of a partially ordered set is a chain $`C`$ for which the set can be partitioned into antichains that all meet $`C`$. In a finite poset a longest chain is a spine. The *width* of a poset is finite if some integer bounds the sizes of all antichains.
+A compact group has only one invariant probability measure, its Haar measure. David Fremlin asks in his treatise [*Measure Theory*](https://www1.essex.ac.uk/maths/people/fremlin/chap44.pdf) (Volume 4, Problem 442Z) whether the group structure is needed for this:
 
-The fish bone conjecture of Aharoni and Korman says that every poset of finite width has a spine. It is [Conjecture 2.2 in a paper of R. Aharoni](https://arxiv.org/pdf/2206.02576#page=2) and [Question 3.1 in a paper of L. Hollom](https://arxiv.org/pdf/2411.16844v5#page=8).
+> Let $`X`$ be a compact Hausdorff space, and $`G`$ the group of autohomeomorphisms of $`X`$. Suppose that $`G`$ acts transitively on $`X`$. Does it follow that there is at most one $`G`$-invariant Radon probability measure on $`X`$?
 
-**Answer.** Yes. Every poset of finite width has a spine, whatever its cardinality.
+He writes there that he knows no example with two such measures even if $`G`$ is only a transitive group of homeomorphisms. That version is Problem FK in his [list of problems](https://www1.essex.ac.uk/maths/people/fremlin/problems.pdf).
 
-**What was known.** Aharoni and Korman proved the case of width 2. The case of countable posets is due to Shan Chenxi, [*Spines in countable posets of finite width*](https://doi.org/10.5281/zenodo.25251684), posted on 15 December 2026. New here is the case of uncountable posets of width at least 3. The proof below also covers countable posets, by a different construction.
+**The answer is no.** There is a compact Hausdorff space $`X`$ in which any two points are exchanged by a homeomorphism, and whose invariant Radon probability measures form a segment with two different end points. The space is zero-dimensional, separable and first countable. The construction uses only the usual axioms ZFC.
 
-**What it does not say.** The width has to be bounded. For posets that only have no infinite antichain the statement is false, by [Hollom's example](https://arxiv.org/abs/2411.16844).
+For a transitive group that need not contain all homeomorphisms there is a simpler example. On the Cantor set there are two different probability measures without atoms such that the homeomorphisms preserving both of them act transitively.
 
-[Proof](PROOF.md) · [Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3265)
+## Idea
 
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves the theorem for posets of every cardinality without assumptions, together with every numbered statement of the proof.
+1. Start with a Cantor set $`B`$ whose basic pieces have two types. A piece of one type splits into many pieces of the same type and one piece of the other type. The numbers grow so quickly that the types are never mixed completely. So the group of all exchanges of pieces of equal size and type has two different invariant measures.
+2. Two clopen sets can be exchanged by the group if and only if both measures agree on them. So any two points can be exchanged by a homeomorphism that is built from infinitely many such exchanges.
+3. The Cantor set itself has many more homeomorphisms. To remove them, split every point $`a`$ of a suitable set $`A`$ into two points, which belong to two halves of $`B\setminus\{a\}`$. The two measures of the halves are chosen in the countable group of values that clopen sets have. This keeps the space homogeneous.
+4. The set $`A`$ is chosen by a transfinite recursion that treats every possible homeomorphism once. If a homeomorphism does not agree with an exchange of pieces at uncountably many points, one of these points is put in $`A`$ and its image is kept out of $`A`$. A split point cannot be mapped to a point that is not split. So such homeomorphisms do not exist.
+5. All other homeomorphisms agree with exchanges of pieces outside a countable set, so they preserve both measures.
 
-## How the proof works
+## Relation to earlier work
 
-Let $`\kappa`$ be an infinite cardinal. Call a subset $`T`$ of a poset *κ-stable* if its elements are exactly the elements of the poset that are incomparable to fewer than $`\kappa`$ elements of $`T`$.
+Eric van Douwen [constructed](https://doi.org/10.1016/0001-8708%2884%2990049-5) in 1984 a homogeneous compact space with an invariant measure that is unique up to a constant factor. His space also comes from a transfinite construction. For the Cantor set, groups of homeomorphisms that preserve one or several given measures were studied by [Akin](https://doi.org/10.1090/S0002-9947-04-03524-X) and by [Ibarlucía and Melleray](https://arxiv.org/abs/1511.09280), and the simpler example is close to their work.
 
-**Part I** shows that every poset of finite width has a κ-stable subset, for every $`\kappa`$. It is by induction on the width. A smallest failure has a part in which $`\kappa`$-long chains go down in infinitely many steps. In each step only finitely many choices matter, so Kőnig's lemma picks consistent ones, and the pieces fit together to a stable set.
+The space $`X`$ is not metrizable. For metrizable spaces the question for the group of all homeomorphisms is not answered here.
 
-**Part II** builds the spine by induction on the cardinality $`\kappa`$ of the poset. Take a κ-stable subset $`T`$. If $`T`$ has a spine, each remaining element is incomparable to $`\kappa`$ whole antichains of the partition, and all of them can be added one by one. So it is enough to treat $`T`$, in which every element is incomparable to fewer than $`\kappa`$ others.
+## Proof and checks
 
-- If $`\kappa`$ has uncountable cofinality, a smaller piece can be cut out of $`T`$ that is comparable to almost everything outside. The induction gives the piece a spine. This is repeated until nothing remains.
-- If $`\kappa`$ is an uncountable limit of countably many smaller cardinals, $`T`$ is exhausted by a sequence of smaller pieces. Their spines are chosen by Kőnig's lemma so that each has enough room near the next cut, and then they are glued.
+- [Full proof](PROOF.md).
+- [Review and sources](REVIEW.md).
+
+The proof uses no computation.
+
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves both theorems and the answers to Problem 442Z and Problem FK without assumptions. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3432).
