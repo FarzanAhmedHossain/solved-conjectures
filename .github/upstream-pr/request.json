@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-finely-open-finite-paths",
-      "title": "Formalize paths of finite length in finely open sets in Lean",
-      "body_file": ".github/upstream-pr/lean-finely-open-finite-paths.md"
+      "head": "FarzanAhmedHossain:claude/lean-periodic-decomposition-abelian-groups",
+      "title": "Formalize the periodic decomposition property on abelian groups in Lean",
+      "body_file": ".github/upstream-pr/lean-periodic-decomposition-abelian-groups.md"
     }
   ]
 }
