@@ -1,52 +1,74 @@
-# Lean formalization of the deep intersecting shadow theorems
+# Lean formalization of the self-similar chief factor
 
-The Lean development proves every numbered theorem of the [written proof](PROOF.md), the transfer lemma of Section 9 and the statements of Section 11. No published theorem is taken as a hypothesis. In particular the reduction of Li and Wu and the theorem of Lehman and Ron on disjoint chains are proved here. Mathlib supplies the Kruskal–Katona theorem, the Lubell–Yamamoto–Meshalkin inequalities and Hall's theorem.
+The Lean code proves the Theorem of the [written proof](PROOF.md), its Lemmas 1 to 4 and the three remarks in Section 4. No published theorem is a hypothesis. The construction uses the wreath powers of the [formalization on simple elementary groups](../simple-elementary-groups-rank/FORMALIZATION.md), and the facts on elementary groups and their rank come from the module on [amenable non-elementary groups](../../lean/Conjectures/AmenableNonElementaryGroup.lean).
 
-[Main Lean file](../../lean/Conjectures/DeepIntersectingShadows.lean) · [Reduction and large orders](../../lean/Conjectures/DeepIntersectingShadows/LiWu.lean) · [Theorems 1 and 2](../../lean/Conjectures/DeepIntersectingShadows/FullStar.lean) · [Theorem 3](../../lean/Conjectures/DeepIntersectingShadows/Large.lean) · [Theorem 4](../../lean/Conjectures/DeepIntersectingShadows/TwoStep.lean)
+Main source: [ElementarySelfChiefFactor.lean](../../lean/Conjectures/ElementarySelfChiefFactor.lean). All names below are in the namespace `ElementarySelfChiefFactor`.
+
+## Main statements
+
+`exists_self_chief_factor` is the Theorem. There is a topologically characteristically simple elementary group $`P`$ with $`\xi(P)\gt\omega+1`$ that is not of semisimple type. It has a non-abelian robust chief factor $`K/L`$ and an isomorphism of topological groups from $`K/L`$ to $`P`$.
+
+**Lean excerpt**
+
+```lean
+theorem exists_self_chief_factor :
+    ∃ (P : Type) (_ : Group P) (_ : TopologicalSpace P) (_ : IsTopologicalGroup P), Elementary P ∧
+      TopCharSimple P ∧ ω + 1 < xi P ∧ ¬ SemisimpleType P ∧
+      ∃ (K L : Subgroup P) (_ : L.Normal), IsChiefFactor K L ∧ NonAbelian (Factor K L) ∧ Robust K L ∧
+        Nonempty (Factor K L ≃ₜ* P)
+```
+
+`question_8_25` is the answer to both parts of Question 8.25. An `InfiniteProcess` is a sequence $`G_0,G_1,\dots`$ of locally compact second countable Hausdorff groups such that $`G_0`$ is topologically characteristically simple, no $`G_n`$ is abelian, elementary of rank at most $`\omega+1`$ or of semisimple type, and $`G_{n+1}`$ is isomorphic to a robust non-abelian chief factor of $`G_n`$. The theorem gives such a sequence in which every $`G_n`$ is elementary.
+
+**Lean excerpt**
+
+```lean
+theorem question_8_25 : ∃ S : InfiniteProcess.{0}, ∀ n, Elementary (S.G n)
+```
 
 ## Definitions
 
-All names are in the namespace `DeepIntersectingShadows`. Points are the elements of `Fin n`, and throughout $`n=2r+t+1`$.
+The definitions of chief factors and their properties are in [ChiefFactors.lean](../../lean/Conjectures/ElementarySelfChiefFactor/ChiefFactors.lean). They follow Reid and Wesolek, [*Dense normal subgroups and chief factors in locally compact groups*](https://arxiv.org/abs/1601.07317).
 
-* `score b G` is the number of members of `G` minus the number of `b`-sets contained in a member. `scores n r k` is the set of these integers for intersecting families of $`(r+1)`$-sets, with $`b=r+1-k`$, and `g n r k` is its largest element.
-* `c t r k i` is the number $`c_i`$, defined by the binomial formula of Section 1. `few n r i B` is the family of all $`(r+1)`$-sets with at most $`i`$ points in $`B`$. The theorem `score_few` says that its score is $`c_i`$ when $`B`$ has $`t+2i`$ points, $`i\le r`$ and $`k\le r+1`$.
-* `KSperner k F` says that every chain in `F` has at most `k` members. `sizes n t k` is the set of the sizes of the $`k`$-Sperner families in which $`|A\cap B|\ge t`$ for all members $`A,B`$, equal or not. By `inter_of_distinct` the case of equal members is automatic for families with at least two members.
-* `family n r t k i B` is the construction on three groups of levels: the sets of size $`r+t`$ with at least $`t+i`$ points in $`B`$, all sets of sizes $`r+t+1,\ldots,r+t+k-1`$, and the sets of size $`r+t+k`$ with fewer than $`t+i`$ points in $`B`$.
+* `IsChiefFactor K L` says that $`L\lt K`$ are closed normal subgroups with no closed normal subgroup strictly between them. `Factor K L` is the topological group $`K/L`$.
+* `Associated` is the relation of association of two factors, given by the three equations in Section 7 of the paper.
+* `QuasiDiscrete` says that the elements with open centraliser are dense.
+* `Robust K L` says that no non-abelian chief factor associated with $`K/L`$ is compact or quasi-discrete.
+* `IsComponent` and `SemisimpleType` are Definitions 6.10 and 6.11 of the paper.
+* `StackingType` is Definition 8.19 (2) of the paper. A chief block is given by a non-abelian chief factor that represents it, and the order of the blocks is the inclusion of their centralisers. `MinCovered` says that the block is minimally covered.
+* `TopCharSimple P` says that the only closed subgroups of $`P`$ that are invariant under all automorphisms of the topological group are the trivial group and $`P`$.
 
-## Theorems
+`Elementary` and the rank `xi` are defined in the module on amenable non-elementary groups. The theorem `SimpleElementaryGroupsRank.elementary_iff_wesolek` shows that `Elementary` is Wesolek's class.
 
-**Formula (1).** `isGreatest_admissible` identifies `g n r k` with the largest difference between the levels $`r+t`$ and $`r+t+k`$ of an increasing $`t`$-intersecting family, for $`t\ge1`$ and $`k\le r+1`$.
+## The lemmas and remarks
 
-**Theorem 1.** `theorem_one` assumes $`2\le k\le r`$, $`n\ge2r+3`$ and $`(t-1)(k-1)\ge2r`$ with $`t=n-2r-1`$. The largest score is
-```math
-\binom{n-1}{r}-\binom{n}{r+1-k},
-```
-and an intersecting family of $`(r+1)`$-sets attains it exactly when it is a full star.
+| Written proof | Lean theorem | File |
+| --- | --- | --- |
+| Section 1, statement (S5) | `exists_sg_mem` | [NormalSubgroups.lean](../../lean/Conjectures/ElementarySelfChiefFactor/NormalSubgroups.lean) |
+| Section 2, the order of the sequences | `consIso` | [Levels.lean](../../lean/Conjectures/ElementarySelfChiefFactor/Levels.lean) |
+| Formula (1) and Lemma 1, the groups | `omE`, `NA_W0`, `NA_H0` | [SelfSimilar.lean](../../lean/Conjectures/ElementarySelfChiefFactor/SelfSimilar.lean) |
+| Lemma 1, the topology | `isHomeomorph_sW` | [SelfSimilarTopology.lean](../../lean/Conjectures/ElementarySelfChiefFactor/SelfSimilarTopology.lean) |
+| Lemma 2 | `lemma_2` | [SelfSimilarTopology.lean](../../lean/Conjectures/ElementarySelfChiefFactor/SelfSimilarTopology.lean) |
+| Lemma 3 (1) | `center_eq_bot` | [NormalSubgroups.lean](../../lean/Conjectures/ElementarySelfChiefFactor/NormalSubgroups.lean) |
+| Lemma 3 (2) | `xi_le_xi_wreath` | [ElementarySelfChiefFactor.lean](../../lean/Conjectures/ElementarySelfChiefFactor.lean) |
+| Formula (2) | `LL_conj` | [NormalSubgroups.lean](../../lean/Conjectures/ElementarySelfChiefFactor/NormalSubgroups.lean) |
+| Section 3, the isomorphism with the local direct product | `exists_labelMap` | [Factor.lean](../../lean/Conjectures/ElementarySelfChiefFactor/Factor.lean) |
+| Lemma 4 | `lemma_4` | [Factor.lean](../../lean/Conjectures/ElementarySelfChiefFactor/Factor.lean) |
+| Remark 1 | `stackingType` | [Stacking.lean](../../lean/Conjectures/ElementarySelfChiefFactor/Stacking.lean) |
+| Remark 2 | `remark_2` | [ElementarySelfChiefFactor.lean](../../lean/Conjectures/ElementarySelfChiefFactor.lean) |
+| Remark 3 | `exists_of_admissible`, `exists_self_chief_factor_omega_pow` | [ElementarySelfChiefFactor.lean](../../lean/Conjectures/ElementarySelfChiefFactor.lean) |
 
-**Theorem 2.** `theorem_two` assumes $`t\ge1`$ and $`k\le r+1`$ and proves
-```math
-\max_{0\le i\le r}c_i\le g\le c_0+\sum_{i=1}^{r}\max\{0,c_i-c_{i-1}\}.
-```
-`g_eq_of_unimodal` gives the value when the sequence is weakly unimodal.
+Lemma 3 (2) is stated as $`\xi(H)\le\xi(G)`$. The bound $`\xi(H)\ge\xi(B)`$ follows from the closed embedding of $`B`$ in $`H`$ in `lemma_2`.
 
-**Theorem 3.** `theorem_three` fixes $`t\ge1`$ and $`k\ge2`$ and puts $`I=\lfloor(t-1)(k-1)/2\rfloor`$. There is a number $`R`$, depending on $`t`$ and $`k`$ only, such that for every $`r\ge R`$ the largest score is $`c_I`$. An intersecting family of $`(r+1)`$-sets attains it exactly when it consists of all $`(r+1)`$-sets with at most $`I`$ points in some set of $`t+2I`$ points.
+`remark_2` states that the rank of an elementary group is a countable ordinal, and that no infinite sequence of nontrivial elementary groups passes at each step to the discrete residual of a compactly generated open subgroup. `xi_eq_of_equiv` shows that isomorphic groups have the same rank, so the chief factor has the rank of $`P`$.
 
-**Theorem 4.** `theorem_four` proves $`g=\max_{0\le i\le r}c_i`$ for $`k=2`$, $`t\ge2`$, $`r\ge3`$ and $`r\ge4(t-1)`$. For $`t=k=2`$, `fullStar_optimal` says that the full stars are optimal for $`r=3,4`$, and `clique_optimal` says that the family of all $`(r+1)`$-subsets of a $`(2r+1)`$-set is optimal for every $`r\ge5`$. The auxiliary statements are `qLe_average` for inequality (14) and `qLe_transfer` for the transfer lemma (15). There `QLe t r k i z v` states that $`v`$ is an upper bound for the maximum $`Q_i(z)`$ of the written proof.
+`exists_of_admissible` starts with any admissible group $`B`$ of rank greater than $`\omega+1`$. It gives a group $`P`$ as in the Theorem that is also of stacking type and contains a closed subgroup isomorphic to $`B`$. `exists_of_admissible_any_rank` has no condition on the rank of $`B`$. It gives such a group with $`\xi(B)\le\xi(P)`$, and the chief factor is robust if $`\xi(P)\gt3`$. `exists_self_chief_factor_rank` gives such a group with $`\xi(P)\ge\alpha`$ for every countable ordinal $`\alpha`$, which is stronger than the bound $`\omega^n+2`$ in Remark 3.
 
-**The reduction of Li and Wu.** `li_wu` assumes $`1\le k\le r+1`$ and $`n\gt2r+1`$. The largest size of a $`k`$-Sperner family in which every union of two members has at most $`2r+1`$ points is
-```math
-\sum_{j=r+1-k}^{r}\binom nj+g(n,r,k).
-```
-`isGreatest_sizes` is the version for $`t`$-intersecting families. The steps of the proof are paired compressions (`Pairing.exists_kSperner`), the reduction to full downsets (`exists_full`), disjoint saturated chains (`exists_chains`) and the matching bound (`card_le_band`).
+## Differences from the written proof
 
-**Section 11.** `odd_order_maximum` fixes $`t,k\ge1`$. For all sufficiently large $`n`$ of the form $`2r+t+1`$, the largest size of a $`t`$-intersecting $`k`$-Sperner family is
-```math
-\sum_{j=1}^{k}\binom{n}{r+t+j}+c_I,
-```
-and `family n r t k I B` attains it for every set $`B`$ of $`t+2I`$ points. This includes the cases $`t=1`$ and $`k=1`$, which are proved without citing the theorems of Milner and Frankl. `index_zero_iff` says that the candidate with index zero is optimal for all large orders exactly when $`(t-1)(k-1)\le1`$. When $`(t-1)(k-1)\ge2`$, `index_zero_lt` shows that it is beaten for every $`r\ge I+k`$. `isGreatest_distinct` shows that the maximum does not change if only distinct members are compared. `two_two` gives its optimality for $`t=k=2`$ and every odd $`n\ge13`$.
+* **The first group.** The written proof takes a group of rank $`\omega+2`$ from the literature. The Lean proof takes groups of arbitrarily large countable rank from the module on amenable non-elementary groups (`AmenableNonElementaryGroup.proposition_8`), and passes to an admissible group with `SimpleElementaryGroupsRank.lemma_1`.
+* **Robustness.** The written proof cites Lemma 3.14 and Proposition 7.9 of Reid and Wesolek. The file [QuasiDiscrete.lean](../../lean/Conjectures/ElementarySelfChiefFactor/QuasiDiscrete.lean) proves what is needed. If a t.d.l.c.s.c. group has a compact or quasi-discrete t.d.l.c.s.c. group as a dense normal subgroup, by an injective continuous homomorphism, then its rank is at most 3 (`rankLE_three`). So a factor of a t.d.l.c.s.c. group that is associated with a compact or quasi-discrete one has rank at most 3 (`rankLE_three_of_associated`).
+* **Semisimple type.** The written proof uses Theorem 6.12 of the paper. The file [RestrictedPower.lean](../../lean/Conjectures/ElementarySelfChiefFactor/RestrictedPower.lean) shows directly that $`P`$ has no components at all (`not_isComponent`), by the argument of the written proof.
+* **Stacking type.** The written remark cites Theorem 8.21 of the paper. The Lean proof is direct. It compares the centralisers of all minimally covered blocks with those of the chief factors constructed here and uses automorphisms of $`P`$ that move the coordinates and the levels.
 
-## Scope
-
-The results for fixed $`t,k`$ assert that a threshold exists and do not compute it. The optimal families are classified for the shadow problem in Theorems 1 and 3 only. The optimal $`t`$-intersecting $`k`$-Sperner families are not classified, and the written proof does not claim this. The general finite question of Li and Wu stays open.
-
-The proofs of Theorems 1 to 3 follow the written argument with explicit estimates in place of the asymptotic notation. The comparison of a sparse family with its shadow uses the Kruskal–Katona theorem from Mathlib, as in the written proof. One step differs: the uniqueness in Theorem 1 comes from reversing the shifts instead of the equality case of the Erdős–Ko–Rado theorem. The proof of the reduction follows Li and Wu, except that the theorem of Lehman and Ron has its own proof by induction, with Hall's theorem.
+Lemma 3.14, Proposition 7.9 and Theorems 6.12 and 8.21 of Reid and Wesolek are not formalized in general.

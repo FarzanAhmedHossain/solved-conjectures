@@ -1,31 +1,19 @@
-# The odd-order maximum for intersecting families with bounded chains
+# An elementary group that is a chief factor of itself
 
-OpenAI Codex and Cinna Davis · 27 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
 
-How many subsets of an $`n`$-element set can we take if each two meet in at least $`t`$ points and no $`k+1`$ form a chain? For fixed positive $`t,k`$, we give the exact answer for all sufficiently large $`n`$ with $`n+t`$ odd.
+A *chief factor* of a topological group is a quotient of two closed normal subgroups with no closed normal subgroup strictly between them. Reid and Wesolek ask in [Question 8.25](https://arxiv.org/pdf/1601.07317#page=48) what happens if one starts with a topologically characteristically simple locally compact second countable group and passes again and again to a chief factor that is not abelian and is *robust*, which means that no chief factor associated with it is compact or quasi-discrete. The process stops at groups that are abelian, elementary of rank at most $`\omega+1`$, or of semisimple type. Does it always stop after finitely many steps? Does it stop if the first group is elementary?
 
-Write $`n=2r+t+1`$ and $`a=r+t`$. The key number is
-```math
- I=\left\lfloor\frac{(t-1)(k-1)}2\right\rfloor .
-```
-Mark $`t+2I`$ points. An optimal family consists of
+**Answer.** No to both. There is an elementary group $`P`$ of rank greater than $`\omega+1`$, not of semisimple type, with a robust non-abelian chief factor isomorphic to $`P`$ itself. So the sequence $`P,P,P,\dots`$ never stops.
 
-* the $`a`$-sets containing at least $`t+I`$ marked points,
-* all sets of sizes $`a+1,\ldots,a+k-1`$,
-* the $`(a+k)`$-sets containing fewer than $`t+I`$ marked points.
+For every $`n`$ there is such a group $`P`$ of rank at least $`\omega^n+2`$. The rank stays the same along the sequence, so this does not contradict the well-ordering of the ranks.
 
-[Balogh, Linz and Patkós, Conjecture 3.1](https://escholarship.org/content/qt8236n14k/qt8236n14k.pdf?t=s0ycfj#page=14) proposed using $`I=0`$. [Yang and Zhang](https://arxiv.org/pdf/2607.03026#page=3) showed that $`I=1`$ beats that choice whenever $`(t-1)(k-1)\ge2`$. The optimum may require more marked points. For instance $`t=4,k=3`$ gives $`I=3`$, so the lower level requires seven of ten marked points.
+## Idea of the proof
 
-**Which families are compared?** [Lluis Eriksson, Theorem 4.6](https://airr.science/papers/ARR-2026-2ZPF8A4YW99NZRJP/ARR-2026-2ZPF8A4YW99NZRJP-v1.pdf#page=14), obtained the same eventual index $`I`$ among the Frankl candidates in a [26 December 2026 deposit](https://airr.science/papers/ARR-2026-2ZPF8A4YW99NZRJP/). He asks in [Section 6, item 3](https://airr.science/papers/ARR-2026-2ZPF8A4YW99NZRJP/ARR-2026-2ZPF8A4YW99NZRJP-v1.pdf#page=18) whether that candidate is optimal among **all** intersecting families. [Theorem 3 here](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/deep-intersecting-shadows/PROOF.md) gives this global conclusion for fixed $`t,k\ge2`$ and sufficiently large $`r`$.
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/elementary-self-chief-factor/PROOF.md) uses infinite wreath powers whose levels are the dyadic rationals between 0 and 1, as in [the answer to Caprace and Monod’s question on simple elementary groups](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/simple-elementary-groups-rank/README.md).
 
-## The shadow problem
+Putting a copy of the levels inside each level, over and over, gives an order that contains a copy of itself in place of every point. With it one can build a group $`H`$ that is the wreath power $`G`$ of $`H`$ itself, extended by a group that moves the levels. The elements of $`G`$ that act only at one level and below it, modulo those that act strictly below, form a chief factor $`P`$ of $`G`$. This $`P`$ is a restricted product of copies of $`G`$, so it has the same chief factor again.
 
-[Li and Wu](https://arxiv.org/pdf/2612.34910v1#page=4) reduced the problem to maximizing the size of an intersecting family of $`(r+1)`$-sets minus the size of its shadow $`k`$ levels below. For $`t,k\ge2`$ and sufficiently large $`r`$ the only shadow optimizers, up to permutation, are the families meeting the marked set in at most $`I`$ points.
+## Verification
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/deep-intersecting-shadows/PROOF.md) compares the gains at two levels of the Boolean lattice when a coordinate is removed. It also settles several finite ranges. For $`t=k=2`$, the shadow optimizer can be taken to be a full star when $`r=3,4`$ and a clique on $`2r+1`$ points for every $`r\ge5`$. The [general finite question of Li and Wu](https://arxiv.org/pdf/2612.34910v1#page=5) remains open.
-
-[Sources and independent readings](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/deep-intersecting-shadows/REVIEW.md) · [Research record](https://github.com/1337isnot1337/solved-conjectures/issues/3383)
-
-The proof has internal mathematical review. There is no external referee report.
-
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves all numbered theorems without assumptions, including the reduction of Li and Wu.
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves the theorem, all numbered lemmas and the remarks without assumed results. The proof has no external refereeing. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/elementary-self-chief-factor/AUDIT.md) records the independent internal readings and the search for earlier work.
