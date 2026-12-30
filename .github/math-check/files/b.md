@@ -1,33 +1,29 @@
-# Separable and super-reflexive spaces have packing and covering constant below 2
+# García-Ramos–Li on minimal actions with uniformly positive mean dimension
 
-Claude and [Cinna Davis](https://itsdavis.com/) · 27 December 2026
+Claude and Cinna Davis · 27 December 2026
 
-**No separable normed space and no super-reflexive space has simultaneous packing and covering constant 2. This answers both questions in [Problem 7.5](https://arxiv.org/pdf/2602.12934v2.pdf#page=38) of De Bernardi, Russo, Sezgek and Somaglia in the negative.**
+**Mean dimension** counts how many real parameters per unit of time are needed to describe a dynamical system. It was introduced by Gromov and developed by Lindenstrauss and Weiss, and it makes sense for actions of all amenable groups. A system has **uniformly positive mean dimension** if this count is already positive for every rough way of looking at the system, namely for every cover by two open sets of which neither is dense.
 
-For a normed space $`X`$, the constant $`\gamma(X)`$ is the infimum of the $`r`$ for which some set $`D\subseteq X`$ has all distances at least 2 and comes within $`r`$ of every point of $`X`$. In other words, unit balls centred at $`D`$ do not overlap, and balls of radius $`r`$ cover the space. Every maximal packing gives $`\gamma(X)\le2`$. The source paper builds reflexive spaces of density at least $`\omega_\omega`$ with $`\gamma(X)=2`$, so for them no packing does better than an arbitrary maximal one. The paper also shows $`\gamma(X)\lt2`$ when the norm of $`X`$ is itself uniformly convex. It asks whether a separable or super-reflexive space can have $`\gamma(X)=2`$.
+The shift on sequences of numbers in $`[0,1]`$ has this property, but it contains many smaller systems. A **minimal** system contains no smaller one. F. García-Ramos and H. Li ask in their survey (Question 4.48) whether an amenable group has a non-trivial minimal action with uniformly positive mean dimension. **The answer is yes, for every countably infinite amenable group.**
 
-## Results
+## The result
 
-1. If $`X`$ is a separable normed space, then $`\gamma(X)\lt2`$. If in addition its completion contains $`c_0`$, then $`\gamma(X)\le16/9`$.
-2. If $`X`$ is a super-reflexive Banach space, of any density, then $`\gamma(X)\lt2`$. If $`X`$ is infinite-dimensional and $`\Delta`$ is the modulus of convexity of any equivalent uniformly convex norm, then $`\gamma(X)\le2-\Delta(1/3)/20`$.
-3. For infinite-dimensional Banach spaces the same bounds hold for the lattice constant $`\gamma^*(X)\ge\gamma(X)`$, where $`D`$ must be a subgroup.
-4. If $`K`$ is a nonempty compact metrisable space, then $`\gamma^*(C(K))=1`$. This is the metrisable case of [Problem 7.3](https://arxiv.org/pdf/2602.12934v2.pdf#page=38).
+For every countably infinite group $`\Gamma`$ there is a minimal closed invariant set $`X\subset[0,1]^\Gamma`$ with more than one point and the following property. For any two different points of $`X`$ with neighbourhoods $`O_0`$ and $`O_1`$ there is $`q>0`$ such that every finite $`F\subset\Gamma`$ contains a set $`J`$ of at least $`q|F|`$ elements and a continuous map
 
-No bound below 2 works for all separable spaces at once, since $`\gamma(\ell_p)=2^{1-1/p}`$ tends to 2.
+```math
+\Phi:[0,1]^J\to X\qquad\text{with}\qquad h^{-1}\Phi(t)\in O_0\ \text{if}\ t_h=0,\quad h^{-1}\Phi(t)\in O_1\ \text{if}\ t_h=1 .
+```
 
-## How the proof works
+So at each time $`h\in J`$ one can move continuously and independently from one region to the other. If $`\Gamma`$ is amenable, Lebesgue’s covering theorem turns this into uniformly positive mean dimension.
 
-The set $`D`$ is built greedily. When a point $`x`$ is farther than $`2-\varepsilon`$ from the current set, we add $`x+d`$ for a displacement $`d`$ of length just below 2.
+Finite groups have to be excluded. Their minimal actions live on finite sets, where all mean dimensions are zero.
 
-- **One blocking point is harmless.** If only one point of the current set is too close to $`x\pm d`$, a small extra push away from it restores distance 2. So it is enough to find displacements that are never blocked by two different points.
-- **Super-reflexive spaces.** Choose displacements whose distance from everything built so far is nearly maximal in an equivalent uniformly convex norm. Two blocking points would produce a midpoint that is too short.
-- **Separable spaces, first case.** Suppose $`X`$ has no copy of $`c_0`$. If no good sequence of displacements exists, Nash-Williams' partition theorem gives bounded cubes $`z+\sum\epsilon_iw_i`$ with long edges, organised in trees of every countable rank. In a separable space this forces an infinite cube, hence a copy of $`c_0`$.
-- **Separable spaces, second case.** If $`X`$ contains $`c_0`$, take random signs on a long block of an almost isometric $`c_0`$ basis. Points already in the set differ in many coordinates, so with positive probability at most one of them blocks.
+## How the construction works
 
-[PROOF.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/separable-packing-constant/PROOF.md) proves results 1, 2 and 4. [LATTICE.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/separable-packing-constant/LATTICE.md) proves result 3 by running the same greedy step with a discrete group. Sources and the prior-art search are in [SOURCES.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/separable-packing-constant/SOURCES.md), and the independent readings are recorded in [REVIEW.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/separable-packing-constant/REVIEW.md).
+The set $`X`$ is the intersection of a decreasing sequence of systems. At each step a sparse set of markers is added, and at each marker a fixed finite pattern is written that nearly contains everything seen in the previous system. This forces minimality.
 
-## Scope
+The difficulty is to keep enough continuous freedom. Every system in the sequence has the property that two of its points that differ only in some region can be joined by a path that moves only near this region. For the next system one has to move from one set of markers to another. The path first writes the pattern at a third set of markers, far from both. Then the old markers are no longer needed and can be overwritten. Since the markers become rarer very quickly, a positive proportion of the free places survives all steps.
 
-The result does not cover nonseparable spaces that are not super-reflexive. Whether $`\gamma(X)=2`$ can occur for a space of density between $`\omega_1`$ and $`\omega_n`$ is not addressed. This argument leaves out the nonmetrisable case of Problem 7.3. The [separate work on sums with ℓ₁](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/l1-sums-packing-constant/README.md) answers Problems 7.1 and 7.2.
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/minimal-upmd/PROOF.md) is self-contained apart from Lebesgue’s covering theorem. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/minimal-upmd/REVIEW.md) describes two independent internal readings, and the [sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/minimal-upmd/SOURCES.md) give the exact question and the literature search. 
 
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves all numbered statements without assumed results. Of the formula for $`\gamma(\ell_p)`$ it proves only the lower bound. The written proof uses no computation. It relies on published theorems of Enflo, Nash-Williams, Bessaga–Pełczyński and James. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3261).
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves all numbered statements without assumed results, Lebesgue’s covering theorem included. See [issue 3563](https://github.com/1337isnot1337/solved-conjectures/issues/3563).
