@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-nathanson-simultaneous-orders",
-      "title": "Formalize minimal bases at consecutive orders in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-nathanson-simultaneous-orders.md"
+      "head": "FarzanAhmedHossain:claude/lean-lyon-gamma-median",
+      "title": "Prove Lyon's gamma median conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-lyon-gamma-median.md"
     }
   ]
 }
