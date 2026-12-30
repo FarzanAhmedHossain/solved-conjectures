@@ -1,39 +1,45 @@
-# Minimal bases of orders four and five
+# Lyon’s conjecture
 
-**Related work.** [Adam Henriksson’s draft](https://zenodo.org/records/24970816/files/Erdos-881-minimal-bases.pdf#page=1) reports minimal bases at consecutive orders starting at each order at least five. The theorem here starts at four and specifies the exact change after every nonempty finite deletion.
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves the theorem for every positive shape, with the finite certificate checked by the kernel.
 
-**Theorem.** For every integer $`h\ge4`$ and every $`\varepsilon\gt0`$ there exists a set $`A`$ of nonnegative integers containing zero with the following properties.
+**Related proof.** [See Hai Ong’s 17 December preprint](https://hexagonmath.org/pdf/2612.03353v1#page=1) also proves the strict monotonicity below. The project recorded its computer-assisted argument in November.
 
-* $`A`$ has least order $`h`$ and is a minimal asymptotic basis at both orders $`h`$ and $`h+1`$.
-* **Every nonempty finite deletion raises the least order to exactly $`h+2`$.** In particular, the order increase does not grow with the number of elements removed.
-* At the least order, both before and after deletion, all sufficiently large integers are sums of distinct elements. The lower bounds on the orders allow repetitions.
-* $`A`$ is Sidon, meaning each pair sum determines its unordered pair, including multiplicities. Also $`|A\cap[0,X]|=O(X^{1/(h-1)+\varepsilon})`$ and $`(h-1)A`$ has lower asymptotic density zero.
+**A different normalization.** [Zixuan He, Theorem 3](https://worldresearchstate.com/research/papers/WRS-P000105/v/1/paper.pdf#page=4) gives strict increase of Lyon’s Form C. [Page 7](https://worldresearchstate.com/research/papers/WRS-P000105/v/1/paper.pdf#page=7) cites the decrease of Form A proved here and explains why that derivative estimate alone does not give Form C.
 
-Here $`jA`$ consists of sums of exactly $`j`$ elements of $`A`$ with repetitions allowed. A basis of order $`j`$ means that $`jA`$ contains every sufficiently large integer. Its least order is the smallest such $`j`$. Minimality at a specified order means that deleting any one element makes the complement of the sumset infinite. The threshold for coverage after deletion may depend on the deleted set.
-
-At $`h=4`$, one set therefore covers every sufficiently large integer with four terms. Delete **one** element and infinitely many integers cannot be covered even with five. Delete **any positive finite number** of elements and six terms still suffice.
-
-## Relation to existing questions
-
-[Erdős and Nathanson, p. 155 (1980)](https://www.theoryofnumbers.com/melnathanson/pdfs/nath1980-42.pdf#page=2) ask whether the same set can be minimal at two different orders. The **general existence** answer already follows from [AAdityaisme's order-five construction](https://github.com/AAdityaisme/open-math-problem/blob/54ad63b49fad50ca91f5117bcb874172e3512e50/erdos-881/order5-proof.tex). See the [priority analysis](REVIEW.md) for the deduction. We give the smaller pair $`4,5`$ and the exact finite-deletion theorem above. The specific pair $`2,3`$ is impossible by [Lee's deletion theorem](https://github.com/google-deepmind/formal-conjectures/pull/7858). This proof leaves $`3,4`$ undecided.
-
-In the notation of [Grekos, Section 6](https://doi.org/10.5281/zenodo.8346384), this gives
+The computer-assisted proof establishes the strict decrease of
 
 ```math
-h+2\le N(h)\le I(h)\le S(h)\qquad(h\ge4).
+A(a)=2^{1/a}m(a)-a,\qquad a>0,
 ```
 
-Indeed, every element of our basis is regular and every single deletion has order $`h+2`$. This bounds from below the maximum over bases of the minimum single-deletion order, as well as the corresponding maxima using the limit inferior or limit superior. In particular $`N(4)\ge6`$.
+where $`m(a)`$ is the median of the unit-scale gamma distribution of shape $`a`$. This is the monotonicity conjecture retained in Lyon’s 2023 paper and explicitly still open in arXiv:2611.14429v1, November 2026.
 
-## Proof
+The proof covers the entire positive half-line. The ranges $`a\le1/10`$ and $`a\ge7`$ are proved analytically. On $`[1/10,7]`$, an exact integer certificate proves 4258 median enclosures and uses convexity to verify the derivative inequality on 4256 adjacent real intervals. The proof depends on this certificate.
 
-1. [Iteration and the exact order](construction.md) state the stage lemma, change the protected element at each step and pass to the limit. Start here for the global argument.
-2. [One stage](stage.md) prevents an $`h+1`$ sum after a specified deletion. A small family of prescribed sums repairs the damage to the $`h`$-term coverage. The key new case at order four involves a group of just **one integer**, which has no freedom once its sum is prescribed.
-3. [Thinning while preserving coverage](thinning.md) handles the forbidden sums and all potential Sidon collisions with the infinite set at once.
-4. [The sparse sets](sets.md) provide many disjoint sums in prescribed residue classes. For three summands we refine [Pilatte's construction](pilatte.md). For four or more we give a [random construction](reservoir.md).
+## Files
 
-The residue method builds on work of Guillabert and Camelo, AAdityaisme, He and Yan on [Erdős problem 881](https://www.erdosproblems.com/881), which asks about infinite deletion. See the [sources and review](REVIEW.md) and [issue 1530](https://github.com/1337isnot1337/solved-conjectures/issues/1530).
+- [PROOF.md](PROOF.md): statement, analytic tails, real-interval criterion, and all enclosure formulas.
+- [verify.py](verify.py): standard-library verifier using integer endpoints and outward rounding.
+- [medians.json](medians.json): proposed rational median brackets, all checked rather than trusted by the verifier.
+- [SOURCES.md](SOURCES.md): source scope, prior-art search, and limitations.
+- [ROOT_REVIEW.md](ROOT_REVIEW.md): independent analytic/code review and complete certificate replay.
+- [ALGEBRA_REVIEW.md](ALGEBRA_REVIEW.md): independent proof review and successful exact certificate replay.
 
-Written proof by OpenAI Codex in Cinna Davis's research project. Self-reviewed. No independent review.
+## Reproduce
 
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the theorem for every h ≥ 5. The case h = 4 assumes a lemma of Pilatte.
+```text
+python3 verify.py
+```
+
+The first complete run passed all 4258 median brackets and all 4256 interval inequalities. The minimum certified interval margin was
+
+```math
+\frac{38316221661991044002598352939471477}
+{340282366920938463463374607431768211456}>0.
+```
+
+The verifier also checks the elementary constant bounds used by the analytic tails. The certificate runs in about one to two minutes on the research container. No nonstandard Python packages are needed. Approximate quantiles were used only to propose the JSON brackets; the verifier independently proves every bracket with convergent series and signed remainder bounds.
+
+## Status
+
+Issue [#196](https://github.com/1337isnot1337/solved-conjectures/issues/196) records the reservation and proof checkpoints. Independent mathematical review and an independent exact certificate replay passed. The completed source audit found no earlier resolution, with its search limits recorded explicitly. The root reviewer independently checked the full proof and replayed the complete exact certificate. This package makes no separately counted claim about Lyon’s newer function $`C`$, beta-median bounds, or interpolation inequalities.
