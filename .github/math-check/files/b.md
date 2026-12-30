@@ -1,41 +1,43 @@
-# Complements of bounded-degree graphs are rigid in high dimension
+# Kenkireth–Sajith–Sasidharan’s questions on multi-word-representability
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3433)
+Claude and Cinna Davis · 27 December 2026
 
-Place the vertices of a graph at generic points of $`\mathbb R^d`$ and make every edge a rigid bar. The graph is *generically $`d`$-rigid* if the resulting framework cannot be deformed. Let $`\mathop{\mathrm{rig}}(G)`$ be the largest $`d\le n-1`$ for which the $`n`$-vertex graph $`G`$ is generically $`d`$-rigid. The complete graph has $`\mathop{\mathrm{rig}}(K_n)=n-1`$. How much is lost if a graph $`F`$ of small maximum degree is removed?
+A graph is word-representable if some word over its vertices has the property that two letters alternate in the word exactly when the vertices are adjacent. Not every graph has such a word. The number $`\mu(G)`$ is the least number of word-representable graphs whose union is $`G`$. The number $`c(G)`$ is the least number of comparability graphs whose union is $`G`$. Every comparability graph is word-representable, so $`\mu(G)\le c(G)`$.
 
-| Question | Status here |
-| --- | --- |
-| Haslegrave, Michaeli and Nixon, [Conjecture 1.7](https://arxiv.org/pdf/2609.05058v1#page=3): if $`\Delta(F)\le D(n)=o(n)`$, then $`\mathop{\mathrm{rig}}(\overline F)=(1-o(1))n`$ uniformly | **Proved** |
-| Krivelevich, Lew and Michaeli, [Conjecture 1](https://arxiv.org/pdf/2412.14364v1#page=2): minimum degree at least $`\max\{\frac{n+d}2-1,2d-\frac{d(d+1)}n\}`$ implies generic $`d`$-rigidity | Proved if $`n+d`$ is odd, if $`d\lt\frac7{16}n`$, if $`d\ge\frac{n-1}2`$, and if the minimum degree is at least $`n-5`$. Open for $`n+d`$ even, $`\frac7{16}n\le d\le\frac n2-1`$ and minimum degree exactly $`\frac{n+d}2-1`$ |
-| Haslegrave, Michaeli and Nixon, [Conjecture 1.3](https://arxiv.org/pdf/2609.05058v1#page=2): regular graphs of degree at least $`\frac{3n-6}4`$ are rigid in every dimension that the edge count allows | Proved except for degree exactly $`\frac{3n-6}4`$ with $`n\ge18`$ |
-
-The first statement follows from an explicit bound. If $`\Delta(F)\le D`$ with $`D\ge1`$, then
+[Kenkireth, Sajith and Sasidharan](https://arxiv.org/abs/2603.29629v6) studied how $`\mu`$ behaves under graph products. For the lexicographic product, in which every vertex of $`G_1`$ is replaced by a copy of $`G_2`$, they proved
 
 ```math
-\mathop{\mathrm{rig}}(\overline F)\ge n-1-\max\left(2D,\left\lceil\sqrt{nD+\tfrac14}-\tfrac12\right\rceil\right).
+\max\{\mu(G_1),\mu(G_2)\}\le\mu(G_1\circ G_2)\le\mu(G_1)+\mu(G_2).
 ```
 
-For $`D`$-regular graphs $`F`$ with $`n\ge4D-1`$ this is an equality, because Maxwell's edge count gives the same upper bound.
+They showed that the lower bound is exact when $`c(G_2)\le\max\{\mu(G_1),\mu(G_2)\}`$, and asked four questions. A graph is minimal non-word-representable if it is not word-representable but becomes so when any vertex is deleted.
 
-**Earlier special case.** [Xiaojian Zeng’s September manuscript](https://github.com/ArtificialZeng/AI-Has-Taste/blob/f3ae144b74f238f22c2b84b5283cb14ce912fd33/reproducible_source_code/BigWIN2/BW2-B65-P04/source/manuscript/main.tex#L91-L101) gives the exact rigidity dimension when $`F`$ consists entirely of disjoint triangles and four-cycles. It also uses symmetric products and a dimension count by matrix rank. Our bound allows arbitrary components and growing maximum degree. [Comparison of the hypotheses and methods](REVIEW.md#earlier-special-case)
+| Question | Answer |
+| --- | --- |
+| **1.** If $`c(G_2)>\max\{\mu(G_1),\mu(G_2)\}`$, what is $`\mu(G_1\circ G_2)`$? With a maximum of at least two, can it be the maximum, the maximum plus one, or the sum? | All three occur. The sum occurs for every pair of values $`\mu(G_1)=a`$, $`\mu(G_2)=b`$. The value is not determined by $`\mu(G_1)`$, $`\mu(G_2)`$ and $`c(G_2)`$. |
+| **2.** Is $`c(G)\le2`$ for every minimal non-word-representable graph? | No, $`c`$ is unbounded on these graphs. |
+| **3.** Are there minimal non-word-representable graphs with $`\mu(G_1\circ G_2)=3`$? | Yes. Every minimal non-word-representable $`G_1`$ has a partner $`G_2`$. |
+| **4.** Can every $`G`$ with $`\mu(G)\ge2`$ be covered by $`\mu(G)`$ word-representable graphs, one of them a comparability graph? | No. There are counterexamples for every value of $`\mu(G)\ge2`$. |
 
-## Idea of the proof
+The method also decides a case the authors left open for the corona product $`G_1\odot G_2`$, where every vertex of $`G_1`$ is joined to its own copy of $`G_2`$. For every $`k`$ there is a $`G_2`$ with $`\mu(G_2)=k`$ and $`\mu(G_1\odot G_2)=k+1`$ whenever $`\mu(G_1)\le k`$.
 
-Put $`k=n-1-d`$. The complement of $`F`$ is generically $`d`$-rigid exactly when the symmetric products $`b_i\odot b_j`$, one for each edge $`ij`$ of $`F`$, are linearly independent for generic vectors $`b_1,\dots,b_n`$ in $`\mathbb R^k`$. A dependence is a nonzero symmetric matrix $`W`$ that is supported on the edges of $`F`$ and satisfies $`B^{\mathsf T}WB=0`$.
+## The idea
 
-For a fixed $`W`$ of rank $`\rho`$ the codimension of the set of such $`B`$ is easy to compute. So it is enough that the matrices of rank $`\rho`$ supported on $`F`$ form a set of at most this dimension. A simple count of entries gives $`D\rho`$ and already proves Conjecture 1.7. The other results need the sharper bound $`D\rho(1-\frac\rho{2n})`$. Its proof looks at the tangent space at a generic matrix $`W`$, splits the vertex set according to the kernel of $`W`$, and estimates a rank from below by a trace.
+In a word-representable graph the neighbours of a vertex induce a comparability graph. If the graph has no triangle, a comparability graph is bipartite. So when $`G_2`$ has no triangle and a covering graph $`H`$ joins a vertex to many vertices of a copy of $`G_2`$, then $`H`$ is bipartite on these vertices. It covers few edges inside the copy.
 
-## Verification
+Take $`G_2`$ with very large fractional chromatic number, and call the graphs of the covering colours. In every copy at least one colour must then stay useful for the edges inside the copy. That colour cannot be used by many edges that leave the copy. Choosing one vertex at random from every copy gives a copy of $`G_1`$ in which every vertex has a colour that none of its edges needs. Repeating this along a product of $`k`$ suitable graphs removes one colour at a time and shows that $`k`$ covering graphs are needed.
 
-The [proof](PROOF.md) is written and has passed [independent internal reviews](REVIEW.md). 
+For Question 3 both factors have to be minimal non-word-representable. Such graphs with large fractional chromatic number come from random graphs.
 
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves the theorem, its corollaries and all lemmas without assumed results.
+## Scope
 
-A [finite check](check_rigidity.py) compares the two dimension counts for all parameters with $`k\le24`$, proves independence for 300 sample graphs, and tests the main inequality on 400 matrices. It does not prove the theorem. From the repository root, with Python 3.10 or later, run
+- Question 1 also asks for the exact value of $`\mu(G_1\circ G_2)`$. We show that the three numbers in the question do not determine it. We do not describe it by other invariants.
+- The answer to Question 2 follows from published results on graphs of large girth, for example Theorem 6 of [Hefty, Horn, Muir and Owens](https://doi.org/10.37236/12806).
+- The answers to Questions 1 and 4 use explicit Hasse diagrams of [Suk and Tomon](https://doi.org/10.1112/blms.12457). All examples are very large.
 
-```sh
-python3 -I -B results/bounded-degree-complement-rigidity/check_rigidity.py
-```
+## Proof and review
 
-The theorem is used in the proof that [random graphs are rigid in almost every dimension that their number of edges allows](../random-graph-rigidity/README.md).
+- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/multi-word-representability/PROOF.md).
+- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/multi-word-representability/REVIEW.md).
+
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves both theorems and the answers to all four questions without assumed results. The proof does not depend on any computation. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3291).

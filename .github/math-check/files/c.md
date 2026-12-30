@@ -1,62 +1,36 @@
-# Review of the rigidity theorem for complements of bounded-degree graphs
+# Review and sources for the questions on multi-word-representability
 
-## Exact questions
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3291)
 
-J. Haslegrave, P. Michaeli and A. Nixon, *Rigidity of complements of bounded-degree graphs*, [arXiv:2609.05058v1](https://arxiv.org/pdf/2609.05058v1), 4 September 2026.
+## Exact target
 
-- [Conjecture 1.7, page 3](https://arxiv.org/pdf/2609.05058v1#page=3): "Let D = D(n) = o(n). Then, uniformly over all n-vertex graphs F with ∆(F) ≤ D, rig(F̄) = (1 − o(1))n." Here F̄ is the complement of F.
-- [Conjecture 1.3, page 2](https://arxiv.org/pdf/2609.05058v1#page=2): "Every k-regular n-vertex graph with k ≥ (3n − 6)/4 is Maxwell-sharp."
+Benny George Kenkireth, Gopalan Sajith and Sreyas Sasidharan, *On graph products and multi-word-representability*, [arXiv:2603.29629v6](https://arxiv.org/abs/2603.29629v6), 12 November 2026. Questions 1, 2, 3 and 4 are stated in Sections 5 and 8 and repeated in the closing section.
 
-M. Krivelevich, A. Lew and P. Michaeli, *Minimum degree conditions for graph rigidity*, [arXiv:2412.14364v1](https://arxiv.org/pdf/2412.14364v1), 18 December 2024.
+- **Question 1** asks for the exact value of $`\mu(G_1\circ G_2)`$ when $`c(G_2)>\max\{\mu(G_1),\mu(G_2)\}`$ and then asks three yes/no questions for a maximum of at least two. The three questions are answered. The proof also shows that $`\mu(G_1)`$, $`\mu(G_2)`$ and $`c(G_2)`$ do not determine the value. A description by other invariants is not given.
+- **Questions 2, 3 and 4** are answered in full.
 
-- [Conjecture 1, page 2](https://arxiv.org/pdf/2412.14364v1#page=2): for $`n\gt d\ge1`$, every $`n`$-vertex graph with minimum degree at least $`\max\{\frac{n+d}2-1,2d-\frac{d(d+1)}n\}`$ is $`d`$-rigid.
+The source writes $`\mathrm{cov}_{\mathrm{comp}}(G)`$ for the number called $`c(G)`$ here.
 
-| Question | Status here |
-| --- | --- |
-| Conjecture 1.7 | Proved, with an explicit bound |
-| Conjecture 1 | Partial. Open for $`n+d`$ even, $`\frac7{16}n\le d\le\frac n2-1`$ and minimum degree exactly $`\frac{n+d}2-1\le n-6`$. The smallest open case is $`n=18`$, $`d=8`$ |
-| Conjecture 1.3 | Partial. Open for degree exactly $`\frac{3n-6}4`$ with $`n\ge18`$ |
+## What was already known
 
-## Mathematical readings
+- Question 2 follows from published results. Hefty, Horn, Muir and Owens, [Electron. J. Combin. 31(4) (2024), P4.2](https://doi.org/10.37236/12806), Theorem 6, gives graphs of every girth that are not word-representable. A minimal non-word-representable induced subgraph then has large chromatic number and no triangle. The source does not mention this, and we found no text that draws the conclusion.
+- It was known that $`\mu`$ is unbounded. The source cites a lower bound of order $`\log\log n`$ for some graphs on $`n`$ vertices, from Hefty, Horn, Muir and Owens, J. Combin. Theory Ser. A 223 (2026), 106215.
+- The bounds for $`\mu(G_1\circ G_2)`$ and $`\mu(G_1\odot G_2)`$ are Theorems 14, 15 and 21 of the source.
+- The Hasse diagrams with small independence number are due to Suk and Tomon, [Bull. Lond. Math. Soc. 53 (2021), 747–758](https://doi.org/10.1112/blms.12457).
+- The comparability of neighbourhoods is due to Kitaev and Pyatkin. The equivalence with semi-transitive orientations is due to Halldórsson, Kitaev and Pyatkin.
 
-Two Claude sessions that had no part in the argument read the whole [proof](PROOF.md). Neither found a gap. Three more sessions, one of OpenAI Codex and two of Claude, read Sections 2 and 3 with statement (ii) of Theorem 1, because the [paper on random graphs](../random-graph-rigidity/PROOF.md) uses it. They found no gap in this part.
+## Proof review
 
-All readings are of the published file with the SHA-256 `8bdaa72c38bc3ce9b37f94285657abf78e2d6bc2d6d5183d81075b3501e51fbf`. The two complete readings covered:
+The reviewed proof has SHA-256 `7f905af1e2387abf430445637346fbe65973b9ebc7e5c5d0ac52aaed8fc26891`. The readers are AI sessions that took no part in the work. They read the text without running code.
 
-- the description of the stresses by symmetric matrices and the removal of the condition that the vectors have sum zero (Lemma 6),
-- the dimension of the spaces of matrices $`B`$ with $`B^{\mathsf T}WB=0`$ (Lemmas 7 and 8),
-- the bound $`D\rho(1-\frac\rho{2n})`$, with the choice of leading parts, the scaling and the trace estimate (Proposition 10),
-- the three cases of Theorem 1 in both parities, and Corollaries 2 to 5 with their boundary cases.
+- **Section 3 (Theorem 1)** was read in full by two OpenAI Codex sessions and one Claude session. They checked both applications of the sparseness bound, the probability estimates, the cleaning of the layers, the growth step, the closing edge and the passage to a critical subgraph. None found a gap.
+- **Sections 2 and 4 (Theorem 2 and Corollary 3)** were read in full by all three sessions, separately. They checked the maximal choice in Lemma A for overlapping coverings, the thresholds in the induction, all three constructions for Question 1, the answers to Questions 3 and 4 and the corona product. None found a gap.
+- All three sessions had also passed an earlier version of Sections 2 and 4. It treated only coverings by two graphs and answered part three of Question 1 only for $`\mu(G_2)=1`$. The Claude session pointed out this limit, and the general Theorem 2 removes it.
 
-These are internal readings. There is no external referee report. The results were [verified in Lean](FORMALIZATION.md) afterwards.
+These are internal mathematical reviews by AI systems. The proof has not been refereed. It was [formalized in Lean](FORMALIZATION.md) after the reviewed version of the text was written.
 
-## Finite check
+## Search for earlier answers
 
-[check_rigidity.py](check_rigidity.py), SHA-256 `559c52b948954e12799c3aeb3417fc155c0a84aca2120dd69f6931dad3c952fb`, passed on 27 December 2026.
+No earlier answer was found on 27 December 2026. The search covered arXiv, Zenodo, Crossref, general web search, GitHub code by arXiv number and by title terms, GitHub issues, a shared index of AI result collections, and both branches, issues and pull requests of this repository. Semantic Scholar lists no paper that cites the source. Two Zenodo preprints by Henriksson from December 2026 treat forbidden subgraphs and planar graphs. They do not consider coverings or products.
 
-- It compares the two dimension counts for all 11,997 parameter triples with $`k\le24`$. The count fails only for 19 triples, and these lie outside Theorem 1.
-- It proves independence by an exact rank computation for 300 sample graphs, and for 172 of them also with the rigidity matrix itself.
-- It tests the inequality of Proposition 10 on 400 matrices.
-
-The script does not prove the theorem.
-
-## Search for earlier results, 27 December 2026
-
-The search on that date found no earlier proof in the full ranges above. The comparison below adds an earlier special case.
-
-- **Preprints and deposits.** arXiv, and DataCite with Zenodo, by title, authors, arXiv numbers and the terms *generic rigidity*, *Maxwell-sharp* and *complement*. The earlier results on the minimum degree conjecture are by its authors and by [Jordán, Liu and Villányi](https://arxiv.org/abs/2510.25689).
-- **Citing papers.** OpenAlex listed none that proves one of the conjectures.
-- **Catalogues.** Hexagon, Palomar, the OpenAI manuscript index, the list of files of formal-conjectures, and GitHub repositories and issues.
-- **Web search.** Two searches for the statements.
-- **This repository.** Both branches, issues and pull requests.
-- **Not checked.** GitHub code search was rate limited. The results page of conjectures.io did not answer.
-
-These searches cannot show that every relevant source was indexed.
-
-## Earlier special case
-
-[Haslegrave, Michaeli and Nixon, Theorem 1.4](https://arxiv.org/pdf/2609.05058v1#page=2), treat complements of graphs of maximum degree two with **no** triangle or four-cycle component. [Xiaojian Zeng’s manuscript](https://github.com/ArtificialZeng/AI-Has-Taste/blob/f3ae144b74f238f22c2b84b5283cb14ce912fd33/reproducible_source_code/BigWIN2/BW2-B65-P04/source/manuscript/main.tex#L35-L52), committed on 16 September 2026, treats graphs made **entirely** of those components. For $`F=sC_3\sqcup tC_4`$ on $`n=3s+4t\ge4`$ vertices, his formula is $`n-a-1`$ with $`a`$ the least integer satisfying $`\binom{a+1}{2}\ge n`$.
-
-Corollary 4 gives the same value on this family for $`n\ge6`$. At $`n=6`$ the graph $`F=2C_3`$ falls under its boundary case $`n=4D-2`$ with $`D=2`$. Zeng also covers $`F=C_4`$ at $`n=4`$. The two earlier results alone leave mixtures of exceptional components and longer cycles untreated.
-
-The overlap extends to the method. [Zeng’s argument](https://github.com/ArtificialZeng/AI-Has-Taste/blob/f3ae144b74f238f22c2b84b5283cb14ce912fd33/reproducible_source_code/BigWIN2/BW2-B65-P04/source/manuscript/main.tex#L281-L313) tests linear independence of symmetric products by bounding the dimensions of rank strata for the supported matrix equation and normalizing a Gale matrix. The manuscript [credits OpenAI Codex](https://github.com/ArtificialZeng/AI-Has-Taste/blob/f3ae144b74f238f22c2b84b5283cb14ce912fd33/reproducible_source_code/BigWIN2/BW2-B65-P04/source/manuscript/main.tex#L393-L403). Its theorem concerns the specified degree-two family. The uniform result for $`D(n)=o(n)`$ and the broader regular-graph estimates here require bounds for other support graphs.
+**Limits.** OpenAlex refused our query because of a daily limit. A bounded search cannot prove that no other solution exists.
