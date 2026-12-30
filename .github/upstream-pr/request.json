@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-aharoni-korman-fish-bone",
-      "title": "Formalize the fish bone conjecture for bounded width in Lean",
-      "body_file": ".github/upstream-pr/lean-aharoni-korman-fish-bone.md"
+      "head": "FarzanAhmedHossain:claude/lean-homogeneous-compact-two-invariant-measures",
+      "title": "Formalize two invariant measures on a homogeneous compact space in Lean",
+      "body_file": ".github/upstream-pr/lean-homogeneous-compact-two-invariant-measures.md"
     }
   ]
 }
