@@ -1,53 +1,43 @@
-# How small a submatrix can contain every symbol?
+# The sharp triangle area ratio of Erdős, Purdy and Straus
 
-**Related work.** Kiwi R553 studies a random set of rows and the proportion of symbols covered when columns can be chosen adaptively. The full-cover result here takes the worst case over Latin squares and optimizes the side length. See the [archived source identifiers](https://github.com/1337isnot1337/solved-conjectures/blob/main/docs/verification/catalogue-review-20261228.md#kiwi-sources).
+OpenAI Codex and Cinna Davis · 26 December 2026
 
-OpenAI Codex and Cinna Davis, 27 December 2026.
+**Among $`n\ge6`$ distinct points in the plane, not all on one line, the largest triangle has area at least $`\lfloor(n-1)/2\rfloor`$ times the smallest positive triangle area.** Collinear triples are allowed. Two parallel rows of equally spaced points, with the same spacing and sizes differing by at most one, attain the bound for every $`n`$.
 
-Take a Latin square of order $n$ and choose some of its rows and columns. How large must the two sets be to see every symbol at their intersections? The [question after Theorem 14 of Best, Marbach, Stones and Wanless](https://d-nb.info/1165856212/34#page=26) also asks how many distinct symbols are guaranteed when the dimensions are prescribed.
+For example, with eleven or twelve points the factor is five. Six consecutive integer points on one line and five or six on a parallel line give positive areas proportional to the gaps $`1,2,3,4,5`$. No arrangement can bring the largest and smallest positive areas closer in ratio.
 
-## The square case
+## Which cases does this cover?
 
-If the two sets have the same size, the worst-case minimum size of each is
+Erdős, Purdy and Straus gave the two rows and conjectured the formula for all $`n>5`$ immediately after (1.1) on p. 45 of *On a problem in combinatorial geometry* (1982), <https://users.renyi.hu/~p_erdos/1982-09.pdf#page=1>. Their Theorem 2.1 proves it for $`n>37`$, <https://users.renyi.hu/~p_erdos/1982-09.pdf#page=2>.
 
-```math
-(1+o(1))\sqrt{n\log n/2}.
-```
+The six-point case follows from elementary triangulation and the classical bound of Sas. The seven-point proof by lacon909-afk also settles eight by deletion, <https://github.com/lacon909-afk/seven-point-triangle-area-ratio/blob/44e1d4ac4c30813fac7acb0c6916622ab2e7b3a8/SevenPointAreaRatio.tex>. Ryan O’Keeffe announced the sharp result at nine and ten, <https://doi.org/10.5281/zenodo.25361715>. Our proof includes these cases and covers the remaining range **11 through 37**, including configurations with extra points on the sides of the convex hull.
 
-Here $\log$ is natural. For any fixed $`\varepsilon>0`$, multiplying this scale by $1+\varepsilon$ suffices in every sufficiently large Latin square. Multiplying by $1-\varepsilon$ for $`0<\varepsilon<1`$ can leave many symbols missing in every choice of the rows and columns.
+## Which sets attain the minimum?
 
-The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/latin-square-symbol-coverage/RECTANGLES.md) starts with a random rectangle and adds columns to cover the missed symbols. For the reverse bound we construct squares by choosing the triples incident to a small set of labels first. We make the probability that a given rectangle covers all these labels small enough to handle all the rectangles at once.
+Write $`k=\lfloor(n-1)/2\rfloor`$ for $`n\ge6`$. Up to invertible affine maps, take $`k+1`$ consecutive integer points on $`y=0`$ and the other points on $`y=1`$, with consecutive gaps at least one and span at most $`k`$. For even $`n`$ both rows have unit spacing. For odd $`n`$ the gaps on the shorter row determine the affine class up to reversal.
 
-If we prescribe a number $a$ of rows with $a\to\infty$ and $a=o(n)$, we may still choose which rows to use. The [least number of columns guaranteed to suffice](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/latin-square-symbol-coverage/ASPECT.md) is asymptotic to
+The only other possibilities are a regular hexagon with its center at seven points and the square $`3\times3`$ grid at nine. Erdős, Purdy and Straus described the row spacings and gave both examples on p. 51, <https://users.renyi.hu/~p_erdos/1982-09.pdf#page=7>. Their Theorem 2.1 already gives even uniqueness from 38 points on, <https://users.renyi.hu/~p_erdos/1982-09.pdf#page=2>. The companion proof *Equality in the triangle area ratio of Erdős, Purdy and Straus* shows that this list is exhaustive for every $`n\ge6`$.
 
-```math
-\frac na\log\min(a,n/a).
-```
+## How the proof works
 
-## Prescribed sides
+Triangulate the hull around a largest triangle. Counting the triangles inside and outside separately forces many points onto the boundary. Those points may be concentrated on a few straight sides. We bound the number of intervals on a side by the area of a strip next to it whose interior contains no points of the set. At a corner, the two adjacent interval counts give a lower bound on the area of the triangle formed by the full sides.
 
-When $a,b=o(n)$, the number of different symbols guaranteed in some $a\times b$ rectangle is asymptotic to
+A cube-root inequality in Dawid Trela’s proof of Proposition 4.1, <https://arxiv.org/pdf/2611.33233#page=6>, limits how large these corner triangles can be together. Combining the bounds leaves a pentagon. The last case has seven points and two sides carrying three points apiece.
 
-```math
-n(1-e^{-ab/n}).
-```
+## Proof and checks
 
-For example, with both sides $\lfloor\sqrt n\rfloor$ the guaranteed proportion tends to $1-1/e$, about 63 percent. The [prescribed-dimensions proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/latin-square-symbol-coverage/MISSING.md) gives a sharper estimate for the number missing when the logarithm of the number of rectangles is $o(ne^{-ab/n})$.
+* Written proof with the geometric inequalities and all small cases, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-purdy-straus-areas/PROOF.md>
+* Classification of all sets attaining the bound, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-purdy-straus-areas/EQUALITY.md>
+* Sources, checks on the argument and scope of the literature search, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-purdy-straus-areas/REVIEW.md>
 
-## A consequence for large minimal covers
+OpenAI Codex developed the argument combining the boundary counts with the corner areas and wrote the proof. The proof is unrefereed. It uses no computer enumeration. Lean verifies only part of it, as described below.
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves both theorems for n = 6 and for sets with many points on a line, and the upper bound for every n ≥ 6. The general theorems are proved there from one unproved proposition about odd orders. The written proofs also have separate formalization goals, each a statement with a proof placeholder.
 
-A cover is a set of entries meeting every row, column and symbol. It is minimal if deleting any entry destroys that property. In each square take a largest minimal cover. The least size obtained this way over squares of order $n$ is
+[erdos-purdy-straus-triangle-area-ratio](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-purdy-straus-triangle-area-ratio) · [erdos-purdy-straus-equality](https://github.com/1337isnot1337/solved-conjectures/tree/main/integrations/prove2me/missions/erdos-purdy-straus-equality)
 
-```math
-3n-(3+o(1))\sqrt{n\log n/2}.
-```
+<details>
+<summary>Citation</summary>
 
-The [cover argument](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/latin-square-symbol-coverage/COVER-SIZE.md) uses the rectangle obstruction simultaneously for all three choices of target class.
+If you use this proof, please cite OpenAI Codex and Cinna Davis, *The sharp triangle area ratio of Erdős, Purdy and Straus*, 26 December 2026, with <https://itsdavis.com/> and <https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-purdy-straus-areas>. Please credit the conjecture, construction and large-order theorem to Erdős, Purdy and Straus, and credit the specific earlier results used. For author context, Cinna Davis is at <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
 
-[Sources and scope](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/latin-square-symbol-coverage/SOURCES.md) · [Review and finite checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/latin-square-symbol-coverage/REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3119)
-
-Two independent Codex sessions checked the written proofs. 
-
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the results on prescribed dimensions, prescribed numbers of rows and square submatrices, and the upper bound on the cover deficit. The simultaneous bounds and the lower bound on the deficit assume a published decomposition theorem.
-
- The results concern leading asymptotics. The exact finite values and the full transition between missing some symbols and covering them all remain open here.
+</details>
