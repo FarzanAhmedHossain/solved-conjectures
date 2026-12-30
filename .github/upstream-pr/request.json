@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-multi-word-representability",
-      "title": "Formalize the questions on multi-word-representability in Lean",
-      "body_file": ".github/upstream-pr/lean-multi-word-representability.md"
+      "head": "FarzanAhmedHossain:claude/lean-separable-packing-constant",
+      "title": "Formalize the packing constant of separable spaces in Lean",
+      "body_file": ".github/upstream-pr/lean-separable-packing-constant.md"
     }
   ]
 }
