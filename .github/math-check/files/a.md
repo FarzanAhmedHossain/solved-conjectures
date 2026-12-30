@@ -1,71 +1,84 @@
-# Lean formalization
+# Lean formalization of the Erdős–Rogers star number results
 
-The [Lean module](../../lean/Conjectures/HausdorffMeasuresPlaneLine.lean) proves all three parts of the theorem on Fremlin's question (*Measure Theory* 471Z(a), Problem GU) and Remark 2 of the written proof. There are no assumed theorems. The hypotheses on cardinals in parts 1 and 2 are hypotheses of the theorems themselves. All names below are in the namespace `HausdorffMeasuresPlaneLine`.
+The Lean development covers the three written proofs in this folder.
 
-## Definitions
+- [PROOF.md](PROOF.md) and [SIX.md](SIX.md), the tilings below the conjectured bound, have no unproved hypothesis.
+- [TRANSLATES.md](TRANSLATES.md), tilings by translates of one convex body, is proved without unproved hypotheses for zonotopes. For general convex bodies in dimensions one through five it is proved from two published theorems, which are named hypotheses.
 
-- `Plane` is `EuclideanSpace ℝ (Fin 2)`. The measures are Mathlib's Hausdorff measures `μH[1]` on the plane and `μH[1 / 2]` on the line. They use coverings with the sums of $`\mathrm{diam}^d`$ without a further constant, and their values on arbitrary sets are the outer measures.
-- `Cara d A` says that $`A`$ is measurable in the sense of Carathéodory for the $`d`$-dimensional outer measure.
-- `IsIsomorphism g`, for a bijection $`g`$ from the plane to the line, says that $`g(A)`$ is measurable if and only if $`A`$ is measurable, and that $`g`$ preserves the measure of every measurable set.
-- `nonN` is the least cardinal of a subset of $`[0,1]`$ that is not Lebesgue null. `covN` is the least number of null subsets of $`[0,1]`$ with union $`[0,1]`$.
-- `IsIsomorphismOntoRange g`, for a map $`g`$ from the plane to the line, says that $`g`$ is an isomorphism onto its range with the subspace measure. The measurable subsets of the range are the traces of the measurable subsets of the line.
+The entry point is [ErdosRogersStarNumber.lean](../../lean/Conjectures/ErdosRogersStarNumber.lean). All names below are in the namespace `ErdosRogersStarNumber`. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-## Main theorems
+## What the definitions model
+
+- `star T C` is the number of members of the family `T` that meet `C`, as an extended natural number. A nonempty member counts itself, and one common point is enough. `starNumber T` is the supremum over the members.
+- `IsConvexTiling T` says that `T` is a cover of the space by convex hulls of finite sets with nonempty, pairwise disjoint interiors, uniformly bounded diameters, finitely many members meeting each compact set, and a full lattice of periods. The tiles need not meet face to face.
+- `AllSymmetric T` says that every tile is centrally symmetric about some point. `HasNoncongruentTiles T` says that no isometry of the space carries one of two particular tiles to the other.
+- `ErdosRogersBound n` is the conjectured lower bound $`2^{n+1}-1`$ for all covers of $`\mathbb R^n`$ by nonempty closed sets of uniformly bounded diameter that are locally finite.
+- `IsTranslativeTiling K X` says that `K` is a compact convex set with nonempty interior and that the translates of `K` by the vectors in `X` cover the space with pairwise disjoint interiors. The set `X` need not be a lattice or periodic.
+- `HasMultiplicity K X m` says that almost every point lies in exactly $`m^d`$ of the bodies $`mK+x`$ with $`x\in X`$.
+- `ContactBounds K X x` is the full conclusion of the star theorem at the tile `x`. If the tile meets $`s`$ tiles, itself included, and $`H`$ other tiles in dimension $`d-1`$, then $`H\le 2(2^d-1)`$ and $`2^{d+1}-1\le s`$. Equality in either bound holds exactly when every contact with another tile has dimension $`d-1`$.
+
+## Tilings with small star number
+
+| Lean theorem | Statement |
+|---|---|
+| `exists_tiling_six` | A tiling of $`\mathbb R^6`$ has star number at most 123. |
+| `exists_tiling_of_six_le` | For every $`d\ge6`$ a tiling of $`\mathbb R^d`$ has star number at most $`124\cdot2^{d-6}-1`$, which is below $`2^{d+1}-1`$. |
+| `not_erdosRogersBound`, `not_bound_all_closed_covers` | The conjectured bound fails for every $`n\ge6`$, for locally finite covers and so for all covers by closed sets of uniformly bounded diameter. |
+| `exists_symmetric_tiling` | For every $`n\ge64`$ a tiling by centrally symmetric polytopes, two of them noncongruent, has a finite star number $`S`$ with $`625(S+1)\lt 624\cdot2^{n+1}`$. |
+| `exists_symmetric_tiling_exponential` | For $`r\ge1`$ and every $`t\ge0`$ such a tiling of $`\mathbb R^{8r+t}`$ has $`12(S+1)\le169\cdot2^t\cdot204^r`$. |
+| `exists_symmetric_tiling_72` | A tiling of $`\mathbb R^{72}`$ by centrally symmetric polytopes has star number below $`2^{73}-1`$. |
+| `exists_grid_tiling` | The integer-grid example in $`\mathbb R^{9r}`$ has $`S\le58(512-1/3)^r`$. |
+| `exists_grid_counterexample` | With $`r=5k`$ blocks and $`k\ge1536`$ the grid example is below the conjectured bound. |
+| `exists_add` | Staggered prisms add $`t`$ dimensions and give $`S'+1=2^t(S+1)`$. |
+| `exists_fine_cover` | For $`n\ge64`$ and $`\eta\gt0`$ the unit cube has a finite cover by closed convex sets of diameter less than $`\eta`$ in which every member meets fewer than $`2^{n+1}-2`$ members, itself included. |
+| `not_lichtenbaumLower` | Lichtenbaum's lower condition fails at $`2^{n+1}-2`$ for $`n\ge64`$, with the member itself counted. |
+
+Every periodic convex tiling has finitely many tiles up to translation, by `IsConvexTiling.finite_translation_classes`, and inradii bounded away from zero, by `IsConvexTiling.exists_inradius`.
+
+## Tilings by translates
+
+| Lean theorem | Statement |
+|---|---|
+| `zonotope_weighted` | For a full-dimensional zonotope and a locally finite real weight, constant multiplicity $`c`$ almost everywhere becomes $`m^dc`$ after dilation by a positive integer $`m`$. |
+| `zonotope_multiplicity`, `zonotope_contacts` | The multiplicity theorem and the contact bounds for zonotopal tiles in every dimension. |
+| `brick_tiling`, `brick_star` | The brick tiling, in which every tile meets exactly $`2^{d+1}-1`$ tiles, itself included. |
+| `brickCenters_sub`, `brick_contactDim` | The brick centers are closed under subtraction, and every contact between different bricks has dimension $`d-1`$. |
+| `contacts_of_multiplicity` | Multiplicity $`2^d`$ of the doubled tiles implies the contact bounds. |
+| `dichotomy` | The separation of opposite facets by packing, equation (6) of the written proof. |
+| `paired_smul` | The lemma for three-dimensional faces, equation (7). |
+| `nonsymmetric_smul` | The equation for faces without central symmetry, equation (10). |
+| `multiplicity_of_finrank_le_four` | Multiplicity in dimensions through four for a centered polytope with the classical symmetry conditions. |
+| `multiplicity_voronoi_five` | Multiplicity in dimension five for lattice Voronoi cells with these conditions, for every tiling by translates. |
+| `translates_multiplicity`, `translates_contacts` | The multiplicity theorem and the contact bounds for every convex body in dimensions $`1\le d\le5`$, from the two hypotheses below. |
+| `translates_multiplicity_four`, `translates_contacts_four` | The same for $`1\le d\le4`$, from the first hypothesis only. |
+| `translates_star_five` | In dimension five every tile meets at least 63 tiles, itself included. |
 
 **Lean excerpt**
 
 ```lean
-theorem exists_isomorphism_of_continuum_hypothesis (hCH : continuum.{0} = ℵ₁) :
-    ∃ g : Plane ≃ ℝ, IsIsomorphism g
-
-theorem not_exists_isomorphism_of_nonN_lt_covN (h : nonN < covN) :
-    ¬ ∃ g : Plane ≃ ℝ, IsIsomorphism g
-
-theorem IsIsomorphism.not_measurable {g : Plane ≃ ℝ} (hg : IsIsomorphism g) : ¬ Measurable g
-
-theorem IsIsomorphism.not_measurable_symm {g : Plane ≃ ℝ} (hg : IsIsomorphism g) :
-    ¬ Measurable g.symm
-
-theorem not_exists_isomorphism_onto_range_of_nonN_lt_covN (h : nonN < covN) :
-    ¬ ∃ g : Plane → ℝ, IsIsomorphismOntoRange g
-
-theorem IsIsomorphismOntoRange.not_measurable {g : Plane → ℝ} (hg : IsIsomorphismOntoRange g) :
-    ¬ Measurable g
+theorem translates_contacts (hM : MinkowskiVenkovMcMullen) (hG : GarberVoronoiFive) (hd : 1 ≤ d)
+    (hd5 : d ≤ 5) (h : IsTranslativeTiling K X) {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ X) :
+    ContactBounds K X x
 ```
 
-1. Under the continuum hypothesis the two measure spaces are isomorphic.
-2. If `nonN` is less than `covN`, they are not isomorphic.
-3. No isomorphism is a Borel map, and neither is the inverse of an isomorphism.
-4. The last two theorems are Remark 2. Under the hypothesis of part 2 the plane is not isomorphic to any subset of the line with the subspace measure, and without this hypothesis no such isomorphism is a Borel map.
+## The two published theorems
 
-`covN_le_nonN_of_continuum_hypothesis` shows that the hypotheses of parts 1 and 2 exclude each other. `aleph0_lt_nonN` and `aleph0_lt_covN` show that both cardinals are uncountable. By `isIsomorphism_iff_outer`, an isomorphism is the same as a bijection that preserves the outer measure of every set.
+These two statements are hypotheses of the general theorems in dimensions one through five. They are not proved in Lean.
 
-## Steps of the proof
+- `MinkowskiVenkovMcMullen`. If translates of a convex body tile $`\mathbb R^d`$ with $`d\ge1`$, not necessarily face to face, then the body is a centrally symmetric polytope with centrally symmetric facets, and it also has a face-to-face lattice tiling. The published theorem also describes the belts of the polytope and has a converse. Neither is used, so neither is part of the hypothesis.
+- `GarberVoronoiFive`. A convex body that tiles $`\mathbb R^5`$ face to face by translates is affinely equivalent to the Voronoi cell of a full lattice.
 
-| Written proof | Lean |
-| --- | --- |
-| Lemma 1 | `Sys.be_le_diam` |
-| Lemma 2 | `le_hausdorff_of_density` |
-| Lemma 3 | `exists_borel_on_lines` |
-| Lemma 4 | `Core.ae_crv`, `Core.law_height` |
-| Lemma 5 | `Core.traj_bounds`, `Core.law_run_le`, `Core.prob_state` |
-| Lemma 6 | `Sys.ae_mem_cell`, `Sys.ae_mem_piece`, `Sys.ae_upperDensity` |
-| Lemma 7 | `exists_agrees`, `agrees_self` |
-| Lemma 8 | `Sys.image_hausdorff_le` |
-| Proposition 9, Corollary 10 | `exists_small_heavy`, `exists_part` |
-| Proposition 11 | `eventually_good` |
-| Three discs | `no_three_discs`, `not_agrees` |
+The first hypothesis supplies the face-to-face tiling that the second one needs. The multiplicity theorem then applies to the given set of centers, which can be different from that lattice.
 
-The auxiliary statements are adapted to the formal proof and are not literal copies.
+## Differences from the written proofs
 
-- The isodiametric inequality in the plane (`isodiametric`) and the isomorphism theorem for infinite σ-finite measures without atoms on standard Borel spaces are proved in the module.
-- Part 1 does not use the theorem of Besicovitch and Davies. Translates of a line and of a Cantor set give the σ-finite sets of infinite measure that the method of Elekes needs.
-- Lemma 3 uses averages of $`\arctan g`$, the strong law of large numbers and Lebesgue's differentiation theorem instead of medians.
-- Lemma 5 is stated as bounds for the probabilities of the states after finitely many steps and for the distribution of the limit point.
+- The six-dimensional construction uses a sufficiently small $`\epsilon`$ instead of $`10^{-6}`$. A check of residues replaces the volume argument for the eight cubes.
+- The bound for eight blocks checks all 256 words in the two-state count instead of the products of run factors.
+- The statements about faces use almost everywhere equalities along translates of a subspace instead of distributional gradients. The weighted theorem for zonotopes needs only a locally finite weight, not a uniform bound on its total variation.
+- In dimension five the written proof counts the faces of a dual polytope. The Lean proof compares classes of tight lattice vectors modulo twice the lattice. Three nonzero tight vectors that are orthogonal to each other force central symmetry of the face.
 
-## Not covered
+## What is not covered
 
-- The consistency of the hypothesis of part 2, for example after adding random reals, and the resulting independence of ZFC are statements about models of set theory. They are not formalized.
-- Remarks 1 and 3 of the written proof, which report results of other authors, are not formalized.
-
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+- The two published theorems above.
+- The sizes 240 and 2160 of the two shells of the $`E_8`$ lattice, and the remark that the grid construction in Section 3 of PROOF.md has two cells that are not translates. The main bounds do not need them.
+- The theorem of Erdős and Rogers for lattice covers, which the written proofs mention only as background.
