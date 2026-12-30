@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-non-elementary-group-without-simple-sections",
-      "title": "Formalize a non-elementary group without simple sections in Lean",
-      "body_file": ".github/upstream-pr/lean-non-elementary-group-without-simple-sections.md"
+      "head": "FarzanAhmedHossain:claude/lean-non-elementary-group-without-urs",
+      "title": "Formalize a non-elementary group without nontrivial URS in Lean",
+      "body_file": ".github/upstream-pr/lean-non-elementary-group-without-urs.md"
     }
   ]
 }
