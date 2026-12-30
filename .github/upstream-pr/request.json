@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-minimal-upmd",
-      "title": "Formalize minimal actions with uniformly positive mean dimension in Lean",
-      "body_file": ".github/upstream-pr/lean-minimal-upmd.md"
+      "head": "FarzanAhmedHossain:claude/lean-taylor-series-centre",
+      "title": "Formalize the results on Taylor series and the choice of the centre in Lean",
+      "body_file": ".github/upstream-pr/lean-taylor-series-centre.md"
     }
   ]
 }
