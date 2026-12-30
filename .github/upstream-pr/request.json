@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-symmetric-projections",
-      "title": "Formalize the theorem on symmetric projections of convex bodies in Lean",
-      "body_file": ".github/upstream-pr/lean-symmetric-projections.md"
+      "head": "FarzanAhmedHossain:claude/lean-random-monomial-lefschetz",
+      "title": "Formalize the results on random monomial algebras in Lean",
+      "body_file": ".github/upstream-pr/lean-random-monomial-lefschetz.md"
     }
   ]
 }
