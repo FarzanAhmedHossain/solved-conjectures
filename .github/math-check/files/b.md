@@ -1,33 +1,39 @@
-# Turán numbers of graph expansions with bounded matching number
+# Minimal bases of orders four and five
 
-Gemini 4 Neon, Claude and Cinna Davis · 27 December 2026
+**Related work.** [Adam Henriksson’s draft](https://zenodo.org/records/24970816/files/Erdos-881-minimal-bases.pdf#page=1) reports minimal bases at consecutive orders starting at each order at least five. The theorem here starts at four and specifies the exact change after every nonempty finite deletion.
 
-Fix $`r\ge3`$. The $`r`$-expansion $`G^r`$ of a graph $`G`$ adds $`r-2`$ new vertices to every edge of $`G`$, all distinct. How many hyperedges can an $`r`$-uniform hypergraph on $`n`$ vertices have if it contains neither $`G^r`$ nor $`s+1`$ disjoint hyperedges? [Gerbner, Tompkins and Zhou](https://arxiv.org/abs/2410.07455) answered this asymptotically when $`\chi(G) \lt r`$. For $`\chi(G) = k \gt r`$ they gave a construction. They [conjectured](https://arxiv.org/pdf/2410.07455#page=11) that it is asymptotically best possible for every sufficiently large fixed $`s`$, under an extra condition on the colourings of $`G`$.
+**Theorem.** For every integer $`h\ge4`$ and every $`\varepsilon\gt0`$ there exists a set $`A`$ of nonnegative integers containing zero with the following properties.
 
-Let $`m^\prime(G)`$ be the fewest edges whose deletion, after deleting one independent set, leaves a $`(k-2)`$-colourable graph.
+* $`A`$ has least order $`h`$ and is a minimal asymptotic basis at both orders $`h`$ and $`h+1`$.
+* **Every nonempty finite deletion raises the least order to exactly $`h+2`$.** In particular, the order increase does not grow with the number of elements removed.
+* At the least order, both before and after deletion, all sufficiently large integers are sums of distinct elements. The lower bounds on the orders allow repetitions.
+* $`A`$ is Sidon, meaning each pair sum determines its unordered pair, including multiplicities. Also $`|A\cap[0,X]|=O(X^{1/(h-1)+\varepsilon})`$ and $`(h-1)A`$ has lower asymptotic density zero.
 
-**Conjecture 4.4 is true.** Suppose deleting some independent set $`U`$ leaves a graph of chromatic number $`k-1`$ that has a $`(k-1)`$-colouring with exactly $`m^\prime(G)`$ edges between two of its classes. For every fixed $`s`$ that is large enough in terms of $`G`$ and $`r`$,
+Here $`jA`$ consists of sums of exactly $`j`$ elements of $`A`$ with repetitions allowed. A basis of order $`j`$ means that $`jA`$ contains every sufficiently large integer. Its least order is the smallest such $`j`$. Minimality at a specified order means that deleting any one element makes the complement of the sumset infinite. The threshold for coverage after deletion may depend on the deleted set.
+
+At $`h=4`$, one set therefore covers every sufficiently large integer with four terms. Delete **one** element and infinitely many integers cannot be covered even with five. Delete **any positive finite number** of elements and six terms still suffice.
+
+## Relation to existing questions
+
+[Erdős and Nathanson, p. 155 (1980)](https://www.theoryofnumbers.com/melnathanson/pdfs/nath1980-42.pdf#page=2) ask whether the same set can be minimal at two different orders. The **general existence** answer already follows from [AAdityaisme's order-five construction](https://github.com/AAdityaisme/open-math-problem/blob/54ad63b49fad50ca91f5117bcb874172e3512e50/erdos-881/order5-proof.tex). See the [priority analysis](REVIEW.md) for the deduction. We give the smaller pair $`4,5`$ and the exact finite-deletion theorem above. The specific pair $`2,3`$ is impossible by [Lee's deletion theorem](https://github.com/google-deepmind/formal-conjectures/pull/7858). This proof leaves $`3,4`$ undecided.
+
+In the notation of [Grekos, Section 6](https://doi.org/10.5281/zenodo.8346384), this gives
 
 ```math
-\mathop{\mathrm{ex}}\nolimits_r\bigl(n,\{G^r,M_{s+1}^r\}\bigr)=(m^\prime(G)-1)\binom{n}{r-1}+(s-m^\prime(G)+1)\binom{k-2}{r-1}\left(\frac{n}{k-2}\right)^{r-1}+o(n^{r-1}).
+h+2\le N(h)\le I(h)\le S(h)\qquad(h\ge4).
 ```
 
-The proof also covers graphs without the extra hypothesis. Let $`m^*(G)`$ be the fewest edges between two classes in any $`(k-1)`$-colouring of $`G`$ minus an independent set. For every $`G`$ with $`\chi(G) \gt r`$, the same formula is a lower bound, and it becomes an upper bound when $`m^\prime(G)`$ is replaced by $`m^*(G)`$. The conjecture is the case where the two numbers agree.
+Indeed, every element of our basis is regular and every single deletion has order $`h+2`$. This bounds from below the maximum over bases of the minimum single-deletion order, as well as the corresponding maxima using the limit inferior or limit superior. In particular $`N(4)\ge6`$.
 
-Earlier work settled cliques. [Zhao, Wang and Zhou](https://arxiv.org/abs/2605.01768) found the exact value for large $`s`$, and [Liu, Guo and Wang](https://arxiv.org/abs/2609.24353) extended the range of $`s`$. In that case $`m^\prime(G)=1`$ and $`U`$ is a single vertex. The examples in Section 8 of the proof realize every pair $`\lvert U\rvert\ge m^\prime(G)\ge1`$.
+## Proof
 
-## Idea
+1. [Iteration and the exact order](construction.md) state the stage lemma, change the protected element at each step and pass to the limit. Start here for the global argument.
+2. [One stage](stage.md) prevents an $`h+1`$ sum after a specified deletion. A small family of prescribed sums repairs the damage to the $`h`$-term coverage. The key new case at order four involves a group of just **one integer**, which has no freedom once its sum is prescribed.
+3. [Thinning while preserving coverage](thinning.md) handles the forbidden sums and all potential Sidon collisions with the infinite set at once.
+4. [The sparse sets](sets.md) provide many disjoint sums in prescribed residue classes. For three summands we refine [Pilatte's construction](pilatte.md). For four or more we give a [random construction](reservoir.md).
 
-Almost all hyperedges meet a set $`A`$ of $`s`$ vertices in exactly one vertex. So the problem is about the links of the vertices in $`A`$, which are $`(r-1)`$-uniform hypergraphs on the remaining vertices.
+The residue method builds on work of Guillabert and Camelo, AAdityaisme, He and Yan on [Erdős problem 881](https://www.erdosproblems.com/881), which asks about infinite deletion. See the [sources and review](REVIEW.md) and [issue 1530](https://github.com/1337isnot1337/solved-conjectures/issues/1530).
 
-1. Join two outside vertices when many links contain them together robustly. Any copy of a large complete $`(k-1)`$-partite graph in this graph $`\Gamma`$, inside the common support of $`\lvert U\rvert`$ links, would give $`G^r`$.
-2. A count over all of $`A`$ finds one link whose support contains few $`(k-1)`$-cliques of $`\Gamma`$. The number of exceptional links does not depend on $`s`$. Graph removal and stability then show that $`\Gamma`$ is close to a balanced complete $`(k-2)`$-partite graph.
-3. After deleting boundedly many vertices, every vertex is joined in $`\Gamma`$ to nearly all vertices outside its own part.
-4. Suppose a positive fraction of the $`(r-1)`$-sets with two vertices in one part lay in $`m^*(G)`$ links each. Then some part contains a complete bipartite pattern on which the $`m^*(G)`$ bad edges of $`G`$ can be placed, and step 3 extends it to a copy of $`G^r`$. So almost all such sets lie in at most $`m^*(G)-1`$ links, which gives the bound.
+Written proof by OpenAI Codex in Cinna Davis's research project. Self-reviewed. No independent review.
 
-## Proof and checks
-
-- [Full proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gtz-expansion-matching/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gtz-expansion-matching/REVIEW.md).
-
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves Theorem 1, Conjecture 4.4 and the cited extremal results. The proof uses no computation. The required size of $`s`$ is not estimated. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3203).
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the theorem for every h ≥ 5. The case h = 4 assumes a lemma of Pilatte.
