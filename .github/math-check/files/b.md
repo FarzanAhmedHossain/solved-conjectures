@@ -1,51 +1,53 @@
-# When pure O-sequences must be unimodal
+# How small a submatrix can contain every symbol?
 
-Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
+**Related work.** Kiwi R553 studies a random set of rows and the proportion of symbols covered when columns can be chosen adaptively. The full-cover result here takes the worst case over Latin squares and optimizes the side length. See the [archived source identifiers](https://github.com/1337isnot1337/solved-conjectures/blob/main/docs/verification/catalogue-review-20261228.md#kiwi-sources).
 
-Take finitely many monomials of degree $`e`$ in $`r`$ variables, each variable being used. Let $`h_i`$ be the number of monomials of degree $`i`$ that divide at least one of them. Then $`(h_0,\ldots,h_e)`$ is a pure $`O`$-sequence of codimension $`r`$ and socle degree $`e`$. It is unimodal if it does not rise again after a fall.
+OpenAI Codex and Cinna Davis, 27 December 2026.
 
-[Migliore, Nagel and Zanello](https://arxiv.org/pdf/1204.5247#page=16) asked two questions about this.
+Take a Latin square of order $n$ and choose some of its rows and columns. How large must the two sets be to see every symbol at their intersections? The [question after Theorem 14 of Best, Marbach, Stones and Wanless](https://d-nb.info/1165856212/34#page=26) also asks how many distinct symbols are guaranteed when the dimensions are prescribed.
 
-* **Problem 4.** What is the smallest codimension of a nonunimodal pure $`O`$-sequence of socle degree four? **Answer: $`13`$.**
-* **Problem 3.** For fixed codimension $`r`$, what is the largest socle degree $`e(r)`$ for which all pure $`O`$-sequences are unimodal? **Answer:**
+## The square case
 
-| $`r`$ | $`1,2`$ | $`3`$ | $`4`$ | $`5`$ | $`6`$ to $`12`$ | at least $`13`$ |
-| --- | --- | --- | --- | --- | --- | --- |
-| $`e(r)`$ | no limit | $`11`$ | $`6`$ | $`5`$ | $`4`$ | $`3`$ |
+If the two sets have the same size, the worst-case minimum size of each is
 
-The values for three and four variables rely on external finite computations. In three variables, [alinamuliak’s submission for degrees 10 and 11](https://github.com/Okidoki9903/unsolved-science/pull/4880) was still open on 29 December. For four variables, [Chuang](https://doi.org/10.5281/zenodo.24052129) reports degrees 5 and 6. The separate Lean result below covers degree 5.
-
-In every socle degree above $`e(r)`$ there are nonunimodal ones.
-
-## What is new
-
-The survey had an example of socle degree four in codimension $`49`$, later improved to [codimension 19](https://github.com/Okidoki9903/unsolved-science/pull/483), and a [computation by Chuang](https://doi.org/10.5281/zenodo.24052129) had excluded codimension five. Here is an example in codimension $`13`$ and a [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pure-o-unimodality/PROOF.md) that there is none in codimension at most $`12`$. The proof uses no computer calculation.
-
-The entries of the table for $`r\ge5`$ are new. The entry for $`r=3`$ is due to Boyle, Boij, Zanello and [alinamuliak](https://github.com/Okidoki9903/unsolved-science/pull/4880), and the one for $`r=4`$ to Boyle and [Chuang](https://doi.org/10.5281/zenodo.24052129). The [second note](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pure-o-unimodality/CODIMENSION.md) puts everything together. That all pure $`O`$-sequences of socle degree five in five variables are unimodal is shown there by a complete computer search, which takes less than a minute.
-
-[Lluis Eriksson’s 24 December paper](https://airr.science/papers/ARR-2026-04Q9BV2Y2P9VP8WS/ARR-2026-04Q9BV2Y2P9VP8WS-v1.pdf#page=1) reports a Lean proof for four variables and socle degree five. It credits Chuang for settling degrees five and six. That formalization covers one input to Problem 3. The minimum codimension in Problem 4 requires a separate argument.
-
-## Examples
-
-* **Codimension 13, socle degree four.** Use variables $`a_1,\ldots,a_5`$ and a variable $`y_v`$ for each of the eight nonzero points $`v`$ of the plane over the field with three elements. Take the $`65`$ monomials of degree four in the $`a_i`$ in which $`a_5`$ has exponent at most two, the four monomials $`y_v^2y_{-v}^2`$, and $`a_iy_uy_vy_w`$ for the eight lines $`\{u,v,w\}`$ that miss the origin, where $`i\le4`$ stands for the direction of the line. This gives $`(1,13,75,74,77)`$.
-* **Codimension 6, socle degree five.** All monomials of degree five in $`a,b,c`$, together with $`a^2b^2x`$ and $`acxyz`$, give $`(1,6,16,23,22,23)`$.
-* **Codimension 5, socle degree six.** All monomials of degree six in $`a,b,c`$, together with $`a^3b^2x`$ and $`abcx^2y`$, give $`(1,5,14,25,29,28,30)`$.
-
-## Why twelve variables are not enough
-
-Suppose $`h_2>h_3`$ and $`h_3\lt h_4`$ in twelve variables. A charging argument shows that no five variables carry $`30`$ of their $`35`$ cubic monomials. Now consider $`3h_2+2h_4-5h_3`$, minus one half for each square that occurs. The assumption makes this at least $`-1`$. Taking the family apart, one monomial or one variable at a time, shows that it is at most $`-3/2`$.
-
-## Verification
-
-Problem 4 has a written proof. The answer to Problem 3 also uses the computer search for $`r=5`$ and, for $`r=3,4`$, the cited computations of others. 
-
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves Problem 4 and the entries of the table for r at most 2 and r at least 6. The entries for r = 3, 4, 5 are proved there from explicit hypotheses. Nothing here is externally refereed. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pure-o-unimodality/AUDIT.md) records the independent internal readings, the tests of the search program and the search for earlier work.
-
-A [short program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pure-o-unimodality/check_codim13.py) verifies the examples and recomputes the finite tables of the proof. It needs Python 3.10 or later and no other packages. The [search program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pure-o-unimodality/five_variables.cpp) needs an x86 processor and a C++17 compiler.
-
-```sh
-cd results/pure-o-unimodality
-python3 -I -B -O check_codim13.py
-g++ -O3 -march=native -fopenmp -o /tmp/five_variables five_variables.cpp
-/tmp/five_variables 1 1
+```math
+(1+o(1))\sqrt{n\log n/2}.
 ```
+
+Here $\log$ is natural. For any fixed $`\varepsilon>0`$, multiplying this scale by $1+\varepsilon$ suffices in every sufficiently large Latin square. Multiplying by $1-\varepsilon$ for $`0<\varepsilon<1`$ can leave many symbols missing in every choice of the rows and columns.
+
+The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/latin-square-symbol-coverage/RECTANGLES.md) starts with a random rectangle and adds columns to cover the missed symbols. For the reverse bound we construct squares by choosing the triples incident to a small set of labels first. We make the probability that a given rectangle covers all these labels small enough to handle all the rectangles at once.
+
+If we prescribe a number $a$ of rows with $a\to\infty$ and $a=o(n)$, we may still choose which rows to use. The [least number of columns guaranteed to suffice](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/latin-square-symbol-coverage/ASPECT.md) is asymptotic to
+
+```math
+\frac na\log\min(a,n/a).
+```
+
+## Prescribed sides
+
+When $a,b=o(n)$, the number of different symbols guaranteed in some $a\times b$ rectangle is asymptotic to
+
+```math
+n(1-e^{-ab/n}).
+```
+
+For example, with both sides $\lfloor\sqrt n\rfloor$ the guaranteed proportion tends to $1-1/e$, about 63 percent. The [prescribed-dimensions proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/latin-square-symbol-coverage/MISSING.md) gives a sharper estimate for the number missing when the logarithm of the number of rectangles is $o(ne^{-ab/n})$.
+
+## A consequence for large minimal covers
+
+A cover is a set of entries meeting every row, column and symbol. It is minimal if deleting any entry destroys that property. In each square take a largest minimal cover. The least size obtained this way over squares of order $n$ is
+
+```math
+3n-(3+o(1))\sqrt{n\log n/2}.
+```
+
+The [cover argument](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/latin-square-symbol-coverage/COVER-SIZE.md) uses the rectangle obstruction simultaneously for all three choices of target class.
+
+[Sources and scope](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/latin-square-symbol-coverage/SOURCES.md) · [Review and finite checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/latin-square-symbol-coverage/REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3119)
+
+Two independent Codex sessions checked the written proofs. 
+
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the results on prescribed dimensions, prescribed numbers of rows and square submatrices, and the upper bound on the cover deficit. The simultaneous bounds and the lower bound on the deficit assume a published decomposition theorem.
+
+ The results concern leading asymptotics. The exact finite values and the full transition between missing some symbols and covering them all remain open here.

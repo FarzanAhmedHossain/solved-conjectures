@@ -1,92 +1,82 @@
-# Lean formalization
+# Lean formalization of symbol coverage in submatrices of Latin squares
 
-The [theorem on socle degree four](PROOF.md) is proved in Lean 4 without assumed theorems. So are the entries of the [table for Problem 3](CODIMENSION.md) for every codimension $`r`$ except $`3,4,5`$, and all nonunimodal examples. The entries for $`r=3,4,5`$ are proved from explicit hypotheses, which are listed below. The main file is [PureOUnimodality.lean](../../lean/Conjectures/PureOUnimodality.lean), with supporting files in [PureOUnimodality](../../lean/Conjectures/PureOUnimodality).
+[Lean source](../../lean/Conjectures/LatinSquareSymbolCoverage.lean) (root module; the proofs are in the [submodules](../../lean/Conjectures/LatinSquareSymbolCoverage/)). All names below are in the namespace `LatinSquareSymbolCoverage`.
+
+The formalization is **partial**. The results on prescribed dimensions, prescribed numbers of rows and square submatrices, and the upper bound on $`3n-\Gamma(n)`$, are proved outright. The random-square lemma, the simultaneous lower bounds and the lower bound on $`3n-\Gamma(n)`$ assume a published decomposition theorem which is not proved in Lean.
+
+## The assumed theorem
+
+`BarberKuhnLoOsthusTaylor` is a proposition, taken as an explicit hypothesis `hB`. It states Theorem 1.2(i) of [Barber, Kühn, Lo, Osthus and Taylor](https://arxiv.org/abs/1603.01043) for $r=3$: for every $`\varepsilon>0`$ and all large $n$, a tripartite graph with three classes of size $n$ in which every vertex has equally many neighbours in the two other classes, and at least $(24/25+\varepsilon)n$ in each, decomposes into triangles. No axiom is declared.
 
 ## Definitions
 
-A monomial in $`n`$ variables is its exponent function `Fin n → ℕ`. Pure order ideals, the counting function `count` and `Unimodal` are those of [PureOTypeFive](../../lean/Conjectures/PureOTypeFive/Sequence.lean).
+A `Square n` is a function `Fin n → Fin n → Fin n`; `IsLatin L` says that rows and columns are injective. Logarithms are natural.
 
-**Lean excerpt**
+* `missed L X Y` counts the symbols absent from the rows `X` and columns `Y`; `minMissed L a b` is $`M_L(a,b)`$; `M n a b` and `G n a b` are $`M_n(a,b)`$ and $`G_n(a,b)`$.
+* `coverSide L` is $s(L)$, `s n` is $s(n)$, and `colNumber n a` is $`b_n(a)`$.
+* `missedIn L k X Y` is the set of labels of class `k` missed by the sets `X`, `Y` in the two other classes. Classes 0, 1, 2 are rows, columns, symbols, and `card_missedIn_two` identifies class 2 with `missed`.
+* A cover is a set of cells whose rows, columns and symbols meet every label (`IsCover`). `IsMinimalCover` asks each cell to have a private label, and `isMinimalCover_iff_minimal` proves this equivalent to minimality under inclusion. `gammaL L` is $`\Gamma(L)`$ and `gamma n` is $`\Gamma(n)`$.
+* `lam n a b` is $ab/n$ and `entropy n a b` is $`\log\binom na+\log\binom nb`$.
 
-```lean
-def IsPureO (r e : ℕ) (h : ℕ → ℕ) : Prop :=
-  ∃ (n t : ℕ) (Γ : Finset (Fin n → ℕ)), Γ.Nonempty ∧ IsPureOrderIdeal Γ t e ∧
-    (∀ l, h l = count Γ l) ∧ h 1 = r
+## Prescribed dimensions
 
-def Forces (r e : ℕ) : Prop := ∀ h, IsPureO r e h → Unimodal h
+* `tendsto_M`: if eventually $`a,b\ge1`$, $a,b=o(n)$ and $H=o(ne^{-\lambda})$, then $`M_n(a,b)/(ne^{-\lambda})\to1`$.
+* `tendsto_G`: if eventually $`a,b\ge1`$ and $a,b=o(n)$, then $`G_n(a,b)/(n(1-e^{-\lambda}))\to1`$. `G_uniform` is a uniform form of the same statement.
+* `M_le_mul_exp`: $`M_n(a,b)\le ne^{-\lambda}`$ for all $`a,b\le n`$. `M_lower` is a uniform form of the matching lower bound.
+* `tendsto_M_example`: for fixed $`0\lt c\lt 1/2`$ and $`a=b=\lfloor\sqrt{cn\log n}\rfloor`$, $`M_n(a,a)/n^{1-c}\to1`$.
+* `tendsto_G_sqrt`: $`G_n(\lfloor\sqrt n\rfloor,\lfloor\sqrt n\rfloor)/n\to1-1/e`$.
+
+## Prescribed number of rows
+
+* `colNumber_bounds`: there is $`H_0`$ such that whenever $a\ge H_0$ and $`n/a\ge H_0`$, with $h=\min(a,n/a)$,
+
+```math
+\log h-3\log\log h\lt\frac{a\,b_n(a)}{n}\le\log h+\log\log h+9 .
 ```
 
-* `IsPureO r e h` says that `h` is a pure O-sequence of codimension $`r`$ and socle degree $`e`$. There is a finite nonempty set of monomials that is closed under divisors, all its maximal members have degree $`e`$, it has `h l` members of degree $`l`$, and $`h_1=r`$. The ambient number of variables $`n`$ is arbitrary.
-* `Forces r e` says that all pure O-sequences of codimension $`r`$ and socle degree $`e`$ are unimodal. So its negation says that a nonunimodal one exists.
+* `tendsto_colNumber`: for $a\to\infty$ and $a=o(n)$, $`b_n(a)`$ is asymptotic to $(n/a)\log\min(a,n/a)$.
+* `tendsto_colNumber_rpow`: for $`0\lt\alpha\lt 1`$, $`b_n(\lfloor n^\alpha\rfloor)`$ is asymptotic to $`\min(\alpha,1-\alpha)\,n^{1-\alpha}\log n`$.
 
-## Problem 4
+## Square submatrices
 
-**Lean excerpt**
+* `s_bounds`: for all large $n$,
 
-```lean
-theorem exists_nonunimodal_four_iff (r : ℕ) :
-    (∃ h, IsPureO r 4 h ∧ ¬ Unimodal h) ↔ 13 ≤ r
-
-theorem example_thirteen : IsPureO 13 4 fun l => [1, 13, 75, 74, 77].getD l 0
+```math
+\tfrac12\log n-3\log\log n\lt\frac{s(n)^2}{n}\le\tfrac12\log n+\tfrac12\log\log n+5 .
 ```
 
-A nonunimodal pure O-sequence of socle degree four and codimension $`r`$ exists if and only if $`r\ge13`$. The second theorem is the example of Section 1. `isLeast_nonunimodal_four` is Problem 4 in the form of the source: 13 is the smallest codimension. The theorem `not_unimodal_four_iff` says that nonunimodal means $`h_3\lt h_2`$ and $`h_3\lt h_4`$ here, and `quartics13_remark` proves the numbers $`72`$ and $`34`$ of Section 8 for the set of the example.
+* `lt_s_sq`: for every $`\varepsilon>0`$ and all large $n$, $`s(n)^2/n\gt\tfrac12\log n-(\tfrac32+\varepsilon)\log\log n`$.
+* `tendsto_s`: $`s(n)/\sqrt{n\log n/2}\to1`$.
+* `every_square_small_cover`: for every $`\varepsilon>0`$ and all large $n$, every Latin square of order $n$ has row and column sets of size at most $`(1+\varepsilon)\sqrt{n\log n/2}`$ containing every symbol.
+* `exists_square_many_missed`: for $`0\lt\varepsilon\lt 1`$ and all large $n$, some Latin square is such that every choice of row and column sets of size at most $`(1-\varepsilon)\sqrt{n\log n/2}`$ misses at least $`n^{1-(1-\varepsilon)^2/2}/2`$ symbols.
 
-## Problem 3
+## The random square and the three orientations (assume `hB`)
 
-**Lean excerpt**
+* `random_square_lemma`: for all large $n$ there is one probability distribution on Latin squares of order $n$ such that, with $`m=\lfloor n/\log n\rfloor`$, every class `k` and all $X,Y$ of sizes $`a,b\le m`$ with $`ab\le n\log n`$, the probability that fewer than $B/4$ labels are missed is at most $`2e^{-B/16}`$, where $`B=m\exp(-(ab+n)/(n-11m))`$. The written lemma has the weaker constant 3.
+* `simultaneous`: there is an absolute $`c'>0`$ such that for every $`K>0`$ and all large $n$ some Latin square has, in all three orientations, at least $`c'\sqrt n(\log n)^2`$ missed labels for all $X,Y$ of sizes at most $`K\sqrt{n\log n}`$ with $`\lvert X\rvert\,\lvert Y\rvert\le n(\tfrac12\log n-3\log\log n)`$.
 
-```lean
-theorem forces_of_le_two {r : ℕ} (hr : r ≤ 2) (e : ℕ) : Forces r e
+## Largest minimal covers
 
-theorem forces_iff_of_thirteen_le {r : ℕ} (hr : 13 ≤ r) (e : ℕ) : Forces r e ↔ e ≤ 3
+* `deficit_le` (no assumption): for all large $n$,
 
-theorem forces_iff_of_six_le {r : ℕ} (h6 : 6 ≤ r) (h12 : r ≤ 12) (e : ℕ) :
-    Forces r e ↔ e ≤ 4
-
-theorem forces_five_iff (search : Forces 5 5) (e : ℕ) : Forces 5 e ↔ e ≤ 5
-
-theorem forces_four_iff (search : Forces 5 5) (chuang : Forces 4 6) (e : ℕ) :
-    Forces 4 e ↔ e ≤ 6
-
-theorem forces_three_iff (boyle : ∀ e ≤ 9, Forces 3 e) (ten : Forces 3 10) (eleven : Forces 3 11)
-    (e : ℕ) : Forces 3 e ↔ e ≤ 11
+```math
+3n-\Gamma(n)\le3\sqrt{n\log n/2}+9\sqrt{n/\log n}\,\log\log n .
 ```
 
-Each equivalence gives both parts of a table entry: unimodality up to the stated socle degree, and a nonunimodal example in every larger one.
+* `le_deficit` (assumes `hB`): $`3n-\Gamma(n)\ge3\sqrt{n\log n/2}-15\sqrt{n/\log n}\,\log\log n`$ for all large $n$.
+* `cover_size` (assumes `hB`): $`3n-\Gamma(n)=3\sqrt{n\log n/2}+O(\sqrt{n/\log n}\,\log\log n)`$.
+* `tendsto_deficit` (assumes `hB`): $`(3n-\Gamma(n))/\sqrt{n\log n/2}\to3`$.
 
-The hypotheses are:
+## Where the Lean proof differs from the written one
 
-* `search`: the proposition for five variables and socle degree five, which the program `five_variables.cpp` establishes. For four variables the same statement gives socle degree five.
-* `chuang`: Chuang's computation for four variables and socle degree six.
-* `boyle`: Boyle's theorem for three variables and socle degree at most nine.
-* `ten`, `eleven`: the computations of alinamuliak for three variables and the socle degrees ten and eleven.
-
-The theorem `forces_three_iff'` needs Boyle's theorem only for socle degrees five to nine, and `forces_three_iff_of_search` takes degree five from `search` and needs it only for six to nine.
-
-Only the unimodal side depends on them. The nonunimodal examples are proved without hypotheses.
-
-* `not_forces_three`: three variables, every $`e\ge12`$. The set consists of the monomials of degree $`e`$ in $`x,y,z`$ in which $`z`$ has exponent at most two, and of $`x^3y^3z^{e-6}`$. It has $`h_{e-3}=3e+1`$, $`h_{e-2}=3e`$ and $`h_e=3e+1`$. This replaces the citation of Boij and Zanello.
-* `not_forces_four`: four variables, every $`e\ge7`$. There are explicit sets for $`7\le e\le11`$, and larger degrees come from three variables. This replaces the citation of Boyle.
-* `not_forces_five`: five variables, every $`e\ge6`$. The sequence $`(1,5,14,25,29,28,30)`$ is `example_five`.
-* `not_forces_six`: six or more variables, every $`e\ge5`$. The sequence $`(1,6,16,23,22,23)`$ is `example_six`.
-
-The step from $`r`$ to $`r+1`$ variables is `IsPureO.add_var`.
-
-## The steps of the proof
-
-Inside the proof a monomial is a multiset of variables, and `sh G` is the set $`\partial G`$. The theorem `exists_gen_of_isPureO` in [Sequences.lean](../../lean/Conjectures/PureOUnimodality/Sequences.lean) passes from a pure O-sequence to a set of generators. The weights $`\omega`$ and $`q`$ of the text are doubled.
-
-* **Section 1.** The divisors of the example are counted by the kernel, in [Examples.lean](../../lean/Conjectures/PureOUnimodality/Examples.lean).
-* **Lemma 1 and Lemma 3** are `lam_mono`, `om_le_erase` and `om_le_of_peelable` in [Local.lean](../../lean/Conjectures/PureOUnimodality/Local.lean). Table 1 is checked by the kernel.
-* **Lemma 2** is `hOne_of_card`, and inequality (1) is `charge`, both in [FiveVariables.lean](../../lean/Conjectures/PureOUnimodality/FiveVariables.lean).
-* **Lemma 5** is `exists_core` in [Core.lean](../../lean/Conjectures/PureOUnimodality/Core.lean). **Lemma 6** is in [Small.lean](../../lean/Conjectures/PureOUnimodality/Small.lean).
-* **Sections 5 and 6** are in [Links.lean](../../lean/Conjectures/PureOUnimodality/Links.lean).
-* **Section 7** is in [Variables.lean](../../lean/Conjectures/PureOUnimodality/Variables.lean) and [Positive.lean](../../lean/Conjectures/PureOUnimodality/Positive.lean). **Proposition 4** is `om_bound`.
-* The theorem follows from Proposition 4 in `no_dip` in [Twelve.lean](../../lean/Conjectures/PureOUnimodality/Twelve.lean).
-* Of Hibi's inequalities only $`h_1\le h_2`$ for $`e\ge3`$ is needed. It is `IsPureO.one_le_two` in [General.lean](../../lean/Conjectures/PureOUnimodality/General.lean), proved by counting. That file also proves unimodality in at most two variables and in socle degree at most three.
+* **Edge estimate (1)** is `card_filter_edge`, with the error written out as $`28\theta/\delta^4`$.
+* **Cut discrepancy (2).** The written proof samples rows. Lean bounds the cut counts through blocks of rows (`step_cuts`, `disc_after`) with $`\lfloor\sqrt{\lfloor\sqrt n\rfloor}\rfloor`$ blocks. The resulting bound on the discrepancy is of order one over the number of blocks.
+* **Small cuts (3)** are `density_after`, with $`\lambda+2\xi`$ in place of $`\lambda+\xi`$. The one-matching moments (4) are `moments_hits`.
+* **Probability statements in `MISSING.md`.** `disc_after` and `density_after` are deterministic statements about a sequence of matchings on which no exceptional event occurred. The union bound in `exists_square_missed` shows that such a sequence with all the required properties exists. The assertions that (2) and (3) hold with probability tending to one are not stated as separate Lean theorems.
+* **Lower bound for squares.** `RECTANGLES.md` obtains it from the simultaneous bound. Lean obtains `s_bounds`, `lt_s_sq` and `exists_square_many_missed` from the prescribed-dimensions theorem (`M_lower`), as in the refinement in `ASPECT.md`, so they need no assumption.
+* **Coupon argument.** The comparison with coupon collecting and Poisson splitting is replaced by a function `phi` defined by recursion, with an exponential bound (`phi_le_exp`), applied through successive exposure (`sum_phi_partners`). This gives the constant 2 in the lemma.
+* **Cost of exposing an edge** is `card_pm_through` and `card_pm_le_div`.
 
 ## Not covered
 
-* The hypotheses above are not proved. In particular the search program for five variables and socle degree five, and the argument that its search is complete, are not formalized.
-* Hibi's inequalities are not proved in general.
+The finite checks in `REVIEW.md` (all reduced squares of orders 2 to 4 and the switch counts on nine graphs) are computations, and are not reproduced in Lean. The remarks on sources and on open questions contain no statement to prove.
