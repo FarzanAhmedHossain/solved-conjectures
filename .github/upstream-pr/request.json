@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-bounded-degree-complement-rigidity",
-      "title": "Formalize the rigidity of complements of bounded-degree graphs in Lean",
-      "body_file": ".github/upstream-pr/lean-bounded-degree-complement-rigidity.md"
+      "head": "FarzanAhmedHossain:claude/lean-multi-word-representability",
+      "title": "Formalize the questions on multi-word-representability in Lean",
+      "body_file": ".github/upstream-pr/lean-multi-word-representability.md"
     }
   ]
 }
