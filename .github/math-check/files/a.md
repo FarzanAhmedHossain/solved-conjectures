@@ -1,145 +1,59 @@
-# Lean formalization: Leray numbers of tolerance complexes
+# Lean formalization of the Gorenstein Interval Conjecture
 
-[Lean source](../../lean/Conjectures/ToleranceOneLeray.lean) · [Main proof](PROOF.md) · [Collapsibility](COLLAPSE.md)
+The target is [Zanello’s Interval Conjecture 1.1(ii)](https://arxiv.org/pdf/0705.0806#page=3) for Hilbert functions of Gorenstein algebras. The Lean development disproves it in every socle degree from 14 on. It proves the [transfer theorem](PROOF.md) with its applications, the [case of socle degree 14](OVERLAP.md) and the [initial drop lemma](RIGIDITY.md). No published theorem is assumed.
 
-All theorems, propositions and stated consequences of the two written proofs are proved in Lean, in the namespace `ToleranceOneLeray`. Lemmas 4 and 5 of the main proof, which are auxiliary statements on modules, are replaced by other arguments and are not formalized in their generality. No published theorem is assumed. The theorem of Wegner on collapsible complexes, the case of the theorem of Kalai and Meshulam that is used, the nerve theorem for convex sets in the form that is needed, the theorem of Dirac on chordal graphs and the formula of Hochster for the regularity are proved in the modules.
+[Lean source of the main file](../../lean/Conjectures/ZanelloGorensteinInterval.lean)
 
-The main theorem has a different proof in Lean. It does not use modules on the lattice of subsets. See the section on the method below.
+## Definitions
 
-## What the definitions model
+The [definitions](../../lean/Conjectures/ZanelloGorensteinInterval/Defs.lean) use quotients of polynomial rings directly.
 
-The ground set is a finite type `V`. A complex is a set `K` of finite subsets of `V` with `Down K`, that is, closed under taking subsets. It may be void, and points of `V` need not be vertices. The field `k` is arbitrary.
+* `GorensteinFourSI.IsGorenstein I d` says that $`I`$ is a homogeneous ideal of a polynomial ring, that the quotient has finite dimension over the field, that the elements annihilated by all variables form exactly its graded piece of degree $`d`$, and that this piece has dimension one.
+* `IsGorensteinHilbert K d h` says that $`h`$ gives the dimensions of all graded pieces of such a quotient of a polynomial ring in finitely many variables over $`K`$.
+* `IsGorensteinVector K v` is the same for a finite list, whose last position is the socle degree.
+* `GorensteinIntervalProperty K d` is the conjecture over $`K`$ in socle degree $`d`$. If two Gorenstein Hilbert functions agree outside the degrees $`i`$ and $`d-i`$, every integer from the first value to the second in degree $`i`$ gives a Gorenstein Hilbert function when it is put in both degrees.
+* `coeffIdeal K r t c` is the ideal (1) of the written proof, and `coeffDim r t c j` is the number $`C_j`$.
+* `transferVec r t e d v` is the vector (3), with entries $`C_l+C_{d-l}+a_l`$. In a degree that belongs to both copies of $`v`$ the two entries are added.
 
-* `IsLeray k K d`: for every $`W\subseteq V`$ and every $`i\ge d`$, each reduced simplicial $`i`$-cycle of $`K[W]`$ over $`k`$ is a boundary. A chain is a function on the finite subsets, and the dimension $`i`$ belongs to the faces with $`i+1`$ elements. The definition asks for this for every order of the points. `isLeray_iff` shows that one order is enough.
-* `lerayNumber k K`: the least $`d\ge0`$ such that $`K`$ is $`d`$-Leray. It is 0 for the void complex.
-* `tolerance K t`: the complex $`T_t(K)`$, the sets $`\sigma`$ that contain a face $`\eta`$ of $`K`$ with $`|\sigma\setminus\eta|\le t`$.
-* `linkIntersection Λ T`: the complex $`R`$ of Theorem 1, the sets $`F`$ outside $`T`$ such that $`F\cup(T\setminus v)`$ is in $`\Lambda`$ for every $`v\in T`$.
-* `missing K Y`: the family $`\mathcal E_Y`$ of Section 3.
-* `RegLE ε A m`: the family $`\mathcal A`$ has regularity at most $`m`$. For every $`W`$ the relative homology of the members of $`\mathcal A`$ inside $`W`$ vanishes at the sets with more than $`m`$ elements. Here `ε` is a system of signs for the boundary map. The written proof uses the dual cochain complex. Over a field the two conditions are equivalent, and `RelExact.dual` proves the direction needed for the upper bounds. `RegLE.exists_cobd` and `proposition_six_cochains` state the bounds in the cochain form.
-* `ElemCollapse e K K'`, `Collapses e K K'`, `IsCollapsible e K`: an elementary $`e`$-collapse, a sequence of them, and a sequence that ends at the void complex.
-* `nerve A`: the finite sets of indices whose members of the family `A` have a common point.
+`IsGorensteinHilbert.basic` shows that such a function starts with 1, is symmetric and vanishes above the socle degree. `IsLevelHilbert` and `IsLevelVector` are the definitions for level algebras from the [formalization of part (i)](../zanello-level-interval/FORMALIZATION.md). The theorem `isGorensteinHilbert_iff` proves that the Gorenstein Hilbert functions are the level ones whose entry in the socle degree is one.
 
-## The bound for tolerance one
+## The counterexamples
+
+* `exists_gap` is the main theorem. For every $`d\ge14`$ and $`m\ge1`$ there are two Gorenstein Hilbert functions of socle degree $`d`$ that agree outside the degrees $`5`$ and $`d-5`$. Exactly $`m`$ integers lie strictly between their values in these degrees, and none of them occurs with the same other entries.
+* `not_gorensteinIntervalProperty` concludes that the property fails in every socle degree $`d\ge14`$, and `gorenstein_interval_conjecture_false` that the conjecture is false. `gorenstein_interval_conjecture_vector_false` states the same for finite vectors, in the wording of the source.
+* `counterexample_fifteen` treats the vector of socle degree 15 built from $`(1,15,H,12,2)`$. It is a Gorenstein Hilbert function for $`H=16`$ and $`H=18`$ and not for $`H=17`$.
+* `counterexample_fourteen` treats the vector of socle degree 14 built from $`(1,36,H,24,2)`$. It is a Gorenstein Hilbert function for $`H=28`$ and $`H=30`$ and not for $`H=29`$. The entries of both vectors are written out in the definitions `vecFifteen` and `vecFourteen`.
 
 **Lean excerpt**
 
 ```lean
-theorem theorem_one {Λ : Set (Finset V)} (hΛ : Down Λ) {e : ℕ} (h : IsLeray k Λ e)
-    {T : Finset V} (hT : 1 ≤ #T) (hTΛ : T ∉ Λ) (hR : (linkIntersection Λ T).Nonempty) :
-    #T ≤ e + 1 ∧ lerayNumber k (linkIntersection Λ T) ≤ #T * (e + 1 - #T)
-
-theorem theorem_two {K : Set (Finset V)} (hK : Down K) {d : ℕ} (h : IsLeray k K d) :
-    lerayNumber k (tolerance K 1) ≤ (d + 3) ^ 2 / 4 - 1
+theorem exists_gap (K : Type*) [Field K] {d : ℕ} (hd : 14 ≤ d) {m : ℕ} (hm : 1 ≤ m) :
+    ∃ h h' : ℕ → ℕ, IsGorensteinHilbert K d h ∧ IsGorensteinHilbert K d h' ∧
+      (∀ j, j ≠ 5 → j ≠ d - 5 → h j = h' j) ∧ h (d - 5) = h 5 ∧ h' (d - 5) = h' 5 ∧
+      h' 5 = h 5 + m + 1 ∧
+      ∀ x, h 5 < x → x < h' 5 →
+        ¬ IsGorensteinHilbert K d (Function.update (Function.update h 5 x) (d - 5) x)
 ```
 
-`theorem_one` is Theorem 1, the positive answer to Question 6.2 of Selvaraja. `theorem_two` is Theorem 2, Conjecture 1.3 of Kim and Lew for tolerance one:
+## The theorems behind them
+
+* `transfer_theorem` is the transfer theorem. For $`e\ge2`$, $`r\ge3`$, $`t\ge1`$, $`d\ge2e+7`$ and a vector $`v`$ with $`v_e=t`$, $`v_1\le r`$ and no entries above degree $`e`$, the vector (3) is a Gorenstein Hilbert function if and only if $`v`$ is a level Hilbert function.
+* `transfer_theorem_overlap` is the claim for $`d=2e+6`$, where the copies of $`v`$ meet in the middle degree. It has the hypothesis (11):
 
 ```math
-L(T_1(K))\le\left\lfloor\frac{(d+3)^2}{4}\right\rfloor-1 .
+v_1\gt(t-1)v_{e-1}+G_e(2t).
 ```
 
-The division in Lean is the division of natural numbers, which rounds down. The Erdős–Gallai number $`\eta(d+1,2)`$ is not defined in Lean. The bound is stated with its known value.
+* `coefficient_ring` proves that the quotient by the ideal (1) has dimension $`C_j`$ in degree $`j`$, and formula (2) for this number.
+* `initial_drop_lemma` is the initial drop lemma, for every socle degree $`d\ge3`$. The number $`b_l(s)`$ is `lowCount (d - 1) l s`. The theorem `GorensteinHilbertMinima.ncard_divisors` identifies it with the number of divisors of degree $`l`$ of the first $`s`$ monomials of degree $`d-1`$ in colexicographic order.
+* `contraction_observation` is the contraction observation used in the written proof of that lemma. The general linear form is one at which a certain nonzero polynomial in the coefficients does not vanish. Forms are linear functionals on the polynomials of degree $`D`$, which is the same as symmetric multilinear forms.
 
-`proposition_six` is Proposition 6. If $`K`$ is $`d`$-Leray, $`Y`$ is a nonempty set with $`r`$ points and $`\mathcal E_Y`$ is not empty, then $`r\le d+1`$ and the regularity of $`\mathcal E_Y`$ is at most $`r(d+1-r)`$.
+The gap theorem for level vectors of socle degree four, `ZanelloLevelInterval.quartic_gap_iff`, comes from the formalization of part (i).
 
-`IsCollapsible.isLeray` is the theorem of Wegner that a $`d`$-collapsible complex is $`d`$-Leray over every field. `conjecture_5_2_tolerance_one` is the case $`t=1`$ of Conjecture 5.2 of Kim and Lew.
+## Scope
 
-## The bounds are attained
+All results except `contraction_observation` hold over every field, and `contraction_observation` needs characteristic zero. The written proofs assume characteristic zero throughout.
 
-`theorem_three` is Theorem 3. For all $`1\le r\le d+1`$ there are a complex $`K`$ on $`r(d+3-r)`$ points and a set $`T\notin K`$ of $`r`$ points such that
+The Lean proof of the initial drop lemma differs from the written one. It follows the argument for a drop in the formalization of the [minimal Gorenstein Hilbert functions](../../lean/Conjectures/GorensteinHilbertMinima/Necessity.lean) and takes a space $`W`$ of linear forms for which $`\dim W-\dim(A_1W)`$ is largest. It needs neither Green’s theorem nor general linear forms. The intermediate inequalities (1)–(3) of the written argument are therefore not separate Lean statements.
 
-* $`K`$ is $`d`$-collapsible, and $`d`$-Leray over every field,
-* $`T_1(K)`$ is the boundary of the full simplex, with Leray number $`r(d+3-r)-1`$ over every field,
-* the complex $`R`$ of Theorem 1 is not void and has Leray number $`r(d+1-r)`$ over every field.
-
-The written proof shows only that $`K`$ is $`d`$-Leray. `theorem_two_sharp` takes the best $`r`$ and gives equality in Theorem 2 for every $`d`$.
-
-## All tolerances
-
-`proposition_seven` and `proposition_seven_sum` are the two statements of Proposition 7:
-
-```math
-L(T_t(K))\le L(T_{t-1}(K))+(d+1)^t(d+t+1)\quad(t\ge1),\qquad
-L(T_t(K))\le d+\sum_{j=1}^{t}(d+1)^j(d+j+1).
-```
-
-They hold for void complexes as well. The conjectured bound for $`t\ge2`$ is open, and nothing is claimed about it.
-
-## Squarefree symbolic squares
-
-**Lean excerpt**
-
-```lean
-theorem regularity_symbolicSquare_le (𝓕 : Set (Finset V)) :
-    regularity (symbolicSquare (facetIdeal k 𝓕)) ≤
-      (regularity (facetIdeal k 𝓕) + 3) ^ 2 / 4 - 1
-```
-
-Here `facetIdeal k 𝓕` is the ideal $`I`$ generated by the squarefree monomials of the sets in `𝓕`, so it is an arbitrary squarefree monomial ideal. `symbolicSquare I` is the ideal $`I^{\{2\}}`$ generated by the squarefree monomials in the second symbolic power of $`I`$. The symbolic power is defined by localization at the minimal primes.
-
-Mathlib has no Castelnuovo–Mumford regularity. In these modules `regularity J` is the least $`m\ge0`$ such that the Koszul homology of $`S/J`$ in homological degree $`i`$ vanishes in all total degrees larger than $`i+m`$. This homology is $`\mathrm{Tor}_i(S/J,k)`$, but the Lean definition is the explicit Koszul complex and is not compared with the functor `Tor` of Mathlib. For the unit ideal, which the written statement excludes, the value is 0.
-
-`regularity_eq_lerayNumber` proves that the regularity of the quotient by the ideal of a complex is the Leray number of the complex. `idealComplex_symbolicSquare` proves that the complex of $`I^{\{2\}}`$ is $`T_1`$ of the complex of $`I`$.
-
-## The colourful Helly theorem
-
-**Lean excerpt**
-
-```lean
-theorem colourful_helly [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E]
-    (hι : Fintype.card ι = (Module.finrank ℝ E + 3) ^ 2 / 4) (𝓕 : ∀ i, κ i → Set E)
-    (hconv : ∀ i a, Convex ℝ (𝓕 i a))
-    (h : ∀ s : ∀ i, κ i, ∃ j, ∃ x, ∀ i ≠ j, x ∈ 𝓕 i (s i)) :
-    ∃ i x, ∀ a b, x ∉ 𝓕 i a → x ∉ 𝓕 i b → a = b
-```
-
-The families are indexed by `i : ι`, and the members of the family `i` by the finite type `κ i`. The conclusion says that some point lies in all members of one family except at most one. The sets need not be nonempty. `colourful_helly_of_isLeray` is the same statement for all families of sets whose nerve is $`d`$-Leray over some field.
-
-`isLeray_nerve` proves that the nerve of a finite family of convex sets in a real vector space of dimension at most $`d`$ is $`d`$-Leray. `kalai_meshulam_partition` is the theorem of Kalai and Meshulam for partition matroids, the only case that the written proof uses. Their theorem for general matroids is not formalized. That good covers have $`d`$-Leray nerves is not formalized either.
-
-## Collapsibility
-
-**Lean excerpt**
-
-```lean
-theorem theorem_A {K : Set (Finset V)} (hK : Down K) (h : IsCollapsible 1 K) (t : ℕ) :
-    IsCollapsible (2 * t + 1) (tolerance K t)
-
-theorem theorem_B {K : Set (Finset V)} (hK : Down K) (h : IsCollapsible 2 K) :
-    IsCollapsible 5 (tolerance K 1)
-```
-
-These are Theorems A and B. `theorem_A_sharp` gives for every $`t`$ a 1-collapsible complex $`K`$ for which $`T_t(K)`$ is not $`2t`$-collapsible. `theorem_B_sharp` gives a 2-collapsible complex $`K`$ for which $`T_1(K)`$ is not 4-collapsible.
-
-A chordal graph is given by a graph `G` on `V` and the set `S` of its vertices. `IsChordalOn G S` says that the induced graph on `S` has no induced cycle of length at least 4, and `cliqueComplex G S` is the complex of its cliques.
-
-* `fact_F1`: a nonvoid complex is 1-collapsible if and only if it is 1-Leray, and if and only if it is the clique complex of a chordal graph on its vertices.
-* `exists_simplicial_of_isChordalOn` and `IsChordalOn.mono`: the two statements of fact (F2).
-* `lemma_chordal`: the Lemma before Theorem B. The full simplex can be reduced to the clique complex of a chordal graph by elementary 2-collapses.
-* `theorem_A_chordal`: Theorem A for the clique complex of a chordal graph.
-
-## The method of the main proof
-
-Lemma 4 and Lemma 5 of the written proof concern complexes of modules on the lattice of subsets. They are not stated in Lean in that generality. Their place is taken by a direct argument with chains.
-
-* The facts (b) and (c) on extensions and quotients are `RelExact.extension` and `RelExact.quotient`. Fact (e) is `RegLE.shift_points`, as an upper bound.
-* In place of Lemma 5 there is `RegLE.inter`: the Leray number of $`X\cap Y`$ is at most the sum of the Leray numbers of $`X`$ and $`Y`$. The proof takes the join of the two complexes on two copies of the points and identifies the two copies of one point after the other.
-* The main step of Proposition 6 is `relExact_missing`. In place of the tensor power it uses the intersection of $`r`$ copies of $`K`$. The copies share the points outside $`Y`$, and each has its own copy of $`Y`$.
-* The exact sequences over all $`Y`$ in Section 4 and over all $`\mathcal M`$ in Section 6 are replaced by an induction on unions of families, `relExact_biUnion`.
-
-Theorem B is proved with 1-Leray complexes in place of chordal graphs. The complexes $`Z_z`$ are shown to be 1-Leray (`regLE_stepComplex`), and `collapses_simplex_to` is the Lemma for these complexes.
-
-## Modules
-
-The modules are in [the folder of the formalization](../../lean/Conjectures/ToleranceOneLeray/). The statements above are in these files:
-
-* [Bounds.lean](../../lean/Conjectures/ToleranceOneLeray/Bounds.lean): Proposition 6, Theorems 1 and 2.
-* [Sharp.lean](../../lean/Conjectures/ToleranceOneLeray/Sharp.lean): Theorem 3 and the examples for Theorems A and B.
-* [Collapse.lean](../../lean/Conjectures/ToleranceOneLeray/Collapse.lean): collapsible complexes, the theorem of Wegner and Conjecture 5.2 for t = 1.
-* [Tolerances.lean](../../lean/Conjectures/ToleranceOneLeray/Tolerances.lean): Proposition 7.
-* [Regularity.lean](../../lean/Conjectures/ToleranceOneLeray/Regularity.lean): symbolic squares.
-* [Partition.lean](../../lean/Conjectures/ToleranceOneLeray/Partition.lean) and [Nerve.lean](../../lean/Conjectures/ToleranceOneLeray/Nerve.lean): the colourful Helly theorem.
-* [CollapseOne.lean](../../lean/Conjectures/ToleranceOneLeray/CollapseOne.lean) and [CollapseTwo.lean](../../lean/Conjectures/ToleranceOneLeray/CollapseTwo.lean): Theorems A and B.
-* [ChordalGraph.lean](../../lean/Conjectures/ToleranceOneLeray/ChordalGraph.lean): chordal graphs.
-
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The first socle degree in which the conjecture fails is not determined, here or in the written proofs.
