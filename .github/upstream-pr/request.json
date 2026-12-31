@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-lyon-gamma-median",
-      "title": "Prove Lyon's gamma median conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-lyon-gamma-median.md"
+      "head": "FarzanAhmedHossain:claude/lean-cellular-coarse-structures",
+      "title": "Formalize the answers on cellular coarse structures in Lean",
+      "body_file": ".github/upstream-pr/lean-cellular-coarse-structures.md"
     }
   ]
 }
