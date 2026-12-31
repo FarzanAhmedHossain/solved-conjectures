@@ -1,1 +1,1 @@
-{"requests":[{"head":"FarzanAhmedHossain:claude/lean-tuza-spine","title":"Formalize the single-spine argument for Tuza's conjecture in Lean (conditional)","body_file":".github/upstream-pr/tuza.md"}]}
+{"requests":[{"head":"FarzanAhmedHossain:claude/lean-cover-weight","title":"Formalize the fractional cycle double cover weight bound in Lean","body_file":".github/upstream-pr/cover.md"}]}
