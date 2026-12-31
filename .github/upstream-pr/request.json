@@ -1,9 +1,1 @@
-{
-  "requests": [
-    {
-      "head": "FarzanAhmedHossain:claude/lean-woodall-sink-interfaces",
-      "title": "Formalize the balanced single-sink interface theorem in Lean",
-      "body_file": ".github/upstream-pr/lean-woodall.md"
-    }
-  ]
-}
+{"requests":[{"head":"FarzanAhmedHossain:claude/lean-gallai-blowups","title":"Formalize path decompositions of uniform independent blow-ups in Lean","body_file":".github/upstream-pr/gallai.md"}]}
