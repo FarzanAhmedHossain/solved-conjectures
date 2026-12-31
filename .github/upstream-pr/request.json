@@ -1,1 +1,1 @@
-{"requests":[],"check":[3965,3964,3963]}
+{"requests":[{"head":"FarzanAhmedHossain:claude/lean-prime-multiples","title":"Formalize the prime-multiple corollary (Erdős 538) of the growing-facets theorem","body_file":".github/upstream-pr/tp.md"}]}
