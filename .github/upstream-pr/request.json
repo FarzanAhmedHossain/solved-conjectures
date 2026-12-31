@@ -1,1 +1,1 @@
-{"requests":[],"check":[],"search":["cameron-clow-path-perfect-cut","path-perfect three isolates"]}
+{"requests":[{"head":"FarzanAhmedHossain:claude/lean-path-cut","title":"Formalize the path-perfect cut criterion without induced P3+3P1","body_file":".github/upstream-pr/path-cut.md"}]}
