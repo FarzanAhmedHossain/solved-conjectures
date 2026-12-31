@@ -73,6 +73,12 @@ jobs:
           for NUM in $(jq -r '.check // [] | .[]' "$req"); do
             [[ "$NUM" =~ ^[0-9]+$ ]] || continue
             gh api "repos/$UPSTREAM/pulls/$NUM" --jq '"REPORT PR \(.number) state=\(.state) merged=\(.merged) mergeable=\(.mergeable_state)"' || failed=1
+            SHA=$(gh api "repos/$UPSTREAM/pulls/$NUM" --jq .head.sha)
+            gh api "repos/$UPSTREAM/commits/$SHA/check-runs" --jq '.check_runs[] | select(.conclusion != "success" and .conclusion != "skipped") | "REPORT  check \(.name): \(.status) \(.conclusion) \(.id)"' || failed=1
+            for ID in $(gh api "repos/$UPSTREAM/commits/$SHA/check-runs" --jq '.check_runs[] | select(.conclusion == "failure") | .id'); do
+              gh api "repos/$UPSTREAM/check-runs/$ID/annotations" --jq '.[] | "REPORT   \(.path):\(.start_line) \(.message[0:500] | gsub("\n"; " "))"' || true
+              gh api "repos/$UPSTREAM/actions/jobs/$ID/logs" 2>/dev/null | grep -iE 'error|fail' | head -20 | sed 's/^/REPORT   log /' || true
+            done
             gh api "repos/$UPSTREAM/issues/$NUM/comments" --paginate --jq '.[] | select(.user.login != "FarzanAhmedHossain") | "REPORT  comment by \(.user.login): \(.body[0:600] | gsub("\n"; " "))"' || failed=1
             gh api "repos/$UPSTREAM/pulls/$NUM/reviews" --jq '.[] | "REPORT  review by \(.user.login) \(.state): \(.body[0:600] | gsub("\n"; " "))"' || failed=1
             gh api "repos/$UPSTREAM/pulls/$NUM/comments" --paginate --jq '.[] | select(.user.login != "FarzanAhmedHossain") | "REPORT  line comment by \(.user.login) on \(.path): \(.body[0:400] | gsub("\n"; " "))"' || failed=1
