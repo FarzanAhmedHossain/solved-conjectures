@@ -115,4 +115,13 @@ jobs:
             gh api "repos/$UPSTREAM/pulls?state=closed&sort=updated&direction=desc&per_page=40" --jq '.[] | select(.merged_at != null) | "AUDIT recent-merge \(.number) \(.merged_at) by-author=\(.user.login) head=\(.head.label)"' || true
             gh api "repos/$UPSTREAM/rules/branches/main" --jq '"AUDIT rules: \(tojson)"' || true
           fi
+          # Read only: commit histories of given (for example already merged) pull requests.
+          for NUM in $(jq -r '.history // [] | .[]' "$req"); do
+            [[ "$NUM" =~ ^[0-9]+$ ]] || continue
+            gh api "repos/$UPSTREAM/pulls/$NUM" --jq '"HIST PR \(.number) by=\(.user.login) base=\(.base.ref) merged=\(.merged_at) by=\(.merged_by.login)"' || continue
+            gh api "repos/$UPSTREAM/pulls/$NUM/commits?per_page=100" --jq '.[].sha' > commits.txt || continue
+            while read -r SHA; do
+              gh api "repos/$UPSTREAM/commits/$SHA/check-runs?per_page=100" --jq "\"HIST  ${SHA:0:9} \" + ([.check_runs[].conclusion // \"pending\"] | group_by(.) | map(\"\\(.[0])=\\(length)\") | join(\" \"))" || true
+            done < commits.txt
+          done
           exit "$failed"
