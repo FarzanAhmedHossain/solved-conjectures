@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-cellular-coarse-structures",
-      "title": "Formalize the answers on cellular coarse structures in Lean",
-      "body_file": ".github/upstream-pr/lean-cellular-coarse-structures.md"
+      "head": "FarzanAhmedHossain:claude/lean-triangle-free-colourings",
+      "title": "Formalize the maximal triangle-free colouring results in Lean",
+      "body_file": ".github/upstream-pr/lean-triangle-free-colourings.md"
     }
   ]
 }
