@@ -1,1 +1,1 @@
-{"requests":[{"head":"FarzanAhmedHossain:claude/lean-kernel-barrier","title":"Formalize the kernel-orientation barrier for list edge-colouring in Lean","body_file":".github/upstream-pr/kernel.md"}]}
+{"requests":[{"head":"FarzanAhmedHossain:claude/lean-path-occupancy","title":"Formalize conditional occupancy along induced paths in Lean","body_file":".github/upstream-pr/path.md"}]}
