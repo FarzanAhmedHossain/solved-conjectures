@@ -1,1 +1,1 @@
-{"requests":[],"check":[3968,3969],"search":["diagonally dominant Lean","gdn-powers","Question 4.7"]}
+{"requests":[{"head":"FarzanAhmedHossain:claude/lean-gdn-dominance","title":"Formalize the resolvent inequality for diagonally dominant matrices","body_file":".github/upstream-pr/dominance.md"}]}
