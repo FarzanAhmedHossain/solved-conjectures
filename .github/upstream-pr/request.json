@@ -1,1 +1,1 @@
-{"requests":[{"head":"FarzanAhmedHossain:claude/lean-hadamard-cuts","title":"Formalize Hadamard completion from sparse cut certificates in Lean","body_file":".github/upstream-pr/hadamard.md"}]}
+{"requests":[{"head":"FarzanAhmedHossain:claude/lean-tuza-spine","title":"Formalize the single-spine argument for Tuza's conjecture in Lean (conditional)","body_file":".github/upstream-pr/tuza.md"}]}
