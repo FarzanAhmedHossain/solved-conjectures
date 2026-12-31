@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-ulam-decompositions",
-      "title": "Formalize lower bounds for common graph decompositions in Lean",
-      "body_file": ".github/upstream-pr/lean-ulam-decompositions.md"
+      "head": "FarzanAhmedHossain:claude/lean-woodall-sink-interfaces",
+      "title": "Formalize the balanced single-sink interface theorem in Lean",
+      "body_file": ".github/upstream-pr/lean-woodall.md"
     }
   ]
 }
