@@ -133,4 +133,12 @@ jobs:
             if grep -qF -- "$(head -c 80 "$BODY")" mine.txt; then echo "Comment already posted: $NUM"; continue; fi
             gh api "repos/$UPSTREAM/issues/$NUM/comments" -F body=@"$BODY" --jq '"Commented: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
           done
+          # Read only: print given issues or pull requests with their comments and reviews.
+          for NUM in $(jq -r '.read // [] | .[]' "$req"); do
+            [[ "$NUM" =~ ^[0-9]+$ ]] || continue
+            gh api "repos/$UPSTREAM/issues/$NUM" --jq '"ITEM \(.number) \(.state) \(if .pull_request then "PR" else "issue" end) by \(.user.login) \(.created_at): \(.title)\n\(.body)" | split("\n") | .[] | "READ \(.)"' || failed=1
+            gh api --paginate "repos/$UPSTREAM/issues/$NUM/comments?per_page=100" --jq '.[] | select('"$([ "$NUM" = 156 ] && echo '.created_at > "2026-12-30"' || echo true)"') | "--- comment by \(.user.login) \(.created_at)\n\(.body)" | split("\n") | .[] | "READ \(.)"' || failed=1
+            gh api "repos/$UPSTREAM/pulls/$NUM" --jq '"READ --- head=\(.head.label) base=\(.base.ref) merged=\(.merged) updated=\(.updated_at)"' 2>/dev/null || true
+            gh api "repos/$UPSTREAM/pulls/$NUM/reviews" --jq '.[] | "--- review by \(.user.login) \(.state)\n\(.body)" | split("\n") | .[] | "READ \(.)"' 2>/dev/null || true
+          done
           exit "$failed"
