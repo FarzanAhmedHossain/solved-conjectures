@@ -59,4 +59,14 @@ jobs:
             [ "$(jq -r '.user.login + " " + .state' pr.json)" = "FarzanAhmedHossain open" ] || { echo "Skipped $NUM: not an open pull request of ours"; continue; }
             gh api -X PATCH "repos/$UPSTREAM/pulls/$NUM" -F body=@"$BODY" --jq '"Description updated: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
           done
+          # Close our own open pull requests that turned out to duplicate existing work, with a reason.
+          m=$(jq '.close // [] | length' "$req")
+          for ((i = 0; i < m; i++)); do
+            NUM=$(jq -r ".close[$i].number" "$req"); BODY=$(jq -r ".close[$i].body_file" "$req")
+            [[ "$NUM" =~ ^[0-9]+$ ]] && test -s "$BODY" || { echo "Bad close entry $i"; failed=1; continue; }
+            gh api "repos/$UPSTREAM/pulls/$NUM" > pr.json || { failed=1; continue; }
+            [ "$(jq -r '.user.login + " " + .state' pr.json)" = "FarzanAhmedHossain open" ] || { echo "Skipped $NUM: not an open pull request of ours"; continue; }
+            gh api "repos/$UPSTREAM/issues/$NUM/comments" -F body=@"$BODY" --jq '"Commented: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY" || { failed=1; continue; }
+            gh api -X PATCH "repos/$UPSTREAM/pulls/$NUM" -f state=closed --jq '"Closed: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
+          done
           exit "$failed"
