@@ -50,4 +50,13 @@ jobs:
             if cmp -s old.md new.md; then echo "No relative links: $NUM" | tee -a "$GITHUB_STEP_SUMMARY"; continue; fi
             gh api -X PATCH "repos/$UPSTREAM/pulls/$NUM" -F body=@new.md --jq '"Links corrected: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
           done
+          # Replace the description of our own open pull requests after new commits.
+          m=$(jq '.rebody // [] | length' "$req")
+          for ((i = 0; i < m; i++)); do
+            NUM=$(jq -r ".rebody[$i].number" "$req"); BODY=$(jq -r ".rebody[$i].body_file" "$req")
+            [[ "$NUM" =~ ^[0-9]+$ ]] && test -s "$BODY" || { echo "Bad rebody entry $i"; failed=1; continue; }
+            gh api "repos/$UPSTREAM/pulls/$NUM" > pr.json || { failed=1; continue; }
+            [ "$(jq -r '.user.login + " " + .state' pr.json)" = "FarzanAhmedHossain open" ] || { echo "Skipped $NUM: not an open pull request of ours"; continue; }
+            gh api -X PATCH "repos/$UPSTREAM/pulls/$NUM" -F body=@"$BODY" --jq '"Description updated: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
+          done
           exit "$failed"
