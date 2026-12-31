@@ -69,4 +69,18 @@ jobs:
             gh api "repos/$UPSTREAM/issues/$NUM/comments" -F body=@"$BODY" --jq '"Commented: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY" || { failed=1; continue; }
             gh api -X PATCH "repos/$UPSTREAM/pulls/$NUM" -f state=closed --jq '"Closed: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
           done
+          # Read only: report what others have written on pull requests, and open issues matching a term.
+          for NUM in $(jq -r '.check // [] | .[]' "$req"); do
+            [[ "$NUM" =~ ^[0-9]+$ ]] || continue
+            gh api "repos/$UPSTREAM/pulls/$NUM" --jq '"REPORT PR \(.number) state=\(.state) merged=\(.merged) mergeable=\(.mergeable_state)"' || failed=1
+            gh api "repos/$UPSTREAM/issues/$NUM/comments" --paginate --jq '.[] | select(.user.login != "FarzanAhmedHossain") | "REPORT  comment by \(.user.login): \(.body[0:600] | gsub("\n"; " "))"' || failed=1
+            gh api "repos/$UPSTREAM/pulls/$NUM/reviews" --jq '.[] | "REPORT  review by \(.user.login) \(.state): \(.body[0:600] | gsub("\n"; " "))"' || failed=1
+            gh api "repos/$UPSTREAM/pulls/$NUM/comments" --paginate --jq '.[] | select(.user.login != "FarzanAhmedHossain") | "REPORT  line comment by \(.user.login) on \(.path): \(.body[0:400] | gsub("\n"; " "))"' || failed=1
+          done
+          while IFS= read -r TERM; do
+            [ -n "$TERM" ] || continue
+            echo "REPORT search: $TERM"
+            gh api -X GET search/issues -f q="repo:$UPSTREAM $TERM" -f per_page=15 --jq '.items[] | "REPORT  #\(.number) \(.state) \(if .pull_request then "PR" else "issue" end) by \(.user.login): \(.title)"' || failed=1
+            sleep 3
+          done < <(jq -r '.search // [] | .[]' "$req")
           exit "$failed"
