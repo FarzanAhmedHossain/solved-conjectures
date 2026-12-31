@@ -91,4 +91,28 @@ jobs:
             gh api -X GET search/issues -f q="repo:$UPSTREAM $TERM" -f per_page=15 --jq '.items[] | "REPORT  #\(.number) \(.state) \(if .pull_request then "PR" else "issue" end) by \(.user.login): \(.title)"' || failed=1
             sleep 3
           done < <(jq -r '.search // [] | .[]' "$req")
+          # Read only: every commit of every pull request of ours, with its checks and workflow runs.
+          if [ "$(jq -r '.audit // false' "$req")" = true ]; then
+            gh api --paginate "repos/$UPSTREAM/pulls?state=all&per_page=100" --jq '.[] | select(.user.login == "FarzanAhmedHossain") | "\(.number) \(.state) \(.merged_at // "-") \(.created_at) \(.head.sha)"' > ours.txt || failed=1
+            while read -r NUM STATE MERGED CREATED HEAD; do
+              echo "AUDIT PR $NUM $STATE merged=$MERGED created=$CREATED"
+              if [ "$STATE" = open ]; then
+                gh api "repos/$UPSTREAM/pulls/$NUM" --jq '"AUDIT  mergeable=\(.mergeable_state) draft=\(.draft) behind_base=\(.base.sha)"' || true
+                gh api "repos/$UPSTREAM/pulls/$NUM/commits?per_page=100" --jq '.[] | "\(.sha) \(.author.login // .commit.author.name) \(.commit.message | split("\n")[0])"' > commits.txt || { failed=1; continue; }
+              else
+                echo "$HEAD - head" > commits.txt
+              fi
+              while read -r SHA WHO MSG; do
+                checks=$(gh api "repos/$UPSTREAM/commits/$SHA/check-runs?per_page=100" --jq '[.check_runs[] | "\(.name)=\(.conclusion // .status)"] | sort | join(", ")') || checks=ERROR
+                runs=$(gh api "repos/$UPSTREAM/actions/runs?head_sha=$SHA&per_page=50" --jq '[.workflow_runs[] | "\(.name)[\(.event)]=\(.conclusion // .status)#\(.id)"] | join(", ")') || runs=ERROR
+                status=$(gh api "repos/$UPSTREAM/commits/$SHA/status" --jq '[.statuses[] | "\(.context)=\(.state)"] | join(", ")') || status=ERROR
+                echo "AUDIT  commit ${SHA:0:9} $WHO: $MSG"
+                echo "AUDIT    checks: $checks"
+                echo "AUDIT    runs: $runs"
+                [ -z "$status" ] || echo "AUDIT    status: $status"
+              done < commits.txt
+            done < ours.txt
+            gh api "repos/$UPSTREAM/pulls?state=closed&sort=updated&direction=desc&per_page=40" --jq '.[] | select(.merged_at != null) | "AUDIT recent-merge \(.number) \(.merged_at) by-author=\(.user.login) head=\(.head.label)"' || true
+            gh api "repos/$UPSTREAM/rules/branches/main" --jq '"AUDIT rules: \(tojson)"' || true
+          fi
           exit "$failed"
