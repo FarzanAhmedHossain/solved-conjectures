@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-triangle-free-colourings",
-      "title": "Formalize the maximal triangle-free colouring results in Lean",
-      "body_file": ".github/upstream-pr/lean-triangle-free-colourings.md"
+      "head": "FarzanAhmedHossain:claude/lean-ulam-decompositions",
+      "title": "Formalize lower bounds for common graph decompositions in Lean",
+      "body_file": ".github/upstream-pr/lean-ulam-decompositions.md"
     }
   ]
 }
