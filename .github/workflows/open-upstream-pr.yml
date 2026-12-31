@@ -124,4 +124,13 @@ jobs:
               gh api "repos/$UPSTREAM/commits/$SHA/check-runs?per_page=100" --jq "\"HIST  ${SHA:0:9} \" + ([.check_runs[].conclusion // \"pending\"] | group_by(.) | map(\"\\(.[0])=\\(length)\") | join(\" \"))" || true
             done < commits.txt
           done
+          # Post one comment, skipped if an identical one from us is already there.
+          m=$(jq '.comment // [] | length' "$req")
+          for ((i = 0; i < m; i++)); do
+            NUM=$(jq -r ".comment[$i].number" "$req"); BODY=$(jq -r ".comment[$i].body_file" "$req")
+            [[ "$NUM" =~ ^[0-9]+$ ]] && test -s "$BODY" || { echo "Bad comment entry $i"; failed=1; continue; }
+            gh api --paginate "repos/$UPSTREAM/issues/$NUM/comments?per_page=100" --jq '.[] | select(.user.login == "FarzanAhmedHossain") | .body' > mine.txt || { failed=1; continue; }
+            if grep -qF -- "$(head -c 80 "$BODY")" mine.txt; then echo "Comment already posted: $NUM"; continue; fi
+            gh api "repos/$UPSTREAM/issues/$NUM/comments" -F body=@"$BODY" --jq '"Commented: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
+          done
           exit "$failed"
