@@ -1,67 +1,30 @@
-# Rational approximation of reciprocals of monotone entire functions
+# An infinite sticky subgroup that is not open
 
-OpenAI Codex and Cinna Davis · 26 December 2026
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
 
-How well can rational functions approximate $`1/f`$ on $`[0,\infty)`$ when $`f`$ is entire and tends to a finite limit?
+Let $`U`$ be a profinite group, for example a compact open subgroup of a totally disconnected locally compact group. The isomorphisms between open subgroups of $`U`$ form a group $`\mathrm{Comm}(U)`$, the *abstract commensurator*, if one identifies two of them that agree on an open subgroup. A closed subgroup $`N`$ of $`U`$ is *sticky* if every element $`g`$ of $`\mathrm{Comm}(U)`$ moves it only a little, that is, if $`N\cap gNg^{-1}`$ has finite index in $`N`$ and in $`gNg^{-1}`$. Open subgroups are sticky, and so are finite ones.
 
-**The convergence can be arbitrarily slow even when $`f`$ increases strictly from 1 to 2.** Write $`R_n(h)`$ for the infimum of $`\|h-P/Q\|_{[0,\infty)}`$ over rational functions without poles on the ray. Both polynomials may have complex coefficients and degree up to $`n`$.
+Barnea, Ershov and Weigel show that sticky subgroups are rare when $`U`$ is an open subgroup of a simple group. They ask in [Question 3](https://arxiv.org/pdf/0810.2060#page=16): "Let $`G`$ be a profinite group with a compactly generated topologically simple envelope. Is it true that every infinite sticky subgroup of $`G`$ is open?"
 
-In Problem 9, Erdős and Reddy ask for errors at most
+**Answer.** No. There are a compactly generated topologically simple group $`G`$, a compact open subgroup $`W`$ of $`G`$ and an infinite closed normal subgroup $`W_0`$ of $`W`$ that is sticky, although $`W/W_0`$ is isomorphic to the group $`\mathbb Z_p`$ of $`p`$-adic integers.
 
-```math
- \exp\left(-\frac{n}{(\log n)^{1+\varepsilon}}\right)
-```
+## Idea of the proof
 
-for infinitely many $`n`$ for each $`\varepsilon>0`$. The two 1976 statements are on p. 34 of *Problems and results in rational approximation*, <https://static.renyi.hu/~p_erdos/1976-37.pdf#page=8>, and p. 106 of *Rational Approximation*, <https://static.renyi.hu/~p_erdos/1976-41.pdf#page=29>.
+*The group.* Neretin's groups consist of the maps of a tree that keep all but finitely many edges. We use a tree in which every vertex has infinitely many children. An element of $`G`$ moves the children of a vertex by an element of an affine group over $`\mathbb F_p((t))`$, up to finitely many exceptions. This affine group maps onto $`\mathbb Z_p`$. So every element of $`G`$ has a $`p`$-adic number at every vertex. We require that this number is the same for almost all pairs of neighbours, and that it jumps by an integer at the others.
 
-Theorem 1 gives a negative answer. For every positive sequence $`\eta_n\to0`$ and every $`\tau>0`$, one real entire function of order $`1/2`$ and type $`\tau`$ satisfies
+*The sticky subgroup.* Let $`W`$ be the group of tree automorphisms for which the number is the same at all vertices, and let $`W_0`$ be given by the number 0. Conjugation by $`G`$ does not change the number of an element of $`W`$ close to 1, so $`W_0`$ is moved only a little by $`G`$. In fact all of $`\mathrm{Comm}(W)`$ respects it, because $`W_0`$ can be recognised by its elements of finite order.
 
-```math
- \begin{gathered}
- f(0)=1,\qquad f'(x)>0\quad(x\ge0),\qquad f(+\infty)=2,
- \\ R_n(1/f)\ge\eta_n\quad\text{for all sufficiently large }n.
- \end{gathered}
-```
+*Simplicity.* The integer jumps make it possible to write an element with the number 1 as a product of commutators. So no homomorphism from $`G`$ can see the number. The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/sticky-subgroups-not-open/PROOF.md) shows that every nontrivial normal subgroup of $`G`$ is dense.
 
-With $`\eta_n=1/(n+1)`$ the proposed bound fails eventually for each fixed $`\varepsilon`$. The order is minimal. An entire function bounded on the ray with $`\log^+ M_f(r)=o(\sqrt r)`$ is constant, where $`M_f(r)=\max_{|z|=r}|f(z)|`$.
+## Two related problems
 
-## What a rate of decay buys
+The same construction gives new examples for two problems of [Caprace and Monod](https://arxiv.org/pdf/1801.05187#page=3).
 
-In the same increasing class, assume $`2-f(x)=O(x^{-\alpha})`$ for some $`\alpha>0`$. Then
+* *Problem 5.3: can such a simple group have a proper dense normal subgroup?* Yes, as [Pezzullo](https://hexagonmath.org/abs/2612.03077) had already shown in a [preprint dated 16 December 2026](https://hexagonmath.org/abs/2612.03077). Here $`G`$ has one that is simple as an abstract group.
+* *Problem 5.4: can its inner automorphisms form a subgroup that is not closed?* Yes. This is the subject of [another entry](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/inner-automorphisms-not-closed/README.md), with a different proof.
 
-```math
- R_n(1/f)=O(n^{-1-2\alpha}).
-```
+## Verification
 
-This exponent is sharp. For instance, if the gap from the limit is asymptotic to a positive constant times $`1/x`$, the error can have order $`n^{-3}`$ at every large degree.
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves both theorems and the answers to the three questions. No published theorem is assumed.
 
-Theorem 2 covers real entire functions with $`\log^+ M_f(r)=O(1+r^\rho)`$ for $`\rho\ge1/2`$ and $`f(x)-L=O(x^{-\alpha})`$. If the $`k`$th derivative has one weak sign on a terminal ray, then
-
-```math
- R_n(f)=O(n^{-k-\alpha/\rho}),\qquad
- R_n(1/f)=O(n^{-k-\alpha/\rho})\quad\text{when }\inf_{x\ge0}|f(x)|>0 .
-```
-
-For $`k=0`$ the same formula holds without a sign assumption. For each choice of the parameters and each prescribed positive finite type, a single function attains both orders. For $`k\ge1`$ it can increase from 1 to 2 with $`(-1)^{j-1}f^{(j)}(x)>0`$ for every $`1\le j\le k`$ and every $`x\ge0`$.
-
-## Where monotonicity enters
-
-The unrestricted question already has a short negative answer by counting crossings for $`2+\sin(x)/x`$. Even arbitrary slowness follows from J. M. Almira's oscillatory construction, <https://arxiv.org/pdf/1006.0413#page=3>. Dolženko’s monotone interval theorem likewise gives bounded strictly increasing examples on the ray without the entire-function assumption, <https://people.math.ethz.ch/~hiptmair/Seminars/RAP_22/PEP87.pdf#page=323>. P. Borwein used steep transitions in unbounded smooth increasing functions, <https://www.cecm.sfu.ca/~pborwein/PAPERS/P1.pdf#page=2> and <https://www.cecm.sfu.ca/~pborwein/PAPERS/P1.pdf#page=3>.
-
-Theorem 1 builds $`f`$ as a sum of increasing entire functions. Their rises have heights $`2^{-j}`$ and occur far apart in the variable $`\sqrt x`$. A logarithmic integral estimate of Newman and Gonchar bounds the change a rational function can follow across each transition. Theorem 2 uses the derivative sign to bound variation on successive intervals. In the matching examples a finite difference of $`f`$ crosses a level many times. The review explains the shorter deduction of the upper bound from Popov's theorem when $`k\ge2`$.
-
-## Proof and review
-
-OpenAI Codex developed the constructions and wrote the proof. Separate OpenAI Codex readings checked the arguments and the two original statements. The written proof has no external referee report. We make no priority claim.
-
-- Full argument · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-reddy-monotone-rational-approximation/PROOF.md>
-- Earlier results, deductions and checks · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-reddy-monotone-rational-approximation/REVIEW.md>
-
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves both theorems, the negative answer to Problem 9 and the sharp rates. No published theorem is assumed.
-
-<details>
-<summary>Citation</summary>
-
-If you use these estimates, please cite OpenAI Codex and Cinna Davis, *Rational approximation of reciprocals of monotone entire functions* (2026), Theorem 1 or 2, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-reddy-monotone-rational-approximation/PROOF.md>, and <https://itsdavis.com/>. Please credit Erdős and Reddy for the question and the corresponding earlier authors for the methods or deductions you use. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
-
-</details>
+The written proof has no external refereeing. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/sticky-subgroups-not-open/AUDIT.md) records the independent internal readings and the search for earlier work.
