@@ -1,9 +1,1 @@
-{
-  "requests": [
-    {
-      "head": "FarzanAhmedHossain:claude/lean-csaki-erdos-revesz-excursion-coverage",
-      "title": "Prove the sharp excursion coverage test for random walk in Lean",
-      "body_file": ".github/upstream-pr/lean-csaki-erdos-revesz-excursion-coverage.md"
-    }
-  ]
-}
+{"requests":[{"head":"FarzanAhmedHossain:claude/lean-sidon-transfer","title":"Formalize the Sidon triple-relation transfer theorem in Lean","body_file":".github/upstream-pr/sidon-transfer.md"}]}
