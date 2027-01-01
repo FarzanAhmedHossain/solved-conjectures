@@ -1,15 +1,15 @@
-# Squares of totally real quintics of even discriminant
+# Fuglede’s conjecture in cyclic groups above density one thirtieth
 
-OpenAI Codex and Cinna Davis, 27 December 2026 · [Issue 3359](https://github.com/1337isnot1337/solved-conjectures/issues/3359)
+**Partial result.** In a cyclic group of order $`N`$, fix $`m`$ frequencies that form an orthogonal basis on at least one set. If $`30m>N`$, there is one set of shifts that tiles the group with every such set. In particular $`m`$ divides $`N`$.
 
-[Mahmoud Elgamal, Conjecture 21](https://arxiv.org/pdf/2612.22046v2#page=9) asks whether the square of every monic irreducible totally real quintic over the integers is the characteristic polynomial of a symmetric integer matrix.
+The same conclusion holds at every index $`N/m=3\cdot 2^a`$ or $`4\cdot 3^a`$ for integers $`a\ge0`$. No restriction on the number of prime divisors of the order or the size is needed.
 
-**Theorem.** This holds for every such quintic of even discriminant. The matrix has order ten. The hypothesis is on the discriminant of the polynomial, so it includes fields of odd discriminant when the power basis has even index.
+[Proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/fuglede-cyclic-density/proof.md) · [Sources and scope](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/fuglede-cyclic-density/sources.md) · [Written checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/fuglede-cyclic-density/checks.md)
 
-Start with a self-adjoint action on a positive definite unimodular lattice of rank ten. If the lattice is nonstandard, a short characteristic vector gives two orthogonal unit vectors. A repeated factor of the polynomial modulo two allows us to change the lattice while keeping these units. One of two choices removes the characteristic vector. [Elkies’ theorem](https://arxiv.org/pdf/math/9906019#page=1) then forces the standard lattice, whose orthonormal basis gives the matrix.
+[Liang](https://doi.org/10.5281/zenodo.24092725) proved the common complement theorem for $`6m>N`$. We use [Uyar's reduction at odd primes](https://doi.org/10.5281/zenodo.25109611) and handle the remaining ratios by studying how the frequencies split among binary and ternary digits. The ternary step rules out the fractional index $`360/13`$. It uses four labels whose six pairwise differences realize the orders from a given triangle twice each.
 
-This is a **partial result**. For odd polynomial discriminant the reduction is square-free, and that change of lattice is unavailable. The odd-discriminant case remains open.
+The proof stops at index $`30`$. It leaves the [real-line problem](https://github.com/1337isnot1337/solved-conjectures/issues/3037) open.
 
-[Proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/quintic-squares/PROOF.md) · [Review and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/quintic-squares/REVIEW.md) · [Sources and scope](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/quintic-squares/PRIOR-ART.md)
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves the theorem above, including the reduction at odd primes. No published theorem is assumed.
 
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves the theorem for every even discriminant. No published theorem is assumed. One independent internal reader checked the written proof.
+OpenAI Codex and Cinna Davis · 27 December 2026
