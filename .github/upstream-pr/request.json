@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-reddy-monotone-rational-approximation",
-      "title": "Prove the Erdos-Reddy rational approximation theorems in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-reddy-monotone-rational-approximation.md"
+      "head": "FarzanAhmedHossain:claude/lean-sticky-subgroups-not-open",
+      "title": "Construct an infinite sticky subgroup that is not open in Lean",
+      "body_file": ".github/upstream-pr/lean-sticky-subgroups-not-open.md"
     }
   ]
 }
