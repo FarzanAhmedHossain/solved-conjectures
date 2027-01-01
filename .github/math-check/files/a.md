@@ -1,81 +1,55 @@
-# Lean formalization of Lyon's conjecture
+# Lean formalization of the Coffey–Smith disproof
 
-The statement of [PROOF.md](PROOF.md) is formalized in full: the function $`A(a)=2^{1/a}m(a)-a`$ is strictly decreasing on $`(0,\infty)`$, where $`m(a)`$ is the median of the gamma distribution of shape $`a`$ and unit scale. No published theorem is left as a hypothesis. All finite checks are kernel reductions; `native_decide` is not used. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
+The module is `CoffeySmith`. The final statement is `CoffeySmith.coffey_smith_conjecture_false`, and it has no hypotheses. All zeta-function input is proved in the module or taken from Mathlib and the shared package; no published theorem is assumed.
 
-[Lean source](../../lean/Conjectures/LyonGammaMedian.lean), with the parts in [lean/Conjectures/LyonGammaMedian](../../lean/Conjectures/LyonGammaMedian).
+[Lean source](../../lean/Conjectures/CoffeySmith.lean), with [zeta estimates](../../lean/Conjectures/CoffeySmith/Zeta.lean), [zeros near a point](../../lean/Conjectures/CoffeySmith/Local.lean) and [the mean square on circles](../../lean/Conjectures/CoffeySmith/Integral.lean).
 
-## Main statements
+## Definitions
 
-All names are in the namespace `LyonGammaMedian`.
+- `germ z` is $`\log\bigl(\tfrac{z}{1-z}\zeta(\tfrac1{1-z})\bigr)`$ with `germ 0 = 0`, using Mathlib's `riemannZeta` and the principal logarithm.
+- `coeff n` is the real part of the $`n`$th Taylor coefficient of `germ` at $`0`$. The theorem `coeff_eq` shows that the coefficient is real.
+- `UpperBound ε` says that there are $`C`$ and $`N`$ with $`\lvert c_n\rvert\le C n^{-1/2+\varepsilon}`$ for all $`n\ge N`$.
+- `positiveLarge ε`, `negativeLarge ε` and `largeAbs ε` are the sets of $`n\ge1`$ with $`c_n\gt n^{-1/2-\varepsilon}`$, with $`c_n\lt -n^{-1/2-\varepsilon}`$, and with $`\lvert c_n\rvert\gt n^{-1/2-\varepsilon}`$.
+- `count S M` is the number of elements of $`S`$ in $`[1,M]`$, and `HasDensityZero S` says that `count S M / M` tends to $`0`$.
+- `RiemannHypothesis` is Mathlib's definition.
+
+A "positive fraction" is read as the weakest requirement, namely that the set does not have density zero. `not_hasDensityZero_of_proportion` shows that a proportion of at least $`\delta\gt 0`$ for all large $`M`$ implies this.
+
+## The named conjecture
 
 **Lean excerpt**
 
 ```lean
-theorem strictAntiOn_lyon :
-    StrictAntiOn (fun a => (2:ℝ) ^ (1 / a) * med a - a) (Ioi 0)
-
-theorem lyon_conjecture (m : ℝ → ℝ)
-    (hm : ∀ a, 0 < a → 0 < m a ∧
-      (∫ t in (0:ℝ)..m a, t ^ (a - 1) * exp (-t)) / Gamma a = 1 / 2) :
-    StrictAntiOn (fun a => (2:ℝ) ^ (1 / a) * m a - a) (Ioi 0)
-
-theorem lyon_conjecture_gammaMeasure (m : ℝ → ℝ)
-    (hm : ∀ a, 0 < a → ProbabilityTheory.gammaMeasure a 1 (Iic (m a)) = 1 / 2) :
-    StrictAntiOn (fun a => (2:ℝ) ^ (1 / a) * m a - a) (Ioi 0)
-
-theorem deriv_A_neg {a : ℝ} (ha : 0 < a) :
-    DifferentiableAt ℝ (fun a => (2:ℝ) ^ (1 / a) * med a - a) a ∧
-      deriv (fun a => (2:ℝ) ^ (1 / a) * med a - a) a < 0
-
-theorem existsUnique_median {a : ℝ} (ha : 0 < a) :
-    ∃! m : ℝ, 0 < m ∧ (∫ t in (0:ℝ)..m, t ^ (a - 1) * exp (-t)) / Gamma a = 1 / 2
+theorem coffey_smith_conjecture_false :
+    ¬ ∀ ε : ℝ, 0 < ε → UpperBound ε ∧ ¬ HasDensityZero (positiveLarge ε) ∧
+      ¬ HasDensityZero (negativeLarge ε)
 ```
 
-`med a` is the median chosen by `Classical.choose` for positive `a`. The theorems `lyon_conjecture` and `lyon_conjecture_gammaMeasure` do not mention it: they hold for every function that returns a median at each positive shape.
+The sharper `not_coffey_smith_at` says that the three clauses cannot hold together for any single $`\varepsilon`$ with $`0\lt\varepsilon\lt 1/4`$. `coffey_smith_false_proportion` is the version in which a positive fraction means a positive lower proportion. As a check of the definitions, `coeff_one` shows that $`c_1`$ is Euler's constant.
 
-## The published ingredients
+## Results of the written proof
 
-| Statement | Lean name |
-|---|---|
-| $`0\lt m'(a)\lt 1`$ (Berg and Pedersen) | `median_deriv_bounds` |
-| $`m''(a)\gt 0`$ (Berg and Pedersen), and strict convexity of $`m`$ | `median_second_deriv_pos`, `median_strictConvexOn` |
-| $`m(a)\gt a-1/3`$ (Chen and Rubin) | `sub_third_lt_med` |
-| Stirling expansion through the $`B_{16}`$ term, with remainder between $`0`$ and $`43867/(244188z^{17})`$ for real $`z\gt 0`$ | `stirling_remainder`, strict positivity in `stirling_remainder_pos` |
-| The series of DLMF 8.11.4 for $`P(a,x)`$ | `P_series` |
+The constants $`C`$ below may depend on $`\varepsilon`$ where $`\varepsilon`$ appears, and not on $`N`$, $`M`$ or $`h`$.
 
-The Lean proofs of the two Berg–Pedersen facts are real-variable arguments that follow their parametrization and integral representation of the median, both of which are proved along the way.
+| Written statement | Lean theorem | Content |
+| --- | --- | --- |
+| (1) | `dyadic_energy_bound` | Under RH there is $`C`$ such that for all $`N\ge2`$ the sum of $`c_n^2`$ over $`N\le n\le 2N`$ is at most $`CN^{-1/2}\log^3(N+2)`$. |
+| (1), stronger | `dyadic_energy_bound_sq` | The same with $`\log^2`$, for all $`N\ge1`$. |
+| (2) | `count_bound`, `density_zero`, `density_zero_signed` | Under RH and $`\varepsilon\gt 0`$, the count of `largeAbs ε` up to $`M\ge1`$ is at most $`CM^{1/2+2\varepsilon}\log^2(M+2)`$. If also $`\varepsilon\lt 1/4`$, the set has density zero. |
+| (3) | `riemannHypothesis_iff_summable_coeff_sq` | RH holds if and only if the series of $`c_n^2`$ converges. |
+| (17), in the series form given by (18) | `translation_modulus` | Under RH, for $`0\lt h\le 1`$ the series of $`c_n^2\lvert e^{inh}-1\rvert^2`$ is at most $`C\sqrt h\,(1+\log(1/h))^2`$. |
+| (19) | `summable_weighted` | Under RH and $`\alpha\lt 1/4`$, the series of $`n^{2\alpha}c_n^2`$ converges. |
+| (20) | `dyadic_count_bound` | Under RH and $`\varepsilon\gt 0`$, the number of $`n\in[N,2N]`$ in the large set is at most $`CN^{1/2+2\varepsilon}\log^2(N+2)`$. |
+| Section 6 | `riemannHypothesis_of_coeff_bound`, `riemannHypothesis_of_upperBound` | A bound $`\lvert c_n\rvert\le Cn^A`$ for all large $`n`$, with $`A`$ a natural number, implies RH. So does `UpperBound ε` for one $`\varepsilon\le 1/2`$. |
 
-## The written proof, step by step
+## How the proof differs from the written one
 
-| PROOF.md | Lean name |
-|---|---|
-| (1), the four rational constant bounds | `log_two_bounds`, `pi_sq_lt_ten`, `gamma_gt`, `log_three_halves` |
-| $`\gamma\gt H_{100}-\log 101`$ | `harmonic_sub_log_lt_gamma` |
-| $`\log v=g(a)-\log E(a,m)/a`$ | `log_v` |
-| (2), $`g'(a)\le\pi^2/12\lt 5/6`$ | `g'_le`, `g'_lt` |
-| $`0\lt q\lt 1`$; the integration by parts formula for $`E`$ | `q_mean`; `E_eq` |
-| The partial derivatives $`E_a`$ and $`E_m`$ | `hasDerivAt_E_a`, `hasDerivAt_E_m` |
-| (3), and $`e^{-m}\le E\le 1`$ | `Ea_bounds`, `E_ge`, `E_le_one` |
-| (4) | `identity_four` |
-| The bound on $`\log\Gamma(1+a)`$ | `logGamma_one_add_le` |
-| Monotonicity of $`e^{-L/a}a^{-j}`$ for $`j=1,3`$ | `exp_div_pow_mono` |
-| $`\log(2P(a,x_0))\gt 449a/6400`$ | `log_two_P_x0` |
-| $`v\lt 2/3`$ and (5) | `small_bounds` |
-| $`v'\lt 2000/2289`$ on $`(0,1/10]`$ | `small_range` |
-| The cubic Taylor inequality, (6), and $`v'\lt 1`$ on $`[7,\infty)`$ | `taylor_exp_neg`, `large_bound`, `large_range` |
-| The criterion (7) | `criterion` |
-| Nodes, brackets and the $`4256`$ cells | `certificate`, `nodeCheck_sound`, `tripleCheck_sound`, `middle_range` |
+For the estimates under RH, the written proof identifies the boundary values of the logarithm with the argument of zeta on the critical line, and uses the Riemann–von Mangoldt formula. The Lean proof stays inside the disk.
 
-Where Lean differs from the written text:
+- On the circle of radius $`r=1-d`$ with $`11/12\le r\lt 1`$, `meanSquare` bounds the integral of the squared derivative by $`Cd^{-3/2}\log^2(6/d)`$.
+- The input about zeta is `local_zeros`: near $`2+it`$ the logarithmic derivative of $`(s-1)\zeta(s)`$ is a sum over nearby zeros up to $`O(\log(\lvert t\rvert+4))`$, and the total weight of those zeros has the same order. It is proved with Jensen's inequality and the Borel–Carathéodory theorem.
+- Bessel's inequality for the Taylor coefficients then gives (1).
 
-- Inequality (2) is proved from the limit formula for $`\Gamma`$, without the integral representation of $`g'`$ through $`\psi'`$. Accordingly `logGamma_one_add_le` has the constant $`\pi^2/12`$, which is smaller than the $`5/6`$ of the text.
-- The intermediate bound on $`v'`$ in the last display of the small range is not stated as a separate lemma; the final bound $`2000/2289`$ is.
+## Not formalized
 
-## The certificate
-
-The nodes and brackets are those of [medians.json](medians.json), written into the Lean modules `Cert0` to `Cert8`. The theorem `certificate` states that the list has $`4258`$ entries, that their parameters follow the integer recurrence of the text, that every entry passes `nodeCheck` and that every three consecutive entries pass `tripleCheck`. The lemmas `nodeCheck_sound` and `tripleCheck_sound` give the real inequalities:
-
-- `nodeCheck`: the bracket has width at most $`4\cdot 10^{-12}`$ and $`P(a,\ell)\lt 1/2\lt P(a,u)`$;
-- `tripleCheck`: inequality (7) holds with a margin of more than $`1125\cdot 10^{-7}`$.
-
-The arithmetic is not the arithmetic of [verify.py](verify.py). Lean uses integers of scale $`2^{80}`$ with its own truncation orders and no enclosure of $`\pi`$ by Machin's formula. So the formalization does not reproduce the verifier's intervals, and it does not state the exact value of the minimum margin printed by the verifier.
+The intermediate statements (4)–(16) of the written route are not formalized as stated. These are the boundary sine series, the argument formula on the critical line, the Riemann–von Mangoldt formula and the bounds for $`S(t)`$ and the theta function, the pointwise bounds for the boundary function, the count of mapped zero angles, and the three-region estimate of the translation modulus. The Parseval identity (18) is not formalized either: `translation_modulus` bounds the series on the right of (18), without constructing the boundary function or $`M(h)`$, so (17) itself is not stated for $`M(h)`$. None of the theorems above depends on these statements.
