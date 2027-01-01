@@ -1,59 +1,53 @@
-# Lean formalization of the spherical triangle count
+# Lean formalization of the triangle counts in even dimensions
 
-The Lean development proves the bound of the [written theorem](PROOF.md) from explicit hypotheses. One hypothesis is a published theorem. The others are steps of the written proof that have not been formalized. The upper bound $`O_\epsilon(n^{12/7+\epsilon})`$ is therefore only partially verified in Lean. The quadratic bound and both examples are proved without hypotheses.
+Every statement of the theorem in §1 of the [proof](PROOF.md) is proved in Lean, together with the equality cases of §5, the table of §6 and the classification of §10. No published theorem is assumed. The equilateral formulas of Clemen, Dumitrescu and Liu are proved as well. The general statements hold for $`d=2r\ge6`$ and all sufficiently large $`n`$, where the threshold depends only on $`r`$. The exceptional cases and the table concern dimension six.
 
-All names below are in the namespace `ErdosPurdySphericalTriangles`. The main file is [ErdosPurdySphericalTriangles.lean](../../lean/Conjectures/ErdosPurdySphericalTriangles.lean), and the other files are in the folder of the same name.
+## Definitions
 
-## The statement
+`triangleCount S scales a b c` counts the unordered noncollinear triples of the finite set `S` whose side lengths are $`ta,tb,tc`$ in some order with $`t`$ in `scales`. The scale may change from triple to triple. Congruence uses the scale set `{1}` and similarity uses `Set.Ioi 0`. Points lie in `EuclideanSpace ℝ (Fin d)`.
 
-A site is a point of Euclidean three-space. `triangleCount P a b c` is the number of three-element subsets of the finite set `P` whose chord lengths are, in some order, proportional to `a, b, c`. `IsTriangle a b c` consists of the three strict triangle inequalities.
+`IsClassMaximum d n scales v p` says that $`v`$ is the largest count over all targets $`0\lt a\le b\le c\lt a+b`$ and all sets of $`n`$ points, and that every target reaching $`v`$ is equilateral when `p` holds and nonequilateral when `p` fails.
 
-**Lean excerpt**
+`rigidScore n u` and `regularScore n u` are the formulas $`R`$ and $`A`$ for the sizes `u`. `balanced r n` is the size vector $`\mathbf b`$. The theorem `balanced_entries` counts its entries: for $`n=2rb+2c+e`$ with $`0\le c\lt r`$ and $`e\le1`$ there are $`r-c-e`$ entries $`2b`$, $`e`$ entries $`2b+1`$ and $`c`$ entries $`2b+2`$.
 
-```lean
-def MainStatement : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ (o : Site) (r : ℝ), 0 < r →
-    ∀ P : Finset Site, (∀ p ∈ P, dist p o = r) →
-      ∀ a b c : ℝ, IsTriangle a b c →
-        (triangleCount P a b c : ℝ) ≤ C * (P.card : ℝ) ^ ((12 : ℝ) / 7 + ε)
+## The two maxima
+
+`eventual_maxima_in_even_dimensions` gives integers $`C,A,S`$ with these properties.
+
+* $`C`$ and $`A`$ are the maxima of the two scores over all partitions of $`n`$ into $`r`$ parts, and both are reached at $`\mathbf b`$.
+* $`C`$ is the congruence maximum and only equilateral triangles reach it.
+* $`A`$ is the largest number of equilateral triangles of arbitrary sizes.
+* $`S`$ is the similarity maximum. Only equilateral triangles reach it when $`S=A`$, and no equilateral triangle reaches it otherwise.
+* $`C\lt S`$, and $`S=A`$ for $`r\ge4`$.
+* For $`r=3`$ and every representation $`n=12k+\sigma j`$ with $`0\le j\le6`$ and $`\sigma=\pm1`$, we have $`S>A`$ exactly when $`1\le j\le3`$ and $`k`$ is composite. In that case, with $`m=4k`$ and $`p`$ the least prime factor of $`k`$,
+
+```math
+S=m^3+(6+\sigma j)m^2+4\sigma jm+\mathbf1_{j=3}(4-2\sigma)-16p.
 ```
 
-The constant depends only on `ε`. It is chosen before the sphere, the sites and the shape.
+## The optimal point sets
 
-## The conditional theorem
+`extremizers_on_circles` shows that every set reaching the congruence or similarity maximum lies on $`r`$ circles with a common center in mutually perpendicular planes.
 
-`main_of_pieces` proves `MainStatement` from six hypotheses.
+`congruent_equilateral_equality` and `similar_equilateral_equality` list all optimal sets for equilateral triangles, the first for any prescribed side length and the second for arbitrary sizes. The circles have equal radii, which the side length determines in the first theorem, and the sizes are $`\mathbf b`$ up to order. On each circle the points outside full squares form one run of at most three consecutive vertices of a square. For arbitrary sizes, $`4f`$ points in full squares must also contain $`\lfloor f/3\rfloor`$ full regular twelve-gons, and when $`f\equiv2\pmod3`$ every point of the run lies in an inscribed equilateral triangle of the set. Both theorems are equivalences. `scores_eq` states separately that $`\mathbf b`$ is the only best size vector up to order.
 
-* `SemialgebraicZarankiewicz` is Theorem 1.1 (1) of Fox, Pach, Sheffer, Suk and Zahl, *A semi-algebraic version of Zarankiewicz's problem*, for planar point sets. This is the published theorem used in Section 1.
-* `BadCurveStatement` is the outcome of Sections 4 and 5. Outside boundedly many dot products, the bad set of a pair is covered by boundedly many curves and boundedly many further sites. The curves that occur for infinitely many partners on both sides are circles of boundedly many heights, and their exceptional sites lie on few latitudes.
-* `PairClassStatement` is the partition of the sites in Section 6 into classes of size $`O(n/M)`$ for which every shared site meets $`O(M)`$ ordered pairs of classes.
-* `LineStatement` is the finiteness assertion in the proof of (6). Boundedly many good inputs have their relative matrices on one affine line with a direction of rank one.
-* `PreimageStatement` is the bound in Section 3 for the full-rank preimages of the four-output map.
-* `PartitionStatement` is the partition step of Sections 6 and 7.1, including the boundary bound (8).
+## The exceptional cases
 
-`main_of_inputs` is the same theorem with the last three hypotheses replaced by `GoodIncidenceStatement`, the incidence bound of Section 7. `goodIncidence_of_pieces` derives that bound from the three. `seven_fourths` takes $`\epsilon=1/28`$ in `MainStatement` and gives the exponent $`7/4`$.
+`exceptional_cases` treats $`n=12k+\sigma j`$ with $`1\le j\le3`$ and $`k`$ composite in dimension six.
 
-## Proved without hypotheses
+* The optimal squared sides are, up to scale, $`2,1+t,1+t`$ with $`t=(1+\cos\alpha)/(1-\cos\alpha)`$ and $`\alpha=2\pi i/(4p)`$. The integer $`i`$ runs over $`1\le i\lt(2p/\pi)\arccos(-1/3)`$ with $`i\ne p`$.
+* The number of optimal shapes is $`\lfloor(2p/\pi)\arccos(-1/3)\rfloor-1`$. A shape is recorded by the two ratios of its ordered sides.
+* Two optimal point sets are similar exactly when their shapes agree. Similarity is given by a `DilationEquiv` of the whole space, so reflections are allowed.
+* The number of optimal point sets up to similarity is the same.
 
-* `quadratic_bound` gives at most $`2n^2`$ similar triangles on a sphere of any positive radius.
-* `lower_bound` gives, for every $`n\ge5`$, a set of $`n`$ sites of the unit sphere with at least $`n^{4/3}/160`$ triangles of sides $`2,\sqrt2,\sqrt2`$. `grid_card` and `grid_count` give $`5m^3`$ sites with at least $`m^4`$ triangles.
-* `planar_quadratic` gives $`9m^2`$ sites of a plane with at least $`m^4`$ equilateral triangles.
+`exceptional_shapes_unbounded` shows that for every bound there are arbitrarily large $`n`$ with at least that many optimal shapes. The proof uses $`k=p^2`$.
 
-These results cover the following steps of the written proof.
+## The table of sizes
 
-* **Section 1.** `no_k33` shows that three sites have at most two common partners at a fixed dot product. `fixedDotBound_of_zarankiewicz` derives the fixed-dot-product bound from the published theorem.
-* **Section 2.** `exists_labels` gives the labels with non-right angles at $`x`$ and $`z`$. `tri_iff_formula` is formula (2). `Strict.wvec_eq_wmap` shows that the map used to define the bad inputs is the vector $`W`$ of the completion, with the sign of the determinant. `Strict.unique_x`, `Strict.unique_y` and `Strict.unique_z` are the uniqueness statements. `formula_three` is (3) in the form that $`W`$ has derivative $`\lambda a`$ along the corresponding curve. `meridian_derivatives` computes the two derivatives in $`\theta`$, and `formula_four` shows that the two matrices in (4) are inverse to each other and that $`H`$ has determinant $`\mu`$. `diffMatrix_det` computes the determinant of the actual differential in orthonormal frames.
-* **Section 3.** `relAt_det` shows that the relative matrix has determinant one in frames of equal orientation. `kernel_iff` is the linear algebra of the kernel criterion for $`\Phi`$, stated for the matrices in the kernel equations. The derivative of $`\Phi`$ itself is not formalized. `rank_one_line` and `list_bound` prove the linear algebra and the count (6), given a bound for each line of rank-one direction.
-* **Section 4.** `test_eq_zero`, `second_quadratic_zero`, `second_quadratic_zero'` and `test_zero_right` are the linear algebra of the test (7). A common nonzero zero of the two quadratics, condition (5), or a first derivative that is not injective makes the corresponding determinant vanish. `example_matrix`, `example_phi`, `exists_curved` and `example_test` carry out the matrix calculation of Section 4.2 for every $`0 \lt \mu \lt 4`$.
-* **Section 7.** `weak_bound` is property 1, from `LineStatement` and `PreimageStatement`. `recursion_levels` and `recursion_bound` are the recursion of Section 7.2.
-* **Section 8.** `latitude_cost` is the cubic argument with the explicit bound $`8n`$. `removal_cost`, `pairs_lower`, `bad_entries` and `strict_bound` carry out the removal, inequality (9), the count of bad entries and the balance of exponents. `dependent_bound` counts the dependent triples. Most of these take the fixed-dot-product bound or the earlier inputs as hypotheses.
+`minimizers_table` proves the list of minimizing vectors and minimum costs in §6 for all integer deviations. `score_expansion` proves the expansion of the score in powers of $`4k`$. `minimizers_ties` checks the constant terms in the table, the equality of the internal terms for tied vectors and the strict winner for either sign.
 
-## Not covered
+## Scope
 
-* The theorem of Fox, Pach, Sheffer, Suk and Zahl is assumed.
-* The continuation argument of Section 4.3, the dimension count that follows it, and all of Section 5 are assumed through `BadCurveStatement`.
-* The polynomial partitions, sign-condition bounds and pullbacks of Section 6 are assumed through `PairClassStatement` and `PartitionStatement`. Property 2 and the proof of (8) in Section 7.1 are assumed with the latter.
-* The two uniform finiteness statements in Section 3 are assumed.
-* The test (7) and the example of Section 4.2 are proved as statements about explicit matrices and coefficients. They are not connected in Lean to the sets `Bad` or to `relMatrix`, and the conditional theorem does not use them.
-* In (4) the second column of the differential, which comes from rotating the frame, is not derived separately. The determinant used later is proved by `diffMatrix_det`.
-* The open question about the sharp exponent is not addressed.
+The thresholds in $`n`$ are not explicit. Odd dimensions and even dimensions below six are not covered, as in the written proof.
+
+[Lean source](../../lean/Conjectures/ErdosPurdyTriangleShapes.lean)
