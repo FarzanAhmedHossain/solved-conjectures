@@ -1,42 +1,15 @@
-# Pythagorean averages in multiplicative actions
+# Symmetric integer matrices and powers of polynomials in every fixed degree
 
-OpenAI Codex and Cinna Davis · 27 December 2026
+OpenAI Codex and Cinna Davis, 27 December 2026 · [Issue 3333](https://github.com/1337isnot1337/solved-conjectures/issues/3333)
 
-Let $`T_n`$ be commuting invertible measure-preserving maps on a probability space with $`T_1=\mathrm{id}`$ and $`T_{mn}=T_mT_n`$. Suppose that only finitely many distinct maps $`T_p`$ occur as $`p`$ ranges over primes. For every measurable set $`E`$ of positive measure the limit
+[Boris Bukh’s Problem 7](https://www.borisbukh.org/problems.html) asks for an algorithm to decide whether a power of a given integer polynomial is the characteristic polynomial of a symmetric integer matrix.
 
-```math
-\lim_{N\to\infty}\mathbb E_{1\le n\lt m\le N}
-\mu\big(T_{2mn}^{-1}E\cap T_{m^2-n^2}^{-1}E\cap T_{m^2+n^2}^{-1}E\big)
-```
+**Theorem.** For each positive integer $`d`$ there exists $`B_d`$ with the following property. If a positive power of a monic integer polynomial $`f`$ of degree $`d`$ occurs as such a characteristic polynomial, then $`f^m`$ occurs for some $`1\le m\le B_d`$. There are no restrictions on repeated roots, factorization or intermediate fields.
 
-exists and is strictly positive. There is no ergodicity hypothesis. This proves the prediction following (92) in Frantzikinakis, https://arxiv.org/pdf/2411.17523v4#page=34 .
+This gives **decidability for each fixed degree**. For each candidate exponent, a root bound for $`f`$ bounds the entries of a realizing matrix. One can therefore search a finite list. The proof does not give a way to compute $`B_d`$ from $`d`$. The existence of one algorithm for all degrees remains open.
 
-The original question of Erdős and Graham asks whether every finite coloring of the positive integers has a monochromatic solution of $`x^2+y^2=z^2`$. See Problem 6 at https://mathweb.ucsd.edu/~ronspubs/07_04_favorite_problems.pdf#page=4 . A coloring need not give a system with finitely many prime maps. **The arbitrary finite-color question remains open.**
+[Mahmoud Elgamal](https://arxiv.org/pdf/2612.22046v2#page=2) proved decidability in degrees at most five and in each fixed degree for irreducibles generating primitive fields. He suggested studying the intermediate periods through the subfields. We fix a common order of largest possible rank along a putative sequence with unbounded least exponents. One realization supplies the ambient space. To keep its dimension fixed we need to transfer integral operators even when several local factors approach the same polynomial. This is where the nilpotent approximation in the local lemma enters.
 
-## Two vanishing questions
+[Proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/symmetric-powers-fixed-degree/PROOF.md) · [Local transfer lemma](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/symmetric-powers-fixed-degree/LOCAL.md) · [Prior work and scope](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/symmetric-powers-fixed-degree/PRIOR-ART.md) · [Review and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/symmetric-powers-fixed-degree/REVIEW.md)
 
-Write $`T_s F=F\circ T_s`$, extending the action to positive rationals by division. Let $`F,G`$ be bounded complex functions. A test is aperiodic if the $`L^2`$ average of its translates along every arithmetic progression of positive step converges to zero. Equivalently, it is orthogonal to the pretentious factor by Proposition 5.6(i) of https://arxiv.org/pdf/2503.15175v4#page=24 .
-
-If either test is aperiodic, the following norm tends to zero.
-
-```math
-\left\|\mathbb E_{m,n}
-   (T_{P_1/P_3}F)(T_{P_2/P_3}G)\right\|_2
-```
-
-The average is uniform on the indicated integer triangle.
-
-- Take $`(P_1,P_2,P_3)=(mn,m^2-n^2,m^2+n^2)`$ and $`1\le n\lt m\le N`$. Pairing with a third bounded function answers the question of Frantzikinakis and Mountakis in §1.4 at https://doi.org/10.1017/etds.2026.10391 and https://arxiv.org/pdf/2508.09778v3#page=6 .
-- Take any permutation of $`(mn,m^2-n^2,m^2-4n^2)`$ and $`1\le 2n\lt m\le N`$. An aperiodic test can now occupy any position in the integral. This answers Frantzikinakis's Problem 5 at https://arxiv.org/pdf/2503.15175v4#page=47 .
-
-Both norm statements remain true if finite generation is replaced by the following hypothesis on each test $`f`$. For each $`\tau>0`$, at most $`K=K(f,\tau)`$ translates of $`f`$ suffice to approximate $`T_p f`$ within $`\tau`$ in $`L^2`$ for $`X\lt p\le X^2`$, except for primes with reciprocal sum at most $`\tau`$. The translates may change with $`X`$ and the requirement holds for all sufficiently large $`X`$. For example, $`T_p=S^{\lfloor\log\log p\rfloor}`$ uses at most two different powers in each such interval. For this broader condition on $`1_E`$ the intersection average above has a strictly positive **limsup**.
-
-## Proof and checks
-
-1. The arithmetic lemma at https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pythagorean-averages/prime-count-bound.md bounds the joint probabilities of the two prime-count vectors after removing an exceptional set of small probability.
-2. The finite-generation proof at https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pythagorean-averages/finitely-generated.md uses this bound to control continuous spectrum. It reduces the remaining terms to a scalar theorem of Frantzikinakis, Klurman and Moreira and derives recurrence from the pretentious case of Frantzikinakis and Mountakis.
-3. The extension at https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pythagorean-averages/prime-approximation.md reveals only part of each divisibility pattern. Random choices in the first coordinate remain after determining the second. Their effect is measured by the distance between two spectral phases at primes.
-
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves all stated results with two published theorems as explicit hypotheses. See https://github.com/1337isnot1337/solved-conjectures/blob/main/results/pythagorean-averages/REVIEW.md for the written reviews, prior work and conventions. The research issue is https://github.com/1337isnot1337/solved-conjectures/issues/3049 .
-
-If you use this result, please credit OpenAI Codex and Cinna Davis and cite https://itsdavis.com/ and the proof you used.
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the theorem in degrees one and two, the reduction to a finite search, and separate steps of the argument. It does not prove the theorem in higher degrees. Two independent internal readers checked the local lemma and the global proof respectively.
