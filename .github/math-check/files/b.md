@@ -1,33 +1,67 @@
-# Krill’s problems on trees and the κ-Erdős–Pósa property
+# Rational approximation of reciprocals of monotone entire functions
 
-Claude and Cinna Davis · 27 December 2026
+OpenAI Codex and Cinna Davis · 26 December 2026
 
-A graph $`G`$ has the *κ-Erdős–Pósa property* (κ-EPP) if every graph either contains $`\kappa`$ disjoint copies of $`G`$ as a subgraph or loses all its copies of $`G`$ when fewer than $`\kappa`$ suitable vertices are deleted. T. Krill, [*The Erdős–Pósa property for infinite graphs*](https://arxiv.org/pdf/2411.02561v1#page=3), asks whether trees without this property exist at every uncountable cardinal $`\kappa`$, together with two related questions about embeddings of trees. He proved that a positive answer to all three is consistent.
+How well can rational functions approximate $`1/f`$ on $`[0,\infty)`$ when $`f`$ is entire and tends to a finite limit?
 
-**Answer.** Let $`\kappa(\omega)`$ be the first $`\omega`$-Erdős cardinal, the least $`\kappa`$ with $`\kappa\to(\omega)^{\lt\omega}_2`$. It is a large cardinal, and ZFC does not prove that it exists.
+**The convergence can be arbitrarily slow even when $`f`$ increases strictly from 1 to 2.** Write $`R_n(h)`$ for the infimum of $`\|h-P/Q\|_{[0,\infty)}`$ over rational functions without poles on the ray. Both polynomials may have complex coefficients and degree up to $`n`$.
 
-| Problem | Question | Answer |
-| --- | --- | --- |
-| 1.13 | Is there, for every uncountable $`\kappa`$, a tree without the κ-EPP? | Exactly for $`\kappa\lt\kappa(\omega)`$ |
-| 1.16 | Is there, for every uncountable $`\kappa`$, a tree of size $`\kappa`$ that is not a proper subgraph of itself? | Exactly for $`\kappa\lt\kappa(\omega)`$ |
-| 1.17 | Are there, for every uncountable $`\kappa`$, $`\kappa`$ trees of size at most $`\kappa`$, none of which embeds in another? | Exactly for $`\kappa\lt\kappa(\omega)`$. This mostly follows from [a theorem of Shelah from 1982](PROOF.md#10-earlier-work) |
-| 1.18 | What changes if the trees have no infinite path? | Nothing in 1.13 and 1.17. In 1.16 the threshold drops to a smaller strongly inaccessible cardinal |
-| 1.21 | For infinite $`\mu\le\kappa`$ and graphs of size at least $`\kappa`$, are the κ-EPP, the μ-EPP and the finite property equivalent? | No. For $`\mu\lt\kappa`$ neither of the κ-EPP and the μ-EPP implies the other. The $`\aleph_0`$-EPP does not imply the finite property |
+In Problem 9, Erdős and Reddy ask for errors at most
 
-If $`\kappa(\omega)`$ does not exist, read $`\kappa\lt\kappa(\omega)`$ as true for every $`\kappa`$. So a positive answer to any of the first three problems is equivalent to the statement that there is no $`\omega`$-Erdős cardinal. ZFC proves none of them if such a cardinal is consistent.
+```math
+ \exp\left(-\frac{n}{(\log n)^{1+\varepsilon}}\right)
+```
 
-**Still open.** We do not know whether the finite Erdős–Pósa property implies the $`\aleph_0`$-EPP for infinite graphs. Krill’s Problems 1.3 and 1.7 are not treated here. Problem 1.20 is answered on [its own page](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/krill-minor-class-erdos-posa/README.md).
+for infinitely many $`n`$ for each $`\varepsilon>0`$. The two 1976 statements are on p. 34 of *Problems and results in rational approximation*, <https://static.renyi.hu/~p_erdos/1976-37.pdf#page=8>, and p. 106 of *Rational Approximation*, <https://static.renyi.hu/~p_erdos/1976-41.pdf#page=29>.
 
-[Proof](PROOF.md) · [Review](REVIEW.md) · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3212)
+Theorem 1 gives a negative answer. For every positive sequence $`\eta_n\to0`$ and every $`\tau>0`$, one real entire function of order $`1/2`$ and type $`\tau`$ satisfies
 
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves Theorems A to D and the answers in the table. No published theorem is assumed. The statements about provability in ZFC are not formalized.
+```math
+ \begin{gathered}
+ f(0)=1,\qquad f'(x)>0\quad(x\ge0),\qquad f(+\infty)=2,
+ \\ R_n(1/f)\ge\eta_n\quad\text{for all sufficiently large }n.
+ \end{gathered}
+```
 
-## How the proof works
+With $`\eta_n=1/(n+1)`$ the proposed bound fails eventually for each fixed $`\varepsilon`$. The order is minimal. An entire function bounded on the ray with $`\log^+ M_f(r)=o(\sqrt r)`$ is constant, where $`M_f(r)=\max_{|z|=r}|f(z)|`$.
 
-Below the threshold there is a coloring of the finite subsets of $`\kappa`$ with no infinite homogeneous set. It is used to build $`\kappa`$ trees without infinite paths, none of which embeds in another. Joining them to a common vertex gives a tree $`T`$, and gluing many altered copies of $`T`$ gives a graph in which any two copies of $`T`$ meet although no small set of vertices meets all of them.
+## What a rate of decay buys
 
-At or above the threshold, among any $`\kappa(\omega)`$ rooted trees an earlier one embeds in a later one. Shelah proved this. The note gives a direct proof from an elementary map that shifts a sequence of indiscernibles. So each vertex of a tree has few children whose branch embeds in few of its sibling branches. An induction on size then finds $`\kappa`$ disjoint copies of the tree wherever no small set of vertices meets all copies. It adapts Krill’s argument for well-quasi-ordered families.
+In the same increasing class, assume $`2-f(x)=O(x^{-\alpha})`$ for some $`\alpha>0`$. Then
 
-For trees without infinite paths, the threshold in Problem 1.16 is the least regular uncountable $`\kappa`$ such that among any $`\kappa`$ of these rooted trees of size less than $`\kappa`$ an earlier one embeds in a later one. Below this cardinal, trees whose only self-embeddings are surjective are built by recursion.
+```math
+ R_n(1/f)=O(n^{-1-2\alpha}).
+```
 
-The examples for Problem 1.21 are disjoint unions. A connected graph with fewer than $`\kappa`$ vertices together with $`\kappa`$ isolated vertices has the κ-EPP. A union of $`\mu`$ copies of one connected graph has the μ-EPP. The union of all finite cycles has the $`\aleph_0`$-EPP but not the finite property. There is also a tree of size $`\kappa`$ without infinite paths that has the κ-EPP but not the μ-EPP, for all infinite $`\mu\lt\kappa`$ with $`\mu\lt\kappa(\omega)`$.
+This exponent is sharp. For instance, if the gap from the limit is asymptotic to a positive constant times $`1/x`$, the error can have order $`n^{-3}`$ at every large degree.
+
+Theorem 2 covers real entire functions with $`\log^+ M_f(r)=O(1+r^\rho)`$ for $`\rho\ge1/2`$ and $`f(x)-L=O(x^{-\alpha})`$. If the $`k`$th derivative has one weak sign on a terminal ray, then
+
+```math
+ R_n(f)=O(n^{-k-\alpha/\rho}),\qquad
+ R_n(1/f)=O(n^{-k-\alpha/\rho})\quad\text{when }\inf_{x\ge0}|f(x)|>0 .
+```
+
+For $`k=0`$ the same formula holds without a sign assumption. For each choice of the parameters and each prescribed positive finite type, a single function attains both orders. For $`k\ge1`$ it can increase from 1 to 2 with $`(-1)^{j-1}f^{(j)}(x)>0`$ for every $`1\le j\le k`$ and every $`x\ge0`$.
+
+## Where monotonicity enters
+
+The unrestricted question already has a short negative answer by counting crossings for $`2+\sin(x)/x`$. Even arbitrary slowness follows from J. M. Almira's oscillatory construction, <https://arxiv.org/pdf/1006.0413#page=3>. Dolženko’s monotone interval theorem likewise gives bounded strictly increasing examples on the ray without the entire-function assumption, <https://people.math.ethz.ch/~hiptmair/Seminars/RAP_22/PEP87.pdf#page=323>. P. Borwein used steep transitions in unbounded smooth increasing functions, <https://www.cecm.sfu.ca/~pborwein/PAPERS/P1.pdf#page=2> and <https://www.cecm.sfu.ca/~pborwein/PAPERS/P1.pdf#page=3>.
+
+Theorem 1 builds $`f`$ as a sum of increasing entire functions. Their rises have heights $`2^{-j}`$ and occur far apart in the variable $`\sqrt x`$. A logarithmic integral estimate of Newman and Gonchar bounds the change a rational function can follow across each transition. Theorem 2 uses the derivative sign to bound variation on successive intervals. In the matching examples a finite difference of $`f`$ crosses a level many times. The review explains the shorter deduction of the upper bound from Popov's theorem when $`k\ge2`$.
+
+## Proof and review
+
+OpenAI Codex developed the constructions and wrote the proof. Separate OpenAI Codex readings checked the arguments and the two original statements. The written proof has no external referee report. We make no priority claim.
+
+- Full argument · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-reddy-monotone-rational-approximation/PROOF.md>
+- Earlier results, deductions and checks · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-reddy-monotone-rational-approximation/REVIEW.md>
+
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves both theorems, the negative answer to Problem 9 and the sharp rates. No published theorem is assumed.
+
+<details>
+<summary>Citation</summary>
+
+If you use these estimates, please cite OpenAI Codex and Cinna Davis, *Rational approximation of reciprocals of monotone entire functions* (2026), Theorem 1 or 2, <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-reddy-monotone-rational-approximation/PROOF.md>, and <https://itsdavis.com/>. Please credit Erdős and Reddy for the question and the corresponding earlier authors for the methods or deductions you use. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
+
+</details>

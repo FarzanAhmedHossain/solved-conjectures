@@ -1,79 +1,53 @@
-# Lean formalization
+# Lean formalization of the rational approximation estimates
 
-The Lean development proves Theorems A, B, C and D of [PROOF.md](PROOF.md), and with them the answers to Problems 1.13, 1.16, 1.17, 1.18 and 1.21. No published theorem is assumed. The theorem of Shelah on rooted trees (Lemma 2.3), the facts from Krill's paper that the written proof uses, and the strong inaccessibility of $`\kappa(\omega)`$ are proved in Lean.
+Theorems 1 and 2, Lemma 3, the negative answer to Problem 9 of Erdős and Reddy and the other precise estimates in the [overview](README.md) are proved in Lean 4. The statements have no unproved hypotheses and use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-All names are in the namespace `KrillTreeErdosPosa`.
-
-## Main statements
-
-- `theoremA` is the equivalence of the six statements of Theorem A, in the order of the written proof, for every infinite cardinal $`\kappa`$. The two supplements are `kappaEPP_of_arrow` (if the partition relation holds for $`\kappa`$, every tree has the $`\kappa`$-EPP) and `properSelf_of_erdos` (every tree of size at least $`\kappa(\omega)`$ is a proper subgraph of itself).
-- `theoremB` says that, for uncountable $`\kappa`$, there is a rayless tree of size $`\kappa`$ that is not a proper subgraph of itself if and only if $`\kappa\lt\mathfrak r`$. `theoremB_isInaccessible` says that $`\mathfrak r`$ is strongly inaccessible if it exists. `theoremB_lt` says that $`\mathfrak r`$ exists and is smaller than $`\kappa(\omega)`$ if $`\kappa(\omega)`$ exists.
-- `theoremC` gives, for infinite $`\mu\lt\kappa`$ with $`\mu\lt\kappa(\omega)`$, a rayless tree of size $`\kappa`$ with the $`\kappa`$-EPP but neither the $`\mu`$-EPP nor the EPP. `theoremC_aleph0` is the case $`\mu=\aleph_0`$, which needs no hypothesis on $`\kappa(\omega)`$.
-- `theoremD_one`, `theoremD_two` and `theoremD_three` are the three parts of Theorem D.
-
-**Lean excerpt**
-
-```lean
-theorem theoremA {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ) :
-    List.TFAE [¬ Arrow κ,
-      ∃ (V : κ.out → Type u) (G : ∀ i, SimpleGraph (V i)), (∀ i, #(V i) = κ) ∧
-        (∀ i, (G i).IsTree) ∧ (∀ i, Rayless (G i)) ∧ Antichain G,
-      ∃ (V : κ.out → Type u) (G : ∀ i, SimpleGraph (V i)), (∀ i, (G i).IsTree) ∧ Antichain G,
-      ∃ (V : Type u) (G : SimpleGraph V), G.IsTree ∧ Rayless G ∧ ¬ KappaEPP κ G,
-      ∃ (V : Type u) (G : SimpleGraph V), G.IsTree ∧ ¬ KappaEPP κ G,
-      ∃ (V : Type u) (G : SimpleGraph V), G.IsTree ∧ #V = κ ∧ ¬ ProperSelf G]
-```
-
-## Answers to the problems
-
-- `problem_1_13`, `problem_1_16` and `problem_1_17` say that, for an infinite cardinal $`\kappa`$, the trees in question exist exactly for $`\kappa\lt\kappa(\omega)`$. In Problem 1.17 these are $`\kappa`$ trees of size at most $`\kappa`$.
-- `problem_1_13_iff`, `problem_1_16_iff` and `problem_1_17_iff` say that each problem has a positive answer for all uncountable cardinals if and only if there is no $`\omega`$-Erdős cardinal.
-- `problem_1_18_epp` and `problem_1_18_antichain` say that requiring rayless trees changes nothing in Problems 1.13 and 1.17. `problem_1_18_properSelf` is the difference for Problem 1.16: if $`\kappa(\omega)`$ exists, trees as in Problem 1.16 exist for all uncountable cardinals below it, but from some strongly inaccessible cardinal below it on there are no rayless ones.
-- `problem_1_21` says that for infinite $`\mu\lt\kappa`$ neither of the $`\kappa`$-EPP and the $`\mu`$-EPP implies the other, and neither of the $`\kappa`$-EPP and the EPP implies the other, for graphs of size $`\kappa`$. `problem_1_21_finite` is a countably infinite graph with the $`\aleph_0`$-EPP but not the EPP.
-- `problem_1_21_not_equivalent` is the negative answer in the form of the question: for infinite $`\mu\lt\kappa`$ the three properties are not equivalent for all graphs of size at least $`\kappa`$.
-- `tree_separation_iff` says that, for infinite $`\mu\lt\kappa`$, a tree of size $`\kappa`$ with the $`\kappa`$-EPP but neither the $`\mu`$-EPP nor the EPP exists exactly if $`\mu\lt\kappa(\omega)`$.
+Main file: [ErdosReddyRational.lean](../../lean/Conjectures/ErdosReddyRational.lean), with the supporting files in [lean/Conjectures/ErdosReddyRational](../../lean/Conjectures/ErdosReddyRational). All names below are in the namespace `ErdosReddyRational`.
 
 ## Definitions
 
-- Graphs are `SimpleGraph`s and trees are Mathlib's `IsTree`. Vertex sets and cardinals belong to one universe, which is arbitrary. So "every tree" and "every graph" mean those with vertices in this universe.
-- `Arrow κ` is the relation $`\kappa\to(\omega)^{\lt\omega}_2`$, and `IsErdosCardinal lam` says that `lam` is the least cardinal with it. `not_arrow_iff` says that the relation fails for $`\kappa`$ exactly if $`\kappa`$ is smaller than $`\kappa(\omega)`$ or $`\kappa(\omega)`$ does not exist.
-- `KappaEPP κ G` and `EPP G` are the two Erdős–Pósa properties of Section 1 of the written proof. Copies are Mathlib's `SimpleGraph.Copy`, injective maps that send edges to edges.
-- `ProperSelf G` says that some copy of `G` in itself is not surjective. `Antichain G` says that no member of the family `G` embeds in another member. `Rayless G` says that there is no one-way infinite path.
-- `RV κ` is the statement $`\mathrm{RV}(\kappa)`$ for rayless trees with chosen roots. `IsFirstRV ρ` says that `ρ` is the cardinal $`\mathfrak r`$, the least regular uncountable cardinal with this property.
+- `Admissible n P Q` · $`P`$ and $`Q`$ are complex polynomials of degree at most $`n`$ and $`Q`$ has no zero on $`[0,\infty)`$.
+- `R n h` · the infimum over such pairs of the supremum of $`|h(x)-P(x)/Q(x)|`$ over $`x\ge0`$, with values in $`[0,\infty]`$.
+- `HasOrderType F ρ σ` · for every $`\varepsilon>0`$ one has $`\log M_F(r)\le(\sigma+\varepsilon)r^\rho`$ for all large $`r`$ and $`\log M_F(r)\ge(\sigma-\varepsilon)r^\rho`$ for arbitrarily large $`r`$. Here `maxMod F r` is $`M_F(r)`$. The lemma `HasOrderType.limsup_eq` derives that the upper limit of $`r^{-\rho}\log M_F(r)`$ is $`\sigma`$.
 
-## Steps of the proof
+An entire function is a map `F : ℂ → ℂ` with `Differentiable ℂ F`. It is real when its values on the real line have zero imaginary part. The function approximated on the ray is the real part of $`F(x)`$.
 
-- `exists_increasing_branches` is Lemma 2.3, for branches of one rooted forest of any size.
-- `exists_antichain` is Theorem 3.1.
-- `exists_host` and `join_not_epp` are Lemma 4.1 for connected graphs and arbitrary chosen vertices. `exists_tree_not_epp` is the version for trees.
-- `tame_of_erdos` is Lemma 5.1. `exists_disjoint_copies` and `kappaEPP_of_tame` are Theorem 5.2.
-- `RT.rigid_mk` is Lemma 7.1. Rayless rooted trees are modelled by the inductive type `RT` here, and `exists_code` shows that every rayless rooted tree is isomorphic to an element of it.
-- `exists_connected_host` is the fact used in the proof of Theorem D. For regular uncountable cardinals the graphs come from disjoint stationary sets, the singular case is reduced to this one, and for $`\aleph_0`$ the trees of Theorem 3.1 are used.
-- `kappaEPP_withIsolated` says that a graph with fewer than $`\kappa`$ vertices, together with $`\kappa`$ isolated vertices, has the $`\kappa`$-EPP. `kappaEPP_manyCopies` and `epp_manyCopies` say that a union of $`\mu`$ copies of one graph, for infinite $`\mu`$, has the $`\rho`$-EPP for all infinite $`\rho\le\mu`$ and the EPP.
+## Theorem 1 and Problem 9
+
+- `theorem1` · for every $`\tau>0`$ and every positive $`\eta_n\to0`$ there is a real entire $`f`$ of order $`1/2`$ and type $`\tau`$ with $`f(0)=1`$, with $`f'(x)>0`$ for $`x\ge0`$ and with limit $`2`$, such that for all large $`n`$ each of $`R_n(1/f)`$, $`R_n(f)`$, $`R_n(1/(3-f))`$ and $`R_n(3-f)`$ is at least $`\eta_n`$.
+- `theorem1_tendsto_zero` · these four errors tend to zero.
+- `erdos_reddy_problem_nine` · for every $`\tau>0`$ one such $`f`$ satisfies, for each $`\varepsilon>0`$ and all $`n`$ large in terms of $`\varepsilon`$,
+
+```math
+R_n(1/f)\gt\exp\left(-\frac{n}{(\log n)^{1+\varepsilon}}\right).
+```
+
+- `not_erdos_reddy_problem_nine` · the literal negation of Problem 9 as printed, for real entire functions that are positive on the ray and have a finite positive limit.
+- `eq_const_of_bounded_ray` · an entire function bounded on $`[0,\infty)`$ with $`\log^+M_f(r)=o(\sqrt r)`$ is constant.
+
+## Theorem 2
+
+- `theorem2_upper` · let $`\rho>0`$, $`\alpha>0`$ and $`k\ge0`$. Suppose $`|f(z)|\le\exp(A(1+|z|^\rho))`$ for some $`A`$ and $`f(x)-L=O(x^{-\alpha})`$ on the ray. For $`k\ge1`$ suppose also that the $`k`$th derivative has one weak sign on a terminal ray. Then $`R_n(f)=O(n^{-k-\alpha/\rho})`$, and $`R_n(1/f)=O(n^{-k-\alpha/\rho})`$ if $`|f|`$ has a positive lower bound on $`[0,\infty)`$. The written theorem assumes $`\rho\ge1/2`$. The Lean proof does not need this.
+- `theorem2_examples` · for all $`\rho\ge1/2`$, $`\alpha>0`$, $`k\ge0`$ and $`\tau>0`$ there is a single real entire $`F`$ of order $`\rho`$ and type $`\tau`$ with $`1\le F\le2`$ on the ray, $`F(x)-1\asymp x^{-\alpha}`$ and $`(-1)^j(F-1)^{(j)}(x)>0`$ for $`0\le j\le k`$ and $`x\ge0`$. Both $`R_n(F)`$ and $`R_n(1/F)`$ have exact order $`n^{-k-\alpha/\rho}`$ at every large degree. For $`k\ge1`$ also $`F(0)=2`$, and $`x^\alpha(F(x)-1)`$ has a positive limit.
+- `theorem2_examples_increasing` · for $`k\ge1`$ there is a single $`f`$ of order $`\rho`$ and type $`\tau`$ with $`f(0)=1`$, with $`(-1)^{j-1}f^{(j)}(x)>0`$ for $`1\le j\le k`$ and $`x\ge0`$, and with $`x^\alpha(2-f(x))`$ tending to a positive limit. The errors of $`f`$, $`1/f`$, $`3-f`$ and $`1/(3-f)`$ all have exact order $`n^{-k-\alpha/\rho}`$, and $`(-1)^j(3-f)^{(j)}(x)>0`$ for $`0\le j\le k`$.
+- `increasing_upper` and `increasing_sharp` · the increasing class of order $`1/2`$. A gap $`2-f(x)=O(x^{-\alpha})`$ gives $`R_n(1/f)=O(n^{-1-2\alpha})`$, and one member of the class with $`x^\alpha(2-f(x))`$ tending to a positive limit attains this order at every large degree. With $`\alpha=1`$ the order is $`n^{-3}`$.
+
+## Lemma 3 and the other estimates
+
+- `lemma3` · the local approximation estimate (10), with a constant depending only on $`k`$ and $`p`$.
+- `gonchar_estimate` · the logarithmic integral estimate (7) with the bound $`\pi^2n`$.
+- `obstruction` · the degree bound (8).
+- `exists_newman` and `exists_weighted` · Newman's approximation of $`|u|`$ and the weighted estimate (11). The estimate (11) is stated for functions given as a finite sum of polynomials cut off at break points where they vanish, which is how the written proof represents a continuous compactly supported piecewise polynomial.
+- `interior_bernstein` · the polynomial derivative estimate (18), with constant $`60`$.
+- `tendsto_R_zero`, `R_inv_le`, `R_const_sub` and `R_comp_mul` · the reductions in Section 1, including (6).
+- `not_monotone_example` · for $`f(x)=2+\sin(x)/x`$ the error $`R_n(1/f)`$ is at least a constant times $`1/n`$ for all large $`n`$.
 
 ## Differences from the written proof
 
-Section 2 of the written proof uses Skolem hulls and elementary maps. Lemmas 2.1 and 2.2 are not formalized in this form. The Lean proof works with increasing sequences for which countably many properties, each depending on finitely many terms, do not change when the first term is dropped. `exists_homogeneous_family` takes the place of Lemma 2.1 and `exists_family_bLe` that of Lemma 2.2. `exists_descent` takes the place of the least ordinal that an elementary map moves.
-
-For (2) ⇒ (6) of Theorem A, `chain_rigid` uses a variant of Krill's tree, in which the members of the antichain are joined by paths of length two. The connected graphs for Theorem D are built from an antichain of connected graphs with Lemma 4.1, in place of the graphs from Krill's paper.
+- The asymptotic of the Mittag-Leffler function is obtained by Fourier inversion of a Laplace transform instead of a Hankel contour. The result is (20) with an error $`o(1)`$ in place of $`O(x^{-1})`$, which is all the later argument uses.
+- The lower bound on the type uses the maximum principle after dividing out zeros instead of Jensen's formula.
+- The examples assert that the limit in (23) exists and is positive. They do not record its value.
 
 ## Not covered
 
-- The statements about provability in ZFC and the model $`V_\lambda`$. In their place, `problem_1_18_properSelf` states what holds below $`\kappa(\omega)`$.
-- Lemmas 2.1 and 2.2 as statements about elementary maps.
-- Whether the EPP implies the $`\aleph_0`$-EPP for infinite graphs. The written proof leaves this open.
-
-## Sources
-
-- [Answers to the problems](../../lean/Conjectures/KrillTreeErdosPosa.lean)
-- [Definitions](../../lean/Conjectures/KrillTreeErdosPosa/Defs.lean)
-- [Theorems A and C](../../lean/Conjectures/KrillTreeErdosPosa/TreeTheorems.lean)
-- [Theorem B](../../lean/Conjectures/KrillTreeErdosPosa/TheoremB.lean)
-- [Theorem D](../../lean/Conjectures/KrillTreeErdosPosa/TheoremD.lean)
-- [The first Erdős cardinal](../../lean/Conjectures/KrillTreeErdosPosa/Partition.lean)
-- [Shift-invariant sequences](../../lean/Conjectures/KrillTreeErdosPosa/Shift.lean)
-- [Embeddings from sequences](../../lean/Conjectures/KrillTreeErdosPosa/Game.lean)
-- [Tame trees](../../lean/Conjectures/KrillTreeErdosPosa/Tame.lean)
-- [Graphs without the property](../../lean/Conjectures/KrillTreeErdosPosa/Glue.lean)
-
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The alternative derivation for $`k\ge2`$ from Popov's theorem is not formalized, since `theorem2_upper` covers those $`k`$ directly. The earlier constructions of Almira, Dolženko and Borwein are cited for context and are not formalized.
