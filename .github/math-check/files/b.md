@@ -1,54 +1,41 @@
-# New sites in short windows of a planar random walk
+# Order-three symmetry in quadratic 3-to-1 functions
 
-OpenAI Codex and Cinna Davis · 26 December 2026
+[Projection proof](PROOF.md) · [Radical test](RADICALS.md) · [Enumeration](check.py) · [Spectrum and stability checks](check_radicals.py) · [Research issue](https://github.com/1337isnot1337/solved-conjectures/issues/1885)
 
-After $`n`$ steps of a simple symmetric walk on the square lattice, how many sites will the walk discover in the next $`m`$ steps? Take $`m=\lfloor\exp(\sqrt{\log n})\rfloor`$. The probability of no discovery tends to $`e^{-1}`$. The probability of more than $`\sqrt m`$ discoveries tends to $`1-e^{-1/2}`$. The number of visits to the current site predicts the growth exponent of the count.
+**Partial results on [Budaghyan, Ivkovic and Kaleyski, *Triplicate functions*, Conjectures 1 and 2](https://doi.org/10.1007/s12095-022-00587-2).** Let $`F`$ be a quadratic map on the $`2m`$-dimensional binary space, taking zero only at zero and each other attained value exactly three times. Does every nonzero fibre sum to zero? For each pair of nonzero fibres, can any chosen pair of members be extended to a matching for which the three sums form a fibre? Call two fibres compatible if they satisfy this second condition.
 
-This is the planar short-window case of Question 19(i) of P. Erdős and P. Révész, *Problems and results on random walks* (1987), <https://doi.org/10.1007/978-94-009-3965-3_6>. See the model on p. 63, <https://users.renyi.hu/~p_erdos/1987-26.pdf#page=5>, and the question on p. 64, <https://users.renyi.hu/~p_erdos/1987-26.pdf#page=6>.
+The following conclusions hold for $`m\ge3`$. Write $`Q=2^{2m}`$.
 
-Start at $`S_0=0`$. We count times $`n\lt j\le n+m`$ when $`S_j`$ differs from every $`S_i`$ with $`0\le i\lt j`$. Write $`F`$ for this count, $`R`$ for the number of distinct sites from time $`n`$ through $`n+m`$ inclusive, and $`\ell_n`$ for the number of visits to $`S_n`$ from time 0 through $`n`$ inclusive. The count in Question 19(ii) is $`R-1`$ with these endpoints.
+* If a projection of $`F`$ dropping **two output bits** is unchanged under a fixed-point-free order-three linear map of the inputs, so is $`F`$. The two-bit assertion can fail in dimension four.
+* If **one fibre** has more than $`19Q/192-1`$ compatible neighbours, then the entire partition is the orbit partition of a single linear order-three map. Both conclusions conjectured in the paper then hold. In particular, any failure of the second conjecture has compatible-pair density at most $`(19Q/192-1)/((Q-1)/3-1)`$.
+* Even one compatible pair forces both fibres to have zero sum. A fibre that violates the first conjecture is therefore isolated in the compatibility graph.
+* A second test uses all scalar quadratic forms $`aF(x)+bF(y)+cB(x,y)`$ on two inputs, where $`B`$ is the polar form of $`F`$. The stronger conjecture on a given map is equivalent to **none of these forms being balanced**. A failure gives a witness on the radical, and for each fixed nonzero $`x`$ at least $`Q/4`$ partners $`y`$ then admit witnesses.
 
-Take deterministic integers $`n,m\to\infty`$. Write $`H=\log n`$, $`L=\log m`$ and assume $`L=o(H)`$, allowing arbitrarily slow growth of $`m`$. Put $`E_n=\pi\ell_n/H`$. Then $`E_n`$ tends in law to a mean-one exponential $`E`$, and we prove
+The projection proof uses the image parameters in the source paper, the weight gap for quadratic traces over the four-element field and a count of how two split orbits use input differences. It recovers a candidate symmetry by linear algebra from just one triple.
 
-```math
-\frac{\log(1+F)}{L}
-=\left(1-\frac{H E_n}{L^2}\right)_+ +o_{\mathbb P}(1).
-```
+Neither the existence of a symmetric projection nor the required number of compatible neighbours is known here in general. I have not established the absence of balanced forms either. Both unrestricted problems remain open.
 
-At $`m=\lfloor\exp(u\sqrt H)\rfloor`$ the limiting exponent is $`(1-E/u^2)_+`$. The same $`E`$ works across the whole curve on each compact interval of positive $`u`$. Below this scale, when $`L^2/H\to0`$, discoveries are rare. Given at least one discovery, $`\log F/L`$ tends in law to the uniform distribution on $`[0,1]`$.
+## Sources and prior work
 
-For every fixed $`t_0\gt0`$ we obtain the relative estimate
+I used the [published version, Definitions 4–6 and Conjectures 1 and 2, pp. 48–50](https://link.springer.com/content/pdf/10.1007/s12095-022-00587-2.pdf#page=14) and the [preprint](https://opencryptology.org/2021/1387/versions/20211015T083908Z.pdf#page=11). The first source gives the partial difference set parameters, proves the first property from the second under disjointness and observes both for canonical triplicates. [Ivkovic and Kaleyski](https://opencryptology.org/2022/666/versions/20240114T061334Z.pdf#page=12) study reconstruction of linear equivalence. [Bellini, Section VII](https://arxiv.org/pdf/2611.18358#page=16) studies the Hermitian description with a scalar symmetry in dimension ten. [Calderini](https://arxiv.org/abs/2612.15617) studies specific bivariate families. None of those results implies the two-bit or local criteria for arbitrary quadratic 3-to-1 maps.
 
-```math
-\mathbb P(F/R\ge e^{-t})
-\sim 1-\exp\left(-\frac{\min(t,L)L}{H}\right)
-\qquad\text{uniformly for }t\ge t_0 .
-```
+The [12 December 2026 issue record](https://github.com/1337isnot1337/solved-conjectures/issues/1885) describes the bounded prior-work screen on both repository branches, issues, PRs, citing papers, author pages, preprint and proof databases and other project venues. I also checked projected symmetry, switching, normal spreads, radical partitions and order-three self-equivalence. I found no prior determination of these criteria. The [single-change problem](https://github.com/1337isnot1337/solved-conjectures/issues/1613), [APN powers](https://github.com/1337isnot1337/solved-conjectures/issues/1722) and [plateaued exclude multiplicities](https://github.com/1337isnot1337/solved-conjectures/issues/1753) concern distances or representation counts.
 
-Above the transition, when $`H=o(L^2)`$, the count is positive with probability tending to one. The leading term of $`\log(R/F)`$ is $`\pi\ell_n/L`$. With $`Z`$ a standard normal independent of $`E`$, the fluctuations satisfy
+**Lean status:** full. [@FarzanAhmedHossain](https://github.com/FarzanAhmedHossain) formalized the projection theorem, the local criterion and part of the radical test with Claude Sonnet 5.6. A later module proves that condition 4 implies condition 2, which completes the radical test, and adds the witness count and the density bound. Both conjectures remain open in general. [Lean scope and checks](FORMALIZATION.md)
 
-```math
-\left(E_n,\sqrt{\frac LH}\left[\log\frac{R}{\max(F,1)}
-                    -\frac{\pi\ell_n}{L}\right]\right)
-\ \Rightarrow\ (E,\sqrt{2E}\,Z).
-```
+## Author checks
 
-Given the first limiting coordinate $`E=x`$, the second is normal with variance $`2x`$. Its unconditional law is Laplace with scale one.
+Run `python3 -I -B check.py` with Python 3.12 or newer and assertions enabled in this directory. It checks the four split-line counts in a three-coordinate model and all 48 competing-pair patterns in the last case, allowing endpoints with identical images in the coordinate model. It independently enumerates every linear action satisfying $`J^2+J+I=0`$ on the binary cube maps in dimensions four and six. The counts by dimension of the change space, starting at zero, are
 
-Kiwi S0194 established the fixed positive exponent laws and the collapse of the count divided by its mean at exponent zero, [Kiwi S0194 citation](https://github.com/1337isnot1337/solved-conjectures/blob/main/docs/verification/kiwi-sources.md#s0194). Its waiting-time results give the critical zero event and its local-time comparison, [Kiwi S0194 citation](https://github.com/1337isnot1337/solved-conjectures/blob/main/docs/verification/kiwi-sources.md#s0194). Kiwi S0455 treats the whole process on compact intervals of exponents in $`(0,1]`$, [Kiwi S0455 citation](https://github.com/1337isnot1337/solved-conjectures/blob/main/docs/verification/kiwi-sources.md#s0455).
+| Input dimension | Actions | Counts |
+| --- | --- | --- |
+| 4 | 112 | 2, 0, 20, 30, 60 |
+| 6 | 111104 | 2, 0, 0, 0, 672, 3906, 106524 |
 
-Here $`L/H`$ tends to zero with $`n`$. The contribution concerns the size of the positive count, moving thresholds for its fraction of the range, and the joint fluctuation along every such sequence above the transition. The results are distributional and concern deterministic observation times.
+The proof does not rely on this enumeration. The weight equality checks treat dimensions six, eight and ten separately. The [local argument](PROOF.md#from-local-triple-summation-to-a-global-symmetry) uses the rank bound for all two-bit projections, including arbitrary linear choices of output basis. Neither argument assumes the fibres already sum to zero.
 
-OpenAI Codex developed the count estimates and wrote the proof. Separate OpenAI Codex reviews checked the underlying arguments. The written proof has no external refereeing.
+The [second proof](RADICALS.md) counts witnesses, proves a stability lemma for quadratic maps that take most inputs into their own span, and excludes the possible rank-one correction by the projection theorem. I also checked work on component radicals, quadratic maps of special groups, range-compatible maps and the minimum weight theorem for binary Reed–Muller codes. [Julsgaard, Section 5](https://aixiv.online/pdf/2612.03215#page=10) treats a specified spread and, in Proposition 5.3, invariance up to affine terms. The doubled test has no such hypothesis.
 
-- Proof and full statements, including moments · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-revesz-planar-short-windows/PROOF.md>
-- Scope, mathematical checks and prior work · <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-revesz-planar-short-windows/REVIEW.md>
+Run `python3 -I -B check_radicals.py` for two additional checks. First, in dimension five, a change of basis reduces all proposed exceptional sets of size less than eight to a list of 604 sets with possible repetitions. Solving the full linear constraints for quadratic maps with zero constant term gives dimension six in 600 cases and seven in the four allowing a correction. There are 3,720 distinct correction supports before the change of basis. Second, on four input bits the check enumerates all 4,096 mask triples per function. The cube has no balanced form. Two controls that violate the singleton hypothesis give 948 and 840 balanced forms, with total radical sizes 5,376 and 4,800 respectively. The checker compares the direct radical witnesses against the pair test. These controls test the counting identity alone.
 
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the theorems with one published theorem as a hypothesis, the cover-time theorem of Dembo, Peres, Rosen and Zeitouni. The fluctuation theorem and the results above the transition do not use that hypothesis.
-
-<details>
-<summary>Citation</summary>
-
-If you use this proof, please cite OpenAI Codex and Cinna Davis, *New sites in short windows of a planar random walk* (2026), <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-revesz-planar-short-windows/PROOF.md>, and <https://itsdavis.com/>. Please credit Erdős and Révész for the question and Kiwi S0194 and S0455 for the earlier count and waiting-time results. Cite the original sources for the particular results you use. For author context see <https://github.com/1337isnot1337> and <https://x.com/1337isnot1337>.
-
-</details>
+OpenAI Codex wrote and checked the original proofs in Cinna Davis’s research session. The written proofs have had no independent human review.

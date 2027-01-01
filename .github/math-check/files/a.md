@@ -1,75 +1,51 @@
-# Lean formalization of the planar short-window counts
+# Lean formalization status
 
-The Lean development proves the theorems of the written proof, their endpoint variants and the limits stated in the result's README, assuming one published theorem as an explicit hypothesis: the cover-time theorem of Dembo, Peres, Rosen and Zeitouni. Theorem 3, equation (2), the exponential limit of the local time and the range law do not use it. The results that do use it are conditional in Lean, so the verification is partial.
+[Landing page](README.md) · [Projection proof](PROOF.md) · [Radical test](RADICALS.md)
 
-[Main Lean file](../../lean/Conjectures/PlanarShortWindows.lean)
+[@FarzanAhmedHossain](https://github.com/FarzanAhmedHossain) contributed the Lean proofs with Claude Sonnet 5.6 in [PR #2881](https://github.com/1337isnot1337/solved-conjectures/pull/2881). The [hosted check at `35855b2cf`](https://github.com/1337isnot1337/solved-conjectures/actions/runs/51624724224/job/159569226990) compiled the 13 modules, audited their declarations and replayed them in the kernel.
 
-## The model
+[QuadraticTriplicate.lean](../../lean/Conjectures/QuadraticTriplicate.lean) imports the proofs. [Basic.lean](../../lean/Conjectures/QuadraticTriplicate/Basic.lean) proves the image parameters from Theorems 1, 2 and 4 of [Budaghyan, Ivkovic and Kaleyski](https://doi.org/10.1007/s12095-022-00587-2).
 
-- `Steps` is the space of sequences of steps and `W` is the product law under which each step is one of the four unit vectors with probability 1/4. `Pr A` is the `W`-probability of `A` as a real number, and `pos ω n` is the position after $`n`$ steps from the origin.
-- `F n m ω` is the number of sites at times $`n+1,\ldots,n+m`$ that do not occur at times $`0,\ldots,n`$. The lemma `F_times` shows that this is the number of discovery times.
-- `R n m ω` is the number of distinct sites at times $`n,\ldots,n+m`$, and `loc n ω` is the number of visits to $`S_n`$ through time $`n`$. `En' n ω` is $`\pi\ell_n/\log n`$.
-- `Win l n m` says that $`n`$ and $`m`$ tend to infinity and $`\log m/\log n\to0`$ along the filter `l`. The index type is arbitrary. `win_exists` gives an example with $`n=2^{k^2}`$ and $`m=2^k`$. Most statements ask that the filter be countably generated, which includes all sequences.
-- `expMeasure 1` and `gaussianReal 0 1` are Mathlib's exponential law of mean one and standard normal law. `TendstoInDistribution` is Mathlib's convergence in law.
+## Formalized
 
-## The assumed theorem
+* **Setting.** `Triplicate F m` is a function between binary spaces of cardinality `4^m` that is quadratic (additive polar form), vanishes only at zero and takes each other attained value exactly three times. `Rot J` is `J^2 + J + I = 0`. `changeSpace F J` is the span of all `F x + F (J x)`.
+* **Source-paper ingredients.** The function is almost perfect nonlinear (`apn`). For every nonzero output mask `b` the sum `walsh F b` is either `(-2)^m` or `-2 (-2)^m` (`walsh_values`). The image parameters satisfy `nine_Ic`.
+* **Quadratic forms over the four-element field.** `F4.lean` and `Weight.lean` define the field `F4`, `IsJQuad`, the associated `F4`-valued forms and the weight gap `wt_ge`, `wt_gap`, `min_wt`. They prove that a form of minimal weight factors as a product of two jointly surjective `F4`-linear forms (`IsJQuad.factor`).
+* **Change-space theorem.** `Conjectures.QuadraticTriplicate.card_changeSpace_ne_two` (all `m`), `card_changeSpace_ne_four` (for `m ≥ 3`) and `finrank_changeSpace`: for `m ≥ 3` the change space has dimension zero or at least three. The proof follows PROOF.md: the one-dimensional case by the split-line count, the two-dimensional case by the weight analysis (`comp_wt`, with the separate treatments of `m = 3, 4, 5` and `m ≥ 6`), the `m = 4` exclusion (`not_m4`) and the case analysis of the factorizations (`not_proportional`, `not_common`, `not_three`, with `not_all_min` in `DimTwo.lean`).
+* **Two-output-bit criterion.** `project_invariant`: if a linear projection of `F` whose kernel has dimension at most two is unchanged by `J`, then `F (J x) = F x` for all `x`, for `m ≥ 3`. The equivalence `changeSpace_eq_bot_iff` links invariance to a trivial change space.
+* **Dimension four example.** `exF_triplicate`, `exJ_rot` and `exF_card` check that `(a, b) ↦ (a^3, b^3, a b^2)` on the product of two copies of the four-element field is a triplicate function with `m = 2`, that `(a, b) ↦ (ω a, ω^2 b)` satisfies `J^2 + J + I = 0`, and that its change space has exactly four elements. Together with `card_changeSpace_ne_two` this is the sharpness statement for `m = 2`.
+* Axioms: `propext`, `Classical.choice` and `Quot.sound` only. No `sorry`, `native_decide`, custom axioms or `unsafe`. Finite checks over the four-element field use `decide`, including `decide +kernel`, which adds no axiom.
+* **Compatible fibres have zero sum.** `Compat F u x` is Definition 6 of the source for enumerated fibres (`IsFibre`), and `FibresCompat` says some enumerations are compatible. `Triplicate.compat_polar` shows the polar value `B (u i, x (i + j))` is independent of `i`. `Triplicate.compat_sum_right` and `Triplicate.compat_sum_left` give `∑ x i = 0` and `∑ u i = 0`, and `Triplicate.fibresCompat_sum_zero` states it for compatible fibres. So a fibre with nonzero sum is compatible with no fibre (the isolation claim). This needs no hypothesis on `m` and uses only the APN property.
+* **Local criterion.** `Triplicate.local_criterion`: for `m ≥ 3`, if one fibre `u` has more than `19Q/192 - 1` compatible neighbours (`192 (|nbrs F u| + 1) > 19 · 4^m`, `Q = 4^m`), then there is a linear `J` with `J^2 + J + I = 0` and `F (J x) = F x` for all `x`. `local_criterion_full` adds both conjectured properties of the source, zero sum of every fibre and compatibility of any two fibres. `neighbour_bound` is the contrapositive: if either property fails, no fibre has more than `19Q/192 - 1` compatible neighbours. The proof builds `J` from the shift on the image of `x ↦ (B(u_i, x))_i`, then excludes the remaining case by the weight count over the fifteen traces.
+* **Radical test, first part.** `Sq F a b c` is the sign sum of the quadratic `aF(x) + bF(y) + cB(x,y)` on `V × V` and `Ex F x` counts failing partners. `Cond1` is the triple summation condition, `Cond2` the existence of an order-three symmetry, `Cond3` that no such form is balanced and `Cond4` that some nonzero input has `4 Ex < Q`. [Radicals.lean](../../lean/Conjectures/QuadraticTriplicate/Radicals.lean) proves `1 → 2` for `m ≥ 3`, `2 → 1` and `2 → 3` for all `m`, and `3 → 4` for `m ≥ 1`. It also proves `exists_u`, `Sq_zero_iff` and `no_fail_iff`.
 
-`DPRZ` is Theorem 1.4 of A. Dembo, Y. Peres, J. Rosen and O. Zeitouni, *Cover times for Brownian motion and random walks in two dimensions*, Annals of Mathematics 160 (2004), <https://annals.math.princeton.edu/wp-content/uploads/annals-v160-n2-p02.pdf#page=4>. For every $`v\gt0`$, the probability that the walk covers the disk of radius $`w`$ about the origin by a time $`k`$ with $`\log k\le v(\log w)^2`$ tends to $`e^{-4/v}`$ as $`w\to\infty`$ through the integers.
+## Radical test, completed
 
-**Lean excerpt**
+A later extension adds [QuadraticTriplicateRadicalTest.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest.lean) and its submodules in [QuadraticTriplicateRadicalTest/](../../lean/Conjectures/QuadraticTriplicateRadicalTest/). The namespace is `QuadraticTriplicateRadicalTest`. The statements about a fixed `hF : Triplicate F m` are in `Triplicate'`. The modules reuse the definitions above and leave the earlier files unchanged.
 
-```lean
-def DPRZ : Prop := ∀ v : ℝ, 0 < v →
-  Tendsto (fun w : ℕ => Pr {ω | ∃ k : ℕ, (∀ y, nm y ≤ w → ∃ j ≤ k, pos ω j = y) ∧
-    Real.log k ≤ v * Real.log w ^ 2}) atTop (𝓝 (Real.exp (-4 / v)))
-```
+* **Stability lemma.** `stability` ([Stab3.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/Stab3.lean)) covers a binary space `X` with `card X = 2^d` and `d ≥ 4`, an injective additive map `ψ : X → Y` (the inclusion of `U` in `W`) and `K : X → Y` with biadditive polar form and `K 0 = 0`. If `K z ∉ {0, ψ z}` for fewer than `2^(d-2)` inputs, then `K z = (ε + μ z) • ψ z`, possibly plus `ψ p` on `A = {α = a, β = b}`. Here `α` and `β` are independent functionals, `(a, b) ≠ (0, 0)` and `p ∈ A`. Thus `A` is an affine subspace of codimension two that misses zero and contains `p`. The hypothesis `d ≥ 4` is weaker than the written `d ≥ 5`.
+* **Pair test.** `Triplicate'.fail_iff` ([Fail.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/Fail.lean)) is formula (1). For nonzero `x, y` with `B(x, u) = F x` and `B(y, u') = F y`, the pair fails exactly when `B(u, y) + B(x, u')` is neither `0` nor `B(x, y)`. Pairs with a zero entry never fail.
+* **Walsh-inversion count.** `Triplicate'.walsh_count` ([Walsh.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/Walsh.lean)) states that for `p ≠ 0`, at least `Q/2 - q` nonzero `y` have `p ∉ B(y, V)`, where `q = 2^m`. The Lean form is `4^m ≤ 2·2^m + 2N`.
+* **Condition 4 implies condition 2.** [Apply.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/Apply.lean) proves `Triplicate'.exists_rep`: if `m ≥ 3`, `x ≠ 0` and `4 Ex F x < Q`, then `F y = B(y, J y) + ε B(x, y) + h(y) p` for a linear `J`, a nonzero `p` and a product `h` of two affine functions. These are unchanged by adding `x`, and their linear parts are independent or both zero. [Elim.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/Elim.lean) proves `Triplicate'.cond2_of_rep`, which rules out the correction and concludes with `project_invariant`. [FourTwo.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/FourTwo.lean) combines them as `Triplicate'.cond4_imp_cond2` for `m ≥ 3`.
+* **Four-way equivalence.** `Triplicate'.radical_test_tfae` states `[Cond1 F, Cond2 F, Cond3 F, Cond4 m F].TFAE` for `m ≥ 3`. `Triplicate'.quarter_of_not_cond2` shows that without the symmetry every nonzero `x` has `Q ≤ 4 Ex F x`.
+* **Witness count.** `Triplicate'.card_Wit` ([Witness.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/Witness.lean)) shows that every failing pair has exactly `Q` witnessing mask triples. `specSum F` is the sum of the radical sizes over the balanced triples. `Triplicate'.specSum_eq` proves `specSum F = 2 Q ∑_x Ex F x`, and `Triplicate'.specSum_eq_sum_erase` is the same identity with the written range `x ≠ 0`, since `Ex F 0 = 0` (`Triplicate'.Ex_zero`). `Triplicate'.specSum_zero_or` proves that for `m ≥ 3` the sum is zero or satisfies `Q^2 (Q - 1) ≤ 2 specSum F`.
+* **Density bound.** [Density.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/Density.lean) defines `compatPairs F`, the ordered pairs of distinct values in `T F` whose fibres are compatible in the sense of `FibresCompat`. Assume `m ≥ 3` and `¬ BothProperties F`, which holds in particular when the compatibility conjecture fails. Then `Triplicate'.compatPairs_le` gives `192 |compatPairs F| ≤ |T F| (19 Q - 192)`, and `Triplicate'.pair_density` gives the ratio bound over `ℚ`. `Triplicate'.card_nbrs_of_both` shows that under both properties every other value is a neighbour.
+* **Definition 6 of the source.** `Def6` transcribes the three either-or conditions of Definition 6 for two triples. `Triplicate'.def6_iff_fibresCompat` proves that they hold exactly when `FibresCompat` does.
+* **An instance with `m = 3`.** [GF64.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/GF64.lean) models `GF(64)` as `F4 × F4 × F4` with `t^3 = t + 1` and takes the cube map `cube64`. `cube64_triplicate` proves `Triplicate cube64 3`. The polar identity is proved from bilinearity; zero set and fibre sizes are checked by `decide +kernel`. Multiplication by `ω` is a symmetry (`cube64_cond2`), so `cube64_cond4` holds. `cube64_many_nbrs` shows that every fibre has more than `19 Q / 192 - 1` compatible neighbours, and `cube64_exists_fibre` exhibits a fibre. The hypotheses of `local_criterion` and `radical_test_tfae` are therefore satisfiable.
+* Axioms: `propext`, `Classical.choice` and `Quot.sound` only, checked with `#print axioms` on each main theorem. No `sorry` and no `native_decide`.
 
-The other cited results are proved in the development. These are the expansion of the planar potential kernel, the Dvoretzky–Erdős range law with its moment bounds, and the exponential law of the local time. For the kernel the development proves an error term of order $`1/|x|`$. This is weaker than the cited order $`|x|^{-2}`$ and is enough for every step.
+The Lean proof of the stability lemma is not the written one. It avoids the minimum weight theorem and the exterior-algebra case analysis. For each input `y`, the inputs `z` with `B_K(y, z) ∈ {0, ψ y}` or `B_K(y, z) + ψ z ∈ {0, ψ y}` form two subgroups that meet in `{0, y}`. Counting then shows one of two cases:
 
-## Main theorems
+1. Every good input has a polar map of the form `ε ψ z + ν(z) ψ y`. The map is then scalar (`assemble`).
+2. A subgroup of index two contains no exceptional input. Then `K` is scalar on that subgroup, and the analysis of the other coset gives the correction (`core`).
 
-All names are in the namespace `PlanarShortWindows`. Write $`H=\log n`$ and $`L=\log m`$.
+The elimination also differs in detail. The eigenspace bound for `D = 0` and the rank-one exclusion use direct counts of subgroups on which `B(·, v)` takes values in `{0, p}`.
 
-- `theorem_one` is Theorem 1 for one window. It contains the law of $`E_n`$, equation (1), the limit of the probability of no discovery when $`L^2/H\to0`$, the agreement of the events $`F=0`$ and $`E_n\gt a`$ when $`L^2/H\to a`$ with $`0\lt a\lt\infty`$, and both assertions of (2) when $`L^2/H\to\infty`$.
-- `discovery_free` is the first assertion of (2), that a discovery occurs with probability tending to one, proved without `DPRZ`. `ratio_law` is the second one.
-- `size_law_list`, `no_discovery_list`, `critical_zero_list`, `discovery_free_list` and `ratio_law_list` give these comparisons simultaneously for a finite family of windows at the same $`n`$.
-- `theorem_one_curve` is equation (3) with the supremum over a compact interval of positive $`u`$, together with convergence in law of the whole curve. The second part says that expectations of bounded continuous functionals converge in the uniform metric on functions on the interval. The limit is the curve $`u\mapsto(u-E/u)_+`$.
-- `theorem_two` is Theorem 2. It contains (10) uniformly over real $`t\ge t_0`$, (11), the uniform limit of $`\log F/L`$ given $`F\gt0`$ when $`L^2/H\to0`$, and both moment asymptotics in (12) for every real $`p\gt0`$. The conditional limit is stated through the distribution function at every real argument.
-- `theorem_three` is Theorem 3. It contains (18) and the density $`e^{-|x|}/2`$ of the second marginal. It does not assume `DPRZ`. The limit is given as the law of $`(E,\sqrt{2E}\,Z)`$ on a product space, so the conditional normal law with variance $`2E`$ is visible in the statement.
+## Not formalized
 
-The form of (10) in `theorem_two` is as follows.
+* The minimum weight theorem for binary Reed-Muller codes and the written exterior-algebra proof of the stability lemma. The Lean proof uses the different route described above.
+* The computer checks `check.py` and `check_radicals.py` (the dimension-four and dimension-six enumerations are not reproduced in Lean, apart from the single dimension-four example above).
 
-**Lean excerpt**
+Neighbours `nbrs F u` are counted for a fixed enumeration of `u`; `compat_reindex` shows this agrees with `FibresCompat`, which quantifies over enumerations. The `m = 2` instance is `exF_triplicate`. The `m = 3` instance `cube64_triplicate` has the symmetry, so it satisfies all four conditions. Conjectures 1 and 2 of the source remain open in general. For `m ≥ 3` the radical test shows that Conjecture 2 for a given map is equivalent to condition 3 or 4, and that either condition implies Conjecture 1 for that map. It decides neither conjecture.
 
-```lean
-∀ t₀ : ℝ, 0 < t₀ → ∀ ε : ℝ, 0 < ε → ∀ᶠ i in l, ∀ t : ℝ, t₀ ≤ t →
-  |Pr {ω | Real.exp (-t) ≤ (F (n i) (m i) ω : ℝ) / R (n i) (m i) ω} /
-    (1 - Real.exp (-(min t (Real.log (m i)) * Real.log (m i) / Real.log (n i)))) - 1| ≤ ε
-```
-
-## Statements of the README
-
-These are in the [corollaries file](../../lean/Conjectures/PlanarShortWindows/Corollaries.lean). `win n u` is $`\lfloor\exp(u\sqrt{\log n})\rfloor`$.
-
-- `zero_critical` says that the probability of no discovery at $`u=1`$ tends to $`e^{-1}`$.
-- `many_critical` says that the probability of more than $`\sqrt m`$ discoveries at $`u=1`$ tends to $`1-e^{-1/2}`$.
-- `exponent_law` says that $`\log(1+F)/\log m`$ tends in law to $`(1-E/u^2)_+`$ for each fixed $`u\gt0`$, and `exponent_cdf` gives the limiting distribution function at positive arguments.
-
-## Endpoint conventions
-
-These are in the [endpoint file](../../lean/Conjectures/PlanarShortWindows/Endpoint.lean). `Fi n m ω` is $`F+I_n`$, where $`I_n=1`$ when $`S_n`$ is new at time $`n`$. The lemma `Fi_times` identifies it with the number of discovery times from $`n`$ through $`n+m`$.
-
-- `size_law_incl`, `no_discovery_incl`, `critical_zero_incl`, `discovery_incl`, `discovery_free_incl`, `ratio_law_incl`, `curve_law_incl` and `curve_limit_incl` are the versions of Theorem 1.
-- `tail_law_incl`, `positive_law_incl`, `uniform_law_incl`, `frac_moment_incl` and `count_moment_incl` are the versions of Theorem 2.
-- `fluctuations_incl` is the version of (18).
-- `bb_ratio` proves that the probability of $`I_n=1`$ is $`o(L/H)`$.
-- `R_sub_one` shows that the window after time $`n`$ has $`R-1`$ sites other than $`S_n`$.
-- `F_open` and `Win.pred` treat an excluded right endpoint by passing to the window of length one less.
-
-## Steps of the proof
-
-Most numbered estimates of the proof have their own lemmas in the [module folder](../../lean/Conjectures/PlanarShortWindows). For (6) only the upper bound `cover_up` is stated, which is all the argument needs. Among the others are `uncovered` for (7), `cond_tail` and `cond_tail_time` for (16) at the exit from a disk and at time $`n`$, `sharp` for (17) and `joint_time` for (18) on two independent walks. Some arguments are organized differently. In (10) the passage to subsequences is replaced by ultrafilters, and the moments come from a layer-cake integral with dominated convergence.
-
-## Not covered
-
-The comparison with earlier work and the additional remarks in the review file are not numbered results of the proof and are not formalized. The theorem of Dembo, Peres, Rosen and Zeitouni is assumed, not proved.
+OpenAI Codex wrote the original arguments in Cinna Davis’s research session. The contributor reports an agent review of the formal statements against those arguments. The written proofs have had no independent human review. A separate agent reviewed the statements of the radical-test extension against the written proof. This is not independent human review.
