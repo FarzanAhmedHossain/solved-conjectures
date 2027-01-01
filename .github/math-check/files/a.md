@@ -1,55 +1,58 @@
-# Lean formalization of the Coffey–Smith disproof
+# Lean formalization of the irrational-translate theorem
 
-The module is `CoffeySmith`. The final statement is `CoffeySmith.coffey_smith_conjecture_false`, and it has no hypotheses. All zeta-function input is proved in the module or taken from Mathlib and the shared package; no published theorem is assumed.
+This formalizes the [written proof](PROOF.md) with **one published theorem assumed as a hypothesis**: Benoist–Quint, Annals of Mathematics 174 (2011), [Corollary 1.2(b)](https://annals.math.princeton.edu/2011/174-2/p08). It is therefore a partial formalization: the main conclusions are conditional on that theorem. There is no added axiom.
 
-[Lean source](../../lean/Conjectures/CoffeySmith.lean), with [zeta estimates](../../lean/Conjectures/CoffeySmith/Zeta.lean), [zeros near a point](../../lean/Conjectures/CoffeySmith/Local.lean) and [the mean square on circles](../../lean/Conjectures/CoffeySmith/Integral.lean).
+## The assumed theorem
+
+`BenoistQuint` says: for every $`d\ge2`$, every lattice $`\Lambda`$ in $`\mathrm{SL}_d(\mathbb R)`$ and every Zariski dense subsemigroup $`\Gamma`$, each infinite closed subset $`F`$ of $`\mathrm{SL}_d(\mathbb R)/\Lambda`$ with $`\Gamma F\subseteq F`$ is the whole space. The source states this for every connected real quasi-simple Lie group; the hypothesis is the case of the groups $`\mathrm{SL}_d(\mathbb R)`$.
+
+A lattice (`IsLatticeSL`) is a discrete subgroup with a measurable set of finite Haar measure meeting every coset. Zariski density (`ZariskiDenseSL`) means that a polynomial in the matrix entries vanishing on $`\Gamma`$ vanishes on $`\mathrm{SL}_d(\mathbb R)`$. The proof uses the hypothesis only for $`d=2`$, $`\Lambda=\mathrm{SL}_2(\mathbb Z)`$ and the block semigroup, and proves both of the required properties.
 
 ## Definitions
 
-- `germ z` is $`\log\bigl(\tfrac{z}{1-z}\zeta(\tfrac1{1-z})\bigr)`$ with `germ 0 = 0`, using Mathlib's `riemannZeta` and the principal logarithm.
-- `coeff n` is the real part of the $`n`$th Taylor coefficient of `germ` at $`0`$. The theorem `coeff_eq` shows that the coefficient is real.
-- `UpperBound ε` says that there are $`C`$ and $`N`$ with $`\lvert c_n\rvert\le C n^{-1/2+\varepsilon}`$ for all $`n\ge N`$.
-- `positiveLarge ε`, `negativeLarge ε` and `largeAbs ε` are the sets of $`n\ge1`$ with $`c_n\gt n^{-1/2-\varepsilon}`$, with $`c_n\lt -n^{-1/2-\varepsilon}`$, and with $`\lvert c_n\rvert\gt n^{-1/2-\varepsilon}`$.
-- `count S M` is the number of elements of $`S`$ in $`[1,M]`$, and `HasDensityZero S` says that `count S M / M` tends to $`0`$.
-- `RiemannHypothesis` is Mathlib's definition.
+- `digitSet N` is the set of limits of the continued fractions $`[0;d_1,d_2,\ldots]`$ with $`1\le d_i\le N`$.
+- `badlyApproximable` is the set of reals $`x`$ with some $`\varepsilon\gt 0`$ such that $`q^2\lvert x-p/q\rvert\ge\varepsilon`$ for all integers $`p`$ and $`q\ge1`$.
+- `ProjectivelyRational a b c d` says that $`(a,b,c,d)`$ is a nonzero real multiple of a rational quadruple.
+- `Branching μ η` is a lower bound for a law $`\mu`$ on sequences: after every finite history, each next letter has conditional probability at least $`\eta`$. Here the letters are the two-digit blocks.
+- `μH[δ]` is Mathlib's Hausdorff measure on the reals and `dimH` its Hausdorff dimension.
 
-A "positive fraction" is read as the weakest requirement, namely that the set does not have density zero. `not_hasDensityZero_of_proportion` shows that a proportion of at least $`\delta\gt 0`$ for all large $`M`$ implies this.
-
-## The named conjecture
+## Main statements
 
 **Lean excerpt**
 
 ```lean
-theorem coffey_smith_conjecture_false :
-    ¬ ∀ ε : ℝ, 0 < ε → UpperBound ε ∧ ¬ HasDensityZero (positiveLarge ε) ∧
-      ¬ HasDensityZero (negativeLarge ε)
+theorem irrational_translate (hBQ : BenoistQuint) (N : ℕ) (hN : 2 ≤ N) (θ : ℝ)
+    (hθ : Irrational θ) :
+    μH[(dimH (digitSet N)).toReal]
+      (((fun x : ℝ => x + θ) '' digitSet N) ∩ badlyApproximable) = 0
 ```
 
-The sharper `not_coffey_smith_at` says that the three clauses cannot hold together for any single $`\varepsilon`$ with $`0\lt\varepsilon\lt 1/4`$. `coffey_smith_false_proportion` is the version in which a positive fraction means a positive lower proportion. As a check of the definitions, `coeff_one` shows that $`c_1`$ is Euler's constant.
+By `translate_measure_pos`, which needs no hypothesis, the translate has positive and finite measure, so the statement is not empty. `irrational_translate_full` says that the points that are not badly approximable carry its full measure.
 
-## Results of the written proof
+`mobius_image` gives the same conclusion for the image of $`F_N`$ under $`x\mapsto(ax+b)/(cx+d)`$, with $`ad-bc\ne0`$ and $`(a,b,c,d)`$ not projectively rational; the pole is excluded from the domain.
 
-The constants $`C`$ below may depend on $`\varepsilon`$ where $`\varepsilon`$ appears, and not on $`N`$, $`M`$ or $`h`$.
+`ae_mobius_of_branching` is the statement for laws. If $`N\ge2`$, $`\mu`$ is a probability law on block sequences with `Branching μ η` for some $`\eta\gt 0`$, and $`H`$ is a Möbius map as above, then for $`\mu`$-almost every sequence the coded point $`x`$ is not the pole of $`H`$ and $`H(x)`$ is not badly approximable.
 
-| Written statement | Lean theorem | Content |
-| --- | --- | --- |
-| (1) | `dyadic_energy_bound` | Under RH there is $`C`$ such that for all $`N\ge2`$ the sum of $`c_n^2`$ over $`N\le n\le 2N`$ is at most $`CN^{-1/2}\log^3(N+2)`$. |
-| (1), stronger | `dyadic_energy_bound_sq` | The same with $`\log^2`$, for all $`N\ge1`$. |
-| (2) | `count_bound`, `density_zero`, `density_zero_signed` | Under RH and $`\varepsilon\gt 0`$, the count of `largeAbs ε` up to $`M\ge1`$ is at most $`CM^{1/2+2\varepsilon}\log^2(M+2)`$. If also $`\varepsilon\lt 1/4`$, the set has density zero. |
-| (3) | `riemannHypothesis_iff_summable_coeff_sq` | RH holds if and only if the series of $`c_n^2`$ converges. |
-| (17), in the series form given by (18) | `translation_modulus` | Under RH, for $`0\lt h\le 1`$ the series of $`c_n^2\lvert e^{inh}-1\rvert^2`$ is at most $`C\sqrt h\,(1+\log(1/h))^2`$. |
-| (19) | `summable_weighted` | Under RH and $`\alpha\lt 1/4`$, the series of $`n^{2\alpha}c_n^2`$ converges. |
-| (20) | `dyadic_count_bound` | Under RH and $`\varepsilon\gt 0`$, the number of $`n\in[N,2N]`$ in the large set is at most $`CN^{1/2+2\varepsilon}\log^2(N+2)`$. |
-| Section 6 | `riemannHypothesis_of_coeff_bound`, `riemannHypothesis_of_upperBound` | A bound $`\lvert c_n\rvert\le Cn^A`$ for all large $`n`$, with $`A`$ a natural number, implies RH. So does `UpperBound ε` for one $`\varepsilon\le 1/2`$. |
+## Steps proved without the hypothesis
 
-## How the proof differs from the written one
+| Step in the written proof | Lean theorems |
+| --- | --- |
+| Section 1, Zariski density of the inverse blocks and the group they generate | `zariskiDense_Gam`, `group_closure_Gam` |
+| Section 1, countably many points with finite orbit; finite invariant sets consist of them | `countable_finiteOrbitPoints`, `finite_invariant_subset` |
+| $`\mathrm{SL}_2(\mathbb Z)`$ is a lattice | `isLatticeSL_Lam` |
+| Section 2, almost sure invariance of the set of accumulation points | `ae_accumulation_invariant` |
+| Section 4, $`0\lt\mathcal H^\delta(F_N)\lt\infty`$ and uniform branching of the normalized measure | `digitSet_regular`, `exists_hausdorff_law` |
 
-For the estimates under RH, the written proof identifies the boundary values of the logarithm with the argument of zeta on the critical line, and uses the Riemann–von Mangoldt formula. The Lean proof stays inside the disk.
+The written proof cites Simmons–Weiss for the positivity and finiteness of $`\mathcal H^\delta(F_N)`$; the Lean development proves it. Section 2 as a whole is `ae_not_isCompact_closure_walk`, which uses the hypothesis. The Mahler compactness criterion needed for Sections 2 and 3 is also proved.
 
-- On the circle of radius $`r=1-d`$ with $`11/12\le r\lt 1`$, `meanSquare` bounds the integral of the squared derivative by $`Cd^{-3/2}\log^2(6/d)`$.
-- The input about zeta is `local_zeros`: near $`2+it`$ the logarithmic derivative of $`(s-1)\zeta(s)`$ is a sum over nearby zeros up to $`O(\log(\lvert t\rvert+4))`$, and the total weight of those zeros has the same order. It is proved with Jensen's inequality and the Borel–Carathéodory theorem.
-- Bessel's inequality for the Taylor coefficients then gives (1).
+## Differences from the written proof
 
-## Not formalized
+- The local charts near a finite-orbit point are written with $`g-1`$ instead of the exponential map.
+- The transfer to rational approximation (Section 3) is a direct estimate on a short lattice vector and does not introduce the matrices $`D_q`$.
 
-The intermediate statements (4)–(16) of the written route are not formalized as stated. These are the boundary sine series, the argument formula on the critical line, the Riemann–von Mangoldt formula and the bounds for $`S(t)`$ and the theta function, the pointwise bounds for the boundary function, the count of mapped zero angles, and the three-region estimate of the translation modulus. The Parseval identity (18) is not formalized either: `translation_modulus` bounds the series on the right of (18), without constructing the boundary function or $`M(h)`$, so (17) itself is not stated for $`M(h)`$. None of the theorems above depends on these statements.
+The comparison with earlier literature in the last section of the written proof is not a mathematical statement and is not formalized.
+
+## Source
+
+- [Main theorems and the transfer](../../lean/Conjectures/SimmonsWeissHausdorff.lean)
+- Modules: [continued fractions](../../lean/Conjectures/SimmonsWeissHausdorff/Basic.lean), [dimension](../../lean/Conjectures/SimmonsWeissHausdorff/Dim.lean), [regularity](../../lean/Conjectures/SimmonsWeissHausdorff/Regular.lean), [lattices and the hypothesis](../../lean/Conjectures/SimmonsWeissHausdorff/Lattice.lean), [covolume](../../lean/Conjectures/SimmonsWeissHausdorff/Covolume.lean), [block semigroup](../../lean/Conjectures/SimmonsWeissHausdorff/Arithmetic.lean), [conditional laws](../../lean/Conjectures/SimmonsWeissHausdorff/Trials.lean), [noncompactness](../../lean/Conjectures/SimmonsWeissHausdorff/Walk.lean)
