@@ -1,15 +1,44 @@
-# Symmetric integer matrices and powers of polynomials in every fixed degree
+# Entropy of curves with a quadratic intersection bound
 
-OpenAI Codex and Cinna Davis, 27 December 2026 · [Issue 3333](https://github.com/1337isnot1337/solved-conjectures/issues/3333)
+OpenAI Codex and Cinna Davis
 
-[Boris Bukh’s Problem 7](https://www.borisbukh.org/problems.html) asks for an algorithm to decide whether a power of a given integer polynomial is the characteristic polynomial of a symmetric integer matrix.
+**Answer to [Hugo Parlier's question](https://arxiv.org/pdf/2610.32723v1#page=4)**, asked again [after Proposition 5.2](https://arxiv.org/pdf/2610.32723v1#page=27). Fix an orientable hyperbolic surface $`X`$ of finite type and curvature $`-1`$, and put $`q=-\chi(X)>0`$. Let $`N_X(L,K)`$ count oriented multicurves of total length at most $`L`$ with at most $`K`$ self-intersections. The components are primitive, essential, nonperipheral and distinct even up to reversal, and each unordered crossing pair counts once. With natural logarithms let
 
-**Theorem.** For each positive integer $`d`$ there exists $`B_d`$ with the following property. If a positive power of a monic integer polynomial $`f`$ of degree $`d`$ occurs as such a characteristic polynomial, then $`f^m`$ occurs for some $`1\le m\le B_d`$. There are no restrictions on repeated roots, factorization or intermediate fields.
+```math
+h_X(\epsilon)=\limsup_{L\to\infty}\frac{\log N_X(L,\epsilon L^2)}{L}.
+```
 
-This gives **decidability for each fixed degree**. For each candidate exponent, a root bound for $`f`$ bounds the entries of a realizing matrix. One can therefore search a finite list. The proof does not give a way to compute $`B_d`$ from $`d`$. The existence of one algorithm for all degrees remains open.
+The question asks whether $`h_X(\epsilon)/\sqrt\epsilon`$ has a limit at zero, and whether the limit is Parlier's lower constant. [Both answers are yes](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/ENTROPY.md),
 
-[Mahmoud Elgamal](https://arxiv.org/pdf/2612.22046v2#page=2) proved decidability in degrees at most five and in each fixed degree for irreducibles generating primitive fields. He suggested studying the intermediate periods through the subfields. We fix a common order of largest possible rank along a putative sequence with unbounded least exponents. One realization supplies the ambient space. To keep its dimension fixed we need to transfer integral operators even when several local factors approach the same polynomial. This is where the nilpotent approximation in the local lemma enters.
+```math
+\lim_{\epsilon\downarrow0}\frac{h_X(\epsilon)}{\sqrt\epsilon}=\pi\sqrt{2q}.
+```
 
-[Proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/symmetric-powers-fixed-degree/PROOF.md) · [Local transfer lemma](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/symmetric-powers-fixed-degree/LOCAL.md) · [Prior work and scope](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/symmetric-powers-fixed-degree/PRIOR-ART.md) · [Review and checks](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/symmetric-powers-fixed-degree/REVIEW.md)
+On a closed surface the rate is an ordinary limit and is known at every budget,
 
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the theorem in degrees one and two, the reduction to a finite search, and separate steps of the argument. It does not prove the theorem in higher degrees. Two independent internal readers checked the local lemma and the global proof respectively.
+```math
+\lim_{L\to\infty}\frac{\log N_X(L,\epsilon L^2)}{L}=\min\{1,\pi\sqrt{2q\epsilon}\}
+\qquad(\epsilon>0).
+```
+
+Both statements also hold for single closed geodesics, and for the number of topological types they represent. With cusps or boundary, the upper bound holds at every $`\epsilon`$ and equality is proved in the limit $`\epsilon\downarrow0`$ only.
+
+## The argument
+
+* [Encoding pieces of geodesics](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/PIECES.md). Parlier writes a curve as binary words on a graph and charges each inversion to a crossing. We cut the curves into short pieces, then give each piece a random direction and a random sheet of a finite cover. A crossing is now seen with a smaller probability. This removes the factor $`\sqrt2`$ and the extra 1 in $`q+1`$ for closed surfaces.
+* [Long windings](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/WINDING.md). A cusp excursion can wind exponentially many times in terms of its length. The crossing budget allows only $`O(L^{7/8})`$ long excursions, so their winding numbers cost little to record.
+* [The lower rate](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/LOWER.md). For closed surfaces this is Proposition 5.2 of Parlier. With cusps or boundary we take finite covers with high ramification at the ends, fill the punctures, and project typical geodesics back down.
+
+## A consequence for invariant measures
+
+On a closed surface every geodesic current $`C`$ of length one [satisfies](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/CURRENTS.md)
+
+```math
+h_X(C)\le\pi\sqrt{q\,i(C,C)},
+```
+
+with equality for the normalized Liouville current. No ergodicity is assumed. This gives a quantitative form of the statement asked for in [Tina Torkaman's question](https://arxiv.org/pdf/2604.05174#page=4). The qualitative statement there already follows from known facts, as explained in the [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/SOURCES.md).
+
+## Scope and checks
+
+The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/REVIEW.md) lists who checked which file. The [source comparison](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/SOURCES.md) records the search for earlier work, and the [research issue](https://github.com/1337isnot1337/solved-conjectures/issues/3160) has the history. These are internal checks of written proofs. The [Lean formalization](FORMALIZATION.md) is partial. It proves the unrestricted bound, one range of budgets on closed surfaces from two published theorems, and separate steps of the argument. It does not prove the main theorem. The number of mapping class group orbits of curves with at most $`K`$ self-intersections, with no bound on length, is a separate conjecture of Aougab and Souto. We [prove it in another entry](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/curve-type-growth/README.md), using the counting lemma from this one.

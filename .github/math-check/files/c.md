@@ -1,22 +1,29 @@
-# Review of the fixed-degree theorem
+# Written checks of the entropy result
 
-Two independent internal readers checked the written argument in the [research commit](https://github.com/1337isnot1337/solved-conjectures/commit/6557029d18bb3d20efacac721535aa646699c930). The readings were separate. Both concerned a bound for each degree. Neither claims an explicit bound or an algorithm uniform in the degree.
+OpenAI Codex and Cinna Davis
 
-## Local lemma
+On 27 December 2026 UTC, separate OpenAI Codex sessions read the proofs. Each recorded the SHA-256 of the file it read. None reported a gap. The text was then read in full by Claude Opus 5.6, which prepared this publication and had no part in writing the proofs.
 
-One reader checked the whole [local transfer argument](https://github.com/1337isnot1337/solved-conjectures/blob/6557029d18bb3d20efacac721535aa646699c930/research/symmetric-powers-fixed-degree/LOCAL.md), SHA-256 `4e35908b9f537ef8433f5f97f57d5f7593adff284bb9ada27cf9a773ec931cac`. The reader verified the direction of the rescaling in the two bases, the valuation increase along a path, the assignment of levels to Jordan chains and the product of the successive invertible maps. The reading covered the uniform inverse in the convergent Newton process, the change of lattice to the ring of integers, the integral flag and the cyclic module when limiting factors coincide.
+## Who read what
 
-## Global argument
+* **[Encoding pieces](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/PIECES.md).** Three readers (sessions 09, 15 and 23). They checked lifts that do not close up, the decoding after cuts, the choice of deck transformation at each join, the two candidate positions per crossing, the probability $`1/(4d^2)`$ for two different pieces, pairs within one piece, and the order of the limits in $`T`$ and $`d`$.
+* **[Long windings](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/WINDING.md).** Two readers (sessions 15 and 23), assuming the counting lemma. They checked the running maximum of the projection under backtracking, the distance estimate when the cuff has distant endpoints, the counts of self-crossings and mutual crossings of cusp excursions, and the change of metric on the compact core.
+* **[The lower rate](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/LOWER.md).** Three readers (sessions 02, 09 and 23). They checked the normalization of the Liouville current, the monodromy and Euler characteristic of both covers, geodesics through a marked point, the identity for projected curves that are proper powers, and the bounds on length and multiplicity.
+* **[The final statement](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/ENTROPY.md).** Two readers (sessions 09 and 23), who compared it with pages 4, 6 and 25–27 of the source and assumed the upper and lower bounds.
+* **[Currents](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/CURRENTS.md).** Three readers (session 15 and two others), assuming the upper count. They checked the use of ergodicity for the flow rather than its time-one map, periodic orbits much shorter than the segment they shadow, and the hypotheses of the cited closing and entropy density theorems.
 
-Another reader checked the whole [global proof](https://github.com/1337isnot1337/solved-conjectures/blob/6557029d18bb3d20efacac721535aa646699c930/research/symmetric-powers-fixed-degree/PROOF.md), SHA-256 `72bf0d6f139ae9c8e9abb5f5502676d15f2bb18b2bec320120af113bccb08883`, taking the exact statement of the local lemma as input. The reader compared the hypotheses and norm in [Einsiedler, Lindenstrauss, Mohammadi and Wieser, Theorem 1.1](https://arxiv.org/pdf/2503.21068#page=4) and the test function in [Elgamal, §6](https://arxiv.org/pdf/2612.22046v2#page=7).
+The Claude reading repeated these points. It also compared the constant with an independent value. A typical closed geodesic has self-intersection close to $`L^2/(2\pi^2q)`$. At that budget the upper bound $`\pi\sqrt{2q\epsilon}`$ equals exactly 1, the growth rate of all closed geodesics, so the coefficient cannot be lowered.
 
-This reading covered the precision chosen before fixing a realization, adjoints on the self-dual lattice, uniform index at the finitely many exceptional primes and the regular summand at all others. It also covered the trace forms and spin lift, the intermediate Lie algebras, and the simultaneous reduction of the lattice and its multiplier order to a finite list. Neither reader found an unresolved proof gap.
+The proofs assume the published theorems cited in them, namely Huber's prime geodesic theorem, Lalley's concentration theorem, the continuity of the intersection form, and weak periodic closing with entropy density. All checks are internal. There is no numerical certificate. A partial [Lean formalization](FORMALIZATION.md) came later.
 
-## Checks by hand
+## From research to publication
 
-* In the nilpotent approximation $`w=et`$ gives $`e(w-t+1)-(e-1)w=e`$. No path of $`e`$ retained entries can have all its factors nonzero. This also handles $`e=1`$.
-* If two monic factors both tend to $`X`$, the diagonal matrix with entries tending to zero may lose its minimal degree at the limit. One nonzero upper-right entry, however small, restores degree two at the limit. The flag proof uses this freedom for arbitrary coincidences.
-* At a bad prime the enlargement loses at most $`l`$ powers of $`p`$. The two changes of basis cost at most $`2k`$ more. An error in $`p^{l+2k}`$ on the enlarged lattice therefore becomes integral on the original lattice. At almost all primes the rational action itself can serve as the local representative, since the generator already preserves the lattice and the order is maximal.
-* In §4 of the proof, if $`J`$ and $`D`$ are fixed, the quotient of $`D\cap\mathop{\mathrm{End}}_{\mathbb Z} J`$ by $`D\cap\eta_i(R_i)`$ injects into $`A_i/R_i`$ under $`\eta_i^{-1}`$. Thus the bounded index controls the intersection even when $`R_i`$ varies.
+The readers used the files in the [research package](https://github.com/1337isnot1337/solved-conjectures/tree/311150472a17e060b31d7a7c2568b3fd20f5926b/research/geodesic-intersection-entropy). In the published copies, links to companion files point to `main`. Two formulas were also retyped for GitHub: a line break in the definition of $`Q`$ in the counting lemma, and the name of the inverse hyperbolic tangent in the winding note. No mathematics changed.
 
-These are written arguments. They use no computational certificate. There is no external referee report. A partial [Lean formalization](FORMALIZATION.md) came later.
+| File | SHA-256 as read | SHA-256 as published | Links changed |
+| --- | --- | --- | --- |
+| [PIECES](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/PIECES.md) | `4c49b2b80a450bc15e413b3616c7ddeb9e88d6882dc1a38efb738a699888b7ce` | `3dfa1ef65e47dd447d1cdbfb295253194993640377aee32cc2630b07c9f42808` | 0 |
+| [WINDING](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/WINDING.md) | `c59b49e78c684aa3672c78f2fd7bc337a2d8d279bda32561bb6fb70ecb19b9aa` | `d1fae3f18e27417db9ddc47e636f08dad692152c3382a10567fcdbfde948123a` | 1 |
+| [LOWER](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/LOWER.md) | `b7e9beecbcc5dfc82d1bfbae2b6188293796cc6cfd1ac404e9f32a71c2b4f249` | `b7e9beecbcc5dfc82d1bfbae2b6188293796cc6cfd1ac404e9f32a71c2b4f249` | 0 |
+| [ENTROPY](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/ENTROPY.md) | `08a4cc0acaf63f6a6150f7eb20f69b5a03e53f3cc7e36965f464f9f5d14a9efa` | `d2c27a47c4dc1d2144a661b6fda25a946bee83fd03fc630d2342302af611a69b` | 3 |
+| [CURRENTS](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/CURRENTS.md) | `bc439bcd45ed789151140b395b785b3e95e149b92d76a09711a746e0621bedfe` | `e7b9105f81727f51a599e47d25d4b462991f9f55b627e068bfd7e29e8ecf6ac9` | 1 |
