@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-berndtsson-zeros-near-reals",
-      "title": "Disprove Berndtsson's conjecture on zeros close to the reals in Lean",
-      "body_file": ".github/upstream-pr/lean-berndtsson-zeros-near-reals.md"
+      "head": "FarzanAhmedHossain:claude/lean-benjamini-schramm-minimal-spanning-forests",
+      "title": "Disprove the Benjamini-Schramm spanning forest conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-benjamini-schramm-minimal-spanning-forests.md"
     }
   ]
 }
