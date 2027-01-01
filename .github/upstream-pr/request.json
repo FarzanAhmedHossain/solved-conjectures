@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-benjamini-schramm-minimal-spanning-forests",
-      "title": "Disprove the Benjamini-Schramm spanning forest conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-benjamini-schramm-minimal-spanning-forests.md"
+      "head": "FarzanAhmedHossain:claude/lean-quintic-squares",
+      "title": "Prove the even-discriminant quintic squares theorem in Lean",
+      "body_file": ".github/upstream-pr/lean-quintic-squares.md"
     }
   ]
 }
