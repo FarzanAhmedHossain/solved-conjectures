@@ -1,53 +1,69 @@
-# Lean formalization of the triangle counts in even dimensions
+# Lean formalization for Gyárfás’s nearly bipartite graph conjecture
 
-Every statement of the theorem in §1 of the [proof](PROOF.md) is proved in Lean, together with the equality cases of §5, the table of §6 and the classification of §10. No published theorem is assumed. The equilateral formulas of Clemen, Dumitrescu and Liu are proved as well. The general statements hold for $`d=2r\ge6`$ and all sufficiently large $`n`$, where the threshold depends only on $`r`$. The exceptional cases and the table concern dimension six.
+**This is a partial formalization. The five-vertex bound for all finite graphs is not proved in Lean.** The [written proof](PROOF.md) of that bound uses published theorems of Slilaty, Randby and Lam and topological arguments in the projective plane, which are not formalized. The Lean theorems below have no extra hypotheses and do not assume any of these results.
+
+All names are in the namespace `GyarfasNearlyBipartite`. The [main module](../../lean/Conjectures/GyarfasNearlyBipartite.lean) imports the files linked below.
 
 ## Definitions
 
-`triangleCount S scales a b c` counts the unordered noncollinear triples of the finite set `S` whose side lengths are $`ta,tb,tc`$ in some order with $`t`$ in `scales`. The scale may change from triple to triple. Congruence uses the scale set `{1}` and similarity uses `Set.Ioi 0`. Points lie in `EuclideanSpace ℝ (Fin d)`.
+Graphs are Mathlib’s `SimpleGraph`. The vertex type need not be finite, since all conditions concern finite sets.
 
-`IsClassMaximum d n scales v p` says that $`v`$ is the largest count over all targets $`0\lt a\le b\le c\lt a+b`$ and all sets of $`n`$ points, and that every target reaching $`v`$ is equilateral when `p` holds and nonequilateral when `p` fails.
+* `NearlyBipartite G` says that for every natural number $`t`$, every set of $`2t`$ vertices contains an independent set of $`t`$ vertices. The theorem `nearlyBipartite_iff` gives the equivalent condition that every finite set of vertices contains an independent set of half its size, rounded down.
+* `DeletableTo G k` says that some set of at most $`k`$ vertices can be deleted so that the remaining induced graph is bipartite.
+* `HasTotallyOddK4 G` says that $`G`$ contains a subdivision of the complete graph on four vertices whose six branch paths all have odd length.
+* `HasOddK4 G σ` is the version with edge labels modulo two, where each of the six paths has label sum one. The theorem `hasTotallyOddK4_iff` says that the two notions agree when all labels are one.
 
-`rigidScore n u` and `regularScore n u` are the formulas $`R`$ and $`A`$ for the sizes `u`. `balanced r n` is the size vector $`\mathbf b`$. The theorem `balanced_entries` counts its entries: for $`n=2rb+2c+e`$ with $`0\le c\lt r`$ and $`e\le1`$ there are $`r-c-e`$ entries $`2b`$, $`e`$ entries $`2b+1`$ and $`c`$ entries $`2b+2`$.
+## Theorems on graphs
 
-## The two maxima
+**Necessary conditions.** The theorems `NearlyBipartite.not_disjoint_odd_cycles` and `NearlyBipartite.not_hasTotallyOddK4` show that a nearly bipartite graph has no two vertex-disjoint odd cycles and no totally odd subdivision. They are in [Basic.lean](../../lean/Conjectures/GyarfasNearlyBipartite/Basic.lean).
 
-`eventual_maxima_in_even_dimensions` gives integers $`C,A,S`$ with these properties.
+**Sharpness.** The theorem `five_is_sharp` is in [Sharp.lean](../../lean/Conjectures/GyarfasNearlyBipartite/Sharp.lean).
 
-* $`C`$ and $`A`$ are the maxima of the two scores over all partitions of $`n`$ into $`r`$ parts, and both are reached at $`\mathbf b`$.
-* $`C`$ is the congruence maximum and only equilateral triangles reach it.
-* $`A`$ is the largest number of equilateral triangles of arbitrary sizes.
-* $`S`$ is the similarity maximum. Only equilateral triangles reach it when $`S=A`$, and no equilateral triangle reaches it otherwise.
-* $`C\lt S`$, and $`S=A`$ for $`r\ge4`$.
-* For $`r=3`$ and every representation $`n=12k+\sigma j`$ with $`0\le j\le6`$ and $`\sigma=\pm1`$, we have $`S>A`$ exactly when $`1\le j\le3`$ and $`k`$ is composite. In that case, with $`m=4k`$ and $`p`$ the least prime factor of $`k`$,
+**Lean excerpt**
 
-```math
-S=m^3+(6+\sigma j)m^2+4\sigma jm+\mathbf1_{j=3}(4-2\sigma)-16p.
+```lean
+theorem five_is_sharp : NearlyBipartite sharpGraph ∧ DeletableTo sharpGraph 5 ∧
+    ¬DeletableTo sharpGraph 4
 ```
 
-## The optimal point sets
+Here `sharpGraph` is the five-by-five grid with all 40 edges subdivided once and five more edges across the reversing seam. It has 65 vertices and 85 edges. The written proof deduces near bipartiteness from Gyárfás’s characterization. The Lean proof instead counts independent sets directly and uses a kernel check over the 16,796 noncrossing partitions of ten points.
 
-`extremizers_on_circles` shows that every set reaching the congruence or similarity maximum lies on $`r`$ circles with a common center in mutually perpendicular planes.
+**Short odd cycles.** By `NearlyBipartite.deletableTo_of_odd_walk` a nearly bipartite graph with an odd cycle of length at most five becomes bipartite after at most five deletions. So every odd cycle of a counterexample has length at least seven, which is `NearlyBipartite.seven_le_of_not_deletableTo`. These two facts are an addition to the written proof.
 
-`congruent_equilateral_equality` and `similar_equilateral_equality` list all optimal sets for equilateral triangles, the first for any prescribed side length and the second for arbitrary sizes. The circles have equal radii, which the side length determines in the first theorem, and the sizes are $`\mathbf b`$ up to order. On each circle the points outside full squares form one run of at most three consecutive vertices of a square. For arbitrary sizes, $`4f`$ points in full squares must also contain $`\lfloor f/3\rfloor`$ full regular twelve-gons, and when $`f\equiv2\pmod3`$ every point of the run lies in an inscribed equilateral triangle of the set. Both theorems are equivalences. `scores_eq` states separately that $`\mathbf b`$ is the only best size vector up to order.
+**The subdivision convention.** The theorems `horizontalGraphA_not_nearlyBipartite` and `horizontalGraphB_not_nearlyBipartite` show that subdividing just the horizontal edges does not work in either coordinate convention. The sets of 40 and 26 vertices from the written proof have independence numbers exactly 19 and 12. See [Convention.lean](../../lean/Conjectures/GyarfasNearlyBipartite/Convention.lean).
 
-## The exceptional cases
+**Möbius grids.** The theorem `mobiusGrid_subdivision` in [MobiusGrid.lean](../../lean/Conjectures/GyarfasNearlyBipartite/MobiusGrid.lean) proves the [grid theorem](grids.md) for all heights and widths at least three and all positive path lengths.
 
-`exceptional_cases` treats $`n=12k+\sigma j`$ with $`1\le j\le3`$ and $`k`$ composite in dimension six.
+**Lean excerpt**
 
-* The optimal squared sides are, up to scale, $`2,1+t,1+t`$ with $`t=(1+\cos\alpha)/(1-\cos\alpha)`$ and $`\alpha=2\pi i/(4p)`$. The integer $`i`$ runs over $`1\le i\lt(2p/\pi)\arccos(-1/3)`$ with $`i\ne p`$.
-* The number of optimal shapes is $`\lfloor(2p/\pi)\arccos(-1/3)\rfloor-1`$. A shape is recorded by the two ratios of its ordered sides.
-* Two optimal point sets are similar exactly when their shapes agree. Similarity is given by a `DilationEquiv` of the whole space, so reflections are allowed.
-* The number of optimal point sets up to similarity is the same.
+```lean
+theorem mobiusGrid_subdivision {V : Type*} {G : SimpleGraph V} (hh : 3 ≤ h) (hw : 3 ≤ w)
+    (S : Subdivision (mobiusGrid h w) G) (hG : NearlyBipartite G) : DeletableTo G 5
+```
 
-`exceptional_shapes_unbounded` shows that for every bound there are arbitrarily large $`n`$ with at least that many optimal shapes. The proof uses $`k=p^2`$.
+The path certificate with 68 subdivisions and a search tree over all switchings of the six-by-six grid are checked by the kernel.
 
-## The table of sizes
+**Small boundaries.** Two lemmas of the [projective reduction](core.md) are in [Transversal.lean](../../lean/Conjectures/GyarfasNearlyBipartite/Transversal.lean). By `BalancedOff.cliqueSum`, a transversal of one summand of a clique sum is a transversal of the whole graph when the other summand is balanced. By `BalancedOff.replace`, replacing a balanced side with at most three boundary vertices by a part that still joins them does not lower the minimum size of a transversal.
 
-`minimizers_table` proves the list of minimizing vectors and minimum costs in §6 for all integer deviations. `score_expansion` proves the expansion of the score in powers of $`4k`$. `minimizers_ties` checks the constant terms in the table, the equality of the internal terms for tied vectors and the strict winner for either sign.
+## Finite calculations
 
-## Scope
+The ports are numbered from 0 to 10. All calculations run in the kernel with `decide +kernel`, through checkers that are proved correct.
 
-The thresholds in $`n`$ are not explicit. Odd dimensions and even dimensions below six are not covered, as in the written proof.
+**Words of length eleven.** The theorem `eleven_dichotomy` in [Eleven.lean](../../lean/Conjectures/GyarfasNearlyBipartite/Eleven.lean) treats any bits at the ports. Either exactly one exterior edge has label one, or after a rotation or reflection one of the two patterns in the [boundary calculation](eleven.md) contains a subdivision with six paths of label one. In the pattern with a tripod this holds for either bit at the center. The theorem `eleven_linked` proves the interval inequalities for the five pairs of the first pattern and for the three pairs of the second with either diagonal. The written count of 44 surviving words is not stated separately in Lean.
 
-[Lean source](../../lean/Conjectures/ErdosPurdyTriangleShapes.lean)
+**Tests at specified gates.** The theorem `gateTest_hasOddK4` in [Gates.lean](../../lean/Conjectures/GyarfasNearlyBipartite/Gates.lean) checks the path lists of the six tests in the [split calculation](splits.md). The theorem `gatePairs_linked` in [GateLinks.lean](../../lean/Conjectures/GyarfasNearlyBipartite/GateLinks.lean) proves the interval inequalities for every set of pairwise admissible splits at the four branch ports of each test. By the count in the [split calculation](splits.md) these are 19,840 sets in all. The count itself is not a Lean theorem.
+
+**Enumeration of splits.** `SplitConfiguration` lists the conditions of the split calculation, with a split at the site (0, 3) or (0, 5) and bit zero at gate 10 of port 0. The theorem `SplitConfiguration.mem_splitSolutions` in [Splits.lean](../../lean/Conjectures/GyarfasNearlyBipartite/Splits.lean) proves that at most seven configurations satisfy them, and `splitConfiguration_of_mem` shows that all seven do. The theorem `splitSolutions_words` gives their sites and words as in the written table.
+
+**Witnesses.** The theorem `SplitConfiguration.outcome` in [SplitWitnesses.lean](../../lean/Conjectures/GyarfasNearlyBipartite/SplitWitnesses.lean) says that a configuration is the first row or satisfies `RowExcluded`. This means that there are disk pairs, possibly with a tripod, that satisfy the interval inequalities and give a subdivision with six paths of label one. For a tripod the inequalities are checked with either diagonal and the paths for either bit at the center. In the first row the exterior edges of label one have crossing numbers 0 and 2, by `firstRow_labels`.
+
+`Linked` is only the family of interval inequalities. That they give disjoint paths in a disk network is Lam’s theorem, which is not formalized.
+
+## What is not covered
+
+* The bound of five for all nearly bipartite graphs.
+* The proposition of the [projective reduction](core.md), which uses Slilaty’s theorem, and its steps on suppression of degree-two vertices and small separations. Only the two lemmas named above are proved.
+* The [finite reduction](finite.md) to at most 330 vertices, which uses face-width and Randby’s theorem.
+* The topological part of the [eleven-edge argument](eleven.md): the pseudoline description, the routing criterion, the construction of a tripod from two diagonals, and the case of six odd edges.
+* The topological part of the [split calculation](splits.md). In particular the conditions in `SplitConfiguration` are not derived from an embedded graph, and the normalization by rotation, reflection and complement is not proved.
+* The exchange of a split with a crossing and the conclusion of the [written proof](PROOF.md).
