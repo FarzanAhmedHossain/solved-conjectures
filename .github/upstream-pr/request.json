@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-constantinescu-sewing-stability",
-      "title": "Prove the instability of hyperbolic sewings in Lean",
-      "body_file": ".github/upstream-pr/lean-constantinescu-sewing-stability.md"
+      "head": "FarzanAhmedHossain:claude/lean-krill-tree-erdos-posa",
+      "title": "Prove the answers to Krill's problems on trees in Lean",
+      "body_file": ".github/upstream-pr/lean-krill-tree-erdos-posa.md"
     }
   ]
 }
