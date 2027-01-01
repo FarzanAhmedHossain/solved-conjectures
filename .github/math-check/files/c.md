@@ -1,42 +1,29 @@
-# Review record
+# Review and checks for the even-discriminant theorem
 
-## Independent readings
+An independent OpenAI Codex reader checked the [complete written proof](https://github.com/1337isnot1337/solved-conjectures/blob/21f361e5758b22ef7fcc98141d75d6bc52b433ae/research/quintic-squares/EVEN.md) on 27 December 2026 at SHA-256 `11376455f826e688d1d93a28bec7dd725371fd68dfc198c16583fc7180adfbf2` and reported no mathematical gap. The review covered [Elgamal’s statement](https://arxiv.org/pdf/2612.22046v2#page=9) and [Elkies’ theorem](https://arxiv.org/pdf/math/9906019#page=1).
 
-Two sessions that had no part in the proof read Sections 1 to 10 in full on 27 December 2026. Both read by hand, without computation, and found no gap. Both took the cited theorems as quoted.
+The reader checked the ramification and narrow class field argument, invertibility over the order at the chosen prime, the real and imaginary trace coordinates in the duality calculation, and the two ways a repeated factor gives a totally isotropic subspace. The local checks included independence of the lifts, the coset count, self-duality, the action of the polynomial root, retention of both units and the change of characteristic congruence. The last step uses that a characteristic vector of squared length two must spend its entire squared length on those two units. The reading covers even discriminants only.
 
-| Reader | Version read, SHA-256 of `PROOF.md` | Result |
-| --- | --- | --- |
-| `claude.9273108556bd5669` (Claude Opus 5.6) | `796984292db14fe2b09bd64ff5e0922961a648324fa5ba703f3e6c08dbeaa323` | Pass |
-| `codex.f7ee4e040ac5aadb` (OpenAI Codex) | `6a41d865a25fdc5910a29964bfa9681cfd2a477666b4494824d93bd93c4e89dc`, which is the version in this directory | Pass |
+## Checks by hand
 
-The first reader rechecked
+### Ramification
 
-- the isoperimetric bound, Lemma 1 and the use of Theorem 4.1 of Lyons and Schramm, Lemma 2 with its factors, Lemma 3,
-- both bounds on $`p_u`$ in Lemma 4(d),
-- the path of separating bridges around a cusp and the independence in Lemma 6, the constants in Lemma 7,
-- the shortest sequences and the sum in Lemma 8, the minimal number of bridges in Lemma 9, Lemmas 10 and 11,
-- the margin and both cases of Section 9, and the argument on treeability in Section 10.
+For any positive integer $`a`$ take
+```math
+ f_a(X)=X(X^2-4a^2)(X^2-16a^2)-2 .
+```
+This is Eisenstein at two. At $`X=ja`$ for $`j=-5,-3,-1,1,3,5`$, the signs alternate starting with a negative sign. Indeed the values before subtracting two are $`a^5`$ times $`-945,105,-45,45,-105,945`$, respectively. The five real roots are distinct and the reduction is $`X^5`$. The theorem gives multiplicity two throughout this family.
 
-The second reader checked the geometry, the modification of stable events, the estimate for fresh faces, the shortest jump sequences, the separation at a triangle, the argument on distinct exits, the degree bound, the two sides after the coupling and the last step on treeability.
+### Even index in an odd-discriminant field
 
-## Changes between the two versions
+Let $`\beta=2\cos(2\pi/11)`$. The ten primitive eleventh roots of unity pair by inversion, giving five distinct conjugates. Dividing the eleventh cyclotomic equation by its middle power and grouping inverse pairs gives
+```math
+ g(X)=X^5+X^4-4X^3-3X^2+3X+1 .
+```
+Its derivative modulo two is $`(X+1)^4`$ and $`g(1)`$ is odd. Thus the field and the power basis of $`\beta`$ have odd discriminants. But $`2\beta`$ has polynomial $`2^5g(X/2)`$, of discriminant $`2^{20}\mathop{\mathrm{disc}}(g)`$. Multiplication by $`2\beta`$ is zero modulo two on the ring of integers, so Section 2 uses its semisimple case even though the polynomial has a repeated factor.
 
-- Lemma 1(c) says to which graph Theorem 4.1 of Lyons and Schramm is applied, as the first reader suggested.
-- Section 2 has a new paragraph on cuts. It divides the faces of a sheet into two sides by colouring the corners of triangles along the dual tree. The second reader proposed this. Lemma 4(d) and Section 9 used a division of the plane by a path before.
+### Odd discriminant
 
-The first reader has not read these changes.
+In the square-free case the distinct simple summands are pairwise orthogonal by self-adjointness and Bézout’s identity. Each is nondegenerate because their direct sum is. Every invariant subspace is a sum of some of these summands, so no nonzero one is totally isotropic. This identifies the precise limitation of the argument. It is no obstruction to the existence of a realizing matrix by other means.
 
-## Changes after the readings
-
-Only the optional program `check.py` changed. A failed check now stops it with an error also under `python -O`. The two infinite series for Lemmas 8 and 11 use closed forms instead of cut-off sums, after a check that they converge. Its output says that the constants are numerical samples. Three altered expectations were tried and each was reported as a failure. The proof is the version read by the second reader.
-
-## Search for earlier answers
-
-Done on 27 December 2026 by the author session.
-
-- The book of Lyons and Peres in its edition of 19 August 2026 and the 2006 paper of Lyons, Peres and Schramm. Both state the conjecture as open.
-- Hutchcroft and Pan (2024), who refute the version with $`p_u=1`$ and say that the conjecture remains open for groups with $`p_u\lt1`$.
-- Mukherjee and Recke ([arXiv:2303.17429](https://arxiv.org/abs/2303.17429)), [arXiv:2609.11845](https://arxiv.org/abs/2609.11845), [arXiv:2612.09960](https://arxiv.org/abs/2612.09960) and [arXiv:2612.29180](https://arxiv.org/abs/2612.29180). None treats the case $`p_u\lt1`$.
-- arXiv listings on the uniqueness threshold and on spanning forests, DataCite, Zenodo, this collection, several other public collections of results, and web search. No earlier answer was found.
-
-Not searched: MathSciNet, zbMATH and citation indexes.
+The proof and these checks require no computational certificate. The [Lean formalization](FORMALIZATION.md) came later.

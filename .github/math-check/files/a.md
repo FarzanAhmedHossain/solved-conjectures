@@ -1,69 +1,48 @@
-# Lean formalization
+# Lean formalization: squares of totally real quintics of even discriminant
 
-The theorem of the [written proof](PROOF.md) is proved in Lean, together with all lemmas that its proof uses. No theorem from the literature is assumed. The main file is [MinimalSpanningForests.lean](../../lean/Conjectures/MinimalSpanningForests.lean). It imports the files in the folder [MinimalSpanningForests](../../lean/Conjectures/MinimalSpanningForests).
+The main theorem is proved in Lean without any assumed theorem. The Lean source is [`Conjectures/QuinticSquares.lean`](../../lean/Conjectures/QuinticSquares.lean), with supporting modules in [`Conjectures/QuinticSquares/`](../../lean/Conjectures/QuinticSquares/). All names below are in the namespace `QuinticSquares`.
 
-## Main theorems
+## Main theorem
 
-All names are in the namespace `MinimalSpanningForests`.
-
-- `exists_cayley_graph`: there is an infinite group $`\Gamma`$ with a finite symmetric generating set $`S`$ such that the Cayley graph has a positive Cheeger constant and $`1/2\le p_u\lt3/5`$. It has exactly one infinite cluster at $`p_u`$ almost surely, it has no random spanning tree with a law invariant under $`\Gamma`$, and its free minimal spanning forest is almost surely not connected.
-- `gr_counterexample`: the graph of the written proof has these properties for every finite group $`B`$ with at least 200 elements. The written proof only says that $`B`$ has to be large.
-- `not_benjaminiSchrammConjecture`: Conjecture 11.18 in the book of Lyons and Peres is false.
-- `uic_iff`: for these graphs and every real $`p`$, uniqueness holds at $`p`$ if and only if $`p_u\le p`$. So the definition of $`p_u`$ as an infimum in the proof and the definition in the README give the same number. `isLeast_pu` states this directly.
-- `exists_no_tree_and_unique`: the consequence for Question 11.31 in the book. The absence of an invariant random spanning tree does not imply that there is more than one infinite cluster at $`p_u`$.
-- `gr_no_matching`: almost surely there is no bijection between the trees of the free minimal spanning forest and the infinite clusters at $`p_u`$. So the stronger versions of the conjecture fail as well.
-- `no_invariant_spanning_tree`: let a countable group $`\Gamma`$ contain a copy of $`F_2\times\mathbb Z`$. Then no locally finite graph with vertex set $`\Gamma`$ that is invariant under left translations has a random spanning tree with an invariant law.
-- `ofAmalgam_bijective`: the group in the formalization is the amalgam of the written proof.
+`exists_symmetric_matrix`: let $`f`$ be a monic irreducible integral polynomial of degree five whose complex roots are all real. If two divides the discriminant of $`f`$, then some symmetric integer matrix of order ten has characteristic polynomial $`f^2`$.
 
 **Lean excerpt**
 
 ```lean
-theorem not_benjaminiSchrammConjecture : ¬ BenjaminiSchrammConjecture
+theorem exists_symmetric_matrix {f : ℤ[X]} (hf : f.Monic) (hirr : Irreducible f)
+    (hdeg : f.natDegree = 5) (hreal : ∀ z : ℂ, aeval z f = 0 → z.im = 0)
+    (hdisc : (2 : ℤ) ∣ f.discr) :
+    ∃ A : Matrix (Fin 10) (Fin 10) ℤ, A.IsSymm ∧ A.charpoly = f ^ 2
 ```
 
-## Definitions
+The polynomial, its discriminant `Polynomial.discr`, irreducibility over the integers, and `Matrix.charpoly` are Mathlib's. The hypothesis is on the discriminant of the polynomial, as in the written theorem.
 
-- `Labels G` and `law G` are the labels of the edges and the law of independent uniform labels. `openGraph U p` is $`G[p]`$.
-- `UniqueAt G p` says that almost surely exactly one connected component of $`G[p]`$ is infinite. `pu G` is the infimum of the $`p\in[0,1]`$ with this property. By `uniqueAt_one` this set is not empty for an infinite connected graph.
-- `fmsf G U` is the free minimal spanning forest. An edge is deleted if it has the largest label in some cycle.
-- `cheeger G` is the infimum of $`|\partial W|/|W|`$ over the finite nonempty sets $`W`$ of vertices. Nonamenable means that it is positive.
-- `QuasiTransitive G` says that the automorphism group has finitely many orbits of vertices.
-- `BenjaminiSchrammConjecture` is the conjecture for infinite, connected, locally finite, quasi-transitive, nonamenable graphs with $`p_u\lt1`$.
-- `HasInvariantSpanningTree S` says that there is a probability measure on the sets of edges of the Cayley graph that is invariant under all left translations and gives a spanning tree almost surely.
-- `Gam B` is the group and `Gr B` is its Cayley graph with the generators `gens B`. The group is defined as a semidirect product of a free product of copies of $`F_2\times B`$ with $`\mathrm{PSL}_2(\mathbb Z)`$.
+## Published ingredients
 
-## Where the steps of the written proof are
+**Elkies' theorem.** `elkies` treats every even rank $`2m`$. A positive definite unimodular lattice of rank $`2m`$ has an orthonormal basis, or it has a characteristic vector whose squared length is less than $`2m`$ and congruent to $`2m`$ modulo eight. `dichotomy_ten` is the case of rank ten, where that squared length is two. The proof is by theta series, through Poisson summation and the vanishing of a modular form of level one. Odd ranks are not covered. Here a lattice is a finite free abelian group with an integer-valued form satisfying `IsUnimodularLattice`, and `IsCharacteristic` is the congruence in the written proof.
 
-| Step | Lean theorem | File |
-| --- | --- | --- |
-| Remark on cuts in Section 2 | `IsPathZ.exists_cut` | [Cut](../../lean/Conjectures/MinimalSpanningForests/Cut.lean) |
-| Isoperimetric inequality in Section 3 | `two_mul_le_card_abd` | [Isoperimetry](../../lean/Conjectures/MinimalSpanningForests/Isoperimetry.lean) |
-| Lemma 1, parts (a), (b) and existence in (c); Lemma 2; Lemma 3 | `law_bad_le`, `ae_Bl`, `ae_Ex`; `Stable.law_UB_le`, `Stable.law_bad_le`; `stable_sep` | [Stable](../../lean/Conjectures/MinimalSpanningForests/Stable.lean) |
-| Lemma 1, uniqueness in a face | `ae_Un` | [FaceUnique](../../lean/Conjectures/MinimalSpanningForests/FaceUnique.lean) |
-| Lemma 4, parts (a), (b) and (c) | `sig_children`, `oneInfinite_iff_sig`, `UIC.mono` | [Uniqueness](../../lean/Conjectures/MinimalSpanningForests/Uniqueness.lean) |
-| Lemma 4, zero-one law | `law_zero_or_one`, `not_UIC` | [Ergodic](../../lean/Conjectures/MinimalSpanningForests/Ergodic.lean) |
-| Lemma 4, upper bound in (d) | `UIC_of_ge` | [UpperBound](../../lean/Conjectures/MinimalSpanningForests/UpperBound.lean) |
-| Lemma 4, lower bound in (d) | `not_UIC_of_lt` | [LowerBound](../../lean/Conjectures/MinimalSpanningForests/LowerBound.lean) |
-| Proposition 5 | `exists_not_UIC_gt` | [PropFive](../../lean/Conjectures/MinimalSpanningForests/PropFive.lean) |
-| Lemmas 6 and 7 | `law_inter_II_le`, `SS_moment_le`, `law_three_II_le` | [SeveralBarriers](../../lean/Conjectures/MinimalSpanningForests/SeveralBarriers.lean) |
-| Lemma 8 | `law_Cr_le` | [CrossingSum](../../lean/Conjectures/MinimalSpanningForests/CrossingSum.lean) |
-| Lemma 9 | `law_T3_ge` | [BranchPoints](../../lean/Conjectures/MinimalSpanningForests/BranchPoints.lean) |
-| Lemma 10 | `exits_Fresh` | [Polygon](../../lean/Conjectures/MinimalSpanningForests/Polygon.lean) |
-| Lemma 11 | `law_InDang_le` | [Dangerous](../../lean/Conjectures/MinimalSpanningForests/Dangerous.lean) |
-| Proposition 5, Step 2 | `not_oneInfinite_of_path` | [Separation](../../lean/Conjectures/MinimalSpanningForests/Separation.lean) |
-| Section 10 | `no_invariant_spanning_tree` | [NoTree](../../lean/Conjectures/MinimalSpanningForests/NoTree.lean) |
+**The class field step.** The written proof takes a prime ideal from Chebotarev's theorem and the narrow Hilbert class field. Lean uses a product of prime ideals instead and does not prove either of those theorems. `goodGroup_eq_top` says the following for a totally real field of odd degree. Every fractional ideal is the product of a principal ideal with totally positive generator, an integral ideal whose prime factors are odd and have $`-1`$ as a square in the residue field, and the square of a fractional ideal. The proof compares the series of two quadratic characters near $`s=1`$. `exists_oddNorm` deduces a totally positive generator $`a`$ of $`D^{-1}\mathfrak a`$, where $`\mathfrak a`$ is integral and odd and $`-1`$ is a square modulo $`\mathfrak a`$.
 
-## Differences from the written proof
+## The lattice and its modification
 
-- **Section 10.** The written proof cites theorems on treeable equivalence relations. The Lean proof is direct. It takes the uniform measure on the tree path from $`1`$ to $`z^n`$. For large $`n`$ the averages of these measures are almost invariant under $`F_2`$, which contradicts the paradoxical decomposition of $`F_2`$.
-- **Step 1 of Proposition 5.** The written proof uses the mass transport principle and the structure of trees with one end. The Lean proof directs each edge of the forest to the side with the longer paths. If there is no two-sided infinite path, then at most one edge leaves each triangle, and the bound for the average degree follows.
-- **Lemma 4 (d).** The lower bound is proved directly for every $`p\lt1/2`$, with a path of closed bridges in the dual tree.
+* The lattice is $`O\oplus D^{-1}`$ with the form below, where $`ac=1+b^2`$ (`OddNorm`, `exists_lattice`). It plays the part of the ideal $`I`$ of $`O[i]`$ in the written proof.
 
-## What is not covered
+```math
+\mathop{\mathrm{Tr}}\bigl(a x x'+b(x y'+y x')+c y y'\bigr)
+```
 
-The README and the proof mention two results of others that the argument does not use. They are not formalized:
+* `two_dvd_discr_iff` says that a monic integral polynomial of positive degree has even discriminant exactly when its reduction modulo two is not square-free.
+* `exists_simple_isotropic` is the lemma of Section 2. Its conclusion is a nonzero invariant subspace, with no proper nonzero invariant subspace, on which the form vanishes.
+* `exists_stable_orthonormal` is the argument of Section 3. It uses a generator of a cyclic isotropic submodule in place of the map $`s`$, so the auxiliary form $`F`$ of Section 2 is not needed and is not formalized.
 
-- the theorem of Lyons, Peres and Schramm that the cluster at $`p_u`$ is unique if the forest is a tree,
-- the earlier counterexample of Hutchcroft and Pan with $`p_u=1`$.
+## The written checks
 
-The program `check.py` is not formalized either. The proof does not depend on it.
+* `exists_symmetric_matrix_family` applies the theorem to $`X(X^2-4a^2)(X^2-16a^2)-2`$ for every integer $`a\ge1`$. Irreducibility, even discriminant and real roots are `family_irreducible`, `family_even_discr` and `family_real`.
+* `cosPoly` is $`g=X^5+X^4-4X^3-3X^2+3X+1`$. The numbers $`2\cos(2\pi k/11)`$ with $`1\le k\le5`$ are roots (`cosPoly_root`) and are distinct (`cosPoly_roots_injOn`), $`g`$ is irreducible (`cosPoly_irreducible`) and its discriminant is odd (`cosPoly_odd_discr`). Every number field of degree five containing a root of $`g`$ has odd discriminant (`odd_discr_field`).
+* `cosPolyTwo` is $`2^5g(X/2)`$ (`cosPolyTwo_eval`). Its discriminant is $`2^{20}`$ times that of $`g`$ (`cosPolyTwo_discr`), and `exists_symmetric_matrix_cosPolyTwo` applies the theorem to it. By `odd_discr_field_two` the field it generates has odd discriminant.
+* `exists_symmetric_matrix_pow` gives every even power: $`f^{2k}`$ is the characteristic polynomial of a symmetric integer matrix of order $`10k`$.
+* `eq_bot_of_isotropic` is the remark on odd discriminants. For a nondegenerate form and a self-adjoint map with square-free characteristic polynomial, a totally isotropic invariant subspace is zero.
+
+## Not covered
+
+Quintics of odd discriminant remain open and nothing is claimed about them. The Lean proof does not contain the prime ideal in a prescribed narrow class or the ramification argument for $`K(i)`$ over $`K`$, because its version of the class field step does not use them.
