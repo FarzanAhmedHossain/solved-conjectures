@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-chaudhary-khmiri-mazhouda",
-      "title": "Disprove the monotonicity of automorphic Li coefficients in Lean",
-      "body_file": ".github/upstream-pr/lean-chaudhary-khmiri-mazhouda.md"
+      "head": "FarzanAhmedHossain:claude/lean-berndtsson-zeros-near-reals",
+      "title": "Disprove Berndtsson's conjecture on zeros close to the reals in Lean",
+      "body_file": ".github/upstream-pr/lean-berndtsson-zeros-near-reals.md"
     }
   ]
 }
