@@ -1,1 +1,1 @@
-{"requests":[{"head":"FarzanAhmedHossain:claude/lean-illumination-several","title":"Extend the illumination formalization to several planar factors","body_file":".github/upstream-pr/illumination-several.md"}]}
+{"requests":[{"head":"FarzanAhmedHossain:claude/lean-hall-obstruction","title":"Formalize the Hall obstruction to the signed permanent bound in Lean","body_file":".github/upstream-pr/hall-obstruction.md"}]}
