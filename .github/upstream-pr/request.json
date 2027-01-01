@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-geodesic-intersection-entropy",
-      "title": "Prove parts of the geodesic intersection entropy theorem in Lean",
-      "body_file": ".github/upstream-pr/lean-geodesic-intersection-entropy.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-revesz-partial-cube-profiles",
+      "title": "Prove the partial cube coverage theorems for transient walks in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-revesz-partial-cube-profiles.md"
     }
   ]
 }
