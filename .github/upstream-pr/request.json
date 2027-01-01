@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-quadratic-triplicate-functions",
-      "title": "Complete the radical test for quadratic 3-to-1 functions in Lean",
-      "body_file": ".github/upstream-pr/lean-quadratic-triplicate-functions.md"
+      "head": "FarzanAhmedHossain:claude/lean-uniqueness-threshold-invariant-spanning-trees",
+      "title": "Settle the Lyons-Peres question on invariant spanning trees in Lean",
+      "body_file": ".github/upstream-pr/lean-uniqueness-threshold-invariant-spanning-trees.md"
     }
   ]
 }
