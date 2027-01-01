@@ -1,73 +1,77 @@
-# Lean formalization of the sharp cap discrepancy estimate
+# Lean formalization of the two decomposition maxima
 
-The target is the theorem of the written proof on the two questions Erdős asks after (9) of *Problems and results on diophantine approximations* (1964). The Lean development proves (1), (2) and the stated consequences. It assumes no published theorem.
+[Main Lean file](../../lean/Conjectures/CommonDecompositions.lean) and [its submodules](../../lean/Conjectures/CommonDecompositions). The namespace is `CommonDecompositions`. The written argument is [the proof](PROOF.md).
 
-[Lean source](../../lean/Conjectures/SphericalCapDiscrepancy.lean), with submodules in [lean/Conjectures/SphericalCapDiscrepancy](../../lean/Conjectures/SphericalCapDiscrepancy). All names below are in the namespace `SphericalCapDiscrepancy`.
+The formalization proves the theorem of Section 1 with no assumed published result and no added axiom.
+
+An earlier module, [UlamDecompositions](../../lean/Conjectures/UlamDecompositions.lean), proves part of the theorem by a separate argument and is kept. [Farzan Ahmed Hossain](https://github.com/FarzanAhmedHossain) contributed it in [this pull request](https://github.com/1337isnot1337/solved-conjectures/pull/3936). It gives explicit ranges that the new module does not:
+
+- the lower bounds, for $`n\ge20`$ for the whole family, for $`n\ge\max(20,k)`$ for $`k\ge3`$ graphs, and for $`n\ge4`$ for pairs;
+- for $`n\ge20`$, the upper bound for the whole family with at most $`n-3+j`$ edges, where $`j`$ is the number of Section 5.
+
+Its main theorems are `UlamDecompositions.familyValue_mem_kGraphMinima`, `UlamDecompositions.familyValue_mem_fullFamilyMinima`, `UlamDecompositions.minimum_le_familyValue` and `UlamDecompositions.exists_pair_minimum`. The new module does not import it.
 
 ## Definitions
 
-| Lean | Meaning |
-| --- | --- |
-| `S2` | the unit sphere of three-dimensional Euclidean space |
-| `prodDist X y`, `Pmax X`, `Amin n` | the product of chord distances $`P_X(y)`$, its maximum $`P(X)`$, and the infimum $`A_n`$ over all ordered tuples, repetitions allowed |
-| `capCount X u x` | the number of indices whose point satisfies $`\lvert x_i-u\rvert^2\le4x`$ |
-| `disc X` | the supremum of the absolute difference between `capCount X u x` and $`nx`$ over $`u`$ and $`0\le x\le1`$ |
-| `excess X u x` | the signed difference `capCount X u x` minus $`nx`$ |
-| `Dsup n b`, `DsupInj n b` | the supremum of `disc X` over tuples with $`P(X)\le e^bA_n`$, and the same over tuples of distinct points |
-| `Ulead n b` | $`(3bn^2/2)^{1/3}`$ |
+Graphs are Mathlib's `SimpleGraph (Fin n)`.
 
-`toSphere_cap` proves that the closed cap of parameter $`x`$ has mass $`x`$ times the total mass of the surface measure, so `disc` is the cap discrepancy of the written proof. `exists_Pmax_eq_Amin` and `Amin_pos` show that $`A_n`$ is attained and positive.
+- `IsCommonDecomposition F r` says that there are graphs $`H_1,\ldots,H_r`$, each with at least one edge, such that every member of $`F`$ is the supremum of pairwise disjoint graphs $`P_1,\ldots,P_r`$ with `P i ≃g H i`. All graphs have the same vertex set, so each part is spanning after adding isolated vertices.
+- `U F` is the least such $`r`$.
+- `graphs n m` is the set of graphs on $`n`$ labelled vertices with $`m`$ edges.
+- `valuesOfSize n k` is the set of values `U F` over sets `F` of $`k`$ graphs in one `graphs n m`. Its greatest element is $`U_k(n)`$.
+- `valuesOfAll n` is the set of values `U (graphs n m)` over the $`m`$ for which `graphs n m` is nonempty. Its greatest element is $`U(n)`$.
+- `T n` is $`\lfloor(2n-1)/3\rfloor`$ and `Q n` is $`\lfloor(3n-1-\sqrt{n-1})/4\rfloor`$.
 
-## Theorem and consequences
-
-| Lean name | Statement |
-| --- | --- |
-| `spherical_cap_discrepancy` | (1): for every $`B\gt0`$ there is $`C\ge0`$ with `Dsup n b` within $`C\sqrt n`$ of `Ulead n b` for all $`n\ge1`$ and $`0\le b\le B`$ |
-| `spherical_cap_discrepancy_injective` | the same for `DsupInj` when $`0\lt b\le B`$ |
-| `excess_upper`, `disc_upper` | every admissible tuple has cap excess and discrepancy at most $`U_n(b)+C\sqrt n`$ |
-| `excess_lower` | some admissible tuple, with distinct points when $`b\gt0`$, has a closed cap of excess at least $`U_n(b)-C\sqrt n`$ |
-| `spherical_cap_discrepancy_asymptotic` | (2): if $`b_n\ge0`$, $`b_n=o(n)`$ and $`b_n\sqrt n\to\infty`$, the ratios of `Dsup n (b n)` and of `DsupInj n (b n)` to `Ulead n (b n)` tend to one |
-| `fixed_ratio` | for $`R\gt1`$ the supremum over $`P(X)\le RA_n`$ is $`(3\log R/2)^{1/3}n^{2/3}`$ up to $`C\sqrt n`$ |
-| `disc_minimizer`, `minimizer_isLittleO` | every tuple with $`P(X)=A_n`$ has discrepancy at most $`C\sqrt n`$, hence $`o(n)`$ |
-| `iInf_Pmax_injective` | the infimum of $`P`$ over tuples of distinct points is $`A_n`$ |
-| `disc_eq_sSup_excess` | the supremum of the signed excess equals `disc` |
-| `disc_cube_le` | $`D(X)^3\le C(1+b)n^2`$ for every $`b\ge0`$ and every admissible tuple |
-| `Dsup_isLittleO` | if $`b_n\ge0`$ and $`b_n=o(n)`$, then `Dsup n (b n)` is $`o(n)`$ |
-| `Prove2Me.sharp_uniform_discrepancy` | the statement of the separate [formalization goal](../../integrations/prove2me/missions/erdos-spherical-cap-discrepancy), with its definitions |
+## The theorem
 
 **Lean excerpt**
 
 ```lean
-theorem spherical_cap_discrepancy (B : ℝ) (hB : 0 < B) : ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 1 ≤ n →
-    ∀ b ∈ Icc (0 : ℝ) B, |Dsup n b - Ulead n b| ≤ C * √n
+theorem main :
+    (∃ N : ℕ, ∀ n ≥ N, IsGreatest (valuesOfSize n 2) ((2 * n - 1) / 3) ∧
+      IsGreatest (valuesOfAll n) ⌊(3 * (n : ℝ) - 1 - Real.sqrt (n - 1)) / 4⌋₊) ∧
+    ∀ k ≥ 3, ∃ N : ℕ, ∀ n ≥ N,
+      IsGreatest (valuesOfSize n k) ⌊(3 * (n : ℝ) - 1 - Real.sqrt (n - 1)) / 4⌋₊
 ```
 
-## Numbered steps of the written proof
+`U_two`, `U_all` and `U_of_three_le` state the three parts separately and add that the maximum is attained with $`n-1`$ edges. The thresholds $`N`$ are not computed, and small orders are not treated.
 
-The polynomial is used in homogeneous coordinates: `ws n p t φ` is the weighted value $`p_*(t,\phi)`$, so no separate point at infinity is needed.
+## Sections 2 to 6
 
-| Display | Lean |
-| --- | --- |
-| (3) | `isGreatest_J`, with `Mn` defined from `Amin` |
-| (4) | `Hp_nonneg`, and `integral_Hp_total` for the polynomial of a tuple |
-| (5) | `circleAverage_log_norm_mul_sub`, `mean_log_lin` |
-| (6) | `hasDerivWithinAt_G` |
-| (7), (8) | `integral_Hf_ge`, `exists_interval_Hf` (the constant in (8) is $`2/3-100d`$ for $`d\le1/1000`$) |
-| (9) | `local_comparison`, stated for every interval of length at most $`w/n`$ |
-| (10) | `Mult`, `abs_twoSided_ρ₁_le` for the exponent $`3/2`$, stated for the two-sided multiplier; the one-sided case is a step of its proof |
-| (11) to (14) | `norm_gfun_le`, `exists_estimate12`, `exists_estimate13` |
-| (15), (16) | `change_of_radius_sharp`, `change_of_radius`, `integral_comp_Tfun_le` (one interval; the summation is inside `master`) |
-| (17), (18) | `em_eq_exp`, `em_le_gauss_sharp`, `sum_grid_le`, `exists_grid_ge` |
-| (19), (20) | `master`; (19) is a step of its proof |
-| (21), (22) | `excess_estimates`, for excess at least $`K\sqrt n`$, and (22) for excess at most $`n/1000`$ |
-| (23), (24) | `construction`; the error term in (24) is $`C(q/n+q^5/n^4)`$, which is no weaker |
-| (25) | `norm_ws_le_of_low`, `norm_ws_le_of_high` |
-| (26) | `construction` proves that the closed cap holds at least $`\lfloor n/2\rfloor+q`$ points |
+- `U_star_pair`: a star and a graph with equally many edges have `U` equal to the least size of a vertex cover of the second graph.
+- `sInf_coverSizes_tri` and `U_star_tri`: for the disjoint triangles with the remainder of the table in Section 2, the least cover size and the cost against the spanning star are `T n`.
+- `exists_cover`: inequality (2).
+- `sparse_bound`: (3) and (4), with the error $`100(r+1)^3`$ in the first estimate of (4) and $`100(r+1)^3+2`$ in the second, where $`r=\lfloor\sqrt{\lfloor\sqrt n\rfloor}\rfloor`$. The numbers $`D,M`$ of the construction appear existentially, with $`D\le M\le m`$, $`Dm\le nM+m`$, a vertex of degree at least $`D`$ in one graph and a bound $`m-M+(r+1)^2`$ on the degrees of the other.
+- `matched_star` is the replacement of the decomposition in Section 4, and `matched_pair` is the pair bound for every number of edges.
+- `max_cherries` is (5). Smaller numbers of two-edge paths follow by taking fewer of them.
+- `oddNum_eq_oddComponents` identifies the count used in the proofs with the number of components with an odd number of edges. `oddNum_parity` and `oddNum_conditions` give the conditions (6), and `exists_of_admissible` is the converse construction.
+- `isGreatest_oddComponents`: the largest odd count with $`n-1`$ edges is $`2Q+1-n`$ for $`n\ge10^6`$, which is (7). `tendsto_oddCount_div` and `tendsto_Q_div` give the limits $`1/2`$ and $`3/4`$.
+- `lower_triple`, `cover_of_star` and `exists_three` are the lower bound from three graphs.
+- `oddNum_le_add` and `split_small` are the upper bound up to $`n-1`$ edges.
+- `split_mid` is the list (8), with its part types.
 
-## Not covered
+## Sections 7 to 9
 
-Equation (26) states an exact count of zeros for every choice of phases. `construction` states the lower bound for one choice, which is all the theorem uses.
+- `can_matchings`: for $`E\le1000n`$ edges and degrees at most $`D`$, the common matchings of Section 7, with $`D+4001r`$ colors for any $`r\gt0`$ with $`n\le r^2`$.
+- `can_block`: the update (10), under gaps with explicit constants in place of the linear margins of (9). The statement records the number of new parts, not their star types; those appear in the proof through `exists_part`.
+- `exists_phase`: a run of blocks at the cost (11).
+- `exists_starForest_of_card`: inequality (12).
+- `can_linear`: for $`1.45n\le m\le1000n`$ at most $`(3/4-\eta)n`$ parts suffice. The written proof argues by contradiction along a subsequence. The Lean proof covers a neighborhood of each limit ratio and uses compactness.
+- `can_to_thousand`: reducing to $`1000n`$ edges costs at most $`0.09n`$ parts.
+- `can_large`: every edge count from $`1000n`$ on needs at most $`0.6n`$ parts.
+- `can_all`: for large $`n`$, `Q n` parts suffice for every edge count.
 
-Wagner's two bounds for $`A_n`$ and his inequality between discrepancy and the $`L^1`$ norm of the potential are quoted in the written proof as earlier work. The argument does not use them and they are not formalized. The consequence $`D(X)\ll n^{2/3}(1+b)^{1/3}`$ is proved independently as `disc_cube_le`.
+In these statements `Can F r` allows empty parts among the $`r`$. `Can.strict` removes them.
 
-The written proof leaves open the sharp order at $`b=0`$ and whether a minimizing tuple can have distinct points. Neither is claimed here.
+## Section 10
+
+- `sub_T`: for $`n=3a,3a+1,3a+2`$ the difference $`(2n-1)/3-T_n`$ is $`2/3,1/3,0`$ (the first for $`a\ge1`$).
+- `not_pair_lower_estimate`: the strict estimate $`2n/3-1/3\lt U_2(n)`$ fails for the value `T n`.
+- `deficit_bounds`: the two displayed bounds on $`3n/4-U(n)`$, stated for `Q n`.
+- `tendsto_deficit`: $`(3n/4-Q(n))/\sqrt n\to1/4`$.
+- `not_bounded_error`: no constant bounds $`\lvert Q(n)-3n/4\rvert`$.
+- `consistent_estimates`: $`3n/4-\sqrt{n-1}\lt Q(n)\le 3n/4`$ for $`n\ge4`$.
+
+Two remarks of the [review](REVIEW.md) are also proved. `U_star_le_T` says that a star and any graph with equally many edges, at most $`n-1`$, cost at most `T n` at every order. `U_of_three_le_nonisomorphic` says that the $`k\ge3`$ graphs attaining `Q n` can be chosen pairwise nonisomorphic. The computation in the review for the example in Graham's 1987 figure is not formalized.
+
+`U_two` and `U_all` turn these statements about `T n` and `Q n` into statements about the maxima for large $`n`$.

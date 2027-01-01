@@ -1,95 +1,94 @@
-# Review of sharp cap discrepancy for near-minimizers of the spherical distance product
+# Review of exact maxima for common edge decompositions of graphs
 
 OpenAI Codex and Cinna Davis · 26 December 2026
 
-Equation numbers without a source refer to <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-spherical-cap-discrepancy/PROOF.md>.
+Section and equation numbers below refer to <https://github.com/1337isnot1337/solved-conjectures/blob/main/results/chung-erdos-graham-ulam-decompositions/PROOF.md>.
 
-## What Erdős asked
+## The original questions
 
-Paul Erdős, *Problems and results on diophantine approximations*, Compositio Math. **16** (1964), 52–65, <https://www.numdam.org/item/CM_1964__16__52_0/>.
+F. R. K. Chung, P. Erdős and R. L. Graham, *Minimal decomposition of all graphs with equinumerous vertices and edges into mutually isomorphic subgraphs*, in *Finite and Infinite Sets*, Colloquia Mathematica Societatis János Bolyai 37 (1984), 171–179, <https://doi.org/10.1016/B978-0-444-86893-0.50015-2>. The final sentence on p. 178 asks for the exact values of $`U_2(n)`$ and $`U(n)`$, <https://users.renyi.hu/~p_erdos/1984-08.pdf#page=8>. The theorem gives both for sufficiently large orders. The preceding question on that page concerns a prescribed quadratic edge count.
 
-On p. 54, formula (4) gives two quantities. The first is the largest positive difference between the count in a spherical cap and its expected count under normalized surface area. The second, denoted there by $`D_n`$, is the **minimum** of the first over all tuples. See <https://www.numdam.org/item/CM_1964__16__52_0.pdf#page=4>.
+Pages 171–172 define the order of the choices, <https://users.renyi.hu/~p_erdos/1984-08.pdf#page=1> and <https://users.renyi.hu/~p_erdos/1984-08.pdf#page=2>. First fix a set of graphs of the same order and size. Minimize the number of parts in one common list of isomorphism types. Then maximize over the allowed sets and edge counts. For $`U(n)`$ the set at each count consists of all graphs at that count. A solution for each pair within the set could use a different list for each pair and would not suffice.
 
-On p. 56, formula (9) first maximizes the product of distances from one variable point to the tuple, then minimizes that maximum over tuples. The next two questions concern the discrepancy of a tuple achieving the minimum and of one whose maximum is only slightly larger. See <https://www.numdam.org/item/CM_1964__16__52_0.pdf#page=6>. The words “for this set” point to the first quantity in (4). The unrestricted minimum in (4) cannot depend on how well a specified tuple does in (9).
+The graphs are simple and undirected, with exactly $`n`$ vertices including isolates. The pieces partition edges. Within a piece a vertex is used if it is incident to one of those edges. Isomorphic pieces have equally many used vertices, so any isomorphism extends by pairing the unused vertices arbitrarily. Conversely, an isomorphism of spanning versions restricts to the used vertices. This explains why one can represent each part by a simple graph on the original $`n`$ labels. Different parts may use different permutations.
 
-Thus $`D(X)`$ denotes the discrepancy of the given tuple and $`\mathcal D_n(b)`$ denotes the **supremum** over tuples whose maximum product is at most $`e^b A_n`$. An additive allowance $`P(X)\le A_n+\varepsilon`$ with $`\varepsilon\ge0`$ corresponds to $`b=\log(1+\varepsilon/A_n)`$. The product uses chord lengths, the logarithm is natural, and discrepancy counts points without dividing by $`n`$. The normalized version of (1) follows by dividing both sides by $`n`$.
+The theorem for $`U_k(n)`$ fixes $`k\ge3`$ before taking $`n`$ sufficiently large. Its upper bound follows by restriction. For the lower bound the three witnesses can be extended to a set of $`k`$ distinct graphs at the same count, even if one asks for distinct isomorphism types. The proof supplies the witness count $`n-1`$ without asserting it is the only maximizing count.
 
-The unrestricted minimum is the subject of <https://www.erdosproblems.com/988>. The preceding paragraph on p. 56 concerns maximizers of $`\prod_{i\lt j}|x_i-x_j|`$, as does <https://www.erdosproblems.com/991>. The result here addresses the unnumbered questions after (9).
+## Earlier results and constructions
 
-## Previous estimates
+### The star comparison
 
-### The absolute logarithmic potential
+F. R. K. Chung, P. Erdős, R. L. Graham, S. M. Ulam and F. F. Yao, *Minimal decompositions of two graphs into pairwise isomorphic subgraphs*, Congressus Numerantium 23 (1979), 3–18. In this paper $`U(n)`$ denotes the **pair** maximum. For a star, p. 4 uses the term “edge-dominating number.” Section 2 of our proof gives the identity in modern vertex-cover terminology. See <https://mathweb.ucsd.edu/~ronspubs/79_08_graph_decomposition.pdf#page=2>. The example with $`a`$ triangles and one isolate against $`S_{3a}`$ costs $`2a`$ at order $`3a+1`$, pp. 6–7, <https://mathweb.ucsd.edu/~ronspubs/79_08_graph_decomposition.pdf#page=4> and <https://mathweb.ucsd.edu/~ronspubs/79_08_graph_decomposition.pdf#page=5>. Their theorem (5) on p. 8 gives $`2n/3+o(n)`$, <https://mathweb.ucsd.edu/~ronspubs/79_08_graph_decomposition.pdf#page=6>.
 
-For an $`n`$-tuple $`X`$ let
+Section 2 uses the Caro–Wei independent-set bound in its random-order form. See Theorem 2.10 in Andrew Lin's notes on Yufei Zhao's *The Probabilistic Method in Combinatorics*, <https://yufeizhao.com/pm/sp19/pmnotes.pdf#page=13>. This already bounds every star comparison at $`m\le n-1`$ by $`T`$. For general pairs the 1979 argument uses large common subgraphs, stars and matchings, <https://mathweb.ucsd.edu/~ronspubs/79_08_graph_decomposition.pdf#page=9> and <https://mathweb.ucsd.edu/~ronspubs/79_08_graph_decomposition.pdf#page=12>. To remove the additive error, Sections 3–4 need information about the degrees of both original graphs. They deduce it from (4) and start the final decomposition afresh.
 
-```math
-V_X(y)=\log P_X(y)-n(\log2-1/2),\qquad
-M_n=\log A_n-n(\log2-1/2),\qquad
-b_X=\log(P(X)/A_n).
-```
+### Three or more graphs
 
-Gerold Wagner's Theorems 1 and 2 in *On the product of distances to a point set on a sphere*, J. Austral. Math. Soc. Ser. A **47** (1989), 466–482, give $`0<c\le M_n\le C`$. See p. 467, <https://www.cambridge.org/core/services/aop-cambridge-core/content/view/FAA453748E88840552393D0C8FC61200/S1446788700033206a.pdf/on-the-product-of-distances-to-a-point-set-on-a-sphere.pdf#page=2>. The construction for the upper bound places regular polygons on latitude circles, <https://www.cambridge.org/core/services/aop-cambridge-core/content/view/FAA453748E88840552393D0C8FC61200/S1446788700033206a.pdf/on-the-product-of-distances-to-a-point-set-on-a-sphere.pdf#page=3>.
+Chung, Erdős and Graham, *Minimal decompositions of graphs into mutually isomorphic subgraphs*, Combinatorica 1 (1981), 13–24, <https://doi.org/10.1007/BF02579173>. The authors prove $`U_k(n)=3n/4+o(n)`$ for each fixed $`k\ge3`$. Their example uses a star, triangles, and a matching beside a clique. They explicitly allow asymptotically negligible adjustments, pointing out in particular that $`S_n`$ has $`n+1`$ vertices. See pp. 14–15, <https://users.renyi.hu/~p_erdos/1981-10.pdf#page=2> and <https://users.renyi.hu/~p_erdos/1981-10.pdf#page=3>. At exact order, Section 5 uses $`S_{n-1}`$, a cycle and an isolate, and the largest feasible number of components of odd edge count.
 
-In *Uniform distribution and means of distances on spheres*, RIMS Kôkyûroku **708** (1989), 138–153, Wagner defines the centered distance function on p. 139 in (3), <https://www.kurims.kyoto-u.ac.jp/~kyodo/kokyuroku/contents/pdf/0708-15.pdf#page=2>. For $`d=3`$ and $`\alpha=0`$ this function is $`V_X`$. His Theorem 6 on p. 144, <https://www.kurims.kyoto-u.ac.jp/~kyodo/kokyuroku/contents/pdf/0708-15.pdf#page=7>, gives
+Immediately before Section 3 on p. 24 the authors ask if the error could be bounded, <https://users.renyi.hu/~p_erdos/1981-10.pdf#page=12>. For each fixed $`k\ge3`$, (1) gives $`3n/4-U_k(n)\ge(1+\sqrt{n-1})/4`$ for large $`n`$, answering this question negatively.
 
-```math
-\|V_X\|_{L^1(\sigma)}\ge c\,D(X)^3/n^2.
-```
+The 1984 paper uses star forests with degree bounds that decrease as parts are removed, pp. 173–174, <https://users.renyi.hu/~p_erdos/1984-08.pdf#page=3> and <https://users.renyi.hu/~p_erdos/1984-08.pdf#page=4>. In Section 7, giving one star an extra edge in certain rounds allows a strict saving at the densities where the two-edge stars alone would give a limiting cost of $`3n/4`$.
 
-Remark 3 on p. 145 gives a dependence on the cap radius as well. If a cap of angular radius $`0\lt\gamma\le\pi/2`$ has absolute discrepancy at least $`D(X)/2`$, the right side can be taken to be $`cD(X)^3/(n^2\gamma_0^2)`$, with $`\gamma_0=\max(\gamma,\sqrt{D(X)/n})`$. See <https://www.kurims.kyoto-u.ac.jp/~kyodo/kokyuroku/contents/pdf/0708-15.pdf#page=8>.
+### Decompositions into two-edge parts
 
-The survey attributes Theorem 6 to reference [W6] on p. 153, <https://www.kurims.kyoto-u.ac.jp/~kyodo/kokyuroku/contents/pdf/0708-15.pdf#page=16>, subsequently published as G. Wagner, *Erdős–Turán inequalities for distance functions on spheres*, Michigan Math. J. **39** (1992), 17–34, <https://doi.org/10.1307/mmj/1029004450>. The numbering and inequalities above come from the survey.
+A. Kotzig, *Z teorie konečných pravidelných grafov tretieho a štvrtého stupňa*, Časopis pro pěstování matematiky 82 (1957), 76–92, Theorems 3 and 4, <https://dml.cz/bitstream/handle/10338.dmlcz/117236/CasPestMat_082-1957-1_5.pdf#page=3> and <https://dml.cz/bitstream/handle/10338.dmlcz/117236/CasPestMat_082-1957-1_5.pdf#page=5>. The connected even-size case of (5) is Kotzig's decomposition into adjacent pairs. For a connected odd-size graph remove a nonbridge if there is a cycle, or a leaf edge if it is a tree. The edges left lie in one even-size component, unless none remain. This also proves (5) by summing over components. Section 5 gives a direct spanning-tree construction.
 
-Since $`V_X`$ has mean zero, its absolute integral is twice the integral of its positive part. It follows that
+The disjoint-edge step of Section 6 also follows from Z. Skupień's criterion for decomposition into copies of $`2K_2`$, quoted as Theorem 1 by J. Ivančo, M. Meszka and Z. Skupień, *Decompositions of multigraphs into parts with two edges*, Discussiones Mathematicae Graph Theory 22 (2002), 113–121, <https://bibliotekanauki.pl/articles/743551.pdf#page=2>. For the original problem and proof references see <https://bibliotekanauki.pl/articles/743551.pdf#page=9>.
 
-```math
-cD(X)^3/n^2\le\|V_X\|_1\le2\max V_X=2(M_n+b_X),
-\qquad D(X)\ll n^{2/3}(1+b_X)^{1/3}.
-```
+In fact the list (8) can be checked directly from these classical results. In the range of Section 6, take $`p`$ adjacent pairs from any $`n-1`$ edges, using (5)–(7). Separately, adjoin $`n-1-s`$ isolated edges on new vertices to the original graph. It now has $`2(n-1)`$ edges, maximum degree at most $`n-1`$, and at most $`3\le n-1`$ edges on any three vertices. Skupień's criterion gives $`n-1`$ pairs of disjoint edges. At most $`n-1-s`$ pairs can use added edges, leaving at least $`s`$ pairs of original disjoint edges.
 
-These bounds extend from distinct configurations to tuples by approximation. Indeed $`P(X)`$ is continuous. A closed cap can be enlarged by an arbitrarily small amount so that its original points remain inside under a sufficiently small perturbation. Thus each positive excess passes to the bound by a limit.
+Complete each of these two partial pairings of the original edges arbitrarily to $`p+s`$ pairs and $`j-s`$ singles. The first has at least $`p`$ adjacent pairs and the second at most $`p`$. Use one single position as a spare. Swaps through that position can permute all the edges, since three such swaps interchange any other two positions. Each swap changes the number of adjacent pairs by at most one. Some arrangement therefore has exactly $`p`$ adjacent pairs and $`s`$ disjoint pairs, as required. The proof in Section 6 gives an alternative without auxiliary vertices.
 
-In particular, Wagner's estimates already imply $`o(n)`$ at equality. In the last display the term $`M_n`$ stays bounded away from zero even at $`b_X=0`$. The comparison in (9) cancels that term. This is what allows the coefficient to tend to zero with $`b`$ in (1). A configuration with $`\max V_X=O(1)`$ alone need not satisfy a prescribed small positive allowance $`b`$ above $`M_n`$.
+## The two printed estimates
 
-### Qualitative equidistribution
+The source review compared the page images in the Rényi and UC San Diego copies. The text layers lose signs, fractions and the extent of radicals in these displays.
 
-A second route to qualitative convergence uses Brian Simanek, *Asymptotically optimal configurations for Chebyshev constants with an integrable kernel*, New York J. Math. **22** (2016), 667–675. See his definition on p. 668, <https://nyjm.albany.edu/j/2016/22-30p.pdf#page=2>, and the hypotheses and Theorem 1.2 on pp. 669–670, <https://nyjm.albany.edu/j/2016/22-30p.pdf#page=3> and <https://nyjm.albany.edu/j/2016/22-30p.pdf#page=4>.
+**Pair lower bound.** The estimate on p. 178 would imply an integer lower bound of $`T+1`$ in every residue class, <https://users.renyi.hu/~p_erdos/1984-08.pdf#page=8> and <https://fanchung.ucsd.edu/mypaps/fanpap/60decomposition.pdf#page=8>. An example costing $`T`$ cannot rule out a different pair costing more. It is the upper bound for arbitrary pairs in Sections 3–4 that gives the discrepancy. F. Chung's *Open problems of Paul Erdős in graph theory*, Problem 101, reproduces the strict lower bound in its discussion of ordinary graphs, <https://fanchung.ucsd.edu/wp/ep.pdf#page=26>. The higher uniformities in that problem are outside the theorem.
 
-For $`K(x,y)=\log(2/|x-y|)`$ the minimum of the empirical potential is $`1/2-(M_n+b_X)/n`$. The kernel is symmetric, nonnegative and lower semicontinuous, and normalized area has full support and constant potential $`1/2`$. To check uniqueness of the equilibrium measure, expand
+**Family error term.** The introduction on p. 172 announces $`U(n)=3n/4+O(1)`$, <https://users.renyi.hu/~p_erdos/1984-08.pdf#page=2> and <https://fanchung.ucsd.edu/mypaps/fanpap/60decomposition.pdf#page=2>. The body of the paper and the concluding remarks give three bounds that do hold with (1).
+
+- Page 175 uses $`U_3(n)\ge3n/4-\sqrt n-1`$, <https://users.renyi.hu/~p_erdos/1984-08.pdf#page=5>.
+- Theorem 3 on p. 177 gives an upper estimate of $`3n/4+O(1)`$, <https://users.renyi.hu/~p_erdos/1984-08.pdf#page=7>.
+- Page 178 places $`U(n)`$ strictly between $`3n/4-\sqrt{n-1}`$ and $`3n/4+c_6`$, <https://users.renyi.hu/~p_erdos/1984-08.pdf#page=8>.
+
+Indeed (1) puts the deficit from $`3n/4`$ in the interval
 
 ```math
-K(x,y)=\frac12\sum_{k\ge1}\frac1k
-\left(\frac{1+x\cdot y}{2}\right)^k.
+\left[\frac{1+\sqrt{n-1}}4,\ \frac{5+\sqrt{n-1}}4\right).
 ```
 
-For a probability measure of finite energy, subtraction of normalized area gives a signed measure of mass zero. Its energy is the difference of the two probability energies because the area potential is constant. Each partial sum gives a nonnegative energy for the signed measure, by the binomial formula and the identity expressing the integral of $`(x\cdot y)^j`$ against its product as the squared norm of its degree-$`j`$ moment tensor. Passage to the limit follows by monotone convergence on each of the three positive product measures. Equality forces all moments to agree, hence the measures coincide by density of polynomials.
+Its left endpoint tends to infinity. Its right endpoint is eventually smaller than either allowance on the lower side above.
 
-Thus Simanek's theorem yields weak convergence to area whenever $`b_X=o(n)`$. This implies $`D(X)=o(n)`$ by compactness of the cap parameters. Along a convergent subsequence of caps, fixed slightly smaller and larger caps about the limiting center bound the varying caps. Their boundary circles have area zero, and the area difference can be made arbitrarily small. At a pole use the empty set or the whole sphere for one bound.
+R. L. Graham's *A similarity measure for graphs* (1987), pp. 118–119, illustrates the triple in Figure 7, <https://mathweb.ucsd.edu/~ronspubs/87_08_similarity_measure.pdf#page=5> and <https://mathweb.ucsd.edu/~ronspubs/87_08_similarity_measure.pdf#page=6>. The distinction between leading order and exact order can be checked in the illustration. With $`9a^2`$ edges, the graph consisting of $`K_{3a}`$ and $`3a(3a+1)/2`$ isolated edges needs $`n=9a^2+6a`$ vertices. The star and triangles restrict the parts to $`S_1,S_2`$. By (5), the isolated edges force singles, and the clique requires one extra single exactly when its size is odd. The number of parts is therefore
 
-### Related product and zero-count results
+```math
+\left\lceil\frac{9a^2+3a(3a+1)/2}{2}\right\rceil
+=\frac{3n}{4}-\frac{15a}{4}+O(1).
+```
 
-Ujué Etayo uses the same finite minimum in §1.5 of *Elliptic Fekete points: separation, Riesz energies, and polynomial conditioning*, <https://arxiv.org/pdf/2610.41660#page=6>. Theorem 2.15, <https://arxiv.org/pdf/2610.41660#page=11>, proves $`b_X\le \tfrac12\log n+O(1)`$ for elliptic Fekete configurations. These maximize the pairwise product. The question in (1) fixes a tolerance and ranges over every tuple satisfying it.
+Thus the example gives the leading term with an unbounded deficit at its actual order. Graham's *Reflections on a Theme of Ulam* (2018), <https://doi.org/10.1007/978-3-319-97686-0_6>, uses $`n+o(n)`$ vertices for the earlier asymptotics and returns to $`n`$ for the whole family. It repeats the bounded-error formula with a reference to the earlier work, <https://mathweb.ucsd.edu/~ronspubs/18_08_Ulam.pdf#page=3> and <https://mathweb.ucsd.edu/~ronspubs/18_08_Ulam.pdf#page=5>. A change of order by $`O(\sqrt n)`$ would be invisible in the former convention.
 
-The method of forcing a zero count by making one Taylor term dominate on a circle also occurs in Subhroshekhar Ghosh and Alon Nishry, *Gaussian complex zeros on the hole event: the emergence of a forbidden region*, §6, <https://arxiv.org/pdf/1609.00084#page=27> and <https://arxiv.org/pdf/1609.00084#page=28>. They credit Mikhail Sodin and Boris Tsirelson for the method, reference [ST05] at <https://arxiv.org/pdf/1609.00084#page=48>. Their estimate concerns the probability of a zero count for a Gaussian entire function. In (23) the starting polynomial is an exact minimizer and the constraint is on its weighted maximum relative to the geometric mean.
+## Checks on the upper bounds
 
-For a related use of a tangent line to the spherical weight in log radius, see Tien-Cuong Dinh, Subhroshekhar Ghosh and Hao Wu, *Hole event for random holomorphic sections on compact Riemann surfaces*, <https://arxiv.org/pdf/2402.11672#page=40>. Their circular hole problem concerns a limiting measure for a conditioned random zero process.
+**The assignment of high edges in Section 3.** A single star in the second graph can cross several interval boundaries. In any one interval the full stars form a consecutive run, and only two ends can be cut. Subtracting the two prefix errors costs at most $`2L`$ in length. In the first graph an endpoint that was itself an earlier center would spoil the round count. Assigning each high edge at its first marked endpoint excludes this possibility. Each endpoint then costs at most one conflict per earlier center. The rounds for these batches are separate from the parts already formed.
 
-## Checks on the argument
+**The restart in Section 4.** If the minimum exceeds $`T`$, both estimates in (4) must exceed it too. They force the degree restrictions on the original graphs. After restarting, the $`s`$ remaining edges on the first side all avoid the large center. For a new pair at most $`2+2\Delta(B)+s\lt0.39n`$ slots are unavailable for large $`n`$, whereas the case requiring insertion has more than $`0.54n`$ slots. No part receives two extra edges.
 
-**Cap conventions.** For any pole, the coordinate $`t`$ is the area fraction of the closed cap through the point, including the pole at $`t=0`$. The derivative from the right in (6) counts every zero on the bounding circle. A negative discrepancy becomes a positive one on the open complement. Taking an increasing sequence of closed caps inside that complement preserves the limiting count. The boundary-free circle used in (26) suffices for either convention.
+**Capacity, parity and exchange in Sections 5–6.** At $`t`$ odd components the capacity test has $`h=n-2t+2`$. Multiplying by two gives $`n-h+h(h-1)\ge2n-2`$. The allowed $`t`$ differ by two, so the admissible $`h`$ differ by four. This accounts for the floor in (7), including equality at the capacity boundary. In (8) the degree exchange requires $`s+2\le j`$, and the augmentation requires a maximum collection of pairs. A collection to which no further pair can be added may still allow one pair to be replaced by two.
 
-**The coefficient in the upper bound.** In (7) the one-sided integral gives $`nd^3/(6V)`$. This gives the required coefficient when $`V\le1/4`$. Elsewhere, for small $`d`$, both sides of the boundary enter (8). On the interval in log radius the lower profile has integral $`nWa^3/3`$ before the change of variables. Multiplication by the lower bound for $`dt/ds`$ yields $`(1/(3v_0)+O(d))nd^3`$. The largest possible $`v_0`$ is $`1/2`$. This gives the factor $`2/3`$ in the cost and hence the cube root of $`3/2`$ in the discrepancy.
+**Matching sizes and star forests in Section 7.** Equalizing the sizes of edge color classes is classical. See the attribution to de Werra and McDiarmid in G. Mazzuoccolo, *On the excessive [m]-index of a tree*, Lemma 1, <https://cahiersleibniz.g-scop.grenoble-inp.fr/wp-content/uploads/2019/05/Cahier200.pdf#page=4>. The interchange argument permits a prescribed common palette even when it has empty classes. With fixed $`E`$, the class sizes after sorting depend only on the palette size. In a block with $`\beta=1`$ there are exactly $`q`$ extra edges to distribute across the $`q`$ rounds, enough for the at most $`q`$ designated centers. The copies in different graphs may use different centers. Every round still has the same type.
 
-**Degree and scale.** In (11) the modulation uses the real number $`nt`$. The function need not be periodic. The imaginary translation in the Fourier integral for (12) cancels the exponential inserted into each compactly supported multiplier. The bound $`e^{1/4}`$ is independent of both the multiplier position and the degree. Summing absolute coefficients of the polynomial here would lose the accuracy needed when $`w`$ is proportional to $`\sqrt n`$.
+**Limiting edge counts in Section 8.** The floors used in choosing the number of blocks affect the normalized degree bound by $`O(1/n)`$. At integer and half-integer limits the extra edge in each round gives a saving tending to $`1/(4(2q+1))`$ as the chosen margin tends to zero. Above a half-integer the switch changes the preserved difference from $`y-qx=r+o(1)`$ to $`y-(q+1)x=-\varepsilon+o(1)`$. The argument chooses the margin after passing to a convergent subsequence and before running any blocks.
 
-**Comparison with the exact minimum.** On the exterior, the lower bound $`\lambda c_1\mu`$ inside the logarithm in (19) converts an absolute error of order $`(n/w^2)\mu^2`$ into a logarithmic loss of order $`\mu`$. The inverse change of variable in (16) costs at most $`C(n/w^2)S_w(p)`$, since the weights of successive intervals are summable. The changed radii omit the whole maximizing interval. Comparing the new mean with $`-M_n`$ cancels $`M_n`$ before the error is absorbed. For (22) it matters that the coefficient in (9) is retained as $`1-O(n/w^2)`$.
+**Large edge counts in Section 9.** The complete bipartite graph has fixed, very large order. The common-neighbor average is eventually large enough, with no numerical cutoff asserted. The three costs before the final block construction add to at most $`0.0808n+1`$. At $`E=1000D`$ each of the two groups of designated vertices is used 500 times per block. Losing at least $`500\cdot8`$ incident edges permits the degree bound to decrease by 4000, while the edge count drops by exactly $`1000\cdot4000`$. This preserves the relation needed at the next block.
 
-**Matching examples.** The two outer parts of (23) have separately bounded norms. Dividing each by its nearest allowed monomial on the appropriate side gives (25). This controls their entire contribution to the zero count without a factor depending on the number of terms. Taking $`c=\lfloor n/2\rfloor`$ also covers odd $`n`$, since on the equator the degree $`c+q`$ is at least as close to $`n/2`$ as $`c-q`$. The estimate on the counting circle holds for all phases, including any choice attaining the lower bound on the log integral.
+## Related questions and scope of the review
 
-**Two ranges of the error.** For bounded $`b`$ one has $`nd^4=O_B(d)`$ in (22) and $`q^4/n^3=O_B(q/n)`$ in (24). In the range of (2), the upper bound needs only the case $`D>U_n(b)`$. Then $`D`$ and the degree offset $`q`$ in the lower bound both exceed $`\sqrt n`$ by a factor tending to infinity and are $`o(n)`$. Each error is then small compared with its cubic term. The constant in (1) may depend on $`B`$.
+C. Groenland, T. Johnston, D. Korándi, A. Roberts, A. Scott and J. Tan discuss the simultaneous upper estimate for graphs in the introduction to their work on random permutations, <https://arxiv.org/pdf/2202.10789#page=2> and <https://doi.org/10.1137/22M148029X>. A separate question asks for the largest number of edges in a single graph that occurs in every input. See M. Bucić, N. Draganić and B. Sudakov, *Universal and unavoidable graphs*, <https://arxiv.org/abs/1912.04889>. A common decomposition must account for all the edges, including the remainder after each removal.
 
-**Exact minimizers and repetitions.** For $`b>0`$ the construction leaves strict slack. A small perturbation preserves the product inequality and the count on the chosen cap. In the range where the claimed lower bound is nonpositive, a perturbation of an optimizer and the full cap suffice. At $`b=0`$ compactness gives a minimizing tuple, and the upper estimate applies to every such tuple. Neither distinctness at equality nor optimality of the square-root error follows.
+G. Zaimi asks about the dependence of the pair maximum on the prescribed edge count, <https://mathoverflow.net/questions/96576/equidecomposable-graphs-unimodality-and-asymptotics>. P. Wu and Q. Peng address unimodality, <https://doi.org/10.5281/zenodo.24737052>. The formulas here maximize over that count. They leave the full dependence on it undetermined.
 
-## Scope of review
+Separate OpenAI Codex reviews examined the two underlying arguments and compared the original texts, including the disputed page images. The literature search covered author bibliographies, citation records, preprints, forums and selected formal and computational collections. It included searches for Ulam decompositions, graph equidecomposability, similarity and mutually isomorphic subgraphs. Citation indexes differed in coverage and some queries timed out. This is a bounded source comparison, with no claim of priority.
 
-OpenAI Codex developed the proof. Separate OpenAI Codex reviews covered the underlying mathematics and the source comparison. The argument is written mathematics without formal verification or external refereeing. The full text of Wagner's 1992 Michigan paper was unavailable for comparison, so the account of his inequality relies on his own earlier survey. No claim of priority or of continuous open status is made.
+The proposed Lean statement represents the two eventual maxima and their consequence for each fixed $`k\ge3`$. The count $`n-1`$ is a witness in the written proof. The statement supplies no formal proof. Small orders, higher uniformities and bipartite restrictions remain outside the scope of this result.
