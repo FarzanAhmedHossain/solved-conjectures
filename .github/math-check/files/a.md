@@ -1,71 +1,79 @@
-# Lean formalization of the uniform density of sewing functions of every type
+# Lean formalization
 
-The [written proof](PROOF.md) is formalized completely, with no assumed theorem. The target is the question of C. Constantinescu, Problem 6.63 in [Hayman and Lingham, Research Problems in Function Theory](https://arxiv.org/pdf/1809.07200).
+The Lean development proves Theorems A, B, C and D of [PROOF.md](PROOF.md), and with them the answers to Problems 1.13, 1.16, 1.17, 1.18 and 1.21. No published theorem is assumed. The theorem of Shelah on rooted trees (Lemma 2.3), the facts from Krill's paper that the written proof uses, and the strong inaccessibility of $`\kappa(\omega)`$ are proved in Lean.
 
-- `ConstantinescuSewing.dense_sewing` is Theorem 1 with all parts (a), (b) and (c).
-- `ConstantinescuSewing.not_hyperbolic_stable` is the negative answer to the question, for every hyperbolic $`\alpha`$.
-- `ConstantinescuSewing.not_parabolic_stable` is the same statement for parabolic functions.
-- `ConstantinescuSewing.dense_parabolic` and `ConstantinescuSewing.dense_hyperbolic` say that close to every sewing function there is a parabolic one that is not hyperbolic, and a hyperbolic one that is not parabolic.
-- `ConstantinescuSewing.exists_hyperbolic` and `ConstantinescuSewing.exists_parabolic` show that both classes are not empty.
+All names are in the namespace `KrillTreeErdosPosa`.
 
-[Lean source](../../lean/Conjectures/ConstantinescuSewing.lean), with the definitions in [the module Surface](../../lean/Conjectures/ConstantinescuSewing/Surface.lean) and in [the module Grid](../../lean/Conjectures/ConstantinescuSewing/Grid.lean).
+## Main statements
 
-## Statements
-
-**Lean excerpt**
-
-```lean
-theorem dense_sewing (α : SewingFunction) (ε : ℝ → ℝ) (hε : ContinuousOn ε (Ioi 0))
-    (hpos : ∀ x, 0 < x → 0 < ε x) (ρ : ℝ≥0∞) (hρ : 1 < ρ) :
-    ∃ β : SewingFunction, β.start = α.start ∧
-      (∀ x, 0 < x → |β x - α x| < ε x) ∧
-      (∃ V ⊆ Ioi (0 : ℝ), (∀ m M : ℝ, 0 < m → (V ∩ Icc m M).Finite) ∧
-        ∀ x, 0 < x → x ∉ V → AnalyticAt ℝ β x ∧ 0 < deriv β x) ∧
-      DefinesSewing β ∧ (∀ s s' : ConformalStructure β, s.Same s') ∧
-      ∀ s : ConformalStructure β, ∃ Ψ J, s.ConformalMap univ (annulus 1 ρ) Ψ J ∧
-        comap (fun z => ‖Ψ (emb β z)‖ₑ) (𝓝 ρ) ⊓ 𝓟 Hs = comap re atTop ⊓ 𝓟 Hs ∧
-        endFilter β = comap (fun x => ‖Ψ x‖ₑ) (𝓝 ρ)
-```
-
-In words: let $`\alpha`$ be a sewing function, $`\varepsilon`$ a positive continuous function on the positive half-line, and $`1\lt\rho\le\infty`$. Then there is a sewing function $`\beta`$ with $`\beta(0)=\alpha(0)`$ and $`|\beta-\alpha|\lt\varepsilon`$. It is real analytic with positive derivative outside a set that has finitely many points in each interval $`[m,M]`$ with $`m>0`$. It defines a conformal sewing. Any two conformal structures of its surface are the same. For every conformal structure there is a conformal map $`\Psi`$ of the surface onto the annulus
-
-```math
-\{z:1\lt|z|\lt\rho\},
-```
-
-and $`\mathop{\mathrm{Re}}z\to\infty`$ in the half-strip corresponds to $`|\Psi|\to\rho`$. This correspondence is an equality of filters, so it holds in both directions.
+- `theoremA` is the equivalence of the six statements of Theorem A, in the order of the written proof, for every infinite cardinal $`\kappa`$. The two supplements are `kappaEPP_of_arrow` (if the partition relation holds for $`\kappa`$, every tree has the $`\kappa`$-EPP) and `properSelf_of_erdos` (every tree of size at least $`\kappa(\omega)`$ is a proper subgraph of itself).
+- `theoremB` says that, for uncountable $`\kappa`$, there is a rayless tree of size $`\kappa`$ that is not a proper subgraph of itself if and only if $`\kappa\lt\mathfrak r`$. `theoremB_isInaccessible` says that $`\mathfrak r`$ is strongly inaccessible if it exists. `theoremB_lt` says that $`\mathfrak r`$ exists and is smaller than $`\kappa(\omega)`$ if $`\kappa(\omega)`$ exists.
+- `theoremC` gives, for infinite $`\mu\lt\kappa`$ with $`\mu\lt\kappa(\omega)`$, a rayless tree of size $`\kappa`$ with the $`\kappa`$-EPP but neither the $`\mu`$-EPP nor the EPP. `theoremC_aleph0` is the case $`\mu=\aleph_0`$, which needs no hypothesis on $`\kappa(\omega)`$.
+- `theoremD_one`, `theoremD_two` and `theoremD_three` are the three parts of Theorem D.
 
 **Lean excerpt**
 
 ```lean
-theorem not_hyperbolic_stable (α : SewingFunction) (_ : Hyperbolic α) :
-    ¬ ∃ ε : ℝ → ℝ, ContinuousOn ε (Ioi 0) ∧ (∀ x, 0 < x → 0 < ε x) ∧
-      ∀ β : SewingFunction, DefinesSewing β → (∀ x, 0 < x → |β x - α x| < ε x) →
-        Hyperbolic β
+theorem theoremA {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ) :
+    List.TFAE [¬ Arrow κ,
+      ∃ (V : κ.out → Type u) (G : ∀ i, SimpleGraph (V i)), (∀ i, #(V i) = κ) ∧
+        (∀ i, (G i).IsTree) ∧ (∀ i, Rayless (G i)) ∧ Antichain G,
+      ∃ (V : κ.out → Type u) (G : ∀ i, SimpleGraph (V i)), (∀ i, (G i).IsTree) ∧ Antichain G,
+      ∃ (V : Type u) (G : SimpleGraph V), G.IsTree ∧ Rayless G ∧ ¬ KappaEPP κ G,
+      ∃ (V : Type u) (G : SimpleGraph V), G.IsTree ∧ ¬ KappaEPP κ G,
+      ∃ (V : Type u) (G : SimpleGraph V), G.IsTree ∧ #V = κ ∧ ¬ ProperSelf G]
 ```
+
+## Answers to the problems
+
+- `problem_1_13`, `problem_1_16` and `problem_1_17` say that, for an infinite cardinal $`\kappa`$, the trees in question exist exactly for $`\kappa\lt\kappa(\omega)`$. In Problem 1.17 these are $`\kappa`$ trees of size at most $`\kappa`$.
+- `problem_1_13_iff`, `problem_1_16_iff` and `problem_1_17_iff` say that each problem has a positive answer for all uncountable cardinals if and only if there is no $`\omega`$-Erdős cardinal.
+- `problem_1_18_epp` and `problem_1_18_antichain` say that requiring rayless trees changes nothing in Problems 1.13 and 1.17. `problem_1_18_properSelf` is the difference for Problem 1.16: if $`\kappa(\omega)`$ exists, trees as in Problem 1.16 exist for all uncountable cardinals below it, but from some strongly inaccessible cardinal below it on there are no rayless ones.
+- `problem_1_21` says that for infinite $`\mu\lt\kappa`$ neither of the $`\kappa`$-EPP and the $`\mu`$-EPP implies the other, and neither of the $`\kappa`$-EPP and the EPP implies the other, for graphs of size $`\kappa`$. `problem_1_21_finite` is a countably infinite graph with the $`\aleph_0`$-EPP but not the EPP.
+- `problem_1_21_not_equivalent` is the negative answer in the form of the question: for infinite $`\mu\lt\kappa`$ the three properties are not equivalent for all graphs of size at least $`\kappa`$.
+- `tree_separation_iff` says that, for infinite $`\mu\lt\kappa`$, a tree of size $`\kappa`$ with the $`\kappa`$-EPP but neither the $`\mu`$-EPP nor the EPP exists exactly if $`\mu\lt\kappa(\omega)`$.
 
 ## Definitions
 
-- `SewingFunction` is an increasing homeomorphism of $`(0,\infty)`$ onto $`(\beta(0),\infty)`$ with $`\beta(0)\ge0`$. The field `start` is $`\beta(0)`$.
-- `Hs` is the half-strip, and `Hb a` is the half-strip with the half-lines $`(0,\infty)`$ and $`i+(a,\infty)`$.
-- `Sewn β` is the surface $`X_\beta`$: the quotient of `Hb β.start` by the identification of $`x`$ with $`\beta(x)+i`$, with the quotient topology. `emb β` is the map from points of `Hb β.start` to the surface.
-- `ConformalStructure β` is the structure of a complex manifold of dimension one on `Sewn β`, with this topology, for which the inclusion of the half-strip is holomorphic. `DefinesSewing β` says that there is one. We do not ask that the surface is Hausdorff with a countable base. The surfaces of Theorem 1 have both properties, because they are homeomorphic to an annulus (`ConformalStructure.ConformalMap.t2_secondCountable`).
-- `Same` says that the identity map is holomorphic in both directions between two conformal structures.
-- `ConformalMap` is a pair of holomorphic maps, inverse to each other, between an open subset of the surface and a subset of the plane.
-- `endFilter β` is the filter of neighbourhoods of the end $`\infty`$.
-- `EndModel ρ` says that a neighbourhood of the end is conformally equivalent to an annulus $`\{r\lt|z|\lt\rho\}`$ with the end at $`|z|\to\rho`$. `Hyperbolic β` and `Parabolic β` say that `β` has a conformal structure with this property for some finite $`\rho`$, or for $`\rho=\infty`$. `ConformalStructure.not_both` proves that no conformal structure has both properties. By `not_hyperbolic_and_parabolic`, a function with a unique conformal structure is not both hyperbolic and parabolic.
+- Graphs are `SimpleGraph`s and trees are Mathlib's `IsTree`. Vertex sets and cardinals belong to one universe, which is arbitrary. So "every tree" and "every graph" mean those with vertices in this universe.
+- `Arrow κ` is the relation $`\kappa\to(\omega)^{\lt\omega}_2`$, and `IsErdosCardinal lam` says that `lam` is the least cardinal with it. `not_arrow_iff` says that the relation fails for $`\kappa`$ exactly if $`\kappa`$ is smaller than $`\kappa(\omega)`$ or $`\kappa(\omega)`$ does not exist.
+- `KappaEPP κ G` and `EPP G` are the two Erdős–Pósa properties of Section 1 of the written proof. Copies are Mathlib's `SimpleGraph.Copy`, injective maps that send edges to edges.
+- `ProperSelf G` says that some copy of `G` in itself is not surjective. `Antichain G` says that no member of the family `G` embeds in another member. `Rayless G` says that there is no one-way infinite path.
+- `RV κ` is the statement $`\mathrm{RV}(\kappa)`$ for rayless trees with chosen roots. `IsFirstRV ρ` says that `ρ` is the cardinal $`\mathfrak r`$, the least regular uncountable cardinal with this property.
 
-## The proof
+## Steps of the proof
 
-The proof follows the written one. Mathlib has no complete Riemann mapping theorem, no Carathéodory theorem and no harmonic measure, so the submodules prove what is needed.
+- `exists_increasing_branches` is Lemma 2.3, for branches of one rooted forest of any size.
+- `exists_antichain` is Theorem 3.1.
+- `exists_host` and `join_not_epp` are Lemma 4.1 for connected graphs and arbitrary chosen vertices. `exists_tree_not_epp` is the version for trees.
+- `tame_of_erdos` is Lemma 5.1. `exists_disjoint_copies` and `kappaEPP_of_tame` are Theorem 5.2.
+- `RT.rigid_mk` is Lemma 7.1. Rayless rooted trees are modelled by the inductive type `RT` here, and `exists_code` shows that every rayless rooted tree is isomorphic to an element of it.
+- `exists_connected_host` is the fact used in the proof of Theorem D. For regular uncountable cardinals the graphs come from disjoint stationary sets, the singular case is reduced to this one, and for $`\aleph_0`$ the trees of Theorem 3.1 are used.
+- `kappaEPP_withIsolated` says that a graph with fewer than $`\kappa`$ vertices, together with $`\kappa`$ isolated vertices, has the $`\kappa`$-EPP. `kappaEPP_manyCopies` and `epp_manyCopies` say that a union of $`\mu`$ copies of one graph, for infinite $`\mu`$, has the $`\rho`$-EPP for all infinite $`\rho\le\mu`$ and the EPP.
 
-- `RiemannMap`, `Reflection`, `BoundaryExtension`, `BoundaryInjective` and `HalfPlane` contain the Riemann mapping theorem and the homeomorphic boundary extension for simply connected domains in the right half-plane whose boundary is a curve that is an analytic arc outside a countable set. This is the only case needed here.
-- `Compare` contains Lemma 2. The harmonic measure of a boundary arc is represented by the difference of the arctangents of the boundary values of the map onto the upper half-plane, and its monotonicity comes from the Schwarz lemma at the boundary.
-- `Choice` contains Lemma 3 as a statement about tolerances, and `Construction` contains the inductive choice of the zigzag.
-- `Tiling`, `Weld`, `Model`, `Sewing`, `Embedding`, `Regular` and `Structure` contain Lemma 1. `Grid` and `Uniform` contain the grid and Lemma 4.
+## Differences from the written proof
 
-Some choices differ from the written proof without changing the result. The strip has another parametrization, the point $`q_k`$ of the upper side is found as a vertex of the boundary curve, and the grid has intervals that need not be symmetric about the points $`x_k`$ and $`y_k`$.
+Section 2 of the written proof uses Skolem hulls and elementary maps. Lemmas 2.1 and 2.2 are not formalized in this form. The Lean proof works with increasing sequences for which countably many properties, each depending on finitely many terms, do not change when the first term is dropped. `exists_homogeneous_family` takes the place of Lemma 2.1 and `exists_family_bLe` that of Lemma 2.2. `exists_descent` takes the place of the least ordinal that an elementary map moves.
 
-## Scope
+For (2) ⇒ (6) of Theorem A, `chain_rigid` uses a variant of Krill's tree, in which the members of the antichain are joined by paths of length two. The connected graphs for Theorem D are built from an antichain of connected graphs with Lemma 4.1, in place of the graphs from Krill's paper.
 
-The introduction of the written proof recalls that the surface of every function that defines a conformal sewing is an annulus whose end is hyperbolic or parabolic. This general classification is background and is not formalized. It is not used: the two classes are defined by the property of the end, and Theorem 1 gives the annulus for the functions that it constructs. The historical remarks in Section 5 are not formalized.
+## Not covered
+
+- The statements about provability in ZFC and the model $`V_\lambda`$. In their place, `problem_1_18_properSelf` states what holds below $`\kappa(\omega)`$.
+- Lemmas 2.1 and 2.2 as statements about elementary maps.
+- Whether the EPP implies the $`\aleph_0`$-EPP for infinite graphs. The written proof leaves this open.
+
+## Sources
+
+- [Answers to the problems](../../lean/Conjectures/KrillTreeErdosPosa.lean)
+- [Definitions](../../lean/Conjectures/KrillTreeErdosPosa/Defs.lean)
+- [Theorems A and C](../../lean/Conjectures/KrillTreeErdosPosa/TreeTheorems.lean)
+- [Theorem B](../../lean/Conjectures/KrillTreeErdosPosa/TheoremB.lean)
+- [Theorem D](../../lean/Conjectures/KrillTreeErdosPosa/TheoremD.lean)
+- [The first Erdős cardinal](../../lean/Conjectures/KrillTreeErdosPosa/Partition.lean)
+- [Shift-invariant sequences](../../lean/Conjectures/KrillTreeErdosPosa/Shift.lean)
+- [Embeddings from sequences](../../lean/Conjectures/KrillTreeErdosPosa/Game.lean)
+- [Tame trees](../../lean/Conjectures/KrillTreeErdosPosa/Tame.lean)
+- [Graphs without the property](../../lean/Conjectures/KrillTreeErdosPosa/Glue.lean)
+
+The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.

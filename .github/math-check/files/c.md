@@ -1,29 +1,36 @@
-# Review and sources for Constantinescu’s question on the stability of hyperbolic sewings
+# Review of the proof
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3391)
+27 December 2026. This record covers [PROOF.md](PROOF.md). All checks were internal to the project and done by reading. There is no external referee report. The [Lean formalization](FORMALIZATION.md) came later.
 
-## Exact target
+## Who checked what
 
-W. K. Hayman and E. F. Lingham, [*Research Problems in Function Theory*](https://arxiv.org/pdf/1809.07200) (2018), Problem 6.63, by C. Constantinescu, communicated by A. Huber. The proof quotes the question with its definitions. The update of 2018 says that no progress has been reported. The theorem of the proof answers the question in the negative, for every sewing function and every $`\varepsilon`$.
+Claude wrote the proof. Three OpenAI Codex sessions and another Claude session, none of which had worked on it, then read it separately.
 
-## Proof review
+| Reader | Text read (SHA-256) | Scope | Result |
+| --- | --- | --- | --- |
+| Codex session 2 | `3a543b97cb5bf3e1858b0f1629000ce28dcae960237ac2604b9fc7bc0a06e13e` | Sections 1 to 8 | One gap in Section 5, see below |
+| Codex session 9 | `3a543b97cb5bf3e1858b0f1629000ce28dcae960237ac2604b9fc7bc0a06e13e` | Sections 2, 3 and 7 | No gap |
+| Codex session 3 | `003ed8751ee45c6b9d167ff9a73820342e6a7f010322556724f4accbbe8c74a5` | Sections 2, 3 and 7 | No gap |
+| Codex session 2 | `d79ee1da0ba41746574e1a3a27027df7dc228143d2a2be84af0309631000b088` | The changes in Sections 1 to 8 | No gap |
+| Codex sessions 3 and 9 | `d79ee1da0ba41746574e1a3a27027df7dc228143d2a2be84af0309631000b088` | The changes in Sections 2, 3 and 7 | No gap |
+| Codex sessions 2 and 3 | `42e444741812d1f15a3079ca342276aacd576c113143ac1d94f2f3ef428ce36c` | Theorem D, the answers in Section 1, and Section 9 | No gap |
+| Claude session 20 | `42e444741812d1f15a3079ca342276aacd576c113143ac1d94f2f3ef428ce36c` | Sections 1 to 3 | No gap |
+| Claude session 20 | `3b67e5fc22c8a3a3a31d69fc832ddd976a6b9a74e789b654aceb736cb58aaf08` | Sections 4 to 9 | No gap |
 
-Four sessions independent of the authors read the [original proof](https://github.com/1337isnot1337/solved-conjectures/blob/ce4d31acbbef33a1e8cb7f70e72c2fd577ff3e58/results/constantinescu-sewing-stability/PROOF.md) on 27 December 2026 (Git blob `01a9b0ca55375e34ed104f20d5ed04b61c00e4cf`). Three Claude readers reported no gap. A Codex reviewer checked the full construction and found no gap in Theorem 1. The reviewer flagged an unsupported step in a separate remark on bi-Lipschitz changes of sewing functions. The interpolation argument established quasiconformality off the seam and gave no justification for extending it across an arbitrary seam.
+The gap was in the case of singular size in the proof of Theorem 5.2. The tree was written as a union of smaller sets, and the argument did not add the sets with limit index. The sets are now taken from an enumeration of the tree, so that each one is contained in the next. The same reader confirmed the correction. Two readers also asked for small clarifications in Lemma 2.1 and in the recursion in Section 7, which were made.
 
-The Codex reviewer removed that remark and renumbered the last one. The reviewer also rewrote the proof of Lemma 2(ii) using monotonicity on the common boundary, so it needs no assertion about boundary limits on the closure of an infinite union of gaps. Theorem 1 and the construction are unchanged. The four readings apply to the linked version. A fifth independent reader then checked Theorem 1 from the linked version with the revised Lemma 2(ii) and the deletion of the optional remark, and found no gap.
+The published text has SHA-256 `3b67e5fc22c8a3a3a31d69fc832ddd976a6b9a74e789b654aceb736cb58aaf08`. It differs from the text `42e44474…` only in Lemma 2.2, where a formula was moved out of an italic phrase so that GitHub displays it.
 
-The first Claude reader checked the following points.
+Every section was read by at least two sessions. The last reader took the facts quoted from Krill’s Theorems 1.11 and 5.2 as given. The two readers of Section 9 compared them with his paper.
 
-- Section 2: the disjoint arcs of the zigzag, the cells and their gaps, that the cut domain is a Jordan domain, and Lemma 1 with the uniqueness of the conformal structure.
-- Section 3: the two estimates for harmonic measure in Lemma 2, and that the boundary values of the conformal map depend continuously on three harmonic measures.
-- Section 4: the grid, the order of the choices, the tolerances, the sum of the errors over all later steps, and that the zigzag runs to both ends of the collar.
+## The question
 
-These are internal mathematical reviews by AI systems. The proof has not been refereed. The [Lean formalization](FORMALIZATION.md) came later.
+The targets are Problems 1.13, 1.16, 1.17, 1.18 and 1.21 of T. Krill, [*The Erdős–Pósa property for infinite graphs*](https://arxiv.org/pdf/2411.02561v1#page=3), version 1 of 4 November 2024, the only version on arXiv. They are repeated as open in his [dissertation](https://d-nb.info/1356373550/34). The first three ask whether certain trees exist for every uncountable cardinal. Krill proves that a positive answer is consistent. The note shows that the positive answer is equivalent to the absence of an $`\omega`$-Erdős cardinal. So the answer in ZFC depends on large cardinals.
+
+Problem 1.21 asks whether three properties are equivalent. They are not. The implication from the finite Erdős–Pósa property to the $`\aleph_0`$ version is not settled.
 
 ## Earlier work
 
-K. Oikawa’s [*Welding of polygons and the type of Riemann surfaces*](https://doi.org/10.2996/kmj/1138844370) (1961, pp. 37–52) sets up the welding problem on a half-strip for a prescribed increasing function fixing 0. Here the question is how the type can change when the function varies within a prescribed tolerance.
+Shelah determined the well-ordering number of rooted trees of height at most $`\omega`$ in [Theorem 5.7 of a paper from 1982](https://shelah.logic.at/files/95666/110.pdf). It is the first uncountable beautiful cardinal, which is the first $`\omega`$-Erdős cardinal. Most of the answer to Problem 1.17 follows from this, and the proof says so. Neither Krill’s paper nor his dissertation cites the theorem, and Shelah’s paper does not treat the Erdős–Pósa property or trees that are not proper subgraphs of themselves.
 
-A. Huber proved in 1986 that hyperbolic sewing functions can approach any given one arbitrarily fast ([*Über eine Vermutung von Vainio*](https://doi.org/10.1007/BF03322367)). We know this from [J. V. Vainio’s paper of 1989](https://www.acadsci.fi/mathematica/Vol14/vol14pp161-167.pdf). Constantinescu’s question needs parabolic functions near a hyperbolic one, and we found no such result. We did not see the full text of Huber’s paper or Vainio’s dissertation of 1985.
-
-Searches on 27 December 2026 covered arXiv, Crossref, DataCite and Zenodo, GitHub, public collections of problems solved with AI, the web, the papers of Huber, Kühnau and Vainio that are openly available, and this collection. None gave an answer to the question. This is a bounded search and does not rule out unindexed work.
+On 27 December 2026 we looked for an earlier answer to the problems in later arXiv papers, web search, DataCite, Zenodo, Crossref, the Omega repository, Hexagon, Palomar, the OpenAI manuscript index, Left to Solve, formal-conjectures, Principia Math, and public GitHub code and issues. None had one. Semantic Scholar listed no paper citing the source. A query to OpenAlex failed.
