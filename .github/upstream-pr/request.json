@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-chung-erdos-graham-ulam-decompositions",
-      "title": "Complete the Lean proof of the common graph decomposition maxima",
-      "body_file": ".github/upstream-pr/lean-chung-erdos-graham-ulam-decompositions.md"
+      "head": "FarzanAhmedHossain:claude/lean-constantinescu-sewing-stability",
+      "title": "Prove the instability of hyperbolic sewings in Lean",
+      "body_file": ".github/upstream-pr/lean-constantinescu-sewing-stability.md"
     }
   ]
 }
