@@ -1,1 +1,1 @@
-{"requests":[{"head":"FarzanAhmedHossain:claude/lean-illumination-planar","title":"Formalize illumination of products with one planar factor in Lean","body_file":".github/upstream-pr/illumination.md"}]}
+{"requests":[{"head":"FarzanAhmedHossain:claude/lean-illumination-several","title":"Extend the illumination formalization to several planar factors","body_file":".github/upstream-pr/illumination-several.md"}]}
