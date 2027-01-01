@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-spherical-cap-discrepancy",
-      "title": "Prove the sharp spherical cap discrepancy estimate in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-spherical-cap-discrepancy.md"
+      "head": "FarzanAhmedHossain:claude/lean-chung-erdos-graham-ulam-decompositions",
+      "title": "Complete the Lean proof of the common graph decomposition maxima",
+      "body_file": ".github/upstream-pr/lean-chung-erdos-graham-ulam-decompositions.md"
     }
   ]
 }
