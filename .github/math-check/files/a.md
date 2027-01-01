@@ -1,51 +1,76 @@
-# Lean formalization status
+# Lean formalization
 
-[Landing page](README.md) · [Projection proof](PROOF.md) · [Radical test](RADICALS.md)
+The theorem of the [written proof](PROOF.md) is proved in Lean, together with all lemmas that its proof uses. No theorem from the literature is assumed. The main file is [UniquenessThresholdSpanningTrees.lean](../../lean/Conjectures/UniquenessThresholdSpanningTrees.lean). It imports the files in the folder [UniquenessThresholdSpanningTrees](../../lean/Conjectures/UniquenessThresholdSpanningTrees). It also uses definitions, tools and one theorem from the [formalization of the companion example](../benjamini-schramm-minimal-spanning-forests/FORMALIZATION.md).
 
-[@FarzanAhmedHossain](https://github.com/FarzanAhmedHossain) contributed the Lean proofs with Claude Sonnet 5.6 in [PR #2881](https://github.com/1337isnot1337/solved-conjectures/pull/2881). The [hosted check at `35855b2cf`](https://github.com/1337isnot1337/solved-conjectures/actions/runs/51624724224/job/159569226990) compiled the 13 modules, audited their declarations and replayed them in the kernel.
+## Main theorems
 
-[QuadraticTriplicate.lean](../../lean/Conjectures/QuadraticTriplicate.lean) imports the proofs. [Basic.lean](../../lean/Conjectures/QuadraticTriplicate/Basic.lean) proves the image parameters from Theorems 1, 2 and 4 of [Budaghyan, Ivkovic and Kaleyski](https://doi.org/10.1007/s12095-022-00587-2).
+All names are in the namespace `UniquenessThresholdSpanningTrees`.
 
-## Formalized
+- `exists_cayley_graph`: there is an infinite group $`\Gamma`$ with a finite generating set $`S`$ such that the Cayley graph is connected, $`p_u\lt1`$, and there is more than one infinite cluster at $`p_u`$ almost surely. The graph has a random spanning tree with a law invariant under $`\Gamma`$. It also has one with a law invariant under all automorphisms of the graph.
+- `gr_spec`: the graph of the written proof has these properties for every large radius $`R`$. Also $`p_u\gt1/2`$, and the free minimal spanning forest is almost surely not connected.
+- `not_several_imp_no_tree`: property (i) of the question does not imply property (ii).
+- `question_11_31`: for Cayley graphs with $`p_u\lt1`$ there is no implication between the two properties in either direction. The second direction is the theorem `exists_no_tree_and_unique` of the companion example.
+- `question_11_31_aut`: the same answer if the law of the spanning tree has to be invariant under all automorphisms of the graph.
+- `uniqueAt_iff`: for the graph of the written proof and $`p\ge0`$, there is exactly one infinite cluster at $`p`$ almost surely if and only if $`p\gt p_u`$.
+- `isLeast_pu`: for this graph $`p_u`$ is the least number such that there is exactly one infinite cluster for every larger $`p`$. So the definitions in the README and in the proof agree.
+- `pu_eq`: $`p_u=p_*`$.
 
-* **Setting.** `Triplicate F m` is a function between binary spaces of cardinality `4^m` that is quadratic (additive polar form), vanishes only at zero and takes each other attained value exactly three times. `Rot J` is `J^2 + J + I = 0`. `changeSpace F J` is the span of all `F x + F (J x)`.
-* **Source-paper ingredients.** The function is almost perfect nonlinear (`apn`). For every nonzero output mask `b` the sum `walsh F b` is either `(-2)^m` or `-2 (-2)^m` (`walsh_values`). The image parameters satisfy `nine_Ic`.
-* **Quadratic forms over the four-element field.** `F4.lean` and `Weight.lean` define the field `F4`, `IsJQuad`, the associated `F4`-valued forms and the weight gap `wt_ge`, `wt_gap`, `min_wt`. They prove that a form of minimal weight factors as a product of two jointly surjective `F4`-linear forms (`IsJQuad.factor`).
-* **Change-space theorem.** `Conjectures.QuadraticTriplicate.card_changeSpace_ne_two` (all `m`), `card_changeSpace_ne_four` (for `m ≥ 3`) and `finrank_changeSpace`: for `m ≥ 3` the change space has dimension zero or at least three. The proof follows PROOF.md: the one-dimensional case by the split-line count, the two-dimensional case by the weight analysis (`comp_wt`, with the separate treatments of `m = 3, 4, 5` and `m ≥ 6`), the `m = 4` exclusion (`not_m4`) and the case analysis of the factorizations (`not_proportional`, `not_common`, `not_three`, with `not_all_min` in `DimTwo.lean`).
-* **Two-output-bit criterion.** `project_invariant`: if a linear projection of `F` whose kernel has dimension at most two is unchanged by `J`, then `F (J x) = F x` for all `x`, for `m ≥ 3`. The equivalence `changeSpace_eq_bot_iff` links invariance to a trivial change space.
-* **Dimension four example.** `exF_triplicate`, `exJ_rot` and `exF_card` check that `(a, b) ↦ (a^3, b^3, a b^2)` on the product of two copies of the four-element field is a triplicate function with `m = 2`, that `(a, b) ↦ (ω a, ω^2 b)` satisfies `J^2 + J + I = 0`, and that its change space has exactly four elements. Together with `card_changeSpace_ne_two` this is the sharpness statement for `m = 2`.
-* Axioms: `propext`, `Classical.choice` and `Quot.sound` only. No `sorry`, `native_decide`, custom axioms or `unsafe`. Finite checks over the four-element field use `decide`, including `decide +kernel`, which adds no axiom.
-* **Compatible fibres have zero sum.** `Compat F u x` is Definition 6 of the source for enumerated fibres (`IsFibre`), and `FibresCompat` says some enumerations are compatible. `Triplicate.compat_polar` shows the polar value `B (u i, x (i + j))` is independent of `i`. `Triplicate.compat_sum_right` and `Triplicate.compat_sum_left` give `∑ x i = 0` and `∑ u i = 0`, and `Triplicate.fibresCompat_sum_zero` states it for compatible fibres. So a fibre with nonzero sum is compatible with no fibre (the isolation claim). This needs no hypothesis on `m` and uses only the APN property.
-* **Local criterion.** `Triplicate.local_criterion`: for `m ≥ 3`, if one fibre `u` has more than `19Q/192 - 1` compatible neighbours (`192 (|nbrs F u| + 1) > 19 · 4^m`, `Q = 4^m`), then there is a linear `J` with `J^2 + J + I = 0` and `F (J x) = F x` for all `x`. `local_criterion_full` adds both conjectured properties of the source, zero sum of every fibre and compatibility of any two fibres. `neighbour_bound` is the contrapositive: if either property fails, no fibre has more than `19Q/192 - 1` compatible neighbours. The proof builds `J` from the shift on the image of `x ↦ (B(u_i, x))_i`, then excludes the remaining case by the weight count over the fifteen traces.
-* **Radical test, first part.** `Sq F a b c` is the sign sum of the quadratic `aF(x) + bF(y) + cB(x,y)` on `V × V` and `Ex F x` counts failing partners. `Cond1` is the triple summation condition, `Cond2` the existence of an order-three symmetry, `Cond3` that no such form is balanced and `Cond4` that some nonzero input has `4 Ex < Q`. [Radicals.lean](../../lean/Conjectures/QuadraticTriplicate/Radicals.lean) proves `1 → 2` for `m ≥ 3`, `2 → 1` and `2 → 3` for all `m`, and `3 → 4` for `m ≥ 1`. It also proves `exists_u`, `Sq_zero_iff` and `no_fail_iff`.
+**Lean excerpt**
 
-## Radical test, completed
+```lean
+theorem exists_cayley_graph : ∃ (Γ : Type) (_ : Group Γ) (S : Set Γ), Infinite Γ ∧ S.Finite ∧
+    1 ∉ S ∧ Subgroup.closure S = ⊤ ∧ (SimpleGraph.mulCayley S).Connected ∧
+    pu (SimpleGraph.mulCayley S) < 1 ∧ SeveralAtThreshold (SimpleGraph.mulCayley S) ∧
+    HasInvariantSpanningTree S ∧ HasAutInvariantSpanningTree (SimpleGraph.mulCayley S)
+```
 
-A later extension adds [QuadraticTriplicateRadicalTest.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest.lean) and its submodules in [QuadraticTriplicateRadicalTest/](../../lean/Conjectures/QuadraticTriplicateRadicalTest/). The namespace is `QuadraticTriplicateRadicalTest`. The statements about a fixed `hF : Triplicate F m` are in `RadTest`. The modules reuse the definitions above and leave the earlier files unchanged.
+## Definitions
 
-* **Stability lemma.** `stability` ([Stab3.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/Stab3.lean)) covers a binary space `X` with `card X = 2^d` and `d ≥ 4`, an injective additive map `ψ : X → Y` (the inclusion of `U` in `W`) and `K : X → Y` with biadditive polar form and `K 0 = 0`. If `K z ∉ {0, ψ z}` for fewer than `2^(d-2)` inputs, then `K z = (ε + μ z) • ψ z`, possibly plus `ψ p` on `A = {α = a, β = b}`. Here `α` and `β` are independent functionals, `(a, b) ≠ (0, 0)` and `p ∈ A`. Thus `A` is an affine subspace of codimension two that misses zero and contains `p`. The hypothesis `d ≥ 4` is weaker than the written `d ≥ 5`.
-* **Pair test.** `RadTest.fail_iff` ([Fail.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/Fail.lean)) is formula (1). For nonzero `x, y` with `B(x, u) = F x` and `B(y, u') = F y`, the pair fails exactly when `B(u, y) + B(x, u')` is neither `0` nor `B(x, y)`. Pairs with a zero entry never fail.
-* **Walsh-inversion count.** `RadTest.walsh_count` ([Walsh.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/Walsh.lean)) states that for `p ≠ 0`, at least `Q/2 - q` nonzero `y` have `p ∉ B(y, V)`, where `q = 2^m`. The Lean form is `4^m ≤ 2·2^m + 2N`.
-* **Condition 4 implies condition 2.** [Apply.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/Apply.lean) proves `RadTest.exists_rep`: if `m ≥ 3`, `x ≠ 0` and `4 Ex F x < Q`, then `F y = B(y, J y) + ε B(x, y) + h(y) p` for a linear `J`, a nonzero `p` and a product `h` of two affine functions. These are unchanged by adding `x`, and their linear parts are independent or both zero. [Elim.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/Elim.lean) proves `RadTest.cond2_of_rep`, which rules out the correction and concludes with `project_invariant`. [FourTwo.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/FourTwo.lean) combines them as `RadTest.cond4_imp_cond2` for `m ≥ 3`.
-* **Four-way equivalence.** `RadTest.radical_test_tfae` states `[Cond1 F, Cond2 F, Cond3 F, Cond4 m F].TFAE` for `m ≥ 3`. `RadTest.quarter_of_not_cond2` shows that without the symmetry every nonzero `x` has `Q ≤ 4 Ex F x`.
-* **Witness count.** `RadTest.card_Wit` ([Witness.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/Witness.lean)) shows that every failing pair has exactly `Q` witnessing mask triples. `specSum F` is the sum of the radical sizes over the balanced triples. `RadTest.specSum_eq` proves `specSum F = 2 Q ∑_x Ex F x`, and `RadTest.specSum_eq_sum_erase` is the same identity with the written range `x ≠ 0`, since `Ex F 0 = 0` (`RadTest.Ex_zero`). `RadTest.specSum_zero_or` proves that for `m ≥ 3` the sum is zero or satisfies `Q^2 (Q - 1) ≤ 2 specSum F`.
-* **Density bound.** [Density.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/Density.lean) defines `compatPairs F`, the ordered pairs of distinct values in `T F` whose fibres are compatible in the sense of `FibresCompat`. Assume `m ≥ 3` and `¬ BothProperties F`, which holds in particular when the compatibility conjecture fails. Then `RadTest.compatPairs_le` gives `192 |compatPairs F| ≤ |T F| (19 Q - 192)`, and `RadTest.pair_density` gives the ratio bound over `ℚ`. `RadTest.card_nbrs_of_both` shows that under both properties every other value is a neighbour.
-* **Definition 6 of the source.** `Def6` transcribes the three either-or conditions of Definition 6 for two triples. `RadTest.def6_iff_fibresCompat` proves that they hold exactly when `FibresCompat` does.
-* **An instance with `m = 3`.** [GF64.lean](../../lean/Conjectures/QuadraticTriplicateRadicalTest/GF64.lean) models `GF(64)` as `F4 × F4 × F4` with `t^3 = t + 1` and takes the cube map `cube64`. `cube64_triplicate` proves `Triplicate cube64 3`. The polar identity is proved from bilinearity; zero set and fibre sizes are checked by `decide +kernel`. Multiplication by `ω` is a symmetry (`cube64_cond2`), so `cube64_cond4` holds. `cube64_many_nbrs` shows that every fibre has more than `19 Q / 192 - 1` compatible neighbours, and `cube64_exists_fibre` exhibits a fibre. The hypotheses of `local_criterion` and `radical_test_tfae` are therefore satisfiable.
-* Axioms: `propext`, `Classical.choice` and `Quot.sound` only, checked with `#print axioms` on each main theorem. No `sorry` and no `native_decide`.
+- `law G` is the law of independent uniform labels on the edges of $`G`$, and `openGraph U p` is $`G[p]`$.
+- `UniqueAt G p` says that almost surely exactly one connected component of $`G[p]`$ is infinite. `pu G` is the infimum of the $`p\in[0,1]`$ with this property.
+- `SeveralAtThreshold G` is property (i): almost surely the number of infinite components of $`G[p_u]`$ is larger than one.
+- `HasInvariantSpanningTree S` says that there is a probability measure on the sets of edges of the Cayley graph that is invariant under all left translations and gives a spanning tree almost surely. Property (ii) is its negation. `HasAutInvariantSpanningTree G` is the same for all automorphisms of the graph $`G`$.
+- `L` is the group $`\Lambda`$ with $`n=100`$. It is defined as a semidirect product, and `lamEquiv` is the isomorphism with the free product $`\mathbb Z_{100}*\mathbb Z_3`$. `A` is the amalgam of two copies of $`\mathbb Z_3*\mathbb Z_3`$ over $`\langle c\rangle`$, and `G` is the amalgam $`\Gamma=A*_C\Lambda`$. `g2Equiv` is the isomorphism of $`\Gamma`$ with the amalgam of $`C'`$ and $`\Lambda`$ over $`\langle c\rangle`$.
+- `gens R` consists of $`\omega`$ and the nontrivial elements of the ball of radius $`R`$ in $`A`$. `Gr R` is the Cayley graph. Its edges join $`x`$ with $`xs`$ for every generator $`s`$, so $`\omega^{-1}`$ need not be listed.
+- `Big R` is an explicit inequality that says that the radius is large. By `eventually_big` it holds for all but finitely many $`R`$.
+- `aa R p` is the probability $`a(p)`$, `pS R` is $`p_*`$, and `eps R` is a number $`\varepsilon`$ as in the written proof, with other numerical constants.
+- `good ω p x` says that $`x`$ is in an infinite open $`A`$-cluster. `Ex ω p` and `Un ω p` say that each face has at least one and at most one such cluster.
 
-The Lean proof of the stability lemma is not the written one. It avoids the minimum weight theorem and the exterior-algebra case analysis. For each input `y`, the inputs `z` with `B_K(y, z) ∈ {0, ψ y}` or `B_K(y, z) + ψ z ∈ {0, ψ y}` form two subgroups that meet in `{0, y}`. Counting then shows one of two cases:
+## Where the steps of the written proof are
 
-1. Every good input has a polar map of the form `ε ψ z + ν(z) ψ y`. The map is then scalar (`assemble`).
-2. A subgroup of index two contains no exceptional input. Then `K` is scalar on that subgroup, and the analysis of the other coset gives the correction (`core`).
+| Step | Lean theorem | File |
+| --- | --- | --- |
+| Section 2, the union is a spanning tree | `isTree_TG` | [Tree](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Tree.lean) |
+| Section 2, the random forest in the cosets of the second free product | `ae_Ex'` | [Extinct](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Extinct.lean) |
+| Section 2, invariance under the group | `hasInvariantSpanningTree` | [SpanTree](../../lean/Conjectures/UniquenessThresholdSpanningTrees/SpanTree.lean) |
+| Section 2, all automorphisms | `hasAutInvariantSpanningTree_iff` | [AutTree](../../lean/Conjectures/UniquenessThresholdSpanningTrees/AutTree.lean) |
+| Section 4, isoperimetry | `card_abd` | [Graph](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Graph.lean) |
+| Lemma 1 | `lemma_one` | [Lemmas](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Lemmas.lean) |
+| Lemma 2, parts (a) and (b) | `law_bad_le`, `ae_Bl` | [Stable](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Stable.lean) |
+| Lemma 3 | `lemma_three` | [Lemmas](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Lemmas.lean) |
+| Lemma 4 | `stable_sep` | [Stable](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Stable.lean) |
+| Lemma 5 | `lemma_five` | [Lemmas](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Lemmas.lean) |
+| Lemma 6, parts (a) and (c) | `lemma_six_a`, `lemma_six_c` | [Lemmas](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Lemmas.lean) |
+| Lemma 6, part (b) | `aa_ge` | [CutLaw](../../lean/Conjectures/UniquenessThresholdSpanningTrees/CutLaw.lean) |
+| Formula (5.2), Lemma 7 | `aa_pS`, `UIC_of_gt` | [Critical](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Critical.lean) |
+| Lemma 8 | `lemma_eight` | [Lemmas](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Lemmas.lean) |
+| Lemma 9 | `ae_Sig_pS`, `several_at_pu` | [Critical](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Critical.lean), main file |
+| Section 8, Remark 1 | `ae_not_connected_fmsf`, `fmsf_not_connected` | [FreeForest](../../lean/Conjectures/UniquenessThresholdSpanningTrees/FreeForest.lean), main file |
 
-The elimination also differs in detail. The eigenspace bound for `D = 0` and the rank-one exclusion use direct counts of subgroups on which `B(·, v)` takes values in `{0, p}`.
+The README also says that property (ii) implies that the free minimal spanning forest is not a tree. This is `not_ae_isTree_fmsf`. For property (i) the theorem `ae_not_connected_fmsf` assumes that there is exactly one infinite cluster for every $`p\gt p_u`$. The README defines $`p_u`$ in this way. With the definition as an infimum this also needs the theorem of Häggström, Peres and Schonmann that uniqueness is monotone in $`p`$. In Lean this is proved only for the graph of this example and for the companion graph.
 
-## Not formalized
+## Differences from the written proof
 
-* The minimum weight theorem for binary Reed-Muller codes and the written exterior-algebra proof of the stability lemma. The Lean proof uses the different route described above.
-* The computer checks `check.py` and `check_radicals.py` (the dimension-four and dimension-six enumerations are not reproduced in Lean, apart from the single dimension-four example above).
+- **The forest in Section 2.** The written proof cites the wired uniform spanning forest of the 3-regular tree. The Lean proof uses an explicit critical branching process. A random element of $`\mathbb Z_3`$ gives each vertex a type, and a fair coin at each vertex of type 0 decides which edges are kept. The process ends almost surely. The regions are then connected by induction along the process.
+- **No cycles in Section 2.** The Lean proof does not use planar duality. It shows that every function on the edges of the tree is the coboundary of a function on $`\Gamma`$. This follows from the universal properties of the free products and amalgams.
+- **Uniqueness in Lemma 1.** The written proof cites theorems of Lyons and Schramm, of Liggett, Schonmann and Stacey, and of Babson and Benjamini. The Lean proof shows directly that $`A`$ has one end and combines this with a counting argument for the boundary between two infinite clusters.
+- **Uniqueness for larger $`p`$.** The written proof cites Häggström, Peres and Schonmann. For this graph the statement follows from the monotonicity of the events that separate two faces.
+- **Lemma 5.** Two of the three bridges of an edge are used in one estimate, instead of all three. The bound $`4n^2`$ is the same.
+- **All automorphisms.** The Lean proof constructs the average from the Haar measure of the automorphism group. It proves that this measure is also invariant under right translations by $`\Gamma`$.
 
-Neighbours `nbrs F u` are counted for a fixed enumeration of `u`; `compat_reindex` shows this agrees with `FibresCompat`, which quantifies over enumerations. The `m = 2` instance is `exF_triplicate`. The `m = 3` instance `cube64_triplicate` has the symmetry, so it satisfies all four conditions. Conjectures 1 and 2 of the source remain open in general. For `m ≥ 3` the radical test shows that Conjecture 2 for a given map is equivalent to condition 3 or 4, and that either condition implies Conjecture 1 for that map. It decides neither conjecture.
+## What is not covered
 
-OpenAI Codex wrote the original arguments in Cinna Davis’s research session. The contributor reports an agent review of the formal statements against those arguments. The written proofs have had no independent human review. A separate agent reviewed the statements of the radical-test extension against the written proof. This is not independent human review.
+- Remark 2 in Section 8, on the first $`\ell^2`$-Betti number of $`\Gamma`$ and the conjecture of Hutchcroft and Pan. The theorem does not use it.
+- The remark that $`A`$ is a cocompact Fuchsian group. It is not used either.
+- The statement in Section 2 on the planar dual of a forest with one end. The Lean proof uses the universal properties instead.
+- The program `check.py`. The proof does not depend on it.

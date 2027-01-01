@@ -1,41 +1,47 @@
-# Order-three symmetry in quadratic 3-to-1 functions
+# Several infinite clusters at $`p_u`$ and invariant spanning trees
 
-[Projection proof](PROOF.md) · [Radical test](RADICALS.md) · [Enumeration](check.py) · [Spectrum and stability checks](check_radicals.py) · [Research issue](https://github.com/1337isnot1337/solved-conjectures/issues/1885)
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3568)
 
-**Partial results on [Budaghyan, Ivkovic and Kaleyski, *Triplicate functions*, Conjectures 1 and 2](https://doi.org/10.1007/s12095-022-00587-2).** Let $`F`$ be a quadratic map on the $`2m`$-dimensional binary space, taking zero only at zero and each other attained value exactly three times. Does every nonzero fibre sum to zero? For each pair of nonzero fibres, can any chosen pair of members be extended to a matching for which the three sums form a fibre? Call two fibres compatible if they satisfy this second condition.
+Keep each edge of an infinite graph $`G`$ with probability $`p`$, independently. The infinite connected components of the resulting random subgraph $`G[p]`$ are called infinite clusters. Let $`p_u`$ be the smallest number such that for every $`p\gt p_u`$ there is exactly one infinite cluster. A *Cayley graph* is the graph of a group with a finite set of generators.
 
-The following conclusions hold for $`m\ge3`$. Write $`Q=2^{2m}`$.
+Lyons and Peres ask the following, for Cayley graphs with $`p_u\lt1`$, in [Question 11.31 of their book](https://rdlyons.pages.iu.edu/prbtree/book_pb.pdf). Consider the two properties
 
-* If a projection of $`F`$ dropping **two output bits** is unchanged under a fixed-point-free order-three linear map of the inputs, so is $`F`$. The two-bit assertion can fail in dimension four.
-* If **one fibre** has more than $`19Q/192-1`$ compatible neighbours, then the entire partition is the orbit partition of a single linear order-three map. Both conclusions conjectured in the paper then hold. In particular, any failure of the second conjecture has compatible-pair density at most $`(19Q/192-1)/((Q-1)/3-1)`$.
-* Even one compatible pair forces both fibres to have zero sum. A fibre that violates the first conjecture is therefore isolated in the compatibility graph.
-* A second test uses all scalar quadratic forms $`aF(x)+bF(y)+cB(x,y)`$ on two inputs, where $`B`$ is the polar form of $`F`$. The stronger conjecture on a given map is equivalent to **none of these forms being balanced**. A failure gives a witness on the radical, and for each fixed nonzero $`x`$ at least $`Q/4`$ partners $`y`$ then admit witnesses.
+1. $`G[p_u]`$ has more than one infinite cluster almost surely,
+2. $`G`$ has no random spanning tree whose law is invariant under the group.
 
-The projection proof uses the image parameters in the source paper, the weight gap for quadratic traces over the four-element field and a count of how two split orbits use input differences. It recovers a candidate symmetry by linear algebra from just one triple.
+Each of them implies that the free minimal spanning forest of $`G`$ is not a tree. *Is there any implication between them?*
 
-Neither the existence of a symmetric projection nor the required number of compatible neighbours is known here in general. I have not established the absence of balanced forms either. Both unrestricted problems remain open.
+**There is none.**
 
-## Sources and prior work
+| Implication | Status |
+| --- | --- |
+| Property 2 implies property 1 | False, by the graph in [Benjamini–Schramm on minimal spanning forests and uniqueness](https://github.com/1337isnot1337/solved-conjectures/issues/3538) |
+| Property 1 implies property 2 | False, proved here |
 
-I used the [published version, Definitions 4–6 and Conjectures 1 and 2, pp. 48–50](https://link.springer.com/content/pdf/10.1007/s12095-022-00587-2.pdf#page=14) and the [preprint](https://opencryptology.org/2021/1387/versions/20211015T083908Z.pdf#page=11). The first source gives the partial difference set parameters, proves the first property from the second under disjointness and observes both for canonical triplicates. [Ivkovic and Kaleyski](https://opencryptology.org/2022/666/versions/20240114T061334Z.pdf#page=12) study reconstruction of linear equivalence. [Bellini, Section VII](https://arxiv.org/pdf/2611.18358#page=16) studies the Hermitian description with a scalar symmetry in dimension ten. [Calderini](https://arxiv.org/abs/2612.15617) studies specific bivariate families. None of those results implies the two-bit or local criteria for arbitrary quadratic 3-to-1 maps.
+**Theorem.** There is a Cayley graph with $`p_u\lt1`$ that has more than one infinite cluster at $`p_u`$ and also has an invariant random spanning tree.
 
-The [12 December 2026 issue record](https://github.com/1337isnot1337/solved-conjectures/issues/1885) describes the bounded prior-work screen on both repository branches, issues, PRs, citing papers, author pages, preprint and proof databases and other project venues. I also checked projected symmetry, switching, normal spreads, radical partitions and order-three self-equivalence. I found no prior determination of these criteria. The [single-change problem](https://github.com/1337isnot1337/solved-conjectures/issues/1613), [APN powers](https://github.com/1337isnot1337/solved-conjectures/issues/1722) and [plateaued exclude multiplicities](https://github.com/1337isnot1337/solved-conjectures/issues/1753) concern distances or representation counts.
+## The graph
 
-**Lean status:** full. [@FarzanAhmedHossain](https://github.com/FarzanAhmedHossain) formalized the projection theorem, the local criterion and part of the radical test with Claude Sonnet 5.6. A later module proves that condition 4 implies condition 2, which completes the radical test, and adds the witness count and the density bound. Both conjectures remain open in general. [Lean scope and checks](FORMALIZATION.md)
+Let $`\Lambda=\langle\omega,\eta\mid\omega^{100},\eta^3\rangle`$. Its Cayley graph is a tree-like arrangement of 100-gons and triangles. The subgroup $`C`$ generated by $`\eta`$ and $`\omega^{-1}\eta\omega`$ is a free product of two groups of order 3. It is also a subgroup of the group $`A`$ of the sphere with four cone points of order 3, which acts on the hyperbolic plane. Glue $`A`$ and $`\Lambda`$ along $`C`$. The generators are all elements of a large ball in $`A`$, together with $`\omega`$.
 
-## Author checks
+## Idea of the proof
 
-Run `python3 -I -B check.py` with Python 3.12 or newer and assertions enabled in this directory. It checks the four split-line counts in a three-coordinate model and all 48 competing-pair patterns in the last case, allowing endpoints with identical images in the coordinate model. It independently enumerates every linear action satisfying $`J^2+J+I=0`$ on the binary cube maps in dimensions four and six. The counts by dimension of the change space, starting at zero, are
+**Why there is an invariant spanning tree.** The glued group is also an amalgam of $`\Lambda`$ and a second free product of two groups of order 3 over an infinite cyclic group. In the copies of $`\Lambda`$, delete one random edge from every 100-gon and every triangle. In the copies of the second group, use the planar dual of a random spanning forest of the 3-regular tree. The pieces fit together to a spanning tree.
 
-| Input dimension | Actions | Counts |
-| --- | --- | --- |
-| 4 | 112 | 2, 0, 20, 30, 60 |
-| 6 | 111104 | 2, 0, 0, 0, 672, 3906, 106524 |
+**Why there are several clusters at $`p_u`$.** Contract each copy of $`A`$ to a point. What remains consists of trees of 100-gons in which each edge lies in three polygons. Suppose that two infinite clusters are separated by a barrier of closed edges, and that the barrier passes through an edge of a polygon. Then it must go on in both other polygons at this edge. Let $`a`$ be the probability that there is a barrier beyond a given edge. The two continuations are almost independent, so $`a`$ is at most a constant times $`a^2`$. Hence $`a`$ is either 0 or larger than a fixed positive number. As $`p`$ grows, barriers do not become rare first. They disappear all at once, and at the critical value they are still there.
 
-The proof does not rely on this enumeration. The weight equality checks treat dimensions six, eight and ten separately. The [local argument](PROOF.md#from-local-triple-summation-to-a-global-symmetry) uses the rank bound for all two-bit projections, including arbitrary linear choices of output basis. Neither argument assumes the fibres already sum to zero.
+The copies of $`A`$ are not points, and a small part of their vertices lies outside their infinite clusters. Most of the proof shows that paths through these vertices do not matter if the ball of generators is large.
 
-The [second proof](RADICALS.md) counts witnesses, proves a stability lemma for quadratic maps that take most inputs into their own span, and excludes the possible rank-one correction by the projection theorem. I also checked work on component radicals, quadratic maps of special groups, range-compatible maps and the minimum weight theorem for binary Reed–Muller codes. [Julsgaard, Section 5](https://aixiv.online/pdf/2612.03215#page=10) treats a specified spread and, in Proposition 5.3, invariance up to affine terms. The doubled test has no such hypothesis.
+## Verification
 
-Run `python3 -I -B check_radicals.py` for two additional checks. First, in dimension five, a change of basis reduces all proposed exceptional sets of size less than eight to a list of 604 sets with possible repetitions. Solving the full linear constraints for quadratic maps with zero constant term gives dimension six in 600 cases and seven in the four allowing a correction. There are 3,720 distinct correction supports before the change of basis. Second, on four input bits the check enumerates all 4,096 mask triples per function. The cube has no balanced form. Two controls that violate the singleton hypothesis give 948 and 840 balanced forms, with total radical sizes 5,376 and 4,800 respectively. The checker compares the direct radical witnesses against the pair test. These controls test the counting identity alone.
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves the theorem and every lemma that its [written proof](PROOF.md) uses. No published theorem is assumed. The [review record](REVIEW.md) says who read it and what was checked. A [small program](check.py) checks the facts about the two free products, the planar duality on finite trees, and the constants. The proof does not depend on it. It uses only the Python standard library. From this directory, run
 
-OpenAI Codex wrote and checked the original proofs in Cinna Davis’s research session. The written proofs have had no independent human review.
+```sh
+python3 -I -B check.py
+```
+
+## What is not decided
+
+- An explicit radius of the ball. The proof says "large enough".
+- Whether every Cayley graph of this group has several infinite clusters at $`p_u`$.
+- The conjecture of [Hutchcroft and Pan](https://arxiv.org/abs/2409.12283) that uniqueness at $`p_u`$ is governed by the first $`\ell^2`$-Betti number of the group. It concerns all Cayley graphs of a group at once, and this example does not contradict it.
