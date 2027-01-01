@@ -1,65 +1,48 @@
-# Lean formalization of the intersection entropy result
+# Lean formalization of the partial cube profiles
 
-The formalization is **partial**. The main theorem of [ENTROPY.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/ENTROPY.md) is not proved in Lean. The missing parts are the upper bound with the constant $`\pi\sqrt{2q\epsilon}`$ for an actual surface, the lower bound for topological types, the lower bound for surfaces with ends, and the theorem on invariant measures.
+The Lean development proves Theorems 1 and 2 of the [written proof](PROOF.md), its formulas (1) and (7) to (14), and the further statements of the README listed below. No theorem has an unproved hypothesis, and no published result is assumed. The namespace is `PartialCubeProfiles`, and the dimension satisfies $`d\ge3`$ throughout.
 
-What is proved covers the definitions, the unrestricted upper bound, the comparison and scaling of the three counts, one range of budgets on closed surfaces from two published theorems, and a number of separate steps of the written argument.
+## What the definitions model
 
-## The model
+* `W d` is the product law of independent uniform steps in the $`2d`$ signed coordinate directions. `pos ω n` is the position after $`n`$ steps, and `rad d n` is $`R_n=(\log n)^{1/(d-2)}`$.
+* `Prof h D b` says that $`h\ge0`$ is measurable and lies in $`L^{2d/(d-2)}`$, has a square integrable weak gradient with $`\int|\nabla h|^2\le D`$, and satisfies $`\int h^2\le b`$. The bound $`b`$ may be infinite.
+* `Pat d` is the set of finitely supported patterns with values in $`\mathbb Q_{\ge0}\cup\{\infty\}`$, and `cap V` is the constant $`c(V)`$.
+* `gam r z ω i N` is the joint statistic $`\Gamma_r(z,\{i+1,\ldots,i+N\})`$ as a function of the coordinate (the occupation measure or a pattern) and of a continuous test function of compact support. `prof h` is $`\mathcal P(h)`$. The topology is pointwise convergence, which is product vague convergence.
+* `LimitSet S T` records all parts of (1): $`T`$ is compact, every sequence of choices has a convergent subsequence, all limits lie in $`T`$, and every neighbourhood of every point of $`T`$ is met by $`S_n`$ for all large $`n`$. It also contains convergence in Hausdorff distance after any map to a metric space that is continuous on a set containing $`T`$ and $`S_n`$ for all large $`n`$.
+* `Qual ω p b n l z i j` says that $`1\le i\le j\le n`$, that the number of times from $`i`$ to $`j`$ is at most $`bR_n^d`$, and that the walk visits at least the fraction $`p`$ of the cube with centre $`z`$ and radius $`l`$ at these times. `Dn ω p b n` is the largest such radius.
+* `Ip p t` is the cost $`I_p(t)`$ of (9), `Ca d p b a` is $`C_{p,b}(a)`$, `rho d p b` is $`\rho(p,b)`$ and `Hpb d p b` is $`H_{p,b}`$.
+* `ilc K w` is the law of the visits to the finite set $`K`$ by random interlacements at level $`w`$. It is defined by a Poisson number of independent walks that start in $`K`$ with the weights $`e_K`$.
 
-The definitions are in [Model.lean](../../lean/Conjectures/GeodesicIntersectionEntropy/Model.lean).
+## Theorem 1 and the local law
 
-* **Surface.** `IsSurfaceGroup Γ` says that $`\Gamma\subset\mathrm{SL}(2,\mathbb R)`$ is discrete and finitely generated and acts freely on Mathlib's upper half-plane with its hyperbolic metric. The surface is the quotient, and $`\Gamma`$ is its fundamental group. The fundamental group of an orientable hyperbolic surface lifts from $`\mathrm{PSL}(2,\mathbb R)`$ to such a group, so no surface is lost. `IsClosedSurface Γ` says that a compact set meets every orbit.
-* **Euler characteristic.** `negEuler Γ` is $`q=b_1-1-b_2`$. Here $`b_1`$ is the rank of the abelianization, and $`b_2`$ is one for closed surfaces and zero otherwise. The theorems that involve $`q`$ assume $`q\gt0`$, as the written theorem does. Lean does not derive this from the other hypotheses.
-* **Geodesics.** An oriented closed geodesic is a conjugacy class of hyperbolic elements. The length is the translation length, defined as the least displacement, and the axis is the set of points where it is attained. `trLength_eq` proves the trace formula $`\ell=2\mathop{\mathrm{arcosh}}(\lvert\mathop{\mathrm{tr}}\rvert/2)`$. `IsGeod` asks for a primitive nonperipheral class. On a closed surface nothing is peripheral. On other surfaces a class is called nonperipheral if some closed geodesic crosses it. Boundary geodesics are the ones for which this fails.
-* **Crossings.** The lifts of a multicurve are the axes of the elements in its classes. An unordered transverse parameter pair corresponds to an orbit of unordered pairs of distinct lifts that meet. `crossings` counts these orbits, within and between components.
-* **Counts.** `countN`, `countG` and `countP` are $`N_X(L,K)`$, $`G_X(L,K)`$ and $`P_X(L,K)`$. A multicurve is a finite set of counted classes that never contains a class with its reverse. Topological types are defined with homeomorphisms of the plane that are equivariant for an automorphism of $`\Gamma`$. These are the lifts of all homeomorphisms of the surface. `sameType_set_eq_iff` shows that two classes give the same set of classes exactly when they have the same type, so `countP` counts types.
-* **Surfaces with ends.** `HasTruncatedCore Γ` states the decomposition of the Nielsen core into a compact part and disjoint cusp neighbourhoods. Finitely generated groups have it. Lean takes it as a hypothesis where it is needed. For closed surfaces no such hypothesis is used.
+* `limit_set` is Theorem 1. Almost surely, for all $`0\lt b\le\infty`$ simultaneously, the statistics of all intervals of length at most $`bR_n^d`$ have the limit set (1). The same is proved for the intervals of length exactly $`\lfloor bR_n^d\rfloor`$ when $`b`$ is finite, and for the whole path when $`b=\infty`$.
+* `fixed_upper` and `fixed_lower` are the bounds (7) and (8) at a fixed centre for finite times. `fixed_upper_top` and `fixed_lower_top` are the same bounds for the whole infinite path.
+* `ks_mul_gg` gives $`c=1/g`$ for a single visit, so the density of distinct sites is $`1-e^{-h^2/g}`$.
+* `local_law`, `last_exit` and `ilc_laplace` give the description by walks. The visits under `ilc K w` have the Laplace transform $`e^{-wc(V)}`$.
+* `patt_lim` and `region_lim` say that the spatial average of every bounded function of the counts on a finite set $`K`$ converges to the average over $`y`$ of its mean under `ilc K (h y ^ 2)`. The average has a continuous weight of compact support in the first theorem, and is taken over a bounded region with null boundary in the second. Both assume that the joint statistics converge to $`\mathcal P(h)`$, as they do along the sequences of Theorem 1.
 
-## Theorems about surfaces
+## The cost of one cube
 
-The [main module](../../lean/Conjectures/GeodesicIntersectionEntropy.lean) contains or imports these.
+* `exists_min`, `min_unique`, `min_cov`, `tz_lt`, `Ip_top` and `Ip_cont` contain §6.1: existence and uniqueness of the minimiser, exact coverage, the strict lower bound $`-2^dg\log(1-p)`$ for its mass, the exact range where the cost is infinite, and joint continuity.
+* `fixed_cube` is (10), and `fixed_cube_profile` is the conditional limit given that event, with an exponential bound. For $`t=\infty`$, `fixed_cube_profile_top` states it for the statistics of the whole path.
+* `euler`, `mini_potential`, `cost_top_iff`, `mass_used` and `mass_lt_top_iff` contain §6.3: the Euler equation, the Newton potential, positivity and comparison with $`|x|^{2-d}`$ at infinity, the mass $`t_*`$ from which the constraint has no effect, the strict decrease of the cost below it, and $`t_*\lt\infty`$ exactly for $`d\ge5`$.
 
-* `rates_le_one`. For closed surfaces and for surfaces with a truncated core, the upper rates of all three counts are at most one at every budget. The proof includes the area bound for hyperbolic balls, the bound $`O(e^R)`$ for orbits, the bound $`O(e^B)`$ for closed geodesics, and the product over geodesics at the end of [WINDING.md](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/geodesic-intersection-entropy/WINDING.md).
-* `components_le`. A counted multicurve of length at most $`L`$ has $`o(L)`$ components, uniformly (Section 3 of WINDING.md). It assumes that every closed geodesic meets a fixed compact part.
-* `countP_le_countG` and `countG_le_countN`. The second uses `mk_ne_mk_inv`, which says that a closed geodesic is not freely homotopic to its reverse.
-* `rate_div_sqrt_monotone`. This is the note on existence. For each count, $`h^+(\epsilon)/\sqrt\epsilon`$ and $`h^-(\epsilon)/\sqrt\epsilon`$ are nonincreasing.
-* `sharpRate_le_rateInf_countG`. On a closed surface, $`\min\{1,\pi\sqrt{2q\epsilon}\}`$ is a lower bound for the lower rate of $`G_X`$. It assumes the two published theorems below.
-* `closed_surface_limit_large_budget`. Under the same assumptions, the rate of $`N_X`$ and of $`G_X`$ on a closed surface is an ordinary limit and equals $`\min\{1,\pi\sqrt{2q\epsilon}\}=1`$ for $`\epsilon\ge1/(2\pi^2q)`$.
+## Theorem 2 and the count of centres
 
-**Lean excerpt**
+* `exists_rho`, `rho_iff` and `rho_unique` contain (11). The equation $`C_{p,b}(\rho)=1`$ has exactly one solution $`\rho\gt0`$, it is the largest radius at which the constraints can be met, and the profile there is unique. `rho_energy` says that this profile uses all the energy.
+* `largest_cubes` is Theorem 2 with (12) and (13). Almost surely, for all $`0\lt p\lt1`$ and $`0\lt b\le\infty`$ simultaneously, $`D_n/R_n\to\rho(p,b)`$ and the volume has the corresponding limit. All centres of largest cubes satisfy $`|z|=n^{1/2+o(1)}`$. Along every sequence of witnesses with radii $`(\rho(p,b)+o(1))R_n`$, the centres satisfy the same estimate and the joint statistics converge to $`\mathcal P(H_{p,b})`$.
+* `largest_patterns` gives all finite count patterns in bounded regions with null boundary around these cubes, and the limit of the visited fraction of every such region of positive volume. `largest_own_scale` gives the joint limit and the visited fractions in units of the cube radius, and `Hpb_mini_budget` identifies the profile at that scale for every budget.
+* `rho_top_iff` says that a finite budget attains the unrestricted constant exactly when $`d\ge5`$. `rho_eq_top_iff` gives the exact threshold.
+* `Hpb_not_flat` says that the unrestricted profile is not constant in its cube.
+* `origin_stable` is the comparison in §7.2. For cubes centred at the origin the largest radius is almost surely constant from some time on.
+* `centres` is (14). With $`\tau=\min(1,2\beta)`$, the number of distinct centres with $`|z|\le n^\beta`$ at the radius $`\lfloor aR_n\rfloor`$ is $`n^{\tau-C_{p,b}(a)+o(1)}`$ if $`C_{p,b}(a)\lt\tau`$, and it is eventually zero if $`C_{p,b}(a)\gt\tau`$.
 
-```lean
-theorem closed_surface_limit_large_budget (hΓ : IsSurfaceGroup Γ) (hcl : IsClosedSurface Γ)
-    (hH : HuberLaw Γ) (hL : LalleyLaw Γ) (hq : 0 < negEuler Γ) {ε : ℝ}
-    (hε : 1 / (2 * Real.pi ^ 2 * negEuler Γ) ≤ ε) :
-    Tendsto (logRate (countN Γ) ε) atTop (𝓝 (sharpRate (negEuler Γ) ε)) ∧
-      Tendsto (logRate (countG Γ) ε) atTop (𝓝 (sharpRate (negEuler Γ) ε))
-```
+## The stated goal
 
-The published theorems are hypotheses about the given closed surface, defined in [LowerClosed.lean](../../lean/Conjectures/GeodesicIntersectionEntropy/LowerClosed.lean).
+`moving_cube_limits` proves the formalization goal that accompanies the result. Its definitions are copied in `Mission.lean`. The only change is in the law of the walk, where the uniform measure on the steps has a new name in Mathlib and the assumption $`d\ge3`$ is not needed.
 
-* `HuberLaw Γ` is the prime geodesic theorem. The number of oriented primitive closed geodesics of length at most $`L`$ is asymptotic to $`e^L/L`$.
-* `LalleyLaw Γ` is Lalley's law of large numbers in the form quoted by [Aougab and Souto before Lemma 2.2](https://arxiv.org/pdf/1606.06067v1#page=4). For every $`\delta\gt0`$, the proportion of geodesics of length at most $`L`$ with $`\lvert2J/\ell^2-1/(\pi^2q)\rvert\ge\delta`$ tends to zero.
+## Scope
 
-Two further theorems are deductions from bounds that are **not** proved in Lean. `closed_surface_limit_of_upper` gives formula (2) for $`N_X`$ and $`G_X`$ from the missing upper bound and the two published theorems. `small_budget_limit_of_bounds` gives formula (1) for all three counts from the missing upper bound for $`N_X`$ and the missing lower bound for $`P_X`$.
+The comparison with earlier literature is not formalized. The critical case $`C_{p,b}(a)=\tau`$ and the law at distance scale $`\sqrt n`$ are open in the written result and are not claimed here. The estimates (2) to (6) are intermediate steps of the written proof and are not listed as separate theorems.
 
-## Separate steps of the written proof
-
-These are general statements. They have not been combined into a bound for a surface.
-
-* **[Binary words](../../lean/Conjectures/GeodesicIntersectionEntropy/BitWords.lean).** `card_wordFamilies_le` is the count in Section 5 of PIECES.md. Families of $`6Q`$ words of length at most $`n`$ with at most $`B`$ inversions number at most $`(n+1)^{12Q}e^{2\pi\sqrt{QB}}`$.
-* **[Encoding](../../lean/Conjectures/GeodesicIntersectionEntropy/Encoding.lean).** `exists_directions_and_sheets` is the averaging step that gives $`J/(2d)`$, starting from an abstract list of at most $`2dJ`$ candidate pairs. `Code.links_unique` shows that words and marks determine the successor links. `coded_family_card_le` counts a family with an injective code. `rateSup_le_of_covers` passes from the bounds (1) of PIECES.md for all degrees $`d`$, as for closed surfaces, to $`\pi\sqrt{2q\epsilon}`$. `rateSup_le_of_trivial_cover` is the case $`d=1`$, $`Q=q`$ used for surfaces with boundary.
-* **[Projection lemma](../../lean/Conjectures/GeodesicIntersectionEntropy/Projection.lean).** `projection_lemma` and `retained_length` prove the lemma of Section 1 of WINDING.md in the hyperbolic plane. The connectors have length at most $`\mathop{\mathrm{arcosh}}(\coth1)`$, which is the written constant $`\mathop{\mathrm{arctanh}}(1/\cosh1)`$. Paths in the plane with the same endpoints are homotopic, so the homotopy is not stated separately. The version for a convex subset of the plane is not stated.
-* **[Cusp excursions](../../lean/Conjectures/GeodesicIntersectionEntropy/Excursions.lean).** `self_crossings` and `mutual_crossings` give the lower bounds $`w-1`$ and $`2\min(w_1,w_2)-2`$ for arcs in the plane. `long_excursions_le` gives $`O(L^{7/8})`$ long excursions in one cusp when at most $`\kappa L^2`$ relative crossing positions occur. The identification of these positions with crossings counted by `crossings` is not formalized.
-* **[Covers](../../lean/Conjectures/GeodesicIntersectionEntropy/Covers.lean).** `exists_peripheral_quotient` constructs the cyclic and dihedral quotients of Section 2 of LOWER.md. `root_crossings_le` deduces inequality (4) from identity (3), and `lower_of_covers` is the limit in Section 5. The filled covering surfaces and identity (3) are not formalized.
-* **[Partition names](../../lean/Conjectures/GeodesicIntersectionEntropy/Names.lean).** `separated_set_lower_bound` is inequality (2) of CURRENTS.md. The Shannon entropy estimate and the covering by separated points are hypotheses.
-
-## What is missing
-
-* The counting lemma of PIECES.md for a surface: triangulations of the covers, the ribbon order of lifted geodesics, the charge of inversions to crossings, the bounds for the number of pieces and for inversions inside one piece, the cost of the marks, and the recovery of homotopy classes at the joins.
-* The passage in WINDING.md from cusp excursions on a surface to a compact model, including the $`O(L)`$ bound for all excursions.
-* In LOWER.md, the bounded multiplicity of topological types, the count of geodesics through a marked point, the filled covers, the projection identity, and the length and multiplicity bounds.
-* The theorem of CURRENTS.md. Geodesic currents, their intersection form, measure entropy of the flow, periodic closing and entropy density are not defined here.
-* Huber's and Lalley's theorems, which are used only as the hypotheses named above.
-
-The proofs use no axioms beyond `propext`, `Classical.choice` and `Quot.sound`.
+[Lean source](../../lean/Conjectures/PartialCubeProfiles.lean) and [modules](../../lean/Conjectures/PartialCubeProfiles)
