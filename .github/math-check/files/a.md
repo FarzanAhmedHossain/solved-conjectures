@@ -1,74 +1,78 @@
-# Lean formalization of the excursion coverage test
+# Lean formalization of the Li-coefficient disproof
 
-The Lean development proves every result stated in Section 1 of the [written proof](PROOF.md): the coverage test for arbitrary deterministic counts, the strict failures when it fails, the test for nondecreasing counts, the threshold at 3/2, and the answer to Question 2. No published theorem is assumed.
+The target is the conjecture on printed page 116 of [Chaudhary, Khmiri and Mazhouda, *A note on the behavior of the Li coefficients for automorphic L-functions*](https://files.ele-math.com/articles/jca-28-07.pdf). It says that the real parts of the Li coefficients $`\lambda_\pi(n)`$ are positive and increasing in $`n`$. The Lean proof follows [PROOF.md](PROOF.md) and assumes no unproved theorem. All names below are in the namespace `ChaudharyKhmiriMazhouda`.
 
-[Main Lean source](../../lean/Conjectures/ExcursionCoverage.lean) · [supporting modules](../../lean/Conjectures/ExcursionCoverage/)
+## Main statements
 
-## What the definitions model
-
-They are in [the definitions file](../../lean/Conjectures/ExcursionCoverage/Defs.lean).
-
-- `IsFairWalk P X` says that the integer-valued random variables $`X_0,X_1,\ldots`$ on a probability space are measurable and independent, and that each takes the values $`1`$ and $`-1`$ with probability $`1/2`$. The position after $`n`$ steps is `S`. The theorems hold for every such walk. `path X ω` is its step sequence at the sample point `ω`.
-- `pieces` is the multiset of piece lengths at time $`n`$, namely the distances between successive returns to zero and the length of the last, possibly unfinished, piece. `L x i n` is the $`i`$th largest length with multiplicity, or zero if there are fewer pieces. `H x k n` is the sum of the $`k`$ largest and `R x k n` is $`n`$ minus that sum.
-- `F`, `B`, `rho`, `rate` and `w` are the functions $`F`$, $`B`$, $`\rho`$, $`I`$ and $`w_k(x)`$ of the written proof. `rho` is defined as an infimum over $`s>0`$ with $`B(s)\lt 1`$.
-- `N f k` is the number $`N_k`$ of distinct values of $`\lfloor k\log n\rfloor`$ over $`n\ge1`$ with $`f(n)=k`$, possibly infinite.
-- `blockMin f j` is the least count $`b_j`$ at a time $`n\ge1`$ with $`j\le\log n\lt j+1`$.
-- `CoverageTest f x` says that the counts are eventually positive and that $`\sum_{k\ge1}N_kw_k(x)`$ is finite, as a sum in $`[0,\infty]`$.
-
-## Main theorems
-
-Throughout, $`f`$ is any function from the natural numbers to the natural numbers and $`0\lt x\lt 1`$, unless stated otherwise.
-
-- `coverage_iff` is display (1). Almost surely, $`H_{f(n)}(n)\ge(1-x)n`$ for all sufficiently large $`n`$ if and only if `CoverageTest f x` holds.
-- `eventually_covered` and `failures_infinitely_often` are the two halves. If the test fails, then $`R_{f(n)}(n)>xn`$ for infinitely many $`n`$, almost surely.
-- `covered_of_one_le` states that for $`x\ge1`$ coverage holds for every path, count and time.
-- `monotone_test` is display (2). If the counts are eventually positive and eventually nondecreasing, the test is equivalent to convergence of the following series.
+`twist_decrease` proves inequality (2) of the written proof. All Li coefficients of the twist exist as complex limits, and
 
 ```math
-\sum_{n\ge1}\frac{\sqrt{f(n)}}{n}\,e^{-I(x)f(n)}
+\mathop{\mathrm{Re}}\lambda(2)-\mathop{\mathrm{Re}}\lambda(1)=D\lt-\frac32.
 ```
-
-- `threshold` takes any real $`b`$ and any $`f`$ that satisfies the following formula for all sufficiently large $`n`$.
-
-```math
-f(n)=\left\lfloor\frac{\log\log n+b\log\log\log n}{I(x)}\right\rfloor
-```
-
-  If $`b>3/2`$, coverage holds for all large $`n`$, almost surely. If $`b\le3/2`$, including $`b=0`$ and $`b=3/2`$, strict failures occur infinitely often, almost surely.
-- `fraction_tendsto_one_iff` is display (3). Almost surely, $`H_{f(n)}(n)/n`$ tends to one if and only if $`\sum_{j\ge0}e^{-cb_j}`$ converges for every $`c>0`$.
 
 **Lean excerpt**
 
 ```lean
-theorem coverage_iff (hX : IsFairWalk P X) (f : ℕ → ℕ) {x : ℝ} (h0 : 0 < x) (h1 : x < 1) :
-    ∀ᵐ ω ∂P, (∀ᶠ n : ℕ in atTop, (1 - x) * n ≤ H (path X ω) (f n) n) ↔ CoverageTest f x
+theorem twist_decrease : ∃ l : ℕ → ℂ, (∀ n, Tendsto (liCutoff xi n) atTop (𝓝 (l n))) ∧
+    (l 2).re - (l 1).re = Dvalue ∧ (l 2).re - (l 1).re < -3 / 2
 ```
 
-Further results support the definitions and the proof.
+`conjecture_false` refutes the conjecture for the unitary Hecke characters of the rationals, which are the representations of $`\mathrm{GL}_1`$ in the source's class.
 
-- `rho_isLeast` shows that the minimum defining $`\rho(x)`$ is attained, `rho_pos` that $`0\lt\rho(x)\lt1`$, and `existsUnique_B_eq_one` that $`B(\beta)=1`$ has a unique positive root $`\beta`$. By `exists_beta`, $`B(s)\lt1`$ for $`s>0`$ exactly when $`s\lt\beta`$. `isFairWalk_W` shows that fair walks exist, so the hypothesis of the main theorems can be satisfied.
-- `one_time` is display (7). For $`x`$ in a compact subinterval of $`(0,1)`$ there are positive constants $`c,C,K`$ with the following bounds whenever $`k\ge1`$ and $`n\ge Kk^4`$.
+**Lean excerpt**
 
-```math
-c\,w_k(x)\le\Pr\{R_k(n)>xn\}\le C\,w_k(x)
+```lean
+theorem conjecture_false : ¬∀ (ψ : HeckeCharacter) (ξ : ℂ → ℂ), ψ.IsCompletedL ξ →
+    ξ 0 ≠ 0 → LiPositiveIncreasing ξ
 ```
 
-  This range of ranks contains $`1\le k\le C_0(\log n)^2`$ for all large $`n`$.
-- `rate_sub` bounds the increments of $`I`$ on a compact subinterval of $`(0,1)`$ above and below by positive multiples of the increment of $`x`$. `exists_rate_lt` shows that $`I`$ takes arbitrarily small values.
+`hecke_monotonicity_false` is the stronger statement in which the conclusion is only that $`\mathop{\mathrm{Re}}\lambda(n)\le\mathop{\mathrm{Re}}\lambda(n+1)`$. `exists_hecke_decrease` states the counterexample directly: some Hecke character has Li coefficients that all exist and satisfy $`\mathop{\mathrm{Re}}\lambda(2)\lt\mathop{\mathrm{Re}}\lambda(1)-3/2`$. `sflat_monotonicity_false` is the same refutation in the analytic class $`\mathcal S^{\sharp\flat}`$ on page 109 of the source.
 
-## How the proof differs from the written one
+## What the definitions model
 
-The Lean proof works with the walk directly and uses no Brownian motion. The following steps of the written proof are replaced, not formalized.
+- `liCutoff F n T` is the sum of $`1-(1-1/\rho)^n`$ over the zeros $`\rho`$ of $`F`$ with $`\lvert\mathop{\mathrm{Im}}\rho\rvert\le T`$, each counted with its order of vanishing. A Li coefficient is the limit as $`T\to\infty`$.
+- `HeckeCharacter` is the type of continuous homomorphisms from Mathlib's idele class group of the rationals to the unit circle.
+- `HeckeCharacter.IsCompletedL` says that an entire function continues the completed L-function of the source from the half-plane $`\mathop{\mathrm{Re}}s>1`$. The conductor, the Euler factors and the archimedean parameter are defined from the local components of the character. The character is a unit-circle character, so a norm twist is allowed. By `HeckeCharacter.IsCompletedL.unique` a character has at most one such function.
+- `twistCharacter` is the twist of the quadratic character modulo three by the idele norm to the power $`8i`$. It is built from explicit local characters. The proof checks their product on the nonzero rationals and the continuity on the ideles.
+- `LiPositiveIncreasing` and `LiMonotone` quantify over sequences of limits `l n` for $`n\ge1`$. By `exists_li` these limits exist for the twist.
+- `SFlatData` lists the axioms (i)–(iv) of $`\mathcal S^{\sharp\flat}`$. The completed function in axiom (iii) is an entire function that equals the displayed product away from the poles of its factors.
 
-- The one-time estimate comes from the exact law of the first return and a comparison with independent points, in place of the Pitman–Yor representation in displays (4) and (5), the Berry–Esseen theorem and the embedding estimate (8).
-- The derivative formula (6) for $`I`$ is not stated. `rate_sub` supplies the bounds used in the proof.
-- The cutoff on the ranks is a fixed power of $`n`$, in place of $`(\log n)^2`$.
-- Probability one in the divergent case comes from restarting the walk at a zero and approximating events by events that depend on finitely many steps, in place of the Hewitt–Savage zero-one law.
+## Correspondence with the written proof
 
-The restart inequality (10) is proved in [the file on paths](../../lean/Conjectures/ExcursionCoverage/Paths.lean), and the two-time bounds (11) and (12) in [the file on distant times](../../lean/Conjectures/ExcursionCoverage/TwoTimes.lean) and [the file on nearby times](../../lean/Conjectures/ExcursionCoverage/Near.lean). The second moment argument (13) is in [this file](../../lean/Conjectures/ExcursionCoverage/Positive.lean).
+| Written proof | Lean |
+|---|---|
+| Section 1, character and Euler factors | `chi_natCast`, `chi_primitive`, `chi_odd`, `satake_twist`, `hasProd_twist` |
+| Section 1, conductor and archimedean parameter | `conductor_twist`, `archimedean_twist`, `xi_isCompletedL` |
+| Section 1, analytic axioms | `twist_mem_SFlat` |
+| Section 2, symmetries and (3) | `Lam_one_sub`, `conj_Lam`, `Lam_strip`, `shifted_strip`, `xi_functional`, `xi_functional_conj` |
+| (4) | `tendsto_sum_first`, `tendsto_sum_second` |
+| (5) | `StripFunction.hasSum_re_inv`, `StripFunction.hasSum_re_inv_sq` |
+| (6) and (7) | `StripFunction.tendsto_li_one`, `StripFunction.tendsto_li_two`, `logDeriv_eq_Dvalue` |
+| (8) and (9) | `emSum_eq`, `norm_Lchi_sub_emSum` |
+| (10) and (11) | `norm_Lchi_sub_em_lt`, `cauchy_errors` |
+| (12) and (13) | `hasSum_re_digamma`, `hasSum_re_deriv_digamma` |
+| (14) and (15) | `re_digamma_bounds`, `re_deriv_digamma_bounds` |
+| (16) | `eulerMascheroni_bounds` |
+| Table in section 5, gamma terms | `L_table`, `gammaPart_bounds` |
+| (19) and the final comparison | `Dvalue_bounds`, `Dvalue_lt` |
+| Section 6, vertical shift | `riemann_hypothesis_iff` |
 
-The comparisons with earlier literature in the written proof and the review, and the example in the review of a sparse sequence with the same block minima, are not part of the formalization.
+## Differences from the written proof
 
-## Checks
+- Mathlib has no Hadamard product. `PartialFractions.lean` proves the two limits in (4) for entire functions that do not vanish at 0 or at the evaluation point, with $`\log^+\lvert F(z)\rvert=o(\lvert z\rvert^2)`$ by the Borel–Carathéodory inequality. The sums run over the zeros in growing disks.
+- The source cites the existence of the Li coefficients. `StripFunction.exists_limit` proves it for the twist by pairing zeros of opposite ordinate about the line $`\mathop{\mathrm{Im}}s=-8`$.
+- The interval computation uses complex balls with integer centers and radii over the denominator $`10^{30}`$. The kernel evaluates it with `decide +kernel`. The logarithms and exponentials have their own proved error bounds, so the remainder bounds (17) and (18) of the Python certificate are not used. Bounds for $`\pi`$ come from Mathlib. The stated intervals are the decimal intervals of the written proof.
 
-The modules contain no `sorry` and declare no axioms. The theorems above depend only on `propext`, `Classical.choice` and `Quot.sound`. To rebuild them, run `lake build Conjectures.ExcursionCoverage` in the `lean` directory.
+## Scope
+
+Automorphic representations of $`\mathrm{GL}_N`$ for $`N\ge2`$ are not defined in Lean. The statement for all $`N`$ contains the case $`N=1`$ refuted here. `IsCompletedL` covers the characters whose completed function is entire, so it omits the pure norm twists. That only narrows the class and makes the refutation stronger. Positivity of the real Li coefficients, considered without monotonicity, is not decided.
+
+`riemann_hypothesis_iff` proves that the Riemann hypothesis for the quadratic L-function and for its twist are equivalent. It does not prove either one.
+
+## Source
+
+- [Main statements](../../lean/Conjectures/ChaudharyKhmiriMazhouda.lean)
+- [Li sums over zeros](../../lean/Conjectures/ChaudharyKhmiriMazhouda/ZeroSums.lean) and [existence of the limits](../../lean/Conjectures/ChaudharyKhmiriMazhouda/LiExistence.lean)
+- [Hecke character](../../lean/Conjectures/ChaudharyKhmiriMazhouda/Hecke.lean) and [its L-function](../../lean/Conjectures/ChaudharyKhmiriMazhouda/HeckeL.lean)
+- [Analytic class](../../lean/Conjectures/ChaudharyKhmiriMazhouda/Twist.lean)
+- [Ball arithmetic](../../lean/Conjectures/ChaudharyKhmiriMazhouda/Ball.lean) and [interval certificate](../../lean/Conjectures/ChaudharyKhmiriMazhouda/Certificate.lean)
