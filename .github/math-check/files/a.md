@@ -1,48 +1,59 @@
-# Lean formalization of the partial cube profiles
+# Lean formalization of the spherical triangle count
 
-The Lean development proves Theorems 1 and 2 of the [written proof](PROOF.md), its formulas (1) and (7) to (14), and the further statements of the README listed below. No theorem has an unproved hypothesis, and no published result is assumed. The namespace is `PartialCubeProfiles`, and the dimension satisfies $`d\ge3`$ throughout.
+The Lean development proves the bound of the [written theorem](PROOF.md) from explicit hypotheses. One hypothesis is a published theorem. The others are steps of the written proof that have not been formalized. The upper bound $`O_\epsilon(n^{12/7+\epsilon})`$ is therefore only partially verified in Lean. The quadratic bound and both examples are proved without hypotheses.
 
-## What the definitions model
+All names below are in the namespace `ErdosPurdySphericalTriangles`. The main file is [ErdosPurdySphericalTriangles.lean](../../lean/Conjectures/ErdosPurdySphericalTriangles.lean), and the other files are in the folder of the same name.
 
-* `W d` is the product law of independent uniform steps in the $`2d`$ signed coordinate directions. `pos ω n` is the position after $`n`$ steps, and `rad d n` is $`R_n=(\log n)^{1/(d-2)}`$.
-* `Prof h D b` says that $`h\ge0`$ is measurable and lies in $`L^{2d/(d-2)}`$, has a square integrable weak gradient with $`\int|\nabla h|^2\le D`$, and satisfies $`\int h^2\le b`$. The bound $`b`$ may be infinite.
-* `Pat d` is the set of finitely supported patterns with values in $`\mathbb Q_{\ge0}\cup\{\infty\}`$, and `cap V` is the constant $`c(V)`$.
-* `gam r z ω i N` is the joint statistic $`\Gamma_r(z,\{i+1,\ldots,i+N\})`$ as a function of the coordinate (the occupation measure or a pattern) and of a continuous test function of compact support. `prof h` is $`\mathcal P(h)`$. The topology is pointwise convergence, which is product vague convergence.
-* `LimitSet S T` records all parts of (1): $`T`$ is compact, every sequence of choices has a convergent subsequence, all limits lie in $`T`$, and every neighbourhood of every point of $`T`$ is met by $`S_n`$ for all large $`n`$. It also contains convergence in Hausdorff distance after any map to a metric space that is continuous on a set containing $`T`$ and $`S_n`$ for all large $`n`$.
-* `Qual ω p b n l z i j` says that $`1\le i\le j\le n`$, that the number of times from $`i`$ to $`j`$ is at most $`bR_n^d`$, and that the walk visits at least the fraction $`p`$ of the cube with centre $`z`$ and radius $`l`$ at these times. `Dn ω p b n` is the largest such radius.
-* `Ip p t` is the cost $`I_p(t)`$ of (9), `Ca d p b a` is $`C_{p,b}(a)`$, `rho d p b` is $`\rho(p,b)`$ and `Hpb d p b` is $`H_{p,b}`$.
-* `ilc K w` is the law of the visits to the finite set $`K`$ by random interlacements at level $`w`$. It is defined by a Poisson number of independent walks that start in $`K`$ with the weights $`e_K`$.
+## The statement
 
-## Theorem 1 and the local law
+A site is a point of Euclidean three-space. `triangleCount P a b c` is the number of three-element subsets of the finite set `P` whose chord lengths are, in some order, proportional to `a, b, c`. `IsTriangle a b c` consists of the three strict triangle inequalities.
 
-* `limit_set` is Theorem 1. Almost surely, for all $`0\lt b\le\infty`$ simultaneously, the statistics of all intervals of length at most $`bR_n^d`$ have the limit set (1). The same is proved for the intervals of length exactly $`\lfloor bR_n^d\rfloor`$ when $`b`$ is finite, and for the whole path when $`b=\infty`$.
-* `fixed_upper` and `fixed_lower` are the bounds (7) and (8) at a fixed centre for finite times. `fixed_upper_top` and `fixed_lower_top` are the same bounds for the whole infinite path.
-* `ks_mul_gg` gives $`c=1/g`$ for a single visit, so the density of distinct sites is $`1-e^{-h^2/g}`$.
-* `local_law`, `last_exit` and `ilc_laplace` give the description by walks. The visits under `ilc K w` have the Laplace transform $`e^{-wc(V)}`$.
-* `patt_lim` and `region_lim` say that the spatial average of every bounded function of the counts on a finite set $`K`$ converges to the average over $`y`$ of its mean under `ilc K (h y ^ 2)`. The average has a continuous weight of compact support in the first theorem, and is taken over a bounded region with null boundary in the second. Both assume that the joint statistics converge to $`\mathcal P(h)`$, as they do along the sequences of Theorem 1.
+**Lean excerpt**
 
-## The cost of one cube
+```lean
+def MainStatement : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ (o : Site) (r : ℝ), 0 < r →
+    ∀ P : Finset Site, (∀ p ∈ P, dist p o = r) →
+      ∀ a b c : ℝ, IsTriangle a b c →
+        (triangleCount P a b c : ℝ) ≤ C * (P.card : ℝ) ^ ((12 : ℝ) / 7 + ε)
+```
 
-* `exists_min`, `min_unique`, `min_cov`, `tz_lt`, `Ip_top` and `Ip_cont` contain §6.1: existence and uniqueness of the minimiser, exact coverage, the strict lower bound $`-2^dg\log(1-p)`$ for its mass, the exact range where the cost is infinite, and joint continuity.
-* `fixed_cube` is (10), and `fixed_cube_profile` is the conditional limit given that event, with an exponential bound. For $`t=\infty`$, `fixed_cube_profile_top` states it for the statistics of the whole path.
-* `euler`, `mini_potential`, `cost_top_iff`, `mass_used` and `mass_lt_top_iff` contain §6.3: the Euler equation, the Newton potential, positivity and comparison with $`|x|^{2-d}`$ at infinity, the mass $`t_*`$ from which the constraint has no effect, the strict decrease of the cost below it, and $`t_*\lt\infty`$ exactly for $`d\ge5`$.
+The constant depends only on `ε`. It is chosen before the sphere, the sites and the shape.
 
-## Theorem 2 and the count of centres
+## The conditional theorem
 
-* `exists_rho`, `rho_iff` and `rho_unique` contain (11). The equation $`C_{p,b}(\rho)=1`$ has exactly one solution $`\rho\gt0`$, it is the largest radius at which the constraints can be met, and the profile there is unique. `rho_energy` says that this profile uses all the energy.
-* `largest_cubes` is Theorem 2 with (12) and (13). Almost surely, for all $`0\lt p\lt1`$ and $`0\lt b\le\infty`$ simultaneously, $`D_n/R_n\to\rho(p,b)`$ and the volume has the corresponding limit. All centres of largest cubes satisfy $`|z|=n^{1/2+o(1)}`$. Along every sequence of witnesses with radii $`(\rho(p,b)+o(1))R_n`$, the centres satisfy the same estimate and the joint statistics converge to $`\mathcal P(H_{p,b})`$.
-* `largest_patterns` gives all finite count patterns in bounded regions with null boundary around these cubes, and the limit of the visited fraction of every such region of positive volume. `largest_own_scale` gives the joint limit and the visited fractions in units of the cube radius, and `Hpb_mini_budget` identifies the profile at that scale for every budget.
-* `rho_top_iff` says that a finite budget attains the unrestricted constant exactly when $`d\ge5`$. `rho_eq_top_iff` gives the exact threshold.
-* `Hpb_not_flat` says that the unrestricted profile is not constant in its cube.
-* `origin_stable` is the comparison in §7.2. For cubes centred at the origin the largest radius is almost surely constant from some time on.
-* `centres` is (14). With $`\tau=\min(1,2\beta)`$, the number of distinct centres with $`|z|\le n^\beta`$ at the radius $`\lfloor aR_n\rfloor`$ is $`n^{\tau-C_{p,b}(a)+o(1)}`$ if $`C_{p,b}(a)\lt\tau`$, and it is eventually zero if $`C_{p,b}(a)\gt\tau`$.
+`main_of_pieces` proves `MainStatement` from six hypotheses.
 
-## The stated goal
+* `SemialgebraicZarankiewicz` is Theorem 1.1 (1) of Fox, Pach, Sheffer, Suk and Zahl, *A semi-algebraic version of Zarankiewicz's problem*, for planar point sets. This is the published theorem used in Section 1.
+* `BadCurveStatement` is the outcome of Sections 4 and 5. Outside boundedly many dot products, the bad set of a pair is covered by boundedly many curves and boundedly many further sites. The curves that occur for infinitely many partners on both sides are circles of boundedly many heights, and their exceptional sites lie on few latitudes.
+* `PairClassStatement` is the partition of the sites in Section 6 into classes of size $`O(n/M)`$ for which every shared site meets $`O(M)`$ ordered pairs of classes.
+* `LineStatement` is the finiteness assertion in the proof of (6). Boundedly many good inputs have their relative matrices on one affine line with a direction of rank one.
+* `PreimageStatement` is the bound in Section 3 for the full-rank preimages of the four-output map.
+* `PartitionStatement` is the partition step of Sections 6 and 7.1, including the boundary bound (8).
 
-`moving_cube_limits` proves the formalization goal that accompanies the result. Its definitions are copied in `Mission.lean`. The only change is in the law of the walk, where the uniform measure on the steps has a new name in Mathlib and the assumption $`d\ge3`$ is not needed.
+`main_of_inputs` is the same theorem with the last three hypotheses replaced by `GoodIncidenceStatement`, the incidence bound of Section 7. `goodIncidence_of_pieces` derives that bound from the three. `seven_fourths` takes $`\epsilon=1/28`$ in `MainStatement` and gives the exponent $`7/4`$.
 
-## Scope
+## Proved without hypotheses
 
-The comparison with earlier literature is not formalized. The critical case $`C_{p,b}(a)=\tau`$ and the law at distance scale $`\sqrt n`$ are open in the written result and are not claimed here. The estimates (2) to (6) are intermediate steps of the written proof and are not listed as separate theorems.
+* `quadratic_bound` gives at most $`2n^2`$ similar triangles on a sphere of any positive radius.
+* `lower_bound` gives, for every $`n\ge5`$, a set of $`n`$ sites of the unit sphere with at least $`n^{4/3}/160`$ triangles of sides $`2,\sqrt2,\sqrt2`$. `grid_card` and `grid_count` give $`5m^3`$ sites with at least $`m^4`$ triangles.
+* `planar_quadratic` gives $`9m^2`$ sites of a plane with at least $`m^4`$ equilateral triangles.
 
-[Lean source](../../lean/Conjectures/PartialCubeProfiles.lean) and [modules](../../lean/Conjectures/PartialCubeProfiles)
+These results cover the following steps of the written proof.
+
+* **Section 1.** `no_k33` shows that three sites have at most two common partners at a fixed dot product. `fixedDotBound_of_zarankiewicz` derives the fixed-dot-product bound from the published theorem.
+* **Section 2.** `exists_labels` gives the labels with non-right angles at $`x`$ and $`z`$. `tri_iff_formula` is formula (2). `Strict.wvec_eq_wmap` shows that the map used to define the bad inputs is the vector $`W`$ of the completion, with the sign of the determinant. `Strict.unique_x`, `Strict.unique_y` and `Strict.unique_z` are the uniqueness statements. `formula_three` is (3) in the form that $`W`$ has derivative $`\lambda a`$ along the corresponding curve. `meridian_derivatives` computes the two derivatives in $`\theta`$, and `formula_four` shows that the two matrices in (4) are inverse to each other and that $`H`$ has determinant $`\mu`$. `diffMatrix_det` computes the determinant of the actual differential in orthonormal frames.
+* **Section 3.** `relAt_det` shows that the relative matrix has determinant one in frames of equal orientation. `kernel_iff` is the linear algebra of the kernel criterion for $`\Phi`$, stated for the matrices in the kernel equations. The derivative of $`\Phi`$ itself is not formalized. `rank_one_line` and `list_bound` prove the linear algebra and the count (6), given a bound for each line of rank-one direction.
+* **Section 4.** `test_eq_zero`, `second_quadratic_zero`, `second_quadratic_zero'` and `test_zero_right` are the linear algebra of the test (7). A common nonzero zero of the two quadratics, condition (5), or a first derivative that is not injective makes the corresponding determinant vanish. `example_matrix`, `example_phi`, `exists_curved` and `example_test` carry out the matrix calculation of Section 4.2 for every $`0 \lt \mu \lt 4`$.
+* **Section 7.** `weak_bound` is property 1, from `LineStatement` and `PreimageStatement`. `recursion_levels` and `recursion_bound` are the recursion of Section 7.2.
+* **Section 8.** `latitude_cost` is the cubic argument with the explicit bound $`8n`$. `removal_cost`, `pairs_lower`, `bad_entries` and `strict_bound` carry out the removal, inequality (9), the count of bad entries and the balance of exponents. `dependent_bound` counts the dependent triples. Most of these take the fixed-dot-product bound or the earlier inputs as hypotheses.
+
+## Not covered
+
+* The theorem of Fox, Pach, Sheffer, Suk and Zahl is assumed.
+* The continuation argument of Section 4.3, the dimension count that follows it, and all of Section 5 are assumed through `BadCurveStatement`.
+* The polynomial partitions, sign-condition bounds and pullbacks of Section 6 are assumed through `PairClassStatement` and `PartitionStatement`. Property 2 and the proof of (8) in Section 7.1 are assumed with the latter.
+* The two uniform finiteness statements in Section 3 are assumed.
+* The test (7) and the example of Section 4.2 are proved as statements about explicit matrices and coefficients. They are not connected in Lean to the sets `Bad` or to `relMatrix`, and the conditional theorem does not use them.
+* In (4) the second column of the differential, which comes from rotating the frame, is not derived separately. The determinant used later is proved by `diffMatrix_det`.
+* The open question about the sharp exponent is not addressed.
