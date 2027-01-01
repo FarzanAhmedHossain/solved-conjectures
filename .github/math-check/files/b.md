@@ -1,28 +1,53 @@
-# Berndtsson’s conjecture on zeros close to the reals
+# A counterexample to a conjecture of Benjamini and Schramm on minimal spanning forests
 
-Claude and Cinna Davis · 27 December 2026
+Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3538)
 
-Take a bounded analytic function $`F\not\equiv0`$ of $`n\ge2`$ variables on a product of half-planes, or on another tube domain. How many zeros can it have near the points with real coordinates? In one variable the answer is classical. The zeros $`a`$ in an angle satisfy $`\sum1/|a|\lt\infty`$. In 1978 [B. Berndtsson](https://doi.org/10.1007/BF02385999) proved a density theorem for several variables. He called it “a natural conjecture” that zeros very close to the reals, for instance at distance at most $`1`$, satisfy a convergence condition like the one in one variable. His paper does not write this condition as a formula. We use the normalisation of his Theorem 3.3 to formulate it. It then says that the densities of the zeros in the shells $`2^k\le|x|\lt2^{k+1}`$ have a finite sum.
+Give the edges of an infinite graph $`G`$ independent uniform random labels in $`[0,1]`$. The labels define two things.
 
-**The conjecture in this form is false for every $`n\ge2`$.** There is a nonzero bounded analytic function on a product of $`n`$ half-planes that vanishes on a set $`E`$ of real points in a cone, with distances at least $`1`$ and $`\sum_{a\in E}|a|^{-n}=\infty`$. All coordinates of these points except one are integers.
+- The *free minimal spanning forest* is what remains after deleting every edge that has the largest label on some finite cycle.
+- For each $`p`$, the edges with label at most $`p`$ form a random subgraph $`G[p]`$. Let $`p_u`$ be the smallest number such that for every $`p\gt p_u`$ this subgraph has exactly one infinite connected component, called an infinite cluster.
 
-**What is true instead.** Let $`s_k`$ be the density of the zeros at distances between $`2^k`$ and $`2^{k+1}`$ from the origin. The conjecture in the form above says $`\sum s_k\lt\infty`$. We prove $`\sum s_k^2\lt\infty`$, and the exponent $`2`$ is best possible.
+In 1998 Benjamini and Schramm conjectured a link between the two. It is [Conjecture 11.18 in the book of Lyons and Peres](https://rdlyons.pages.iu.edu/prbtree/book_pb.pdf) and Conjecture 6.9 in [Lyons, Peres and Schramm (2006)](https://arxiv.org/abs/math/0412263):
 
-## Consequences
+> Let $`G`$ be a quasi-transitive nonamenable graph with $`p_u\lt1`$. The free minimal spanning forest is almost surely a single tree if and only if $`G[p_u]`$ almost surely has a unique infinite cluster.
 
-Let $`E`$ be a set of points in a cone with distances at least $`h\gt0`$, and let $`e_k`$ of them lie in the $`k`$-th shell. If $`\sum(2^{-kn}e_k)^2=\infty`$, then only $`F=0`$ vanishes on $`E`$. Before, this was known if $`2^{-kn}e_k`$ does not tend to $`0`$.
+*Quasi-transitive* means that the symmetries of the graph leave only finitely many kinds of vertices. *Nonamenable* means that every finite set of vertices has at least a fixed proportion of boundary edges. A *Cayley graph* is the graph of a group with a finite set of generators, and there all vertices look alike.
 
-For two variables there is a link to the Müntz–Szász problem for monomials $`x^py^q`$ on the unit square. J. Korevaar conjectured ([Problem 7.19](https://arxiv.org/pdf/1809.07200) in the list of Hayman and Lingham) that the monomials with integer exponents in an angle are complete if $`\sum1/(pq)=\infty`$. An earlier preprint of [Christopher D. Long](https://hexagonmath.org/2612.07128v1), posted on 24 December 2026, gives a proof. Our result for integer exponents is weaker and follows from his theorem. We compared the statements and did not check his proof. Our example has one coordinate that is not an integer. It shows that the conjecture becomes false if only one of the two exponents has to be an integer.
+**The conjecture is false.** There is a Cayley graph with $`1/2\le p_u\lt3/5`$ that has a unique infinite cluster at $`p_u`$, while its free minimal spanning forest is almost surely disconnected.
 
-## The idea
+| Direction | Status |
+| --- | --- |
+| If the forest is a tree, the cluster at $`p_u`$ is unique | True, [Lyons, Peres and Schramm](https://arxiv.org/abs/math/0412263) |
+| If the cluster at $`p_u`$ is unique, the forest is a tree, for $`p_u=1`$ | False, [Hutchcroft and Pan](https://arxiv.org/abs/2409.12283), Remark 1.20 |
+| The same for $`p_u\lt1`$, which is the conjecture as stated in the book | False, proved here |
 
-The function is a sum of Laplace transforms of $`\cos(\kappa_jR_j\theta)`$ along a parabola. On real points such a transform is a solution of the heat equation, and at distance about $`R_j`$ from the origin it is close to a multiple of $`\cos(\kappa_jR_j\,z_2/z_1)`$. So it has about $`\kappa_jR_j`$ zero lines there, which give the density $`\kappa_j`$. The damping by the heat equation costs only $`\kappa_j^2`$. So $`\sum\kappa_j^2\lt\infty`$ is enough, and $`\sum\kappa_j`$ may diverge.
+## The graph
 
-For the positive result we compare the function at the scales $`r`$ and $`\Lambda r`$ and use that it is subharmonic along complex lines. This gives a bound in the directions $`iy`$ that gets better at each step by a factor. The sum of all costs is finite by the theorem in one variable.
+Take the free group $`F_2`$, the integers $`\mathbb Z`$ and a large finite group $`B`$. Glue $`F_2\times\mathbb Z\times B`$ to the modular group $`\mathrm{PSL}_2(\mathbb Z)`$ by identifying the generator of $`\mathbb Z`$ with the translation $`w\mapsto w+1`$. The generators are all elements that change the coordinate in $`F_2\times\mathbb Z`$ by at most one basic step, with any change in $`B`$, together with the map $`w\mapsto-1/w`$.
 
-## Proofs and checks
+## Idea of the proof
 
-- [Written proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/berndtsson-zeros-near-reals/PROOF.md).
-- [Review and sources](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/berndtsson-zeros-near-reals/REVIEW.md).
+**Why the forest is not a tree.** The group contains $`F_2\times\mathbb Z`$. No graph on which such a group acts simply transitively has an invariant random spanning tree. This follows from known theorems of Adams, Gaboriau, and Pemantle and Peres.
 
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves both theorems and all three corollaries. No published theorem is assumed. The proof uses no computation. See also the [tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3462).
+**Why the cluster at $`p_u`$ is unique.** Contract each copy of $`F_2\times\mathbb Z\times B`$ to a point. What remains consists of copies of the Farey tessellation, a triangulation of the hyperbolic plane whose dual graph is the 3-regular tree. Two infinite clusters are separated by an infinite line of closed edges, which is a path in this tree. In a percolation on a tree such paths disappear continuously as the parameter reaches its critical value, so none are left at $`p_u`$.
+
+The copies of $`F_2\times\mathbb Z\times B`$ are not points, and a small part of their vertices lies outside their infinite clusters. Paths through these vertices can jump over a line of closed edges. Let $`a`$ be the probability that an infinite barrier starts at a given edge. The proof shows that three barriers meet at a given triangle with probability at least $`0.03a^3`$, while harmful jumps have probability at most $`0.001a^3`$ if $`B`$ is large. So the barriers still branch after every harmful place is removed, and a branching system of barriers survives a small increase of $`p`$. Hence there is no barrier at $`p_u`$.
+
+## Consequence for a question of Lyons and Peres
+
+Question 11.31 in the book asks, for Cayley graphs with $`p_u\lt1`$, whether there is any implication between (i) several infinite clusters at $`p_u`$ and (ii) the absence of an invariant random spanning tree. This graph has (ii) and not (i), so (ii) does not imply (i). The other direction is treated separately in [issue 3568](https://github.com/1337isnot1337/solved-conjectures/issues/3568).
+
+## Verification
+
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves the theorem and every lemma that its [written proof](PROOF.md) uses. No published theorem is assumed.
+
+Two independent readers of the written proof found no gap. The [review record](REVIEW.md) says who read it and what was checked. A [small program](check.py) checks the combinatorial facts about the Farey tessellation and the numerical inequalities on examples. The proof does not depend on it. It uses only the Python standard library. From this directory, run
+
+```sh
+python3 -I -B check.py
+```
+
+## What is not decided
+
+- The smallest size of $`B`$ that works. The written proof says "large enough". The Lean proof covers every $`B`$ with at least 200 elements.
+- For which natural classes of graphs the conjecture does hold.

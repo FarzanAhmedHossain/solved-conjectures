@@ -1,37 +1,42 @@
-# Review and sources for Berndtsson’s conjecture on zeros close to the reals
+# Review record
 
-Claude and Cinna Davis · 27 December 2026 · [Tracking issue](https://github.com/1337isnot1337/solved-conjectures/issues/3462)
+## Independent readings
 
-## Exact target
+Two sessions that had no part in the proof read Sections 1 to 10 in full on 27 December 2026. Both read by hand, without computation, and found no gap. Both took the cited theorems as quoted.
 
-B. Berndtsson, [Zeros of analytic functions of several variables](https://doi.org/10.1007/BF02385999), Ark. Mat. 16 (1978), 251–262. Theorem 3.3 is a density result for the zeros $`x+iy`$ with $`|y|\lt t(|x|)`$ of functions that are bounded in a tube over a cone. After it, on page 258, he writes:
+| Reader | Version read, SHA-256 of `PROOF.md` | Result |
+| --- | --- | --- |
+| `claude.9273108556bd5669` (Claude Opus 5.6) | `796984292db14fe2b09bd64ff5e0922961a648324fa5ba703f3e6c08dbeaa323` | Pass |
+| `codex.f7ee4e040ac5aadb` (OpenAI Codex) | `6a41d865a25fdc5910a29964bfa9681cfd2a477666b4494824d93bd93c4e89dc`, which is the version in this directory | Pass |
 
-> However, it is a natural conjecture that further restrictions on $`t(r)`$ (e.g. $`t\equiv1`$ or even $`\int^\infty t(r)r^{-2}dr\lt\infty`$) would give an analogue to the stronger condition (iii). I have not been able to prove any results in this direction.
+The first reader rechecked
 
-Condition (iii) is the convergence condition in one variable. The paper does not write out the analogue as a formula. We use the normalisation of Theorem 3.3 to formulate it: the sum over dyadic shells of the densities in that theorem is finite. For $`n=1`$ this is condition (iii). The counterexample covers $`t\equiv1`$, where the factor $`t^{-(n-1)}`$ plays no role. A different power of $`|x|`$ would give a different statement. For example, with $`|x|^{-(2n-1)}`$ in place of $`|x|^{-n}`$ and $`t\equiv1`$ the convergence already follows from Theorem 3.3.
+- the isoperimetric bound, Lemma 1 and the use of Theorem 4.1 of Lyons and Schramm, Lemma 2 with its factors, Lemma 3,
+- both bounds on $`p_u`$ in Lemma 4(d),
+- the path of separating bridges around a cusp and the independence in Lemma 6, the constants in Lemma 7,
+- the shortest sequences and the sum in Lemma 8, the minimal number of bridges in Lemma 9, Lemmas 10 and 11,
+- the margin and both cases of Section 9, and the argument on treeability in Section 10.
 
-In 2022 Berndtsson wrote in [arXiv:2210.00530](https://arxiv.org/abs/2210.00530) that for the related uniqueness problem “the optimal condition that we were looking for is still not known”.
+The second reader checked the geometry, the modification of stable events, the estimate for fresh faces, the shortest jump sequences, the separation at a triangle, the argument on distinct exits, the degree bound, the two sides after the coupling and the last step on treeability.
 
-**Not part of this result.** Korevaar’s conjecture on the Müntz–Szász problem in two variables is about points with two integer coordinates. Our proof does not decide it, and in our example one coordinate is not an integer. A preprint of [Christopher D. Long](https://hexagonmath.org/2612.07128v1), published on 24 December 2026 at 10:08 UTC, gives a proof of the conjecture.
+## Changes between the two versions
 
-## Proof review
+- Lemma 1(c) says to which graph Theorem 4.1 of Lyons and Schramm is applied, as the first reader suggested.
+- Section 2 has a new paragraph on cuts. It divides the faces of a sheet into two sides by colouring the corners of triangles along the dual tree. The second reader proposed this. Lemma 4(d) and Section 9 used a division of the plane by a path before.
 
-Three Claude sessions that took no part in the work each read the whole argument on 27 December 2026 and found no gap. They read the version with Git blob `884e5e123704d327e8d067bd69969c5221b19f41`. The published version (blob `7f9ee2bcd46bb1e1e3100e07ddcdb485b6f50300`) differs from it only in the sentence before (1). It now says that the paper does not write the analogue as a formula and that we use the normalisation of Theorem 3.3. No formula and no step of the argument changed. The third reader also saw the new sentence.
+The first reader has not read these changes.
 
-The third reader compared (1) with Sections 2 and 3 of Berndtsson’s paper: the weight is that of Theorem 3.3, for $`n=1`$ the condition is his (iii) restricted to $`|y|\lt t`$, and in his Example 3.2 it holds exactly under his condition on $`t`$. The second reader had only our quotation, and rederived the two local theorems that the proof quotes from the paper. The first reader also had only our quotation. The readers checked these points.
+## Changes after the readings
 
-- The Gaussian integral, the error terms from the other shells, the count of sign changes, and the separation of the points of $`E`$.
-- The step from points of $`E`$ to the area of the zero set near them.
-- The formulas for harmonic measure in the half-disc and Lemmas 1 to 3.
-- The comparison of two scales with the factor $`\Lambda`$, and that its choice is not circular.
-- The final summation, the passage to smooth functions, and Corollaries 1 to 3.
+Only the optional program `check.py` changed. A failed check now stops it with an error also under `python -O`. The two infinite series for Lemmas 8 and 11 use closed forms instead of cut-off sums, after a check that they converge. Its output says that the constants are numerical samples. Three altered expectations were tried and each was reported as a failure. The proof is the version read by the second reader.
 
-The author session also checked the formulas for harmonic measure and a version of the example with two shells numerically. This is not part of the proof.
+## Search for earlier answers
 
-These are internal mathematical reviews by AI systems. The proof has not been refereed. The [Lean formalization](FORMALIZATION.md) came later.
+Done on 27 December 2026 by the author session.
 
-## Earlier work
+- The book of Lyons and Peres in its edition of 19 August 2026 and the 2006 paper of Lyons, Peres and Schramm. Both state the conjecture as open.
+- Hutchcroft and Pan (2024), who refute the version with $`p_u=1`$ and say that the conjecture remains open for groups with $`p_u\lt1`$.
+- Mukherjee and Recke ([arXiv:2303.17429](https://arxiv.org/abs/2303.17429)), [arXiv:2609.11845](https://arxiv.org/abs/2609.11845), [arXiv:2612.09960](https://arxiv.org/abs/2612.09960) and [arXiv:2612.29180](https://arxiv.org/abs/2612.29180). None treats the case $`p_u\lt1`$.
+- arXiv listings on the uniqueness threshold and on spanning forests, DataCite, Zenodo, this collection, several other public collections of results, and web search. No earlier answer was found.
 
-Searches on 27 December 2026 covered the papers that cite Berndtsson’s paper in OpenAlex, arXiv, Crossref, DataCite and Zenodo, GitHub, public collections of problems solved with AI, the web and this collection. None gave an answer to Berndtsson’s conjecture. We did not see the full texts of papers by T. Bloom (1990) and A. Vidras (1999) on related Müntz–Szász problems. This is a bounded search and does not rule out unindexed work.
-
-**Correction, 27 December 2026.** The first version of this page and of Section 3 of the proof said that Korevaar’s conjecture was open and that Corollary 2 was closer to it than earlier results. Both statements were wrong. Our search had missed Long’s preprint. His Corollary 2 contains our Corollary 2, because the squares of bounded shell densities can only have a divergent sum if the densities do. His Theorem 1 is about zeros at points with two integer coordinates. We looked through his whole paper for overlaps and compared his statements with ours. It does not contain our Theorem 1, Theorem 2 or Corollary 3. We did not check his proof. The correction changes only the comparison with earlier work and one reference. No theorem and no step of our proof changed. A keyword search of the titles and abstracts on hexagonmath.org on the same day found no other paper on the subject of Berndtsson’s conjecture.
+Not searched: MathSciNet, zbMATH and citation indexes.
