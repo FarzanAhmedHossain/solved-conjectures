@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-krill-tree-erdos-posa",
-      "title": "Prove the answers to Krill's problems on trees in Lean",
-      "body_file": ".github/upstream-pr/lean-krill-tree-erdos-posa.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-reddy-monotone-rational-approximation",
+      "title": "Prove the Erdos-Reddy rational approximation theorems in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-reddy-monotone-rational-approximation.md"
     }
   ]
 }
