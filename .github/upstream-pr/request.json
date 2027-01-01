@@ -1,1 +1,1 @@
-{"requests":[],"search":["Hajos cycle decomposition Lean","HajosSplicing"]}
+{"requests":[{"head":"FarzanAhmedHossain:claude/lean-hajos-splicing","title":"Formalize the splice criterion for Hajós cycle decompositions across even cuts","body_file":".github/upstream-pr/hajos-splicing.md"}]}
