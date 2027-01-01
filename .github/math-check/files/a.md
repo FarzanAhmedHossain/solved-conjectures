@@ -1,78 +1,65 @@
-# Lean formalization of the Li-coefficient disproof
+# Lean formalization: zeros close to the reals
 
-The target is the conjecture on printed page 116 of [Chaudhary, Khmiri and Mazhouda, *A note on the behavior of the Li coefficients for automorphic L-functions*](https://files.ele-math.com/articles/jca-28-07.pdf). It says that the real parts of the Li coefficients $`\lambda_\pi(n)`$ are positive and increasing in $`n`$. The Lean proof follows [PROOF.md](PROOF.md) and assumes no unproved theorem. All names below are in the namespace `ChaudharyKhmiriMazhouda`.
+The Lean development proves all theorems and corollaries of the [written proof](PROOF.md): Theorem 1 with its addition, Theorem 2, and Corollaries 1, 2 and 3. It also proves the example on a product of half-planes that is described in the [overview](README.md). No published theorem is assumed. The results of Berndtsson, Lelong and Ronkin that the written proof cites are replaced by direct arguments.
 
-## Main statements
+[Main module](../../lean/Conjectures/BerndtssonZeros.lean), with its supporting files in [the folder of the same name](../../lean/Conjectures/BerndtssonZeros/Defs.lean). All names below are in the namespace `BerndtssonZeros`.
 
-`twist_decrease` proves inequality (2) of the written proof. All Li coefficients of the twist exist as complex limits, and
+## Definitions
+
+- Points of $`\mathbb C^n`$ are functions `Fin n → ℂ`. `euc` is the Euclidean length, `Tube K` is $`T(K)=\{x+iy:x\in K\}`$, and `cpx x y` is the point $`x+iy`$.
+- `IsOpenConvexCone K` and `WellInside K' K` are the conditions on the two cones. The second one is $`K'\Subset K`$: a nonempty open cone with $`\overline{K'}\setminus\{0\}\subset K`$.
+- `PSH u Ω` says that `u`, with values in $`[-\infty,\infty)`$, is upper semicontinuous and satisfies the sub-mean inequality on the boundary circle of every closed complex disc in `Ω`.
+- `ClassP K u` is Berndtsson's class $`P(K)`$, with both the growth bound and the boundary condition. `logAbs F` is $`\log|F|`$, with the value $`-\infty`$ at the zeros.
+- `IsRieszMeasure u Ω μ` says that $`\mu=\Delta u`$ in the sense of distributions: `u` is finite almost everywhere and locally integrable, $`\mu`$ is finite on compact subsets of `Ω`, and $`\int\varphi\,d\mu=\int u\,\Delta\varphi`$ for all smooth $`\varphi`$ with compact support in `Ω`.
+- `Admissible t` are the conditions on $`t`$ in Theorem 1. `convIntegral μ K' t` is the integral below, with values in $`[0,\infty]`$, and `shell μ K' t k` is its part $`s_k`$ with $`2^k\le|x|\lt2^{k+1}`$.
 
 ```math
-\mathop{\mathrm{Re}}\lambda(2)-\mathop{\mathrm{Re}}\lambda(1)=D\lt-\frac32.
+\int_{\{x\in K',\ |x|\ge1,\ |y|\lt t(|x|)\}}\frac{d\mu(z)}{|x|^{n}\,t(|x|)^{n-1}} \tag{1}
+```
+
+- `Example K F` says that $`F`$ is analytic in $`T(K)`$ with $`|F|\le1`$, is not identically zero, and is real on $`K`$. By `Example.classP` the function $`\log|F|`$ is then in $`P(K)`$ and has a Riesz measure. `classP_of_bounded` proves this without the assumption that $`F`$ is real on $`K`$.
+- `shellCount E k` is the number $`e_k`$ of points of `E` with $`2^k\le|a|\lt2^{k+1}`$. It is a cardinality of a set in Mathlib's convention, with the value zero for infinite sets. The shells are finite for the separated sets to which it is applied.
+
+## Theorems
+
+- **Theorem 1**, `berndtsson_conjecture_false`. Let $`n\ge2`$, let the closure of $`K`$ contain no line, and let $`K'\Subset K`$. There is one $`F`$ as in `Example` for which (1) is infinite for every admissible $`t`$. It vanishes on a set $`E\subset K'`$ with a positive lower bound for the distances and $`\sum_{a\in E}|a|^{-n}=\infty`$. By `admissible_one` this includes $`t\equiv1`$.
+- **Half-planes**, `berndtsson_false_half_planes`. For $`K=(0,\infty)^n`$ and some cone $`K'\Subset K`$ (the proof takes a cone around the diagonal) the same holds with distances at least $`1`$, and all coordinates of the points except one fixed coordinate are integers.
+- **Theorem 2**, `shells_sq_summable`. For $`u\in P(K)`$ and $`t`$ as in the written statement, $`\sum_k s_k^2\lt\infty`$. The closure of $`K`$ may contain lines. `riesz_measure_exists` gives the existence of $`\mu`$. The case $`u=\log|F|`$, $`t\equiv1`$ is `shells_sq_summable_one`.
+- **Addition to Theorem 1**, `shells_lower_bound`. For every sequence $`\kappa_j>0`$ with $`\sum\kappa_j^2\lt\infty`$ there is $`F`$ such that for each admissible $`t`$ there are $`c>0`$ and $`k_1\lt k_2\lt\cdots`$ with $`s_{k_j}\ge c\kappa_j`$ for large $`j`$. The theorem also gives a separated set of real zeros with the same lower bound for the numbers of points in the shells.
+- **Sharpness**, `exponent_two_sharp`. One $`F`$ has $`\sum_k s_k^p=\infty`$ for all $`0\lt p\lt2`$ and all admissible $`t`$.
+- **Corollary 1**, `zero_of_vanishing_on_separated` and `uniqueness_exponent_sharp`. The first one is the uniqueness statement. The second one gives a single separated set $`E\subset K'`$ with $`\sum_k(2^{-kn}e_k)^p=\infty`$ for all $`0\lt p\lt2`$ that is contained in the zero set of a function as in `Example`.
+- **Corollary 2**, `muntz_lattice`. The closed linear span of the monomials is $`C_0`$ in the space of continuous functions on $`[0,1]^2`$, and it is all of $`L^2([0,1]^2)`$. The functions are complex valued.
+- **Corollary 3**, `muntz_counterexample`. The same set $`E`$ works for $`C_0`$ and for $`L^2`$. The functions $`x^py^q`$ with real $`q`$ are written `mn p q`, and `mn_real` gives their values.
+
+**Lean excerpt**
+
+```lean
+theorem berndtsson_conjecture_false (hn : 2 ≤ n) (hK : IsOpenConvexCone K)
+    (hL : ContainsNoLine (closure K)) (hK' : WellInside K' K) :
+    ∃ F, Example K F ∧
+      (∀ t, Admissible t → ∀ μ, IsRieszMeasure (logAbs F) (Tube K) μ → convIntegral μ K' t = ⊤) ∧
+      ∃ E ⊆ K', (∀ a ∈ E, F (cpx a 0) = 0) ∧
+        (∃ h > 0, ∀ a ∈ E, ∀ b ∈ E, a ≠ b → h ≤ euc (a - b)) ∧
+        ¬ Summable fun a : E => (euc (a : Fin n → ℝ) ^ n)⁻¹
 ```
 
 **Lean excerpt**
 
 ```lean
-theorem twist_decrease : ∃ l : ℕ → ℂ, (∀ n, Tendsto (liCutoff xi n) atTop (𝓝 (l n))) ∧
-    (l 2).re - (l 1).re = Dvalue ∧ (l 2).re - (l 1).re < -3 / 2
+theorem shells_sq_summable (hK : IsOpenConvexCone K) (hK' : WellInside K' K)
+    {u : (Fin n → ℂ) → EReal} (hu : ClassP K u) {μ : Measure (Fin n → ℂ)}
+    (hμ : IsRieszMeasure u (Tube K) μ) {t : ℝ → ℝ} (hpos : ∀ r, 1 ≤ r → 0 < t r)
+    (hmono : MonotoneOn t (Ici 1)) (hdbl : ∃ D : ℝ, ∀ r, 1 ≤ r → t (2 * r) ≤ D * t r)
+    (hint : IntegrableOn (fun r => t r ^ 2 / r ^ 3) (Ici 1)) :
+    ∑' k, shell μ K' t k ^ 2 < ⊤
 ```
-
-`conjecture_false` refutes the conjecture for the unitary Hecke characters of the rationals, which are the representations of $`\mathrm{GL}_1`$ in the source's class.
-
-**Lean excerpt**
-
-```lean
-theorem conjecture_false : ¬∀ (ψ : HeckeCharacter) (ξ : ℂ → ℂ), ψ.IsCompletedL ξ →
-    ξ 0 ≠ 0 → LiPositiveIncreasing ξ
-```
-
-`hecke_monotonicity_false` is the stronger statement in which the conclusion is only that $`\mathop{\mathrm{Re}}\lambda(n)\le\mathop{\mathrm{Re}}\lambda(n+1)`$. `exists_hecke_decrease` states the counterexample directly: some Hecke character has Li coefficients that all exist and satisfy $`\mathop{\mathrm{Re}}\lambda(2)\lt\mathop{\mathrm{Re}}\lambda(1)-3/2`$. `sflat_monotonicity_false` is the same refutation in the analytic class $`\mathcal S^{\sharp\flat}`$ on page 109 of the source.
-
-## What the definitions model
-
-- `liCutoff F n T` is the sum of $`1-(1-1/\rho)^n`$ over the zeros $`\rho`$ of $`F`$ with $`\lvert\mathop{\mathrm{Im}}\rho\rvert\le T`$, each counted with its order of vanishing. A Li coefficient is the limit as $`T\to\infty`$.
-- `HeckeCharacter` is the type of continuous homomorphisms from Mathlib's idele class group of the rationals to the unit circle.
-- `HeckeCharacter.IsCompletedL` says that an entire function continues the completed L-function of the source from the half-plane $`\mathop{\mathrm{Re}}s>1`$. The conductor, the Euler factors and the archimedean parameter are defined from the local components of the character. The character is a unit-circle character, so a norm twist is allowed. By `HeckeCharacter.IsCompletedL.unique` a character has at most one such function.
-- `twistCharacter` is the twist of the quadratic character modulo three by the idele norm to the power $`8i`$. It is built from explicit local characters. The proof checks their product on the nonzero rationals and the continuity on the ideles.
-- `LiPositiveIncreasing` and `LiMonotone` quantify over sequences of limits `l n` for $`n\ge1`$. By `exists_li` these limits exist for the twist.
-- `SFlatData` lists the axioms (i)–(iv) of $`\mathcal S^{\sharp\flat}`$. The completed function in axiom (iii) is an entire function that equals the displayed product away from the poles of its factors.
-
-## Correspondence with the written proof
-
-| Written proof | Lean |
-|---|---|
-| Section 1, character and Euler factors | `chi_natCast`, `chi_primitive`, `chi_odd`, `satake_twist`, `hasProd_twist` |
-| Section 1, conductor and archimedean parameter | `conductor_twist`, `archimedean_twist`, `xi_isCompletedL` |
-| Section 1, analytic axioms | `twist_mem_SFlat` |
-| Section 2, symmetries and (3) | `Lam_one_sub`, `conj_Lam`, `Lam_strip`, `shifted_strip`, `xi_functional`, `xi_functional_conj` |
-| (4) | `tendsto_sum_first`, `tendsto_sum_second` |
-| (5) | `StripFunction.hasSum_re_inv`, `StripFunction.hasSum_re_inv_sq` |
-| (6) and (7) | `StripFunction.tendsto_li_one`, `StripFunction.tendsto_li_two`, `logDeriv_eq_Dvalue` |
-| (8) and (9) | `emSum_eq`, `norm_Lchi_sub_emSum` |
-| (10) and (11) | `norm_Lchi_sub_em_lt`, `cauchy_errors` |
-| (12) and (13) | `hasSum_re_digamma`, `hasSum_re_deriv_digamma` |
-| (14) and (15) | `re_digamma_bounds`, `re_deriv_digamma_bounds` |
-| (16) | `eulerMascheroni_bounds` |
-| Table in section 5, gamma terms | `L_table`, `gammaPart_bounds` |
-| (19) and the final comparison | `Dvalue_bounds`, `Dvalue_lt` |
-| Section 6, vertical shift | `riemann_hypothesis_iff` |
 
 ## Differences from the written proof
 
-- Mathlib has no Hadamard product. `PartialFractions.lean` proves the two limits in (4) for entire functions that do not vanish at 0 or at the evaluation point, with $`\log^+\lvert F(z)\rvert=o(\lvert z\rvert^2)`$ by the Borel–Carathéodory inequality. The sums run over the zeros in growing disks.
-- The source cites the existence of the Li coefficients. `StripFunction.exists_limit` proves it for the twist by pairing zeros of opposite ordinate about the line $`\mathop{\mathrm{Im}}s=-8`$.
-- The interval computation uses complex balls with integer centers and radii over the denominator $`10^{30}`$. The kernel evaluates it with `decide +kernel`. The logarithms and exponentials have their own proved error bounds, so the remainder bounds (17) and (18) of the Python certificate are not used. Bounds for $`\pi`$ come from Mathlib. The stated intervals are the decimal intervals of the written proof.
+- The function in Theorem 1 is the series of Section 1 of the written proof, with other numerical constants. Its mass near the reals is bounded below by balls around a grid of complex zeros, each with a Lelong lower bound that is proved here (`lelong`). The monotonicity theorem and the Hausdorff measure bound of Berndtsson's paper are not used.
+- Theorem 2 uses the same comparison of dyadic scales and also a reduction to smooth functions. Ronkin's theorem, the Riesz decomposition and Herglotz's theorem are replaced by the bound $`u(x+iy)\le C|x|`$ in $`T(K)`$ (`ClassP.growth_re`), which is proved with an estimate in a half-plane, and by Green's formula with explicit test functions. The auxiliary Lemmas 1, 2, 2′ and 3 of the written proof therefore have no exact counterparts in Lean.
+- In Corollary 3 the set $`E`$ is the zero set of Section 1 shifted by $`(-1,-1)`$, so that one set serves for $`C_0`$ and $`L^2`$.
 
-## Scope
+## Not covered
 
-Automorphic representations of $`\mathrm{GL}_N`$ for $`N\ge2`$ are not defined in Lean. The statement for all $`N`$ contains the case $`N=1`$ refuted here. `IsCompletedL` covers the characters whose completed function is entire, so it omits the pure norm twists. That only narrows the class and makes the refutation stronger. Positivity of the real Li coefficients, considered without monotonicity, is not decided.
-
-`riemann_hypothesis_iff` proves that the Riemann hypothesis for the quadratic L-function and for its twist are equivalent. It does not prove either one.
-
-## Source
-
-- [Main statements](../../lean/Conjectures/ChaudharyKhmiriMazhouda.lean)
-- [Li sums over zeros](../../lean/Conjectures/ChaudharyKhmiriMazhouda/ZeroSums.lean) and [existence of the limits](../../lean/Conjectures/ChaudharyKhmiriMazhouda/LiExistence.lean)
-- [Hecke character](../../lean/Conjectures/ChaudharyKhmiriMazhouda/Hecke.lean) and [its L-function](../../lean/Conjectures/ChaudharyKhmiriMazhouda/HeckeL.lean)
-- [Analytic class](../../lean/Conjectures/ChaudharyKhmiriMazhouda/Twist.lean)
-- [Ball arithmetic](../../lean/Conjectures/ChaudharyKhmiriMazhouda/Ball.lean) and [interval certificate](../../lean/Conjectures/ChaudharyKhmiriMazhouda/Certificate.lean)
+The formula (1) is the reading of Berndtsson's conjecture that the written proof explains. Berndtsson did not write it as a formula, and the Lean statement cannot settle that question of interpretation. The description of $`\mu`$ as $`2\pi`$ times the area of the zero set is not formalized. The same holds for the remarks on earlier work: Berndtsson's Example 3.2 and Theorem 3.3, the earlier uniqueness theorems, and Long's theorem for two integer coordinates with its comparison to Corollary 2.
