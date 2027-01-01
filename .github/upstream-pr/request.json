@@ -1,1 +1,1 @@
-{"requests":[],"check":[3984,3985]}
+{"requests":[{"head":"FarzanAhmedHossain:claude/lean-nested-hidden-policy","title":"Formalize the optimal policy for nested hidden sets in Lean","body_file":".github/upstream-pr/nested-hidden.md"}]}
