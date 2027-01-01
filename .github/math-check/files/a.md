@@ -1,77 +1,71 @@
-# Lean formalization of the two decomposition maxima
+# Lean formalization of the uniform density of sewing functions of every type
 
-[Main Lean file](../../lean/Conjectures/CommonDecompositions.lean) and [its submodules](../../lean/Conjectures/CommonDecompositions). The namespace is `CommonDecompositions`. The written argument is [the proof](PROOF.md).
+The [written proof](PROOF.md) is formalized completely, with no assumed theorem. The target is the question of C. Constantinescu, Problem 6.63 in [Hayman and Lingham, Research Problems in Function Theory](https://arxiv.org/pdf/1809.07200).
 
-The formalization proves the theorem of Section 1 with no assumed published result and no added axiom.
+- `ConstantinescuSewing.dense_sewing` is Theorem 1 with all parts (a), (b) and (c).
+- `ConstantinescuSewing.not_hyperbolic_stable` is the negative answer to the question, for every hyperbolic $`\alpha`$.
+- `ConstantinescuSewing.not_parabolic_stable` is the same statement for parabolic functions.
+- `ConstantinescuSewing.dense_parabolic` and `ConstantinescuSewing.dense_hyperbolic` say that close to every sewing function there is a parabolic one that is not hyperbolic, and a hyperbolic one that is not parabolic.
+- `ConstantinescuSewing.exists_hyperbolic` and `ConstantinescuSewing.exists_parabolic` show that both classes are not empty.
 
-An earlier module, [UlamDecompositions](../../lean/Conjectures/UlamDecompositions.lean), proves part of the theorem by a separate argument and is kept. [Farzan Ahmed Hossain](https://github.com/FarzanAhmedHossain) contributed it in [this pull request](https://github.com/1337isnot1337/solved-conjectures/pull/3936). It gives explicit ranges that the new module does not:
+[Lean source](../../lean/Conjectures/ConstantinescuSewing.lean), with the definitions in [the module Surface](../../lean/Conjectures/ConstantinescuSewing/Surface.lean) and in [the module Grid](../../lean/Conjectures/ConstantinescuSewing/Grid.lean).
 
-- the lower bounds, for $`n\ge20`$ for the whole family, for $`n\ge\max(20,k)`$ for $`k\ge3`$ graphs, and for $`n\ge4`$ for pairs;
-- for $`n\ge20`$, the upper bound for the whole family with at most $`n-3+j`$ edges, where $`j`$ is the number of Section 5.
-
-Its main theorems are `UlamDecompositions.familyValue_mem_kGraphMinima`, `UlamDecompositions.familyValue_mem_fullFamilyMinima`, `UlamDecompositions.minimum_le_familyValue` and `UlamDecompositions.exists_pair_minimum`. The new module does not import it.
-
-## Definitions
-
-Graphs are Mathlib's `SimpleGraph (Fin n)`.
-
-- `IsCommonDecomposition F r` says that there are graphs $`H_1,\ldots,H_r`$, each with at least one edge, such that every member of $`F`$ is the supremum of pairwise disjoint graphs $`P_1,\ldots,P_r`$ with `P i ≃g H i`. All graphs have the same vertex set, so each part is spanning after adding isolated vertices.
-- `U F` is the least such $`r`$.
-- `graphs n m` is the set of graphs on $`n`$ labelled vertices with $`m`$ edges.
-- `valuesOfSize n k` is the set of values `U F` over sets `F` of $`k`$ graphs in one `graphs n m`. Its greatest element is $`U_k(n)`$.
-- `valuesOfAll n` is the set of values `U (graphs n m)` over the $`m`$ for which `graphs n m` is nonempty. Its greatest element is $`U(n)`$.
-- `T n` is $`\lfloor(2n-1)/3\rfloor`$ and `Q n` is $`\lfloor(3n-1-\sqrt{n-1})/4\rfloor`$.
-
-## The theorem
+## Statements
 
 **Lean excerpt**
 
 ```lean
-theorem main :
-    (∃ N : ℕ, ∀ n ≥ N, IsGreatest (valuesOfSize n 2) ((2 * n - 1) / 3) ∧
-      IsGreatest (valuesOfAll n) ⌊(3 * (n : ℝ) - 1 - Real.sqrt (n - 1)) / 4⌋₊) ∧
-    ∀ k ≥ 3, ∃ N : ℕ, ∀ n ≥ N,
-      IsGreatest (valuesOfSize n k) ⌊(3 * (n : ℝ) - 1 - Real.sqrt (n - 1)) / 4⌋₊
+theorem dense_sewing (α : SewingFunction) (ε : ℝ → ℝ) (hε : ContinuousOn ε (Ioi 0))
+    (hpos : ∀ x, 0 < x → 0 < ε x) (ρ : ℝ≥0∞) (hρ : 1 < ρ) :
+    ∃ β : SewingFunction, β.start = α.start ∧
+      (∀ x, 0 < x → |β x - α x| < ε x) ∧
+      (∃ V ⊆ Ioi (0 : ℝ), (∀ m M : ℝ, 0 < m → (V ∩ Icc m M).Finite) ∧
+        ∀ x, 0 < x → x ∉ V → AnalyticAt ℝ β x ∧ 0 < deriv β x) ∧
+      DefinesSewing β ∧ (∀ s s' : ConformalStructure β, s.Same s') ∧
+      ∀ s : ConformalStructure β, ∃ Ψ J, s.ConformalMap univ (annulus 1 ρ) Ψ J ∧
+        comap (fun z => ‖Ψ (emb β z)‖ₑ) (𝓝 ρ) ⊓ 𝓟 Hs = comap re atTop ⊓ 𝓟 Hs ∧
+        endFilter β = comap (fun x => ‖Ψ x‖ₑ) (𝓝 ρ)
 ```
 
-`U_two`, `U_all` and `U_of_three_le` state the three parts separately and add that the maximum is attained with $`n-1`$ edges. The thresholds $`N`$ are not computed, and small orders are not treated.
+In words: let $`\alpha`$ be a sewing function, $`\varepsilon`$ a positive continuous function on the positive half-line, and $`1\lt\rho\le\infty`$. Then there is a sewing function $`\beta`$ with $`\beta(0)=\alpha(0)`$ and $`|\beta-\alpha|\lt\varepsilon`$. It is real analytic with positive derivative outside a set that has finitely many points in each interval $`[m,M]`$ with $`m>0`$. It defines a conformal sewing. Any two conformal structures of its surface are the same. For every conformal structure there is a conformal map $`\Psi`$ of the surface onto the annulus
 
-## Sections 2 to 6
+```math
+\{z:1\lt|z|\lt\rho\},
+```
 
-- `U_star_pair`: a star and a graph with equally many edges have `U` equal to the least size of a vertex cover of the second graph.
-- `sInf_coverSizes_tri` and `U_star_tri`: for the disjoint triangles with the remainder of the table in Section 2, the least cover size and the cost against the spanning star are `T n`.
-- `exists_cover`: inequality (2).
-- `sparse_bound`: (3) and (4), with the error $`100(r+1)^3`$ in the first estimate of (4) and $`100(r+1)^3+2`$ in the second, where $`r=\lfloor\sqrt{\lfloor\sqrt n\rfloor}\rfloor`$. The numbers $`D,M`$ of the construction appear existentially, with $`D\le M\le m`$, $`Dm\le nM+m`$, a vertex of degree at least $`D`$ in one graph and a bound $`m-M+(r+1)^2`$ on the degrees of the other.
-- `matched_star` is the replacement of the decomposition in Section 4, and `matched_pair` is the pair bound for every number of edges.
-- `max_cherries` is (5). Smaller numbers of two-edge paths follow by taking fewer of them.
-- `oddNum_eq_oddComponents` identifies the count used in the proofs with the number of components with an odd number of edges. `oddNum_parity` and `oddNum_conditions` give the conditions (6), and `exists_of_admissible` is the converse construction.
-- `isGreatest_oddComponents`: the largest odd count with $`n-1`$ edges is $`2Q+1-n`$ for $`n\ge10^6`$, which is (7). `tendsto_oddCount_div` and `tendsto_Q_div` give the limits $`1/2`$ and $`3/4`$.
-- `lower_triple`, `cover_of_star` and `exists_three` are the lower bound from three graphs.
-- `oddNum_le_add` and `split_small` are the upper bound up to $`n-1`$ edges.
-- `split_mid` is the list (8), with its part types.
+and $`\mathop{\mathrm{Re}}z\to\infty`$ in the half-strip corresponds to $`|\Psi|\to\rho`$. This correspondence is an equality of filters, so it holds in both directions.
 
-## Sections 7 to 9
+**Lean excerpt**
 
-- `can_matchings`: for $`E\le1000n`$ edges and degrees at most $`D`$, the common matchings of Section 7, with $`D+4001r`$ colors for any $`r\gt0`$ with $`n\le r^2`$.
-- `can_block`: the update (10), under gaps with explicit constants in place of the linear margins of (9). The statement records the number of new parts, not their star types; those appear in the proof through `exists_part`.
-- `exists_phase`: a run of blocks at the cost (11).
-- `exists_starForest_of_card`: inequality (12).
-- `can_linear`: for $`1.45n\le m\le1000n`$ at most $`(3/4-\eta)n`$ parts suffice. The written proof argues by contradiction along a subsequence. The Lean proof covers a neighborhood of each limit ratio and uses compactness.
-- `can_to_thousand`: reducing to $`1000n`$ edges costs at most $`0.09n`$ parts.
-- `can_large`: every edge count from $`1000n`$ on needs at most $`0.6n`$ parts.
-- `can_all`: for large $`n`$, `Q n` parts suffice for every edge count.
+```lean
+theorem not_hyperbolic_stable (α : SewingFunction) (_ : Hyperbolic α) :
+    ¬ ∃ ε : ℝ → ℝ, ContinuousOn ε (Ioi 0) ∧ (∀ x, 0 < x → 0 < ε x) ∧
+      ∀ β : SewingFunction, DefinesSewing β → (∀ x, 0 < x → |β x - α x| < ε x) →
+        Hyperbolic β
+```
 
-In these statements `Can F r` allows empty parts among the $`r`$. `Can.strict` removes them.
+## Definitions
 
-## Section 10
+- `SewingFunction` is an increasing homeomorphism of $`(0,\infty)`$ onto $`(\beta(0),\infty)`$ with $`\beta(0)\ge0`$. The field `start` is $`\beta(0)`$.
+- `Hs` is the half-strip, and `Hb a` is the half-strip with the half-lines $`(0,\infty)`$ and $`i+(a,\infty)`$.
+- `Sewn β` is the surface $`X_\beta`$: the quotient of `Hb β.start` by the identification of $`x`$ with $`\beta(x)+i`$, with the quotient topology. `emb β` is the map from points of `Hb β.start` to the surface.
+- `ConformalStructure β` is the structure of a complex manifold of dimension one on `Sewn β`, with this topology, for which the inclusion of the half-strip is holomorphic. `DefinesSewing β` says that there is one. We do not ask that the surface is Hausdorff with a countable base. The surfaces of Theorem 1 have both properties, because they are homeomorphic to an annulus (`ConformalStructure.ConformalMap.t2_secondCountable`).
+- `Same` says that the identity map is holomorphic in both directions between two conformal structures.
+- `ConformalMap` is a pair of holomorphic maps, inverse to each other, between an open subset of the surface and a subset of the plane.
+- `endFilter β` is the filter of neighbourhoods of the end $`\infty`$.
+- `EndModel ρ` says that a neighbourhood of the end is conformally equivalent to an annulus $`\{r\lt|z|\lt\rho\}`$ with the end at $`|z|\to\rho`$. `Hyperbolic β` and `Parabolic β` say that `β` has a conformal structure with this property for some finite $`\rho`$, or for $`\rho=\infty`$. `ConformalStructure.not_both` proves that no conformal structure has both properties. By `not_hyperbolic_and_parabolic`, a function with a unique conformal structure is not both hyperbolic and parabolic.
 
-- `sub_T`: for $`n=3a,3a+1,3a+2`$ the difference $`(2n-1)/3-T_n`$ is $`2/3,1/3,0`$ (the first for $`a\ge1`$).
-- `not_pair_lower_estimate`: the strict estimate $`2n/3-1/3\lt U_2(n)`$ fails for the value `T n`.
-- `deficit_bounds`: the two displayed bounds on $`3n/4-U(n)`$, stated for `Q n`.
-- `tendsto_deficit`: $`(3n/4-Q(n))/\sqrt n\to1/4`$.
-- `not_bounded_error`: no constant bounds $`\lvert Q(n)-3n/4\rvert`$.
-- `consistent_estimates`: $`3n/4-\sqrt{n-1}\lt Q(n)\le 3n/4`$ for $`n\ge4`$.
+## The proof
 
-Two remarks of the [review](REVIEW.md) are also proved. `U_star_le_T` says that a star and any graph with equally many edges, at most $`n-1`$, cost at most `T n` at every order. `U_of_three_le_nonisomorphic` says that the $`k\ge3`$ graphs attaining `Q n` can be chosen pairwise nonisomorphic. The computation in the review for the example in Graham's 1987 figure is not formalized.
+The proof follows the written one. Mathlib has no complete Riemann mapping theorem, no Carathéodory theorem and no harmonic measure, so the submodules prove what is needed.
 
-`U_two` and `U_all` turn these statements about `T n` and `Q n` into statements about the maxima for large $`n`$.
+- `RiemannMap`, `Reflection`, `BoundaryExtension`, `BoundaryInjective` and `HalfPlane` contain the Riemann mapping theorem and the homeomorphic boundary extension for simply connected domains in the right half-plane whose boundary is a curve that is an analytic arc outside a countable set. This is the only case needed here.
+- `Compare` contains Lemma 2. The harmonic measure of a boundary arc is represented by the difference of the arctangents of the boundary values of the map onto the upper half-plane, and its monotonicity comes from the Schwarz lemma at the boundary.
+- `Choice` contains Lemma 3 as a statement about tolerances, and `Construction` contains the inductive choice of the zigzag.
+- `Tiling`, `Weld`, `Model`, `Sewing`, `Embedding`, `Regular` and `Structure` contain Lemma 1. `Grid` and `Uniform` contain the grid and Lemma 4.
+
+Some choices differ from the written proof without changing the result. The strip has another parametrization, the point $`q_k`$ of the upper side is found as a vertex of the boundary curve, and the grid has intervals that need not be symmetric about the points $`x_k`$ and $`y_k`$.
+
+## Scope
+
+The introduction of the written proof recalls that the surface of every function that defines a conformal sewing is an annulus whose end is hyperbolic or parabolic. This general classification is background and is not formalized. It is not used: the two classes are defined by the property of the end, and Theorem 1 gives the annulus for the functions that it constructs. The historical remarks in Section 5 are not formalized.
