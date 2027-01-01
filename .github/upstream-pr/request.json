@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-uniqueness-threshold-invariant-spanning-trees",
-      "title": "Settle the Lyons-Peres question on invariant spanning trees in Lean",
-      "body_file": ".github/upstream-pr/lean-uniqueness-threshold-invariant-spanning-trees.md"
+      "head": "FarzanAhmedHossain:claude/lean-symmetric-powers-fixed-degree",
+      "title": "Prove parts of the fixed-degree matrix realization theorem in Lean",
+      "body_file": ".github/upstream-pr/lean-symmetric-powers-fixed-degree.md"
     }
   ]
 }
