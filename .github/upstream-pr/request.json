@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-revesz-planar-short-windows",
-      "title": "Prove the planar short-window discovery laws in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-revesz-planar-short-windows.md"
+      "head": "FarzanAhmedHossain:claude/lean-quadratic-triplicate-functions",
+      "title": "Complete the radical test for quadratic 3-to-1 functions in Lean",
+      "body_file": ".github/upstream-pr/lean-quadratic-triplicate-functions.md"
     }
   ]
 }
