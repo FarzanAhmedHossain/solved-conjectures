@@ -1,1 +1,9 @@
-{"requests":[],"check":[4008]}
+{
+  "requests": [
+    {
+      "head": "FarzanAhmedHossain:claude/lean-chaudhary-khmiri-mazhouda",
+      "title": "Disprove the monotonicity of automorphic Li coefficients in Lean",
+      "body_file": ".github/upstream-pr/lean-chaudhary-khmiri-mazhouda.md"
+    }
+  ]
+}
