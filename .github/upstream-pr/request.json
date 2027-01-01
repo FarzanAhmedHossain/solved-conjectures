@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-purdy-triangle-shapes",
-      "title": "Prove the triangle maxima in even dimensions in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-purdy-triangle-shapes.md"
+      "head": "FarzanAhmedHossain:claude/lean-gyarfas-nearly-bipartite",
+      "title": "Prove parts of the nearly bipartite graph theorem in Lean",
+      "body_file": ".github/upstream-pr/lean-gyarfas-nearly-bipartite.md"
     }
   ]
 }
