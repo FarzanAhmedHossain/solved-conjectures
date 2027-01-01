@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-simmons-weiss-hausdorff",
-      "title": "Formalize irrational translates of bounded-digit Cantor sets in Lean",
-      "body_file": ".github/upstream-pr/lean-simmons-weiss-hausdorff.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-spherical-cap-discrepancy",
+      "title": "Prove the sharp spherical cap discrepancy estimate in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-spherical-cap-discrepancy.md"
     }
   ]
 }
