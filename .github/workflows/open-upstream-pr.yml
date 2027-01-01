@@ -50,4 +50,95 @@ jobs:
             if cmp -s old.md new.md; then echo "No relative links: $NUM" | tee -a "$GITHUB_STEP_SUMMARY"; continue; fi
             gh api -X PATCH "repos/$UPSTREAM/pulls/$NUM" -F body=@new.md --jq '"Links corrected: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
           done
+          # Replace the description of our own open pull requests after new commits.
+          m=$(jq '.rebody // [] | length' "$req")
+          for ((i = 0; i < m; i++)); do
+            NUM=$(jq -r ".rebody[$i].number" "$req"); BODY=$(jq -r ".rebody[$i].body_file" "$req")
+            [[ "$NUM" =~ ^[0-9]+$ ]] && test -s "$BODY" || { echo "Bad rebody entry $i"; failed=1; continue; }
+            gh api "repos/$UPSTREAM/pulls/$NUM" > pr.json || { failed=1; continue; }
+            [ "$(jq -r '.user.login + " " + .state' pr.json)" = "FarzanAhmedHossain open" ] || { echo "Skipped $NUM: not an open pull request of ours"; continue; }
+            gh api -X PATCH "repos/$UPSTREAM/pulls/$NUM" -F body=@"$BODY" --jq '"Description updated: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
+          done
+          # Close our own open pull requests that turned out to duplicate existing work, with a reason.
+          m=$(jq '.close // [] | length' "$req")
+          for ((i = 0; i < m; i++)); do
+            NUM=$(jq -r ".close[$i].number" "$req"); BODY=$(jq -r ".close[$i].body_file" "$req")
+            [[ "$NUM" =~ ^[0-9]+$ ]] && test -s "$BODY" || { echo "Bad close entry $i"; failed=1; continue; }
+            gh api "repos/$UPSTREAM/pulls/$NUM" > pr.json || { failed=1; continue; }
+            [ "$(jq -r '.user.login + " " + .state' pr.json)" = "FarzanAhmedHossain open" ] || { echo "Skipped $NUM: not an open pull request of ours"; continue; }
+            gh api "repos/$UPSTREAM/issues/$NUM/comments" -F body=@"$BODY" --jq '"Commented: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY" || { failed=1; continue; }
+            gh api -X PATCH "repos/$UPSTREAM/pulls/$NUM" -f state=closed --jq '"Closed: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
+          done
+          # Read only: report what others have written on pull requests, and open issues matching a term.
+          for NUM in $(jq -r '.check // [] | .[]' "$req"); do
+            [[ "$NUM" =~ ^[0-9]+$ ]] || continue
+            gh api "repos/$UPSTREAM/pulls/$NUM" --jq '"REPORT PR \(.number) state=\(.state) merged=\(.merged) mergeable=\(.mergeable_state)"' || failed=1
+            SHA=$(gh api "repos/$UPSTREAM/pulls/$NUM" --jq .head.sha)
+            gh api "repos/$UPSTREAM/commits/$SHA/check-runs" --jq '.check_runs[] | select(.conclusion != "success" and .conclusion != "skipped") | "REPORT  check \(.name): \(.status) \(.conclusion) \(.id)"' || failed=1
+            for ID in $(gh api "repos/$UPSTREAM/commits/$SHA/check-runs" --jq '.check_runs[] | select(.conclusion == "failure") | .id'); do
+              gh api "repos/$UPSTREAM/check-runs/$ID/annotations" --jq '.[] | "REPORT   \(.path):\(.start_line) \(.message[0:500] | gsub("\n"; " "))"' || true
+              gh run view --repo "$UPSTREAM" --job "$ID" --log > job.log 2>&1 || echo "REPORT   log not readable: $(head -c 300 job.log)"
+              grep -nE 'error:|Error:|FAIL|Traceback|Killed|No space|exceeded' -A6 job.log | head -60 | sed 's/^/REPORT   log /' || true
+              tail -25 job.log | sed 's/^/REPORT   tail /'
+            done
+            gh api "repos/$UPSTREAM/issues/$NUM/comments" --paginate --jq '.[] | select(.user.login != "FarzanAhmedHossain") | "REPORT  comment by \(.user.login): \(.body[0:600] | gsub("\n"; " "))"' || failed=1
+            gh api "repos/$UPSTREAM/pulls/$NUM/reviews" --jq '.[] | "REPORT  review by \(.user.login) \(.state): \(.body[0:600] | gsub("\n"; " "))"' || failed=1
+            gh api "repos/$UPSTREAM/pulls/$NUM/comments" --paginate --jq '.[] | select(.user.login != "FarzanAhmedHossain") | "REPORT  line comment by \(.user.login) on \(.path): \(.body[0:400] | gsub("\n"; " "))"' || failed=1
+          done
+          while IFS= read -r TERM; do
+            [ -n "$TERM" ] || continue
+            echo "REPORT search: $TERM"
+            gh api -X GET search/issues -f q="repo:$UPSTREAM $TERM" -f per_page=15 --jq '.items[] | "REPORT  #\(.number) \(.state) \(if .pull_request then "PR" else "issue" end) by \(.user.login): \(.title)"' || failed=1
+            sleep 3
+          done < <(jq -r '.search // [] | .[]' "$req")
+          # Read only: every commit of every pull request of ours, with its checks and workflow runs.
+          if [ "$(jq -r '.audit // false' "$req")" = true ]; then
+            gh api --paginate "repos/$UPSTREAM/pulls?state=all&per_page=100" --jq '.[] | select(.user.login == "FarzanAhmedHossain") | "\(.number) \(.state) \(.merged_at // "-") \(.created_at) \(.head.sha)"' > ours.txt || failed=1
+            while read -r NUM STATE MERGED CREATED HEAD; do
+              echo "AUDIT PR $NUM $STATE merged=$MERGED created=$CREATED"
+              if [ "$STATE" = open ]; then
+                gh api "repos/$UPSTREAM/pulls/$NUM" --jq '"AUDIT  mergeable=\(.mergeable_state) draft=\(.draft) behind_base=\(.base.sha)"' || true
+                gh api "repos/$UPSTREAM/pulls/$NUM/commits?per_page=100" --jq '.[] | "\(.sha) \(.author.login // .commit.author.name) \(.commit.message | split("\n")[0])"' > commits.txt || { failed=1; continue; }
+              else
+                echo "$HEAD - head" > commits.txt
+              fi
+              while read -r SHA WHO MSG; do
+                checks=$(gh api "repos/$UPSTREAM/commits/$SHA/check-runs?per_page=100" --jq '[.check_runs[] | "\(.name)=\(.conclusion // .status)"] | sort | join(", ")') || checks=ERROR
+                runs=$(gh api "repos/$UPSTREAM/actions/runs?head_sha=$SHA&per_page=50" --jq '[.workflow_runs[] | "\(.name)[\(.event)]=\(.conclusion // .status)#\(.id)"] | join(", ")') || runs=ERROR
+                status=$(gh api "repos/$UPSTREAM/commits/$SHA/status" --jq '[.statuses[] | "\(.context)=\(.state)"] | join(", ")') || status=ERROR
+                echo "AUDIT  commit ${SHA:0:9} $WHO: $MSG"
+                echo "AUDIT    checks: $checks"
+                echo "AUDIT    runs: $runs"
+                [ -z "$status" ] || echo "AUDIT    status: $status"
+              done < commits.txt
+            done < ours.txt
+            gh api "repos/$UPSTREAM/pulls?state=closed&sort=updated&direction=desc&per_page=40" --jq '.[] | select(.merged_at != null) | "AUDIT recent-merge \(.number) \(.merged_at) by-author=\(.user.login) head=\(.head.label)"' || true
+            gh api "repos/$UPSTREAM/rules/branches/main" --jq '"AUDIT rules: \(tojson)"' || true
+          fi
+          # Read only: commit histories of given (for example already merged) pull requests.
+          for NUM in $(jq -r '.history // [] | .[]' "$req"); do
+            [[ "$NUM" =~ ^[0-9]+$ ]] || continue
+            gh api "repos/$UPSTREAM/pulls/$NUM" --jq '"HIST PR \(.number) by=\(.user.login) base=\(.base.ref) merged=\(.merged_at) by=\(.merged_by.login)"' || continue
+            gh api "repos/$UPSTREAM/pulls/$NUM/commits?per_page=100" --jq '.[].sha' > commits.txt || continue
+            while read -r SHA; do
+              gh api "repos/$UPSTREAM/commits/$SHA/check-runs?per_page=100" --jq "\"HIST  ${SHA:0:9} \" + ([.check_runs[].conclusion // \"pending\"] | group_by(.) | map(\"\\(.[0])=\\(length)\") | join(\" \"))" || true
+            done < commits.txt
+          done
+          # Post one comment, skipped if an identical one from us is already there.
+          m=$(jq '.comment // [] | length' "$req")
+          for ((i = 0; i < m; i++)); do
+            NUM=$(jq -r ".comment[$i].number" "$req"); BODY=$(jq -r ".comment[$i].body_file" "$req")
+            [[ "$NUM" =~ ^[0-9]+$ ]] && test -s "$BODY" || { echo "Bad comment entry $i"; failed=1; continue; }
+            gh api --paginate "repos/$UPSTREAM/issues/$NUM/comments?per_page=100" --jq '.[] | select(.user.login == "FarzanAhmedHossain") | .body' > mine.txt || { failed=1; continue; }
+            if grep -qF -- "$(head -c 80 "$BODY")" mine.txt; then echo "Comment already posted: $NUM"; continue; fi
+            gh api "repos/$UPSTREAM/issues/$NUM/comments" -F body=@"$BODY" --jq '"Commented: " + .html_url' | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
+          done
+          # Read only: print given issues or pull requests with their comments and reviews.
+          for NUM in $(jq -r '.read // [] | .[]' "$req"); do
+            [[ "$NUM" =~ ^[0-9]+$ ]] || continue
+            gh api "repos/$UPSTREAM/issues/$NUM" --jq '"ITEM \(.number) \(.state) \(if .pull_request then "PR" else "issue" end) by \(.user.login) \(.created_at): \(.title)\n\(.body)" | split("\n") | .[] | "READ \(.)"' || failed=1
+            gh api --paginate "repos/$UPSTREAM/issues/$NUM/comments?per_page=100" --jq '.[] | select('"$([ "$NUM" = 156 ] && echo '.created_at > "2026-12-30"' || echo true)"') | "--- comment by \(.user.login) \(.created_at)\n\(.body)" | split("\n") | .[] | "READ \(.)"' || failed=1
+            gh api "repos/$UPSTREAM/pulls/$NUM" --jq '"READ --- head=\(.head.label) base=\(.base.ref) merged=\(.merged) updated=\(.updated_at)"' 2>/dev/null || true
+            gh api "repos/$UPSTREAM/pulls/$NUM/reviews" --jq '.[] | "--- review by \(.user.login) \(.state)\n\(.body)" | split("\n") | .[] | "READ \(.)"' 2>/dev/null || true
+          done
           exit "$failed"
