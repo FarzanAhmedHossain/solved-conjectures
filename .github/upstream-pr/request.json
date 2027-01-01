@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-purdy-spherical-triangles",
-      "title": "Prove parts of the spherical triangle bound in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-purdy-spherical-triangles.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-purdy-triangle-shapes",
+      "title": "Prove the triangle maxima in even dimensions in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-purdy-triangle-shapes.md"
     }
   ]
 }
