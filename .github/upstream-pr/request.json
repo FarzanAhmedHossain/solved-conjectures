@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-symmetric-powers-fixed-degree",
-      "title": "Prove parts of the fixed-degree matrix realization theorem in Lean",
-      "body_file": ".github/upstream-pr/lean-symmetric-powers-fixed-degree.md"
+      "head": "FarzanAhmedHossain:claude/lean-pythagorean-averages",
+      "title": "Prove the Pythagorean average theorems in Lean from two published theorems",
+      "body_file": ".github/upstream-pr/lean-pythagorean-averages.md"
     }
   ]
 }
