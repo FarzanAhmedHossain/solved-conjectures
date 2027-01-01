@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-fuglede-cyclic-density",
-      "title": "Prove the cyclic Fuglede theorem above density 1/30 in Lean",
-      "body_file": ".github/upstream-pr/lean-fuglede-cyclic-density.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-revesz-planar-short-windows",
+      "title": "Prove the planar short-window discovery laws in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-revesz-planar-short-windows.md"
     }
   ]
 }
