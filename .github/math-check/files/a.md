@@ -1,76 +1,66 @@
-# Lean formalization
+# Lean formalization of the Pythagorean averages
 
-The theorem of the [written proof](PROOF.md) is proved in Lean, together with all lemmas that its proof uses. No theorem from the literature is assumed. The main file is [UniquenessThresholdSpanningTrees.lean](../../lean/Conjectures/UniquenessThresholdSpanningTrees.lean). It imports the files in the folder [UniquenessThresholdSpanningTrees](../../lean/Conjectures/UniquenessThresholdSpanningTrees). It also uses definitions, tools and one theorem from the [formalization of the companion example](../benjamini-schramm-minimal-spanning-forests/FORMALIZATION.md).
+The development covers the results stated in [the landing page](README.md), [the finitely generated case](finitely-generated.md), [the extension to infinitely many prime maps](prime-approximation.md) and [the lemma on prime counts](prime-count-bound.md). The main statements are in [the top module](../../lean/Conjectures/PythagoreanAverages.lean). All declarations are in the namespace `PythagoreanAverages`.
 
-## Main theorems
+**Status: partial.** Two published theorems are explicit hypotheses and are not proved here. Everything else is proved, and the only axioms used are `propext`, `Classical.choice` and `Quot.sound`. The statement for arbitrary finite colorings remains open and is not touched.
 
-All names are in the namespace `UniquenessThresholdSpanningTrees`.
+## The two hypotheses
 
-- `exists_cayley_graph`: there is an infinite group $`\Gamma`$ with a finite generating set $`S`$ such that the Cayley graph is connected, $`p_u\lt1`$, and there is more than one infinite cluster at $`p_u`$ almost surely. The graph has a random spanning tree with a law invariant under $`\Gamma`$. It also has one with a law invariant under all automorphisms of the graph.
-- `gr_spec`: the graph of the written proof has these properties for every large radius $`R`$. Also $`p_u\gt1/2`$, and the free minimal spanning forest is almost surely not connected.
-- `not_several_imp_no_tree`: property (i) of the question does not imply property (ii).
-- `question_11_31`: for Cayley graphs with $`p_u\lt1`$ there is no implication between the two properties in either direction. The second direction is the theorem `exists_no_tree_and_unique` of the companion example.
-- `question_11_31_aut`: the same answer if the law of the spanning tree has to be invariant under all automorphisms of the graph.
-- `uniqueAt_iff`: for the graph of the written proof and $`p\ge0`$, there is exactly one infinite cluster at $`p`$ almost surely if and only if $`p\gt p_u`$.
-- `isLeast_pu`: for this graph $`p_u`$ is the least number such that there is exactly one infinite cluster for every larger $`p`$. So the definitions in the README and in the proof agree.
-- `pu_eq`: $`p_u=p_*`$.
+- `FKMTheorem`, in [the scalar module](../../lean/Conjectures/PythagoreanAverages/Scalar.lean), is Theorem 3.1 of Frantzikinakis, Klurman and Moreira, [arXiv:2407.08360v3](https://arxiv.org/pdf/2407.08360v3#page=12). Averages of products of completely multiplicative functions with values in the unit disc along linear forms and one irreducible quadratic form tend to zero, if the function on the first linear form is not pretentious and that form is independent of the others. It is stated for a general number of linear forms, general progressions and general convex cones.
+- `FMTheorem`, in [the module on pretentious actions](../../lean/Conjectures/PythagoreanAverages/PretAction.lean), is Theorem 4.1 of Frantzikinakis and Mountakis, [arXiv:2508.09778v3](https://arxiv.org/pdf/2508.09778v3#page=17). For a pretentious action and a bounded nonnegative function, the three-term integral is at least the cube of the mean, up to a given error, for a set of pairs of positive upper density.
 
-**Lean excerpt**
-
-```lean
-theorem exists_cayley_graph : ∃ (Γ : Type) (_ : Group Γ) (S : Set Γ), Infinite Γ ∧ S.Finite ∧
-    1 ∉ S ∧ Subgroup.closure S = ⊤ ∧ (SimpleGraph.mulCayley S).Connected ∧
-    pu (SimpleGraph.mulCayley S) < 1 ∧ SeveralAtThreshold (SimpleGraph.mulCayley S) ∧
-    HasInvariantSpanningTree S ∧ HasAutInvariantSpanningTree (SimpleGraph.mulCayley S)
-```
+The vanishing and convergence results use the first hypothesis. The two recurrence results use both. The lemma on prime counts, the estimate on moving boxes and the examples for condition (C) use neither.
 
 ## Definitions
 
-- `law G` is the law of independent uniform labels on the edges of $`G`$, and `openGraph U p` is $`G[p]`$.
-- `UniqueAt G p` says that almost surely exactly one connected component of $`G[p]`$ is infinite. `pu G` is the infimum of the $`p\in[0,1]`$ with this property.
-- `SeveralAtThreshold G` is property (i): almost surely the number of infinite components of $`G[p_u]`$ is larger than one.
-- `HasInvariantSpanningTree S` says that there is a probability measure on the sets of edges of the Cayley graph that is invariant under all left translations and gives a spanning tree almost surely. Property (ii) is its negation. `HasAutInvariantSpanningTree G` is the same for all automorphisms of the graph $`G`$.
-- `L` is the group $`\Lambda`$ with $`n=100`$. It is defined as a semidirect product, and `lamEquiv` is the isomorphism with the free product $`\mathbb Z_{100}*\mathbb Z_3`$. `A` is the amalgam of two copies of $`\mathbb Z_3*\mathbb Z_3`$ over $`\langle c\rangle`$, and `G` is the amalgam $`\Gamma=A*_C\Lambda`$. `g2Equiv` is the isomorphism of $`\Gamma`$ with the amalgam of $`C'`$ and $`\Lambda`$ over $`\langle c\rangle`$.
-- `gens R` consists of $`\omega`$ and the nontrivial elements of the ball of radius $`R`$ in $`A`$. `Gr R` is the Cayley graph. Its edges join $`x`$ with $`xs`$ for every generator $`s`$, so $`\omega^{-1}`$ need not be listed.
-- `Big R` is an explicit inequality that says that the radius is large. By `eventually_big` it holds for all but finitely many $`R`$.
-- `aa R p` is the probability $`a(p)`$, `pS R` is $`p_*`$, and `eps R` is a number $`\varepsilon`$ as in the written proof, with other numerical constants.
-- `good ω p x` says that $`x`$ is in an infinite open $`A`$-cluster. `Ex ω p` and `Un ω p` say that each face has at least one and at most one such cluster.
+- `MultAction μ` is a family of bijections $`T_n`$ indexed by the positive integers, measurable with measurable inverse and preserving $`\mu`$, with $`T_1`$ the identity and $`T_{mn}=T_mT_n`$ at every point. `MultAction.rat` is the extension to positive rationals.
+- `IsFinitelyGenerated` says that, up to null sets, only finitely many maps occur among the $`T_p`$ with $`p`$ prime.
+- `tri c N` is the set of pairs $`(m,n)`$ of positive integers at most $`N`$ with $`cn\lt m`$. `IsRow q c` says that `q` is the triple $`mn,\ m^2-n^2,\ m^2+n^2`$ with $`c=1`$, or any permutation of $`mn,\ m^2-n^2,\ m^2-4n^2`$ with $`c=2`$.
+- `avg` is the average of $`(T_{P_1/P_3}F)(T_{P_2/P_3}G)`$ over the triangle, and `tripleAvg` is the average of the integrals of three functions.
+- `pretFactor` is the σ-algebra generated by the sets whose indicator has its spectral measure carried by the pretentious completely multiplicative phases. `IsAperiodic` is decay in $`L^2`$ of the averages along all progressions $`an+b`$ with $`a\gt 0`$ and $`b\ge 0`$. The theorem `MultAction.isAperiodic_iff` shows, from `FKMTheorem`, that a bounded function is aperiodic exactly when its conditional expectation on `pretFactor` is zero.
+- `ConditionC` is condition (C) with positive rational centers that may depend on the scale.
 
-## Where the steps of the written proof are
+## Theorems
 
-| Step | Lean theorem | File |
-| --- | --- | --- |
-| Section 2, the union is a spanning tree | `isTree_TG` | [Tree](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Tree.lean) |
-| Section 2, the random forest in the cosets of the second free product | `ae_Ex'` | [Extinct](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Extinct.lean) |
-| Section 2, invariance under the group | `hasInvariantSpanningTree` | [SpanTree](../../lean/Conjectures/UniquenessThresholdSpanningTrees/SpanTree.lean) |
-| Section 2, all automorphisms | `hasAutInvariantSpanningTree_iff` | [AutTree](../../lean/Conjectures/UniquenessThresholdSpanningTrees/AutTree.lean) |
-| Section 4, isoperimetry | `card_abd` | [Graph](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Graph.lean) |
-| Lemma 1 | `lemma_one` | [Lemmas](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Lemmas.lean) |
-| Lemma 2, parts (a) and (b) | `law_bad_le`, `ae_Bl` | [Stable](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Stable.lean) |
-| Lemma 3 | `lemma_three` | [Lemmas](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Lemmas.lean) |
-| Lemma 4 | `stable_sep` | [Stable](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Stable.lean) |
-| Lemma 5 | `lemma_five` | [Lemmas](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Lemmas.lean) |
-| Lemma 6, parts (a) and (c) | `lemma_six_a`, `lemma_six_c` | [Lemmas](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Lemmas.lean) |
-| Lemma 6, part (b) | `aa_ge` | [CutLaw](../../lean/Conjectures/UniquenessThresholdSpanningTrees/CutLaw.lean) |
-| Formula (5.2), Lemma 7 | `aa_pS`, `UIC_of_gt` | [Critical](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Critical.lean) |
-| Lemma 8 | `lemma_eight` | [Lemmas](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Lemmas.lean) |
-| Lemma 9 | `ae_Sig_pS`, `several_at_pu` | [Critical](../../lean/Conjectures/UniquenessThresholdSpanningTrees/Critical.lean), main file |
-| Section 8, Remark 1 | `ae_not_connected_fmsf`, `fmsf_not_connected` | [FreeForest](../../lean/Conjectures/UniquenessThresholdSpanningTrees/FreeForest.lean), main file |
+Here $`F_p`$ denotes the conditional expectation on the pretentious factor. All test functions are bounded. No ergodicity is assumed.
 
-The README also says that property (ii) implies that the free minimal spanning forest is not a tree. This is `not_ae_isTree_fmsf`. For property (i) the theorem `ae_not_connected_fmsf` assumes that there is exactly one infinite cluster for every $`p\gt p_u`$. The README defines $`p_u`$ in this way. With the definition as an infimum this also needs the theorem of Häggström, Peres and Schonmann that uniqueness is monotone in $`p`$. In Lean this is proved only for the graph of this example and for the companion graph.
+- `first_row_vanishing` is display (1) of the finitely generated case. If $`F_p=0`$ or $`G_p=0`$, then
 
-## Differences from the written proof
+```math
+\mathbb E_{1\le n\lt m\le N}\int T_{mn}F\ T_{m^2-n^2}G\ T_{m^2+n^2}H\,d\mu\longrightarrow 0 .
+```
 
-- **The forest in Section 2.** The written proof cites the wired uniform spanning forest of the 3-regular tree. The Lean proof uses an explicit critical branching process. A random element of $`\mathbb Z_3`$ gives each vertex a type, and a fair coin at each vertex of type 0 decides which edges are kept. The process ends almost surely. The regions are then connected by induction along the process.
-- **No cycles in Section 2.** The Lean proof does not use planar duality. It shows that every function on the edges of the tree is the coboundary of a function on $`\Gamma`$. This follows from the universal properties of the free products and amalgams.
-- **Uniqueness in Lemma 1.** The written proof cites theorems of Lyons and Schramm, of Liggett, Schonmann and Stacey, and of Babson and Benjamini. The Lean proof shows directly that $`A`$ has one end and combines this with a counting argument for the boundary between two infinite clusters.
-- **Uniqueness for larger $`p`$.** The written proof cites Häggström, Peres and Schonmann. For this graph the statement follows from the monotonicity of the events that separate two faces.
-- **Lemma 5.** Two of the three bridges of an edge are used in one estimate, instead of all three. The bound $`4n^2`$ is the same.
-- **All automorphisms.** The Lean proof constructs the average from the Haar measure of the automorphism group. It proves that this measure is also invariant under right translations by $`\Gamma`$.
+- `second_row_vanishing` is display (2) there. If any one of $`F_p,G_p,H_p`$ vanishes, then
 
-## What is not covered
+```math
+\mathbb E_{1\le 2n\lt m\le N}\int T_{mn}F\ T_{m^2-n^2}G\ T_{m^2-4n^2}H\,d\mu\longrightarrow 0 .
+```
 
-- Remark 2 in Section 8, on the first $`\ell^2`$-Betti number of $`\Gamma`$ and the conjecture of Hutchcroft and Pan. The theorem does not use it.
-- The remark that $`A`$ is a cocompact Fuchsian group. It is not used either.
-- The statement in Section 2 on the planar dual of a forest with one end. The Lean proof uses the universal properties instead.
-- The program `check.py`. The proof does not depend on it.
+- `norm_vanishing` is display (1) of the extension. If $`F,G`$ satisfy (C) and $`F_p=0`$ or $`G_p=0`$, the norm of `avg` tends to zero for every `IsRow`. `MultAction.tendsto_norm_avg` is the same statement with `IsAperiodic`. `MultAction.IsFinitelyGenerated.tendsto_norm_avg` is the finitely generated case, which is display (3) of that proof.
+- `MultAction.tendsto_tripleAvg` is the integral form for functions with (C).
+- `norm_convergence` says that for a finitely generated action and arbitrary bounded $`F,G`$ the averages converge in $`L^2`$, for every `IsRow`.
+- `recurrence_limit` says that for a finitely generated action and $`\mu(E)\gt 0`$ the averages
+
+```math
+\mathbb E_{1\le n\lt m\le N}\mu\big(T_{2mn}^{-1}E\cap T_{m^2-n^2}^{-1}E\cap T_{m^2+n^2}^{-1}E\big)
+```
+
+converge to a strictly positive limit.
+
+- `recurrence_limsup` says that the same averages have a strictly positive upper limit if $`\mu(E)\gt 0`$ and the indicator of $`E`$ satisfies (C).
+- `prime_count_bound`, in [its own module](../../lean/Conjectures/PythagoreanAverages/LocalBound.lean), is the lemma on prime counts for every `IsRow` and every division of the primes into finitely many classes. It gives the two moving boxes with side lengths tending to infinity, the finite set for the classes of finite reciprocal sum, the good event of probability at least $`1-\varepsilon`$, and the bound $`C/(|U_N|\,|V_N|)`$ for each joint atom. Empty classes are allowed.
+- `moving_box_decay`, in [the module on moving boxes](../../lean/Conjectures/PythagoreanAverages/MovingBox.lean), is display (4) of the finitely generated case. The spectral measure is any finite measure on the torus with the right Fourier coefficients and no atoms. The limit is stated as a uniform bound over all $`w`$ of norm at most one.
+
+- `exists_pythagorean_triple` is the consequence for single triples: for a finitely generated action and $`\mu(E)\gt 0`$ some positive integers with $`x^2+y^2=z^2`$ give an intersection of positive measure.
+
+The following results concern condition (C).
+
+- `MultAction.conditionC_iff_integer_centers`: (C) is equivalent to the same condition with positive integer centers, each equal to 1 or to a prime in the interval.
+- `MultAction.conditionC_of_totallyBounded`: (C) holds if the family of all $`T_pf`$ is precompact.
+- `MultAction.IsFinitelyGenerated.conditionC`: (C) holds for finitely generated actions.
+- `MultAction.conditionC_loglog`: (C) holds if $`T_p=S^{\lfloor\log\log p\rfloor}`$ at every prime. `MultAction.loglogAction` constructs such an action from any invertible $`S`$ preserving the measure, and `MultAction.floor_loglog` gives the two consecutive exponents.
+- In [the Bernoulli module](../../lean/Conjectures/PythagoreanAverages/Bernoulli.lean), for the shift over any probability space, `integral_shift_mul_eq_zero` shows that distinct powers give orthogonal images of the centered indicator of a one-coordinate event, and `infinite_loglog` that infinitely many exponents occur. `conditionC_bernoulli` proves (C), and `not_totallyBounded_bernoulli` shows that the prime images are not precompact if the event has probability strictly between 0 and 1.
+
+## Differences from the written proofs
+
+The finitely generated vanishing results are derived from the case of condition (C). `prime_count_bound` and `moving_box_decay` are therefore proved as separate theorems and are not used for them. Display (5) of the finitely generated case is a step of the written proof that the Lean proof does not use. Displays (3)–(7) of the extension are also steps inside the written proof. The corresponding steps of the Lean proof are in the submodules. For convergence, the twist $`p^{it}`$ is excluded by the nonvanishing of the zeta function on the line of real part one, where the text counts primes in intervals. The sieve uses primes from 29 on, where the text uses a fixed bound of at least 13. The identities $`T_{mn}=T_mT_n`$ are required at every point, where the review also allows them almost everywhere.
