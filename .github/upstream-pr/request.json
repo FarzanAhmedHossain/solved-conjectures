@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-strong-colorability",
-      "title": "Prove the strong colorability bound at fixed partition width in Lean",
-      "body_file": ".github/upstream-pr/lean-strong-colorability.md"
+      "head": "FarzanAhmedHossain:claude/lean-sudakov-degenerate-ramsey",
+      "title": "Prove a subquadratic exponent for degenerate Ramsey numbers in Lean",
+      "body_file": ".github/upstream-pr/lean-sudakov-degenerate-ramsey.md"
     }
   ]
 }
