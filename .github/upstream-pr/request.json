@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-bbk-q-product-monotonicity",
-      "title": "Prove the Banerjee-Bringmann-Keith positivity conjectures in Lean",
-      "body_file": ".github/upstream-pr/lean-bbk-q-product-monotonicity.md"
+      "head": "FarzanAhmedHossain:claude/lean-strong-colorability",
+      "title": "Prove the strong colorability bound at fixed partition width in Lean",
+      "body_file": ".github/upstream-pr/lean-strong-colorability.md"
     }
   ]
 }
