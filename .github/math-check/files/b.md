@@ -1,31 +1,61 @@
-# Erdős–Hajnal local triangles and global cliques
+# Ramsey growth, balanced colourings and stability
 
-**Partial result on [Erdős problem 813](https://www.erdosproblems.com/813).** Suppose every seven vertices of an $`n`$-vertex graph contain a triangle. Then the graph has a clique of order at least $`c n^{8/19}`$ for an absolute constant $`c>0`$.
+[Issue 2460](https://github.com/1337isnot1337/solved-conjectures/issues/2460) · [ProofAtlas rank 343](https://www.proofatlas.ai/open-problems/#problem-existence-of-the-diagonal-ramsey-growth-constant) · [Proof and estimates](proof.md) · [Sources and checks](audit.md)
 
-**Lean status:** full for the degree theorem and the clique bound below. The [Lean formalization](FORMALIZATION.md) assumes no published theorem.
+**Lean status:** full for the comparison and stability theorems below. The [Lean formalization](FORMALIZATION.md) assumes no published theorem, and the existence of the Ramsey limit stays open. Written arguments with an [internal review by a second Codex worker](https://github.com/1337isnot1337/solved-conjectures/issues/2460#issuecomment-7724171322) and [small finite checks](check.py). No external refereeing.
 
-Let $`h(n)`$ be the minimum clique number over these graphs. On 19 December [Erdős Problem a Day](https://erdosproblemaday.com/day/813-seven-vertices-triangle-clique-number-polynomial-saving-lean-rebuilt) reported rebuilding Abhigita Kalaiyarasan’s Lean construction with $`h(n)\le n^{1/2-10^{-14}}`$ for all sufficiently large $`n`$. This gives the fixed power saving on the upper side. The lower bound here dates to 12 December. The optimal exponent remains undetermined.
+**Partial result.** Erdős asks in [equation (4), printed p. 10](https://users.renyi.hu/~p_erdos/1981-32.pdf#page=2) whether $`R(k,k)^{1/k}`$ converges. This is the existence part of [Erdős 77](https://www.erdosproblems.com/77). The value is a separate question. Both this convergence and the chromatic limit in Erdős 627 remain open.
 
-## Why the exponent is 8/19
+Our [comparison theorem](proof.md) characterizes when allowing an unbalanced pair of clique and independence bounds buys at most a subexponential factor in graph order. It does so by the shape of nearly optimal colourings. The [stability theorem](stability.md) shows what remains after a small deletion from graphs attaining the upper exponent.
 
-Pass to the complement $`G`$ and write $`A=\alpha(G)`$. Each seven vertices now contain an independent triple. If $`G`$ has a four-clique, the graph outside it is triangle-free and gives $`A\gg\sqrt n`$. Otherwise $`G`$ contains neither a four-clique nor the seven-vertex Moser spindle. For **every** graph avoiding those two subgraphs we prove
+For a graph $G$ write $`\alpha,\omega,\chi`$ for its independence, clique and chromatic numbers. Let $Z(n)$ be the largest cochromatic number of an $n$-vertex graph, where each part of a cochromatic partition may be a clique or an independent set. Let $f(n)$ be the largest $`\chi/\omega`$ on the same graphs, as in [Erdős 627](https://www.erdosproblems.com/627). Use base-two logarithms throughout.
+
+## Results
+
+Write $r(k)$ for the largest order of a graph with $`\max(\alpha,\omega)\le k`$, and $q(k)$ for the largest order with $`\alpha\omega\le k^2`$. Thus $`r(k)=R(k+1,k+1)-1`$. Define
 
 ```math
-\overline d(G)\ll A^{11/8}.
+A(n)=\frac{Z(n)\log n}{n},\qquad
+B(n)=(\log n)\sqrt{\frac{f(n)}{n}}.
 ```
 
-The independent set bound in terms of average degree gives $`n\le A(1+\overline d(G))\ll A^{19/8}`$. An independent set in $`G`$ is a clique in the original graph.
+The lower and upper limits of $A(n)$ are those of $`\log r(k)/k`$. For $B(n)$ the corresponding product identities are due to [Henriksson, Section 3, equation (2)](https://zenodo.org/records/24751919/files/627-diagonal-oscillation.pdf#page=2), with $`P(k)=q(k)+1`$ and $`g(n)=B(n)^2`$. The [source audit](audit.md) explains this attribution and the distinct result of Araujo, Filipe and Miyazaki.
 
-The proof first selects expanding subsets of vertex neighborhoods. It weights each selected neighbor by its contribution to the sum of squared common-neighbor counts. A second selection keeps the center of a configuration available for counting. Varying the expansion factor with the common-neighbor count makes the losses summable.
+1. The [area identity](proof.md#the-area-identity) measures the gap between the Ramsey problems by integrating the gap between the covering problems. The error is uniform in the upper endpoint. For example,
 
-## Reading and checking the proof
+```math
+\sum_{k\ge 1}\frac{\log(q(k)/r(k))}{k^2}<\infty
+\quad\Longleftrightarrow\quad
+\sum_{n\ge 2}\frac{|B(n)-A(n)|}{n\log n}<\infty .
+```
 
-1. Read Sections 1–3 of [the two-threshold argument](TWO-THRESHOLDS.md) for the selections and the counting estimates. Its Sections 4–5 give an earlier bound and can be skipped.
-2. Read [the weighted proof](WEIGHTED.md) for the degree theorem, then [the complement argument](TWO-THRESHOLDS.md#6-the-seven-vertex-condition) with the exponent above.
-3. See [sources and author checks](TWO-THRESHOLDS-AUDIT.md) and [the finite checks](check_two_thresholds.py). The written proof is self-contained apart from standard graph inequalities and Hall's theorem. No independent review has been performed.
+2. The following three conditions are equivalent.
 
-The argument builds on [Bucić and Sudakov](https://doi.org/10.1007/s00493-023-00023-w) and [Demin](https://doi.org/10.5281/zenodo.25079451). Their lower exponents are $`5/12`$ up to subpolynomial factors and $`23/55`$ up to logarithmic factors, respectively. The new estimate has an absolute constant and no logarithmic loss.
+   * $`\log(q(k)/r(k))=o(k)`$.
+   * For each $`\delta>0`$ the orders where $`|A(n)-B(n)|>\delta`$ have logarithmic density zero.
+   * There are increasing orders $`n_i\to\infty`$ with $`\log n_{i+1}/\log n_i\to1`$ and graphs $G_i$ of those orders with
 
-[Research issue 925](https://github.com/1337isnot1337/solved-conjectures/issues/925) · [Research version](https://github.com/1337isnot1337/solved-conjectures/tree/6088c676bd10047ea6de28f2625f7fd7c89beb6c/research/erdos-813-local-triangle)
+```math
+\frac{\chi(G_i)}{\omega(G_i)}=(1-o(1)) f(n_i),
+\qquad
+\frac{\chi(G_i)\omega(G_i)}{n_i}=1+o(1).
+```
 
-Please credit the original problem to Erdős and Hajnal and cite Cinna Davis and the [project](https://itsdavis.com/) for the [weighted bound](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-813-local-triangle/WEIGHTED.md).
+The second relation says that in an optimal colouring the average class size is asymptotic to the clique number. Under any of these conditions the two existence questions are equivalent, and the limit in problem 627 is the square of the base-two logarithm of the diagonal growth constant. The conditions allow subexponential losses and require no comparison of individual finite Ramsey numbers.
+
+**Remaining obstacle.** We have neither proved the existence of the balanced near-optimizers above nor established convergence for either covering statistic. Even a proof of the comparison alone would still leave a convergence problem. A failure of comparison would force whole intervals of graph orders, of the form $`[N,N^{1+c}]`$ for fixed $c>0$, on which every sufficiently near-optimal chromatic ratio has class size separated from clique size. The proof gives this obstruction without a regularity assumption on the inverse Ramsey functions.
+
+## Stability and a one-sided test
+
+The [stability theorem](stability.md) applies unconditionally to any graph sequence attaining the upper limit of $B$. Removing $o(n)$ vertices leaves a graph in which every induced subgraph of order $`n^{1-o(1)}`$ has independence number asymptotic to the original average class size and clique number asymptotic to the original clique number. The complements of all these induced graphs also attain the upper limit.
+
+Let $L$ be the lower diagonal exponent and $m,M$ the lower and upper limits of $B$. For $`-1\lt p\lt1`$ put
+
+```math
+M_p=\limsup_{n\to\infty}(\log n)\max_{|G|=n}
+\frac{(\chi(G)/n)^{(1+p)/2}}{\omega(G)^{(1-p)/2}}.
+```
+
+Then $`M_0=M`$, $`\ln M_p`$ is even and convex, and $`L\ge m(m/M_p)^{1/p}`$ for positive $p$. Thus if the normalized ratio in problem 627 converges but the diagonal exponent fails to converge, the right derivative of $`\ln M_p`$ at zero is at least $`\ln(M/L)>0`$. The [interval argument](stability.md#two-opposite-choices-at-the-same-order) gives intervals in which near-optimal graphs occur on both sides of balance but none close to balance. Differentiability at zero and convergence in problem 627 are both unproved here.
+
+The [diagonal characterization](stability.md#a-characterization-at-the-diagonal-upper-exponent) also runs in reverse. A sequence attains the upper cochromatic exponent $D$ exactly when removal of $o(n)$ vertices suffices to leave both homogeneous numbers at most $`(1+o(1))(\log n)/D`$. The diagonal and product upper exponents coincide exactly when some sequence attaining the upper product exponent through $b_0$ is balanced. Here one can use a subsequence with arbitrarily large gaps between orders.
