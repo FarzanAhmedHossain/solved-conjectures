@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-mubayi-initial-interval",
-      "title": "Prove an initial interval of non-jumps from uniformity five in Lean",
-      "body_file": ".github/upstream-pr/lean-mubayi-initial-interval.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-813-local-triangle",
+      "title": "Prove the 8/19 clique bound from local triangles in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-813-local-triangle.md"
     }
   ]
 }
