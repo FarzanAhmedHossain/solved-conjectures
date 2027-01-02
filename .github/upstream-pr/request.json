@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-augmented-chow-simplex-minimum",
-      "title": "Derive the simplex conjecture for augmented Chow polynomials in Lean",
-      "body_file": ".github/upstream-pr/lean-augmented-chow-simplex-minimum.md"
+      "head": "FarzanAhmedHossain:claude/lean-ackelsberg-richter-density-stability",
+      "title": "Derive stability for density sumsets in Lean",
+      "body_file": ".github/upstream-pr/lean-ackelsberg-richter-density-stability.md"
     }
   ]
 }
