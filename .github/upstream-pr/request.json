@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-596-edge-ramsey",
-      "title": "Prove the edge-coloring results for Erdős 596 in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-596-edge-ramsey.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-ruzsa-prime-covers",
+      "title": "Prove the sieve for prime covers beyond the square root in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-ruzsa-prime-covers.md"
     }
   ]
 }
