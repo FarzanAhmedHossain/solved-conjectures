@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-barrier-heights",
-      "title": "Prove the typical size of Erdős's barrier heights in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-barrier-heights.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-951-shapiro",
+      "title": "Prove steps of the bounds on Shapiro's separated generators in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-951-shapiro.md"
     }
   ]
 }
