@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-chromatic-turan-second-layer",
-      "title": "Prove the chromatic Turán theorems for edges and spectral radius in Lean",
-      "body_file": ".github/upstream-pr/lean-chromatic-turan-second-layer.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-barrier-heights",
+      "title": "Prove the typical size of Erdős's barrier heights in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-barrier-heights.md"
     }
   ]
 }
