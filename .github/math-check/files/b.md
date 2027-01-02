@@ -1,24 +1,45 @@
-# Shapiro’s separated generators
+# Erdős–Pach on rare distances
 
-**Partial result for [Erdős 951](https://www.erdosproblems.com/951).** Suppose products of distinct finite nonnegative exponent vectors in an increasing sequence of real generators above one are at least one apart. Must the generator count eventually be at most the prime count $`\pi(X)`$? The question for arbitrary reals remains open.
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the power lower bound and the theorems under incidence hypotheses without assumptions. Two bounds that allow arbitrary further points have Brass’s minimum-distance bound as an explicit hypothesis.
 
-**Beurling’s counting condition.** Let $`N(x)`$ count products up to $`x`$ by exponent vector. [Pavlenkov’s November manuscript](https://arxiv.org/abs/2611.37453v1) and [the December revision with Zorin, Theorem 2.1](https://arxiv.org/pdf/2611.37453v2#page=3) give a nonclassical system with $`N(x)=x+o(\log x)`$. By [Theorem 2.3 of the revision](https://arxiv.org/pdf/2611.37453v2#page=4), such a system has generator count at most $`\pi(x)`$ for arbitrarily large $`x`$. Shapiro asks for the comparison at **all** sufficiently large $`x`$ under unit separation. Yi Yu treats [finite deletions with at most one adjunction](https://zenodo.org/records/24739876/files/ext_erdosproblems_951_beurling_sc.pdf#page=1) and [all finite modifications](https://zenodo.org/records/24767570/files/ext_erdosproblems_951_beurling_sc_ext1.pdf#page=2) of the ordinary primes for Beurling’s question.
+Among $`n`$ distinct points in the plane, a positive distance is rare if it occurs between at most $`n`$ unordered pairs of points and at least one pair.
 
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the separation of products in the signed construction, Schinzel’s inequality for units, the bounds for quadratic fields and the numerical constants. The uniform theorem below is only reduced to three unproved claims of its written proof, which are explicit hypotheses.
+## A power lower bound
 
-## A common cutoff for all totally real fields
+**Partial theorem.** For some absolute $`c>0`$, every sufficiently large planar point set determines at least
 
-Consider algebraic integers in one totally real field of degree at least two, with the absolute values in every other embedding at most one. The field and the family can change with $`X`$. Above a cutoff depending only on $`\epsilon>0`$, only finitely many fields can supply $`\epsilon\pi(X)`$ multiplicatively independent generators. The golden-ratio field uniquely maximizes the count at all sufficiently large cutoffs.
+```math
+ c n^{1/32768}
+```
 
-For $`\phi=(1+\sqrt 5)/2`$ the sharp leading coefficients relative to $`\pi(X)`$ are
+rare distances. [Mehta](https://doi.org/10.5281/zenodo.24765427) previously proved that their number tends to infinity. The power bound gives an explicit rate.
 
-- $`(1-\phi^{-2})/(2\log\phi)`$, about 0.642, with positive conjugates and separation.
-- $`(1-\phi^{-1})/\log\phi`$, about 0.794, allowing both signs and requiring only independence.
+[Read the proof](rate.md). For each long distance, repeatedly remove points with at most one neighbor at that distance. The main estimate bounds the **total** number of surviving edges across many distances at once. Lifting the original points to a paraboloid supplies a linear number of triples of reference points. Angular separation controls how often each triple can be used.
 
-With both signs **and** separation, one infinite sequence gives coefficient $`\sqrt{\phi/2}(1-\phi^{-1})/\log\phi`$, about 0.714. Its generators are prime elements selected so that their two potentially dangerous translates are divisible by omitted prime ideals. The sharp signed coefficient with separation is unknown.
+[Erdős problem 132](https://www.erdosproblems.com/132) also asks about two rare distances for every $`n\ge5`$. Neither that all-orders assertion nor the proposed nearly linear growth follows here. [Sources and earlier results](rate-sources.md) · [Research issue](https://github.com/1337isnot1337/solved-conjectures/issues/1407)
 
-## Proofs and checks
+[Jiacheng Shi’s registered Lean result](https://data.palomar-registry.org/entries/PALOMAR-2026-12-16-000044-v1.json) gives two rare distances for every $`n\ge5`$ and divergence of the minimum count. The power bound above supplies an explicit rate.
 
-[Uniform theorem](UNIFORM.md) · [Signed construction](SIGNED.md) · [Source and proof audit](UNIFORM-AUDIT.md) · [Earlier ordinary-prime and fixed-field results](../../docs/shapiro-research.md)
+## Two rare lengths under incidence hypotheses
 
-The arguments are author-checked written proofs. There has been no independent review or external refereeing. Run `python3 results/erdos-951-shapiro/check_uniform.py` for the [finite arithmetic checks](check_uniform.py).
+Scale the second-largest length to one. Write $D>1$ for the diameter. For $n\ge5$ assume every point meets a segment of length one or $D$. The [minimum-separation theorem](middle-separation.md) shows that a counterexample must have shortest distance $a$ satisfying
+
+```math
+ D-1\le a\lt 4(D^2-1).
+```
+
+For $D\le\sqrt{11}/3$ the [shorter-pair theorem](shorter-pair.md) sharpens this to
+
+```math
+ D-1\le a\lt \frac{1-\sqrt{1-4(D^2-1)}}{2}.
+```
+
+Under the same ratio and incidence assumptions there are two rare lengths if every point with just one unit neighbor either meets a diameter or has its unit neighbor off all diameters. The key step holds throughout the interval $d(1-d)\ge D^2-1$. If a point has two neighbors at distance $d$ on the same side of its farthest direction, they are closer than $d$ to each other. Thus a minimum distance in this interval occurs on at most $n$ pairs.
+
+The [earlier angular argument](middle-distances.md) gives a tighter bound on total excess multiplicity over a smaller interval. The [scope and examples](middle-audit.md) illustrate the distinction.
+
+## Verification
+
+The power bound has a [self-review](REVIEW.md) and [finite exact checks](verify.py). The incidence arguments have [separate checks](check_middle.py). These are written results with author checks only. There is no independent review.
+
+If you use the argument, please credit the authors of the work you rely on. Cite [Cinna Davis](https://itsdavis.com/) and the [specific proof](https://github.com/1337isnot1337/solved-conjectures/tree/main/results/erdos-132-rare-distances), along with the prior work used. When author context helps, see [GitHub](https://github.com/1337isnot1337) and [X](https://x.com/1337isnot1337).
