@@ -1,71 +1,76 @@
-# Lean formalization of the comparison and stability theorems
+# Lean formalization of the positivity theorem
 
-[Overview](README.md) · [Covering estimates](proof.md) · [Stability](stability.md) · [Lean root](../../lean/Conjectures/Erdos77RamseyLimit.lean)
+The targets are Conjectures 5.1 and 5.2 of K. Banerjee, K. Bringmann and W. J. Keith, *On a conjecture of Andrews and Bachraoui*, [arXiv:2601.04014v1](https://arxiv.org/abs/2601.04014v1), with the argument of the [written proof](PROOF.md). Theorems 1 and 2 of that proof and Conjecture 5.1 are proved in full, without hypotheses. The finite computations run in the Lean kernel.
 
-The module `Erdos77RamseyLimit` proves the theorems stated in the [overview](README.md), in [proof.md](proof.md) and in [stability.md](stability.md), for finite simple graphs. No theorem has an unproved published result as a hypothesis. The exponential bounds for Ramsey numbers and Henriksson's product endpoint identities are proved in the module. The existence of the limit of $`R(k,k)^{1/k}`$ is open. The module neither proves it nor assumes it.
+All statements are in the namespace `BBKQProductMonotonicity`, with formal power series over the integers.
 
 ## Definitions
 
-Graphs are `SimpleGraph (Fin n)`, with Mathlib's `cliqueNum`, `indepNum` and `chromaticNumber`. The logarithm `lg` is `Real.logb 2`.
+The products come from the [formalization of Conjecture 5.4](../bbk-nonnegative-numerators/FORMALIZATION.md), namespace `BbkNonnegativeNumerators`. `G_mul_denominator` and `P_mul_denominator` are the identities below after multiplication by the denominator. There `G k n` is
 
-* `chi` is the chromatic number as a natural number. `zeta` is the least number of parts in a partition into cliques and independent sets. `hom` is $`\max(\alpha,\omega)`$.
-* `R s t` is the least order that forces a clique of order `s` or an independent set of order `t`. `r k` and `q k` are the largest orders with $`\max(\alpha,\omega)\le k`$ and $`\alpha\omega\le k^2`$. The theorems `r_eq` and `q_eq` express both by ordinary Ramsey numbers. `R_three_three` checks that $`R(3,3)=6`$.
-* `Z`, `f`, `h` and `p` are the largest $`\zeta`$, the largest $`\chi/\omega`$, the least $`\max(\alpha,\omega)`$ and the least $`\alpha\omega`$ at a given order. `A` and `B` are the two normalized statistics.
-* `expL` and `expD` are the lower and upper limits of $`(\log R(k,k))/k`$. `expm` and `expM` are the lower and upper limits of `B`.
-* `bp G p` is $`b_p(G)`$, `wp G p` is $`w_p(G)`$, `Mp p` is $`M_p`$, and `imb G` is $`\tfrac12\ln(y/x)`$ with $`x=n/\chi(G)`$ and $`y=\omega(G)`$.
-* `LogDensityZero` is the logarithmic density condition of the written proof.
+```math
+G_{k,n}(q)=\frac{(q^{2k-1};q^2)_n}{(q;q^2)_{n+1}}
+```
 
-For a sequence of graphs of orders `n i`, `AlmostAll H` says $`|H_i|/n_i\to1`$ and `LogFull J` says $`\log|J_i|/\log n_i\to1`$.
+and `P a b` is
 
-## Covers and thresholds
+```math
+P_{a,b}(q)=\frac{\prod_{j=1}^{a-1}(1-q^{2b+1+2j})}{\prod_{j=1}^{a}(1-q^{2j+1})} .
+```
 
-* `common_estimate` gives $`1/h(n)\le Z(n)/n`$ and $`1/p(n)\le f(n)/n`$ for every $`n\ge1`$, with the averages of $`1/h`$ and $`1/p`$ over orders up to $`n`$ as upper bounds.
-* `tail_estimate` proves the tail estimate with constant 3 in both rows, for every $`N\ge1`$. `average_bound` bounds the average of $`1/h`$ and the square root of the average of $`1/p`$ by $`18/\log N`$ for $`N\ge2`$, so the two tails are at most $`54/\log N`$.
-* `cochromatic_endpoints` and `product_endpoints` identify the lower and upper limits of `A` and `B` with those of $`\log r(k)/k`$ and $`\log q(k)/k`$. The first also identifies the limits of `A` with `expL` and `expD`.
-* `area_identity` gives one constant $`C`$ with error at most $`C/X`$ for all $`1\le X\lt Y`$, in the signed and the unsigned form.
-* `series_test` is the equivalence of the two convergent series in item 1 of the overview.
+- `y a b m` is the coefficient $`y(m)`$ of $`q^m`$ in $`(1-q^3)P_{a,b}`$.
+- `cQ a b` is the number $`c`$, the residue at $`q=1`$. `s a b m` is the periodic sequence $`s_m`$, and `PhiSum a b` is $`\Phi`$, the sum of the absolute values of the residues at the other poles.
+- `Dfun A B σ θ` is $`D(\sigma,\theta)`$, and `psi A B σ θ` is $`\psi(\theta)`$. Here $`A=a-1`$ and $`B=b-1`$.
 
-## The comparison theorem
+## The main theorems
 
-`comparison_tfae` proves that these conditions are equivalent.
+- `theorem_1` (Conjecture 5.2): for $`n\ge1`$ and $`k\ge n+1`$ every coefficient of $`G_{k,n}-G_{k+1,n-1}`$ is nonnegative.
+- `G_coeff_nonneg` (Conjecture 5.1): for $`k\ge1`$ and $`n\ge0`$ every coefficient of $`G_{k,n}`$ is nonnegative.
+- `theorem_2`: for $`1\le a\le b`$ and $`(a,b)\ne(2,2)`$ every coefficient of $`P_{a,b}`$ is nonnegative. `theorem_2_iff` adds that this fails for $`(2,2)`$, and `coeff_P_two_two` says that the coefficient of $`q^7`$ in $`P_{2,2}`$ is $`-1`$.
 
-1. `SubexponentialGap`: $`\log(q(k)/r(k))=o(k)`$.
-2. `CloseInDensity`: for each $`\delta\gt0`$ the orders with $`|A(n)-B(n)|\gt\delta`$ have logarithmic density zero.
-3. `BalancedSequence`: there are strictly increasing orders with consecutive logarithms asymptotic to each other, and graphs of those orders with $`\chi/\omega\sim f`$ and $`\chi\omega\sim n`$.
+**Lean excerpt**
 
-If the first condition fails, `interval_obstruction` gives fixed $`c,\eta\gt0`$ and arbitrarily large $`N`$ such that no graph whose order is in $`[N,N^{1+c}]`$ has both $`\chi/\omega\ge(1-\eta)f(n)`$ and $`1-\eta\le\chi\omega/n\le1+\eta`$.
+```lean
+theorem theorem_1 {k n : ℕ} (hn : 1 ≤ n) (hk : n + 1 ≤ k) (m : ℕ) :
+    0 ≤ coeff m (G k n - G (k + 1) (n - 1))
+```
 
-`existence_equivalence` assumes the first condition. It proves that $`R(k,k)^{1/k}`$ converges if and only if $`f(n)(\log n)^2/n`$ converges, and that the second limit is then the square of the base-two logarithm of the first.
+## Statements of the written proof
 
-## Weighted statistics
+- `simple_poles`, `reciprocity` and `coeff_eq_s_of_degree_lt`: the facts of Section 1, with formula (1.1).
+- `lemma_2_1` and `proposition_2_2`: Lemma 2.1 and Proposition 2.2. The Lean proof of the proposition uses a sumset theorem of Olson in place of the bounds of Schur and of Erdős and Graham. That theorem is proved in the formalization of Conjecture 5.4.
+- `y_eq_integral`: formula (4.1), as an integral over $`[0,\pi]`$. `formula_4_3`, `formula_5_1`, `formula_5_1_h` and `formula_5_2`: formulas (4.3), (5.1) and (5.2).
+- `lemma_5_1_E` and `lemma_5_1`, `lemma_5_2`, `lemma_5_3`, `lemma_5_4_i` and `lemma_5_4_ii`, `lemma_5_5_i` and `lemma_5_5_ii`: Lemmas 5.1 to 5.5. Lemmas 5.3, 5.4 (ii) and 5.5 (ii) assume $`80\le A\le B`$, as Section 4 does. `lemma_5_5_ii` is stated for $`\sigma>0`$, and `lemma_5_5_ii'` includes $`\sigma=0`$.
+- `third_computation`: the third computation of Section 3, for $`81\le a\le b`$ and $`m\le5264`$, as stated there.
+- `lemma_8_1`: Lemma 8.1. `phi_le`: $`\Phi\le0.39\,c`$ for $`16\le a\le b`$.
+- `nonneg_of_center`: the last step of Section 8, from (8.2) to the coefficients above the middle degree.
 
-* `Mp_zero`, `Mp_even` and `log_Mp_convex` prove $`M_0=M`$, evenness and convexity of $`\ln M_p`$ on $`(-1,1)`$. `bd_bmax` and `Mp_ge` prove that $`M_p`$ is finite and positive. `Mp_eq` computes $`M_p`$ from $`w_p`$.
-* `liminf_wmax_zero` proves that the largest values of $`w_0`$ have lower limit $`m`$.
-* `growth_bound` is $`L\ge m(m/M_p)^{1/p}`$ for $`0\lt p\lt1`$.
-* `logM_isGreatest` is the variational formula over `limitSet`, with the maximum attained. `limitSet_closed` proves that this set is closed in the positive quadrant.
-* `corner` proves that the largest $`\tfrac12\ln(Y/X)`$ over points of the limit set with $`XY=M^{-2}`$ exists, equals the right derivative of $`\ln M_p`$ at zero, and is minus the left derivative.
-* If $`m=M`$, `right_slope_ge` bounds the right derivative below by $`\ln(M/L)`$. If also $`L\lt M`$, `not_differentiable` says that $`\ln M_p`$ is not differentiable at zero.
-* `log_bmax_lipschitz` is the Lipschitz bound for the logarithms of the maxima of $`b_p`$ on $`|p|\le1/2`$, with one constant for all sufficiently large orders. `limit_of_flat` is the sufficient condition: if the maxima of $`b_p`$ converge at parameters $`p_j\downarrow0`$ and $`\ln M_{p_j}-\ln M_0=o(p_j)`$, then $`L=M`$ and $`(\log R(k,k))/k\to M`$. Its hypotheses are not proved for any sequence.
+## How Theorem 2 is proved
 
-## Stability
+The Lean proof follows the plan of the written proof, but it divides the pairs differently, so that the kernel computations stay small.
 
-`deletion_stability` takes any sequence of graphs with orders tending to infinity and $`b_0\to M`$. It gives one family `H` with `AlmostAll H`. Every family `J` inside `H` with `LogFull J` then satisfies $`\alpha(J)\sim x`$, $`\omega(J)\sim y`$, $`\chi(J)\sim|J|/x`$ and $`\chi(\overline J)\sim|J|/y`$, and $`b_0(J)`$ and $`b_0(\overline J)`$ tend to $`M`$. The family `H` is chosen before `J`.
+- **Small or very large.** If $`a\le15`$ or $`2a^2+a\le2b+3`$, explicit numerators or `lemma_2_1` give the result.
+- **Exact computation.** In the ranges below `lowerHalf_first`, `lowerHalf_second` and `lowerHalf_third` prove $`0\le p_m\le0.61\,c`$ for $`m\le(a-1)(b-1)-2`$. The reflection law gives the other coefficients. The written proof has $`0.6`$ in place of $`0.61`$.
+  - $`16\le a\le36`$ and $`a\le b`$ with $`2b+4\le2a^2+a`$.
+  - $`37\le a\le80`$ and $`a\le b`$ with $`b\le4a-4`$ or $`(a-1)(b-1)\le6401`$.
+  - $`81\le a\le120`$ and $`a\le b\le2a-2`$.
+- **Saddle point.** All other pairs are in `P_nonneg_of_center`. `y_nonneg_low` is the third computation of Section 3 for these pairs and for all $`81\le a\le b`$: $`y(m)\ge0`$ for $`m\le6400`$ in the lower half. For $`m\ge6400`$ in the lower half `y_nonneg` and `y_ge` are the saddle point bound.
 
-`opposite_choices` assumes $`m=M`$, $`L\lt M`$ and $`0\lt\beta\lt\ln(M/L)`$. It gives constants $`c,\eta\gt0`$ and a sequence $`\delta_n\to0`$. For arbitrarily large $`N`$, every order $`n`$ in $`[N,N^{1+c}]`$ has these properties.
+With $`t=(a-1)(b-1)-m\ge0`$ the bound `y_ge` is
 
-* Every graph with $`b_0\ge(1-\eta)B(n)`$ has $`|\tfrac12\ln(y/x)|\gt\beta`$.
-* Some graph and its complement both have $`b_0\ge(1-\delta_n)B(n)`$ with $`\delta_n\le\eta`$. One has $`\tfrac12\ln(y/x)\lt-\beta`$ and the other has $`\tfrac12\ln(y/x)\gt\beta`$.
+```math
+\pi\,y(m)\ge\frac{3\kappa\,c\,e^{-t/80}}{(b-1)\sqrt{a-1}} ,
+```
 
-## The upper diagonal exponent
+where $`\kappa=0.3`$ for $`a\le81`$ and $`\kappa=0.02`$ for larger $`a`$. It takes the place of (7.5) and (8.1). The proof uses a contour shift, the saddle point and explicit estimates on the main and outer arcs, and all of these are proved in Lean.
 
-* `diagonal_tfae` is the equivalence of the three descriptions of sequences with $`\zeta(G)\log n/n\to D`$. `exists_extremal` proves that such sequences exist.
-* `simultaneous` assumes $`D=M`$ and takes a family `H` as in the third description. For every `J` inside `H` with `LogFull J` it proves $`\alpha(J)\sim\omega(J)\sim(\log n)/D`$ and $`|J|/\chi(J)\sim\alpha(J)`$, and that $`w_0(J)`$, $`b_0(J)`$ and $`b_0(\overline J)`$ tend to $`M`$.
-* `imbalance_liminf` proves $`\liminf|\tfrac12\ln(y/x)|\ge\ln(M/D)`$ for every sequence of graphs of growing order with $`b_0\to M`$.
-* `exponents_agree_iff` proves that $`D=M`$ if and only if some sequence of growing order has $`b_0\to M`$ and $`y/x\to1`$.
-* `deletion_needed` proves that the deletion matters: some sequence satisfies the first description although $`\omega/\log n\to\infty`$. It uses the written example of a disjoint clique of order $`\lfloor\sqrt{r(k)}\rfloor`$.
+## Differences from the written proof
 
-## Differences from the written proofs
+The theorems above do not depend on the following parts of the written proof, and Lean does not prove them as stated there.
 
-`extraction` is the preliminary extraction at a fixed tolerance. `extraction_log` is the form with tolerance $`1/\log n`$, and its remainder has order at least $`n/(K(\log n)^2)`$. Only the fixed-tolerance form is used in the proofs of the theorems above. Other intermediate displays of the written proofs are not always separate Lean theorems.
+- The intermediate estimates of Sections 6 and 7, formulas (7.1) to (7.4) among them, and the interval certificates of `cert.py` for them. The Lean proof has its own estimates with other constants.
+- The strict inequality (4.2) for all $`81\le a\le b\le a^2+3a-1`$ and $`m\ge5264`$, and formulas (7.5) and (8.1) with their constants. The saddle point bound in Lean starts at $`m=6400`$ and applies to the pairs in the last item above, without the upper limit for $`b`$.
+- The bounds of Section 3 for $`p_m`$ with the constant $`0.6`$, and the lower half computation for pairs outside the ranges above.
+- The bound $`\Phi\le0.39\,c`$ for $`6\le a\le15`$, which `phi.py` certifies. Lean has it for $`a\ge16`$ and does not need it for smaller $`a`$.
 
-The module does not cover the source audit, the literature comparison or the finite script [check.py](check.py).
+[Lean source](../../lean/Conjectures/BBKQProductMonotonicity.lean), with submodules in the folder [BBKQProductMonotonicity](../../lean/Conjectures/BBKQProductMonotonicity).

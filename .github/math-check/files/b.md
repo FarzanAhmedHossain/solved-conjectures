@@ -1,61 +1,44 @@
-# Ramsey growth, balanced colourings and stability
+# Positivity of differences of odd q-products
 
-[Issue 2460](https://github.com/1337isnot1337/solved-conjectures/issues/2460) · [ProofAtlas rank 343](https://www.proofatlas.ai/open-problems/#problem-existence-of-the-diagonal-ramsey-growth-constant) · [Proof and estimates](proof.md) · [Sources and checks](audit.md)
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
 
-**Lean status:** full for the comparison and stability theorems below. The [Lean formalization](FORMALIZATION.md) assumes no published theorem, and the existence of the Ramsey limit stays open. Written arguments with an [internal review by a second Codex worker](https://github.com/1337isnot1337/solved-conjectures/issues/2460#issuecomment-7724171322) and [small finite checks](check.py). No external refereeing.
-
-**Partial result.** Erdős asks in [equation (4), printed p. 10](https://users.renyi.hu/~p_erdos/1981-32.pdf#page=2) whether $`R(k,k)^{1/k}`$ converges. This is the existence part of [Erdős 77](https://www.erdosproblems.com/77). The value is a separate question. Both this convergence and the chromatic limit in Erdős 627 remain open.
-
-Our [comparison theorem](proof.md) characterizes when allowing an unbalanced pair of clique and independence bounds buys at most a subexponential factor in graph order. It does so by the shape of nearly optimal colourings. The [stability theorem](stability.md) shows what remains after a small deletion from graphs attaining the upper exponent.
-
-For a graph $G$ write $`\alpha,\omega,\chi`$ for its independence, clique and chromatic numbers. Let $Z(n)$ be the largest cochromatic number of an $n$-vertex graph, where each part of a cochromatic partition may be a clique or an independent set. Let $f(n)$ be the largest $`\chi/\omega`$ on the same graphs, as in [Erdős 627](https://www.erdosproblems.com/627). Use base-two logarithms throughout.
-
-## Results
-
-Write $r(k)$ for the largest order of a graph with $`\max(\alpha,\omega)\le k`$, and $q(k)$ for the largest order with $`\alpha\omega\le k^2`$. Thus $`r(k)=R(k+1,k+1)-1`$. Define
+For integers $`k\ge1`$ and $`n\ge0`$ let
 
 ```math
-A(n)=\frac{Z(n)\log n}{n},\qquad
-B(n)=(\log n)\sqrt{\frac{f(n)}{n}}.
+G_{k,n}(q)=\frac{(1-q^{2k-1})(1-q^{2k+1})\cdots(1-q^{2k+2n-3})}{(1-q)(1-q^3)\cdots(1-q^{2n+1})} .
 ```
 
-The lower and upper limits of $A(n)$ are those of $`\log r(k)/k`$. For $B(n)$ the corresponding product identities are due to [Henriksson, Section 3, equation (2)](https://zenodo.org/records/24751919/files/627-diagonal-oscillation.pdf#page=2), with $`P(k)=q(k)+1`$ and $`g(n)=B(n)^2`$. The [source audit](audit.md) explains this attribution and the distinct result of Araujo, Filipe and Miyazaki.
+**Theorem.** If $`n\ge1`$ and $`k\ge n+1`$, then every coefficient of the power series $`G_{k,n}-G_{k+1,n-1}`$ is nonnegative.
 
-1. The [area identity](proof.md#the-area-identity) measures the gap between the Ramsey problems by integrating the gap between the covering problems. The error is uniform in the upper endpoint. For example,
+This is [Conjecture 5.2](https://arxiv.org/pdf/2601.04014v1#page=16) in *On a conjecture of Andrews and Bachraoui* by Koustav Banerjee, Kathrin Bringmann and William J. Keith (January 2026). They show that it implies their Conjecture 5.1, that every $`G_{k,n}`$ has nonnegative coefficients. So both conjectures hold.
+
+The paper writes a series of Andrews and El Bachraoui for two-colour partitions as $`F_{k,1}(q)=\sum_{n\ge0}q^{n+1}G_{k,n}(q)`$. Positivity of the whole sum was a separate conjecture, which Chern and Wang [proved in January 2026](https://arxiv.org/abs/2601.19845). They first rewrite the sum with other summands, so their proof does not decide the sign of the coefficients of a single $`G_{k,n}`$. Up to the factor $`1/(1-q^{2n+1})`$, each $`G_{k,n}`$ is a [quotient of two q-binomial coefficients](https://arxiv.org/pdf/2601.04014v1#page=16).
+
+## The proof
+
+Cancelling common factors turns the difference into $`q^{2n+1}(1+q+\cdots+q^{2k-2n-3})P_{n,k-1}(q)`$ with
 
 ```math
-\sum_{k\ge 1}\frac{\log(q(k)/r(k))}{k^2}<\infty
-\quad\Longleftrightarrow\quad
-\sum_{n\ge 2}\frac{|B(n)-A(n)|}{n\log n}<\infty .
+P_{a,b}(q)=\frac{\prod_{j=1}^{a-1}(1-q^{2b+1+2j})}{\prod_{j=1}^{a}(1-q^{2j+1})} .
 ```
 
-2. The following three conditions are equivalent.
+For $`k=n+1`$ the difference is zero. The [proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bbk-q-product-monotonicity/PROOF.md) shows that $`P_{a,b}`$ has nonnegative coefficients for all $`1\le a\le b`$ except $`a=b=2`$, where the coefficient of $`q^7`$ is $`-1`$. It has three parts.
 
-   * $`\log(q(k)/r(k))=o(k)`$.
-   * For each $`\delta>0`$ the orders where $`|A(n)-B(n)|>\delta`$ have logarithmic density zero.
-   * There are increasing orders $`n_i\to\infty`$ with $`\log n_{i+1}/\log n_i\to1`$ and graphs $G_i$ of those orders with
+* **Large $`b`$.** If $`b\ge a^2+3a`$, then $`P_{a,b}`$ is the Hilbert series of a graded ring, a polynomial ring modulo a regular sequence. Dimensions are nonnegative.
+* **Small $`a`$.** The coefficients satisfy a reflection law about their middle degree and are periodic afterwards. For $`a\le80`$ this leaves finitely many coefficients, which a program computes exactly.
+* **The rest.** For $`a\ge81`$ and $`b\lt a^2+3a`$ a saddle point estimate with explicit constants shows that the coefficients increase in steps of three up to the middle. The reflection law handles the upper half.
 
-```math
-\frac{\chi(G_i)}{\omega(G_i)}=(1-o(1)) f(n_i),
-\qquad
-\frac{\chi(G_i)\omega(G_i)}{n_i}=1+o(1).
+## Verification
+
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves both conjectures and Theorem 2 without assuming a published result, and the Lean kernel carries out its finite computations. The written proof depends on the computations below. The [review record](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/bbk-q-product-monotonicity/REVIEW.md) names the parts that independent readers checked, the outputs of the programs and the search for earlier work.
+
+```sh
+cd results/bbk-q-product-monotonicity
+python3 small.py                                          # a few seconds
+python3 phi.py                                            # a few seconds, needs mpmath
+python3 cert.py                                           # a few seconds, needs mpmath
+g++ -O3 -march=native -std=c++17 -o low low.cpp && ./low 81 2631 5264    # about 2 minutes
+g++ -O3 -march=native -std=c++17 -o rect rect.cpp && ./rect 6 80         # about 25 minutes
 ```
 
-The second relation says that in an optimal colouring the average class size is asymptotic to the clique number. Under any of these conditions the two existence questions are equivalent, and the limit in problem 627 is the square of the base-two logarithm of the diagonal growth constant. The conditions allow subexponential losses and require no comparison of individual finite Ramsey numbers.
-
-**Remaining obstacle.** We have neither proved the existence of the balanced near-optimizers above nor established convergence for either covering statistic. Even a proof of the comparison alone would still leave a convergence problem. A failure of comparison would force whole intervals of graph orders, of the form $`[N,N^{1+c}]`$ for fixed $c>0$, on which every sufficiently near-optimal chromatic ratio has class size separated from clique size. The proof gives this obstruction without a regularity assumption on the inverse Ramsey functions.
-
-## Stability and a one-sided test
-
-The [stability theorem](stability.md) applies unconditionally to any graph sequence attaining the upper limit of $B$. Removing $o(n)$ vertices leaves a graph in which every induced subgraph of order $`n^{1-o(1)}`$ has independence number asymptotic to the original average class size and clique number asymptotic to the original clique number. The complements of all these induced graphs also attain the upper limit.
-
-Let $L$ be the lower diagonal exponent and $m,M$ the lower and upper limits of $B$. For $`-1\lt p\lt1`$ put
-
-```math
-M_p=\limsup_{n\to\infty}(\log n)\max_{|G|=n}
-\frac{(\chi(G)/n)^{(1+p)/2}}{\omega(G)^{(1-p)/2}}.
-```
-
-Then $`M_0=M`$, $`\ln M_p`$ is even and convex, and $`L\ge m(m/M_p)^{1/p}`$ for positive $p$. Thus if the normalized ratio in problem 627 converges but the diagonal exponent fails to converge, the right derivative of $`\ln M_p`$ at zero is at least $`\ln(M/L)>0`$. The [interval argument](stability.md#two-opposite-choices-at-the-same-order) gives intervals in which near-optimal graphs occur on both sides of balance but none close to balance. Differentiability at zero and convergence in problem 627 are both unproved here.
-
-The [diagonal characterization](stability.md#a-characterization-at-the-diagonal-upper-exponent) also runs in reverse. A sequence attains the upper cochromatic exponent $D$ exactly when removal of $o(n)$ vertices suffices to leave both homogeneous numbers at most $`(1+o(1))(\log n)/D`$. The diagonal and product upper exponents coincide exactly when some sequence attaining the upper product exponent through $b_0$ is balanced. Here one can use a subsequence with arbitrarily large gaps between orders.
+The C++ programs need an x86-64 processor. All programs except `small.py` end with `ALL OK` when every check passes. `small.py` prints the single negative case. A failed check gives a nonzero exit status.
