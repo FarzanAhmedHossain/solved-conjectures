@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-berge-strong-directed-cographs",
-      "title": "Prove Berge's strong path statement for directed cographs in Lean",
-      "body_file": ".github/upstream-pr/lean-berge-strong-directed-cographs.md"
+      "head": "FarzanAhmedHossain:claude/lean-chen-prescribed-parity-exact-one-marker",
+      "title": "Prove Chen's prescribed-parity exact-one-marker conjecture in Lean",
+      "body_file": ".github/upstream-pr/lean-chen-prescribed-parity-exact-one-marker.md"
     }
   ]
 }
