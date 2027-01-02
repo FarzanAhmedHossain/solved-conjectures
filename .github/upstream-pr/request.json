@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-sudakov-degenerate-ramsey",
-      "title": "Prove a subquadratic exponent for degenerate Ramsey numbers in Lean",
-      "body_file": ".github/upstream-pr/lean-sudakov-degenerate-ramsey.md"
+      "head": "FarzanAhmedHossain:claude/lean-gilbreath-prime-window-sieve",
+      "title": "Derive prime-window estimates for Gilbreath's array in Lean",
+      "body_file": ".github/upstream-pr/lean-gilbreath-prime-window-sieve.md"
     }
   ]
 }
