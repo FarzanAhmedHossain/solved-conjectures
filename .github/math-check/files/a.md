@@ -1,32 +1,90 @@
-# Lean formalization of the unit-circle bounds on algebraic curves
+# Lean formalization of the simplex minimum for augmented Chow polynomials
 
-Every theorem of the two written proofs, [all three sites on curves](ALGEBRAIC.md) and [two sites on curves](TWO-SITES.md), is proved in Lean from three published incidence theorems. These three theorems are explicit hypotheses, so the formalization is **partial**. The unrestricted subquadratic bound for Erdős problem 104 is not part of it.
+The Lean proof covers Theorem A, Corollary B and Lemmas 1 to 7 of the [written proof](PROOF.md). It assumes one published theorem, [Karu's relative hard Lefschetz theorem](https://arxiv.org/abs/1710.06468), as the explicit hypothesis `KaruRHL`. So the formalization is partial. The other cited theorems are proved in Lean.
 
-## Statements
+[Main Lean file](../../lean/Conjectures/AugmentedChowSimplexMinimum.lean). All declarations are in the namespace `AugmentedChowSimplexMinimum`. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-The points lie in `EuclideanSpace ℝ (Fin 2)`. For a finite set $`P`$ of $`n`$ points, `unitCircles P` is the set of all unit circles that contain at least three points of $`P`$, and $`U(P)`$ is its cardinality. A point lies on a curve when it is a zero of a given nonzero real polynomial. The polynomial can be reducible and its zero set can be singular. All names below are in the namespace `Erdos104UnitCircles`.
+## Main theorems
 
-- `card_unitCircles_le_degree`: there is an absolute constant $`K`$ such that $`U(P)\le K D^{39/2}n^{11/6}`$ if $`P`$ lies on a curve of degree at most $`D`$. It uses `RazSharirDeZeeuw`.
-- `card_unitCircles_le_fixed`: for each $`D`$ there is a constant $`K`$ such that $`U(P)\le K n^{12/7}`$ if $`P`$ lies on a curve of degree at most $`D`$. This theorem and the next two items use `SolymosiZahl` and `RazSharirDeZeeuw`.
-- `card_unitCircles_le_cover`: for each $`d`$ there is a constant $`K`$ such that $`U(P)\le K m^{9/7}n^{12/7}`$ if $`P`$ is covered by $`m\le n`$ curves of degree at most $`d`$. In `card_unitCircles_le_cover_add` the points of a set $`E`$ can lie outside the curves, and the bound has the additional term $`2\lvert E\rvert n`$.
-- `unitCircles_isLittleO`: for fixed $`d`$ and sets with $`n\to\infty`$, the count $`U(P)`$ is $`o(n^2)`$ if $`m=o(n^{2/9})`$ curves of degree at most $`d`$ cover all points outside a set of $`o(n)`$ points.
-- `card_unitCirclesThrough_le`: for each $`D`$ and $`\epsilon\gt 0`$ there is a constant $`K`$ with the following property. Let $`R,S,P`$ have at most $`n`$ points each, and let $`R`$ and $`S`$ lie on curves of degree at most $`D`$. The curves can coincide, and $`P`$ is arbitrary. Then at most $`K n^{15/8+\epsilon}`$ unit circles contain pairwise different points $`r\in R`$, $`s\in S`$, $`p\in P`$. This theorem and the next one use all three hypotheses.
-- `card_unitCircles_two_on_curve_le`: for each $`D`$ and $`\epsilon\gt 0`$ there is a constant $`K`$ such that, for every $`P`$ and every curve of degree at most $`D`$, at most $`K n^{15/8+\epsilon}`$ unit circles contain at least three points of $`P`$ with at least two of them on the curve.
+All statements are for polytopes of every dimension in Euclidean spaces of any dimension. The pairing makes the words in $`c`$ and $`d`$ orthonormal. The polynomial `gpoly k m` is $`g_m^k`$.
 
-The theorems `unitCircles_finite` and `unitCirclesThrough_finite` show that the counted sets are finite.
+**Theorem A** is `theoremA` in [TheoremA.lean](../../lean/Conjectures/AugmentedChowSimplexMinimum/TheoremA.lean). Let $`P`$ be an $`n`$-polytope with a vertex $`V`$. Let $`Q`$ be a polytope whose face lattice is the interval above $`V`$, $`R`$ a pyramid over $`Q`$ and $`D`$ an $`n`$-simplex. Then for every word $`w`$ of degree at most $`n`$, $`k=n-|w|`$ and every $`m`$
 
-## Published theorems used as hypotheses
+```math
+\langle g_m^k\,w,\Phi_D\rangle\ \le\ \langle g_m^k\,w,\Phi_R\rangle\ \le\ \langle g_m^k\,w,\Phi_P\rangle .
+```
 
-- `RazSharirDeZeeuw` is [Theorem 1.1 of Raz, Sharir and de Zeeuw](https://arxiv.org/abs/1504.05012). An irreducible complex polynomial of degree $`d`$ that depends on each of its three variables has at most $`K d^{13/2}n^{11/6}`$ zeros on each $`n\times n\times n`$ grid, or its zero set, outside a proper subvariety, is locally described by the vanishing of a sum of three invertible analytic functions of the separate variables.
-- `SolymosiZahl` combines [Theorems 1.3 and 1.4 of Solymosi and Zahl](https://arxiv.org/abs/2211.13294). The improved bound holds on real grids, or the polynomial does not involve one of the variables, or it has no power saving on complex grids. The last alternative is the form in which the exceptional additive case is used. The source notes that this case has quadratically many zeros on suitable complex grids.
-- `SharirZahl` is [Theorem 1.3 with Definition 3.1 of Sharir and Zahl](https://arxiv.org/abs/1604.07877). It bounds incidences between points and curves without common components from an $`s`$-dimensional algebraic family. The family is a cone in the space of real coefficient vectors. Its dimension is $`s+1`$, measured by the Krull dimension of its coordinate ring, and its complexity is a bound for the degrees of the forms that define it. The source measures complexity by the degree of the variety, which is bounded in terms of $`D`$ and this bound.
+`theoremA_simplex` is the comparison of $`D`$ with $`P`$ alone. `theoremA_polar` is the same inequality for $`w\,(g_m^k)^*`$, where the star reverses words. For $`n\ge1`$ polytopes $`Q`$, $`R`$ and $`D`$ as above exist by `exists_vertexFigure_pyramid` and `exists_simplex`. For $`n=0`$ the vertex figure is empty, which `Polytope` does not allow, and only the comparison of $`D`$ with $`P`$ applies.
 
-## Proof
+**Corollary B** is `corollaryB_left` and `corollaryB_right` in [CorollaryB.lean](../../lean/Conjectures/AugmentedChowSimplexMinimum/CorollaryB.lean). If `γP` and `γD` are the $`\gamma`$-coefficients of the left, or of the right, augmented Chow polynomials of an $`n`$-polytope and of an $`n`$-simplex, then `γD q ≤ γP q` for all `q`.
 
-For three sites on curves, the proof follows the written argument with isotropic coordinates. A tangency at only one of the three sites rules out a local additive relation. Valuations on function fields replace smooth models and divisors.
+**Lean excerpt**
 
-For two sites on curves, `exists_multiplicity` is the trace lemma. Among pairs of free sites outside finitely many proper hypersurfaces of bounded degree, no $`M+1`$ have traces that share $`M+1`$ points. Here $`M`$ depends only on the degrees. The generic case uses the written derivation argument at the antipodal positions. The uniform bound comes from an ultrapower of $`\mathbb C`$ instead of quantifier elimination. The trace equations are resultants, and `exists_family_of_parameters` puts their real forms in a four-dimensional family. The count then uses pairs of witnesses with a common first site, as in the written proof.
+```lean
+theorem corollaryB_right (hK : KaruRHL) {N : ℕ} (P : Polytope N) {M : ℕ} (D : Polytope M)
+    (hD : IsSimplex D P.dim) {γP γD : ℕ → ℝ}
+    (hP : IsGamma (P.dim + 1) (rightAugChow P) γP)
+    (hγ : IsGamma (P.dim + 1) (rightAugChow D) γD) (q : ℕ) :
+    γD q ≤ γP q
+```
 
-The theorem `card_triplePoints_le` is the dual form. It bounds the points that lie on three different unit circles centered at points of $`R`$, $`S`$ and $`P`$, under the same three hypotheses.
+Further results with the hypothesis `KaruRHL`:
 
-[Lean source](../../lean/Conjectures/Erdos104UnitCircles.lean) · [Modules](../../lean/Conjectures/Erdos104UnitCircles/)
+- `gamma_nonneg`: both sequences of $`\gamma`$-coefficients exist and are nonnegative.
+- `left_ge_pyramid` and `right_ge_pyramid`: the $`\gamma`$-coefficients of the left polynomial are at least those of the pyramid over any vertex figure. Those of the right polynomial are at least those of the pyramid over any facet.
+- `cdIndex_simplex_le`: the simplex minimises every coefficient of the $`\mathbf{cd}`$-index, the theorem of Billera and Ehrenborg.
+- `toricG_nonneg`: the toric $`g`$-numbers of a polytope are nonnegative, Karu's earlier theorem.
+
+Results without any hypothesis:
+
+- `simplex_table`: the table of $`\gamma`$-coefficients of the simplices of dimension 2, 3, 4 and 5 in the README, for both polynomials.
+- `isGamma_left` and `isGamma_right`: the $`\gamma`$-coefficients of both polynomials exist and are linear functions of the $`\mathbf{cd}`$-index.
+- `ehrenborg_lifting` in [Lifting.lean](../../lean/Conjectures/AugmentedChowSimplexMinimum/Lifting.lean): Ehrenborg's lifting theorem. If $`\langle H,\Phi_Q\rangle\ge0`$ for all $`k`$-polytopes $`Q`$, $`u`$ does not end in $`c`$ and $`v`$ does not begin with $`c`$, then $`\langle uHv,\Phi_P\rangle\ge0`$ for all polytopes $`P`$ of dimension $`|u|+k+|v|`$.
+- `ehrenborg_lifting_shelling`: statement (b) in the proof of that theorem. For $`v\ne1`$ and a line shelling of $`P`$ the pairings with the semisuspensions of the initial segments are nonnegative and weakly increasing, and the last one is at most the pairing with $`P`$.
+
+## What the definitions model
+
+- `Polytope N` is the convex hull of a nonempty finite set of points in Euclidean space. It need not have full dimension. `Face P` is the set of its exposed subsets with the empty set and $`P`$, ordered by inclusion. `isEulerian_face` proves that this lattice is Eulerian.
+- `IsSimplex` is the convex hull of $`n+1`$ affinely independent points. `IsPyramid` adds an apex outside the affine hull of the base.
+- `cdIndex P` is defined by Stanley's recursion over the faces. `abIndex_eq_cdx` proves that the substitution $`c=a+b`$, $`d=ab+ba`$ gives the usual $`\mathbf{ab}`$-index, a sum over chains.
+- `toricG` is the toric $`g`$-polynomial, by its usual recursion. `pair_gpoly_cdIndex` proves that the pairing of $`g_m^k`$ with the $`\mathbf{cd}`$-index of a $`k`$-polytope is its toric $`g`$-number with index $`m`$.
+- `chowH` is the Eulerian Chow function $`H`$. The theorems `chowH_mul_epsBar` and `epsBar_mul_chowH` prove that $`-H`$ is the inverse of the reduced Eulerian kernel. The left and right Kazhdan–Lusztig–Stanley functions are the toric $`g`$-polynomials of the poset and of its dual, `toricG` and `rightG`. With them `leftAugChow` is $`g^{\mathrm{rev}}H`$ and `rightAugChow` is $`Hf^{\mathrm{rev}}`$.
+- `IsGamma d p γ` says that $`p=\sum_q\gamma_q\,t^q(1+t)^{d-2q}`$ over $`0\le q\le d/2`$ and that $`\gamma_q=0`$ for larger $`q`$. `IsGamma.unique` proves that $`p`$ determines $`\gamma`$.
+
+## The hypothesis
+
+`KaruRHL` is defined in [Fan.lean](../../lean/Conjectures/AugmentedChowSimplexMinimum/Fan.lean). It is the consequence of Karu's Theorem 1.1 for dimensions of graded vector spaces. Let a fan $`\hat\Sigma`$, rational or not, subdivide a fan $`\Sigma`$, and let there be a piecewise linear function on $`\hat\Sigma`$ that is strictly convex over each cone of $`\Sigma`$. Then there are polynomials $`\lambda_\sigma`$, one for each cone of $`\Sigma`$, with these properties. Their coefficients are nonnegative, symmetric about $`\dim\sigma/2`$ and increasing up to the middle, and for each cone $`\sigma`$ of $`\Sigma`$
+
+```math
+\sum_{\tau\in\hat\Sigma,\ \tau\subseteq\sigma}g(\tau)\,(t-1)^{\dim\sigma-\dim\tau}
+=\sum_{\tau\le\sigma}\lambda_\tau\,t^{\dim\sigma-\dim\tau}\,g([\tau,\sigma])(1/t).
+```
+
+The passage from the decomposition of sheaves to this identity, described in the proof of Lemma 3, is part of the hypothesis. The Lean proof constructs the two fans at a vertex and the convex function (`isSubdivision_away`, `relStrictlyConvex_vgauge`) and deduces Lemma 3, `locH_vertex`.
+
+## The steps of the written proof
+
+| Statement | Lean |
+|---|---|
+| Lemma 1 | `toricG_eq_gam` |
+| Lemma 2 | `lemma_two` |
+| Corollary 2 | `pyr_gam`, `ellf_mul_nonneg` |
+| Lemma 3 | `locH_vertex` |
+| Lemma 4 | `three_two` |
+| Lemma 5 | `four_one`, `four_two` |
+| Lemma 6 | `CNN_Dcl`, `NN_Dcl_top` |
+| Lemma 7 | `pyr_sfx`, `five_two` |
+| Reduction in Section 6 | `NN_reduction` |
+| Nonnegativity in Section 6 | `NN_cdIndex` |
+| Coproduct and pyramid formula | `IsEulerian.coproduct`, `cdx_pyramid` |
+| Vertex stars, Corollary 4.4 of Billera and Ehrenborg | `Dcl_eq_star` |
+
+Some arguments differ from the written ones. The first part of Lemma 6 is deduced from its second part, equation (4.2) and the reduction in Section 6, not from Stanley's inequality. Karu's earlier theorem on toric $`g`$-numbers is not assumed: it is proved together with the first inequality of Theorem A, by induction on the dimension. Ehrenborg's theorem is proved by induction on the dimension with Lemma 4.2 of Billera and Ehrenborg, `semi_step`. Corollary B is first proved for the left polynomial. The functionals for its $`\gamma`$-coefficients come from a recursion, `gaug`, in place of Proposition 6.8 of Faustini, Ferroni and Piazza. The right polynomial follows with the polar polytope, `exists_polar` and `rightAugChow_polar`.
+
+## Not covered
+
+- The proof of Karu's relative hard Lefschetz theorem.
+- The remark that the $`\mathbf{cd}`$-indices of $`k`$-polytopes span all $`\mathbf{cd}`$-polynomials of degree $`k`$, so that $`g_m^k`$ is the only polynomial with its defining property.
+- Proposition 6.8 and equation (11) of Faustini, Ferroni and Piazza in their original form.
+- The finite tests of the program `check_simplex.py`, apart from the table for simplices.
+- Ehrenborg's Conjecture 6.1 and the counterexample for Gorenstein\* posets, which the remarks only mention.

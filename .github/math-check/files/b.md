@@ -1,37 +1,45 @@
-# Unit circles through three points
+# The simplex minimises the augmented Chow γ-coefficients of polytopes
 
-**Partial results on [Erdős problem 104](https://www.erdosproblems.com/104).** Let $`U(P)`$ count the distinct unit circles through at least three points of a planar set $`P`$ of size $`n`$. Erdős asked whether $`U(P)=o(n^2)`$ for arbitrary $`P`$. [Epoch AI’s 10 December proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/docs/verification/priority-20261228.md#unit-circles) gives the general subquadratic bound. The results here give explicit exponents under curve restrictions.
+Claude and [Cinna Davis](https://itsdavis.com/), 27 December 2026 UTC.
 
-**Other proofs of the general result.** [ThVerg’s Lean proof](https://github.com/ThVerg/erdos-101-102-104-588-655-lean/blob/124784027553f41569eba2469c57f79dae1ee258/Proofs/Erdos104.lean#L6272) and a [Lean receipt for soyo174-aku](https://isitsolved.com/lean/receipts/e7d95638fb12) give the unrestricted subquadratic conclusion. The 19 December [receipt for Aydin Heugh](https://isitsolved.com/lean/receipts/9973b85029fb) records a quantitative extension. The [archive](https://files.isitsolved.com/files/4b8486524ae8bc8520adbc0f00c407362fb6049bab429727befd9f1926dbe7e0/Erdos104-Named.zip) credits 555 unchanged Lean files to soyo174-aku. Its `ExactRate104` gives the eventual bound $`n^2\exp(-c\log\log n/\log\log\log n)`$ for some $`c>0`$. The fixed power savings below use additional geometric assumptions. [Source comparison](../../docs/verification/prior-art-audit-20261214/lean-credit.md).
+The faces of a convex polytope $`P`$ determine two symmetric polynomials, its right and left augmented Chow polynomials. Written as $`\sum_q\gamma_q\,t^q(1+t)^{n+1-2q}`$, where $`n`$ is the dimension, they have nonnegative coefficients $`\gamma_q`$. [Faustini, Ferroni and Piazza](https://arxiv.org/abs/2609.22078) proved this in September 2026 and conjectured that, among polytopes of a fixed dimension, the simplex makes all of these coefficients as small as possible.
 
-The following two bounds apply when the configuration has some algebraic structure. The curves may depend on the configuration, have singularities or consist of several components.
+**The conjecture is true in every dimension.** For the $`n`$-simplex the coefficients are
 
-## Two points on a curve
+| $`n`$ | $`\gamma_0`$ | $`\gamma_1`$ | $`\gamma_2`$ | $`\gamma_3`$ |
+|---|---|---|---|---|
+| 2 | 1 | 4 | | |
+| 3 | 1 | 11 | 5 | |
+| 4 | 1 | 26 | 43 | |
+| 5 | 1 | 57 | 230 | 61 |
 
-Fix a curve of degree at most $`D`$ and allow $`P`$ to be arbitrary. The number of unit circles through at least three points of $`P`$ with **at least two** on the curve is
+and every $`n`$-polytope has at least these values.
 
-```math
- O_{D,\epsilon}(n^{15/8+\epsilon})
-```
+## A stronger statement
 
-for every $`\epsilon>0`$. More generally the two points can be drawn from two separately prescribed bounded-degree curves. [Proof with a free third site](TWO-SITES.md).
-
-For example, take any $`n`$ points in the plane and mark the ones on an ellipse. The estimate counts the circles determined by two marked points and any third point, even when most of the set lies off the ellipse.
-
-The proof studies two witnesses with a common marked point. As this point varies, the other two marked points trace a curve in a pair of scalar coordinates. Positions where a marked point and a free point are antipodal force a bound on how many pairs of free points can produce the same trace.
-
-## All points on a curve
-
-If $`P`$ lies on the zero set of a nonzero polynomial of degree $`D\ge 1`$, the [three-supported-site proof](ALGEBRAIC.md) gives
+The proof gives lower bounds for many more numbers. Let $`g_m^k`$ be the functional that sends the $`\mathbf{cd}`$-index of a $`k`$-polytope to its $`m`$-th toric $`g`$-number. For every $`\mathbf{cd}`$-word $`w`$ of degree $`n-k`$, every $`n`$-polytope $`P`$ and every vertex $`V`$ of $`P`$
 
 ```math
- U(P)\ll_D n^{12/7},\qquad U(P)\ll D^{39/2} n^{11/6}.
+\langle g_m^k\,w,\Phi_P\rangle\ \ge\ \langle g_m^k\,w,\Phi_{\mathrm{Pyr}(P/V)}\rangle\ \ge\ \langle g_m^k\,w,\Phi_{\Delta^n}\rangle .
 ```
 
-A tangency with only one of the three selected sites ramifying rules out a local additive relation between their parameters. This permits the use of the Elekes–Szabó estimates.
+For $`m=0`$ this is the theorem of [Billera and Ehrenborg](https://doi.org/10.1007/s002090050480) that the simplex minimises the $`\mathbf{cd}`$-index. In general [Ehrenborg](https://doi.org/10.1016/j.aim.2004.05.005) had proved in 2005 that these numbers are nonnegative. He conjectured lower bounds of this type for Gorenstein\* lattices. The result here covers part of the polytope case of his Conjecture 6.1.
 
-There is also a [covering consequence](ALGEBRAIC.md#covering-by-many-curves). If $`m`$ curves of individual degree at most $`d`$ cover all the sites, then $`U(P)\ll_d m^{9/7}n^{12/7}`$. Thus for fixed $`d`$ the original little-oh conclusion follows if $`m=o(n^{2/9})`$, even with $`o(n)`$ additional sites outside the cover. We do not know how to extract such a cover from an arbitrary hypothetical counterexample.
+## Idea of the proof
 
-## Evidence and scope
+Compare $`P`$ with the pyramid over the vertex figure at $`V`$. The difference is a sum over the faces containing $`V`$. Each such face has a local $`h`$-polynomial, and Karu's relative hard Lefschetz theorem says that its coefficients rise to the middle and then fall. Two identities for $`\mathbf{cd}`$-words turn this into the statement that every contribution is nonnegative. An induction on the dimension then replaces the vertex figure by a simplex.
 
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves every theorem of both written proofs from three published incidence theorems, which are explicit hypotheses. The three-supported-site proof received independent internal AI review. The two-supported-site proof has an author check. Neither has external refereeing. [Review and checks](REVIEW.md) · [Primary source and comparisons](SOURCES.md) · [Research record](https://github.com/1337isnot1337/solved-conjectures/issues/1355).
+## Earlier work
+
+[Zixuan He, Theorem 1](https://worldresearchstate.com/research/papers/WRS-P008914/v/1/paper.pdf#page=2) gives the comparison for $`\gamma_q`$ with $`q\le3`$ in every dimension. [Theorem 2](https://worldresearchstate.com/research/papers/WRS-P008914/v/1/paper.pdf#page=4) covers all admissible indices up to dimension ten. The [13 December registration](https://api.datacite.org/dois/10.5281/zenodo.25146847) survives [removal of the deposit](https://zenodo.org/records/25146848). The all-dimensional proof here does not use this paper.
+
+## Verification
+
+The [written proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/augmented-chow-simplex-minimum/PROOF.md) is complete and relies on published theorems of Karu, Ehrenborg, Billera and Readdy, which it lists. A [program](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/augmented-chow-simplex-minimum/check_simplex.py) tests every identity on all short words and the whole argument on 160 polytopes of dimension 3 to 6. It also computes the augmented Chow polynomials from their definition. It supports the proof and does not replace it. It needs Python 3.8 or later and no other packages, and takes about 20 seconds.
+
+```sh
+cd results/augmented-chow-simplex-minimum
+python3 -I -B check_simplex.py
+```
+
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the conjecture from one published theorem, Karu's relative hard Lefschetz theorem for fans, which is an explicit hypothesis. The result is not externally refereed. The [audit](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/augmented-chow-simplex-minimum/AUDIT.md) records the readings and the search for earlier work.
