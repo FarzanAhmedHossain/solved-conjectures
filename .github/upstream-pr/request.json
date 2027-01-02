@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-104-unit-circles",
-      "title": "Derive the unit-circle bounds on algebraic curves in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-104-unit-circles.md"
+      "head": "FarzanAhmedHossain:claude/lean-augmented-chow-simplex-minimum",
+      "title": "Derive the simplex conjecture for augmented Chow polynomials in Lean",
+      "body_file": ".github/upstream-pr/lean-augmented-chow-simplex-minimum.md"
     }
   ]
 }
