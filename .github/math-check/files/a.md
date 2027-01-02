@@ -1,80 +1,66 @@
-# Lean formalization of the interior prime-window results
+# Lean formalization of the cycle-set bounds
 
-The module `GilbreathPrimeWindowSieve` formalizes both theorems of the [written proof](PROOF.md), its consequences, and the finite witness check reported in the [landing page](README.md). The two analytic theorems are proved from two cited published theorems, each stated as one explicit named hypothesis. The status is therefore **partial**: everything else, including the Mertens product estimate, the singular-series bound, the template count and the witness, is proved in Lean.
+The module [Erdos84CycleSets](../../lean/Conjectures/Erdos84CycleSets.lean) and its submodules prove every theorem and named lemma of this directory. No published result is assumed. The projection theorem of Katz and Tao, which the written proof cites, is proved in Lean for rational slopes, the case that is used.
 
-[Lean source](../../lean/Conjectures/GilbreathPrimeWindowSieve.lean) · [submodules](../../lean/Conjectures/GilbreathPrimeWindowSieve/)
+## What is counted
 
-## Model
+`cycleLengths G` is the set of lengths of the cycles of a Mathlib `SimpleGraph`, where a cycle is a closed walk with `IsCycle`. `numSpectra n` is the number of different sets `cycleLengths G` for graphs on `Fin n`. This is $`f(n)`$. Write $`L=\lceil\log_2 n\rceil`$, in Lean `Nat.clog 2 n`, and $`k=\lceil\sqrt L\rceil`$, in Lean `rootLog n`. Let $`\alpha`$ be the root of $`x^3-4x+2`$ in $`(1,2)`$.
 
-`nthPrime i = Nat.nth Nat.Prime i` is 0-based, so `nthPrime 0 = 2` and the written condition $`i \ge 2`$ becomes `1 ≤ i` (odd primes only). `gap i` is the normalized gap $`(p_{i+1}-p_i)/2-1`$ as an integer, `absDiff f r j` is the depth-$`r`$ entry with leftmost input `f j` of the iterated absolute-difference triangle of `f`, and `arr = absDiff gap` is the array $`a_i^{(r)}`$. An entry `absDiff f r j` has right endpoint $`j+r`$.
+## Bounds for the number of cycle sets
 
-A condition `Cond k` on a window of $`k`$ gaps fixes a depth, a right endpoint below $`k`$ and a target: a function from the list of gaps strictly preceding the right endpoint to a finite set of integers. This models the chronological targets of the proof. `startCount cs X` counts the starts `1 ≤ i` with `nthPrime i ≤ X` at which all conditions `cs j` hold.
+* `power_saving`: for every $`\theta\lt 1/\alpha`$ and all sufficiently large $`n`$, depending on $`\theta`$, $`f(n)\le 2^{n-n^\theta}`$.
+* `power_saving_explicit`: the same for $`\theta=0.5969`$.
+* `existsUnique_root`: the root $`\alpha`$ exists, is unique in $`(1,2)`$ and lies between 1.67513 and 1.67514.
+* `sqrt_saving`: for every real $`\eta`$ and all sufficiently large $`n`$, depending on $`\eta`$, $`f(n)\le 2^{n-\eta\sqrt n}`$. Lean derives this from the power bound. It contains the theorem of [the square-root note](SQUARE-ROOT.md), which asserts it for some $`\eta\gt 0`$.
+* `lower_bound`: $`2^{n/2}\le f(n)`$ for every even $`n\ge 4`$.
+* `tendsto_numSpectra_div`: $`f(n)/2^n`$ tends to $`0`$. This was known from earlier work.
+* `numSpectra_of_lt_three` and `numSpectra_three` check the definition: $`f(n)=1`$ for $`n\lt 3`$ and $`f(3)=2`$.
 
-## Cited theorems (hypotheses)
+**Lean excerpt**
 
-- `SelbergPrimeTupleUpperBound`: the Selberg upper-bound sieve for prime $`K`$-tuples, in the form that follows from Green–Tao, Proposition 3.1(i) and Lemma 4.1 (sieve level about $`X^{1/20}`$; for an inadmissible tuple both sides vanish for large $`X`$). For each $`K \ge 1`$ there are $`C, X_0`$ such that for $`X \ge X_0`$, distinct offsets $`0 \le b_j \le X`$ and every $`z \ge \Delta + K`$, the number of $`n`$ with $`\sqrt X \le n \le X`$ and all $`n+b_j`$ prime is at most $`C\,\mathfrak S_z(b)\,X/(\log X)^K`$. Here $`\mathfrak S_z`$ is the partial Euler product of the singular series over primes $`q \le z`$ and $`\Delta`$ is the product of the positive pairwise differences. Every later local factor lies in $`[0,1]`$, so this is equivalent to the usual bound by the full singular series.
-- `BFTConsecutivePrimesInTuples`: Theorem 1 of Banks–Freiberg–Turnage-Butterbaugh (arXiv:1311.7003), with integer offsets, admissibility of the forms $`x+b_j`$, slope $`g`$ coprime to $`b_1\cdots b_k`$, and the conclusion that some $`m`$ of the forms are consecutive primes for infinitely many $`n \in \mathbb N`$.
+```lean
+theorem power_saving {α : ℝ} (h1 : 1 < α) (h2 : α < 2) (hroot : α ^ 3 - 4 * α + 2 = 0) {θ : ℝ}
+    (hθ : θ < 1 / α) :
+    ∀ᶠ n : ℕ in atTop, (numSpectra n : ℝ) ≤ 2 ^ ((n : ℝ) - (n : ℝ) ^ θ)
+```
 
-## Main theorems
+## Steps of the power bound
 
-`sieve_bound hSel k`: for every number $`k`$ of gaps there are $`C, X_0`$, depending only on $`k`$, such that for all $`X \ge X_0`$, all $`2 \le H \le X`$, every $`s`$, all conditions `cs : Fin s → Cond k` with distinct right endpoints and all bounds $`T_j`$ on the target sizes (targets may depend on $`X`$ and on the earlier gaps),
+* `support_lemma` is the lemma of [the note on endpoints](ENDPOINTS.md). There is an absolute constant $`C`$ such that for all large $`n`$ and all $`q`$ with $`n^{0.49}\le q\le n`$ the following holds. If the cycle lengths of a graph on $`n`$ vertices contain no certificate, then for every cycle longer than $`n-q`$ the edges not on that cycle have together at most $`Cq^{5/3}L^{12}`$ endpoints.
+* `thinning_lemma` is the lemma of [the note on thinning](THINNING.md), with the same parameters $`2^k`$ and $`2^{8k}`$. It holds for all sufficiently large $`n`$.
+* `few_rich` is the count of Section 2 of [the power bound](POWER.md). Fix $`\beta\gt\alpha`$ and $`\varepsilon,\delta\gt 0`$. For all large $`n`$ and all $`q`$ with $`n^\varepsilon\le q\le n`$, at most $`2^{n-q+\delta q}`$ subsets of $`\{1,\ldots,n\}`$ have more than $`q^\beta`$ rich elements.
+* `katz_tao` is the projection theorem. For every $`\beta\gt\alpha`$ there is a finite set of slopes in $`\mathbb Q\cup\{\infty\}`$ other than $`-1`$ such that every finite nonempty subset of $`\mathbb Q^2`$ has at most $`N^\beta`$ projections of slope $`-1`$, where $`N`$ is the largest number of projections for a slope in the set.
+
+`NoCertificate n q L S` says that no certificate with at least $`q`$ lengths is contained in $`S`$. The two kinds of certificate are those of Section 1 of [the square-root note](SQUARE-ROOT.md).
+
+## Counting links
+
+`LinkFamily c h s w F` says that `F` is a set of links of length $`s\in\{1,2\}`$ on the rim $`c(1),\ldots,c(h)`$. A link of length two passes through the outside vertex given by its left endpoint, and different left endpoints use different outside vertices.
+
+* `cut_lemma` is the lemma of [the note on one cut](CUT.md). There is an absolute constant $`C`$ such that for all large $`n`$, all $`q`$ with $`n^{0.49}\le q\le n`$ and all $`m\ge q^2/L^8`$, every collection of admissible sets of $`m`$ links across a fixed cut has base-two logarithm at most
 
 ```math
-N(X) \le C\left(\frac XH + \sqrt X + \frac{X H^{k-s}}{(\log X)^{k+1}}\bigl(1+\log\log(3H)\bigr)^{k+1}\prod_{j} T_j\right).
+C\,m\left(1+\max\{0,\log_2(q^2/m)\}\right)^2 .
 ```
 
-**Lean excerpt**
+The written lemma assumes $`m\le C_0q^2`$ and allows the constant to depend on $`C_0`$. Lean needs no upper bound for $`m`$.
 
-```lean
-theorem sieve_bound (hSel : SelbergPrimeTupleUpperBound) (k : ℕ) :
-    ∃ C X₀ : ℝ, ∀ X : ℝ, X₀ ≤ X → ∀ H : ℝ, 2 ≤ H → H ≤ X →
-    ∀ (s : ℕ) (cs : Fin s → Cond k), Function.Injective (fun j => (cs j).endpoint) →
-    ∀ T : Fin s → ℕ, (∀ j l, ((cs j).target l).card ≤ T j) →
-      (startCount cs X : ℝ) ≤ C * (X / H + √X + X * H ^ (k - s) / Real.log X ^ (k + 1) *
-        (1 + Real.log (Real.log (3 * H))) ^ (k + 1) * ∏ j, (T j : ℝ))
-```
+* `encoding_bound` is the encoding bound of Section 2 of [the square-root note](SQUARE-ROOT.md). There is an absolute constant $`C`$ such that, in the same range of $`n`$ and $`q`$ and for a fixed rim, link length and choice of outside vertices, the sets of links that produce no certificate have at most $`Cq^2`$ members, and there are at most $`2^{Cq^2}`$ such sets.
+* `Links.card_cut` and `Links.card_large_nodes` are the two node bounds of Sections 2.1 and 2.2 there, for families in which any $`q/D`$ links give fewer than $`q`$ cycle lengths. With $`D=L^2`$ and $`q\ge2000L^4`$ there are at most $`2560q^2`$ links at one cut. For $`q\ge6400D^2`$ and $`u\ge(6400D^2+1)^2`$, at most $`1100q/\sqrt u`$ pairwise disjoint nodes store at least $`u`$ links, if no node stores more than $`2560q^2`$. With $`D=L^2`$ this covers the written range $`u\ge L^{16}`$ for large $`n`$.
+* `Links.node_cert_bound` and `Links.node_path_bound` are the certificate bound and the path bound of Section 1 of [the note on endpoints](ENDPOINTS.md), for links with distinct left endpoints. Distinct right endpoints are treated by reflecting the rim, in `card_links_le_right`.
+* `exists_small_subarray` is the greedy array estimate of Section 2 of [the note on one cut](CUT.md).
 
-The proof steps are separate lemmas: `card_long_span_le` (long spans; Bertrand's postulate replaces the prime number theorem and gives the constant $`k\,2^{k+1}`$ in place of $`2k`$), `template_count` (the corner-fold count $`(M+1)^{k-s}\prod_j 2^{r_j}T_j`$ of gap templates) and `singular_series_bound` ($`0 \le \mathfrak S_z(b) \le C_K(1+\log\log(3H))^K`$ for distinct $`b_j \le H`$ and $`z \ge \Delta`$, using the proved Mertens bound `Erdos301Density.prod_inv_le`).
+## Hamiltonian graphs with extra edges
 
-`block_fraction_bound hSel r w T`: for fixed depth $`r`$, length $`w`$ and size bound $`T`$ there are $`C \ge 0`$ and $`X_1`$ such that for $`X \ge X_1`$ and all target sets $`B_0,\dots,B_{w-1}`$ of at most $`T`$ integers (chosen after $`X`$), the number `blockCount r w Bs X` of starts with $`a^{(r)}_{i+l} \in B_l`$ for all $`l \lt w`$, divided by $`\pi(X)`$, is at most
+* `weighted_cover` is the theorem of [the weighted estimate](WEIGHT.md). There is an absolute constant $`\eta\gt 0`$ such that for all large $`n`$ and every integer $`p\ge(\log_2 n)^9`$ there is a family of subsets of $`\{3,\ldots,n\}`$ whose weights $`2^{-|S|}`$ have sum at most $`2^{-\eta\sqrt p}`$. The cycle lengths of every Hamiltonian graph with $`n`$ vertices and at least $`n+p`$ edges contain a member of the family.
+* `weighted_cover_sharp`: if $`1\le p\le\binom n2-n`$, every family with this covering property has total weight at least $`2^{-13\sqrt p}`$.
 
-```math
-C\,(\log X)^{-w/(r+1)}\bigl(1+\log\log\log X\bigr)^{r+w+1}.
-```
+## Differences from the written proofs
 
-`two_valued_fraction_bound hSel r w hw`: for $`w \ge 2`$, the same holds for `twoValuedCount r w X`, the starts whose row block lies in $`\{0,d\}`$ for some integer $`d`$, with exponent $`(w-1)/(r+2)`$ in place of $`w/(r+1)`$. The Lean count allows every $`d`$, not only $`d \ge 2`$, so it contains the written one.
+The Katz–Tao theorem is proved with an entropy argument. The proof of `cut_lemma` uses lists for one base size and repeats the covering step, where the written proof varies the base size. The proof of `weighted_cover` allows certificates with at most $`q/(100L)`$ links.
 
-`typical_entry_large hSel r A`: for every depth $`r`$ and integer $`A`$, the number of `1 ≤ i` with $`p_i \le X`$ and $`a^{(r)}_i \le A`$, divided by $`\pi(X)`$, tends to $`0`$ as $`X \to \infty`$.
+## What is not covered
 
-`lacunary_windows hBFT m q A hm hq`: for every $`m \ge 2`$, $`q \ge 1`$ and integer $`A`$ there are arbitrarily large starts $`i \ge 1`$ such that, in the normalized gap triangle of the $`m+1`$ consecutive odd primes $`p_i,\dots,p_{i+m}`$, every entry is at least $`A`$, every positive-depth entry is divisible by $`q`$, and every positive-depth absolute difference equals right parent minus left parent.
+The value $`f(11)=247`$ is an external computation and is not formalized. Erdős and Faudree's question whether $`f(n)/2^{n/2}`$ tends to infinity remains open.
 
-**Lean excerpt**
-
-```lean
-theorem lacunary_windows (hBFT : BFTConsecutivePrimesInTuples) (m q : ℕ) (A : ℤ)
-    (hm : 2 ≤ m) (hq : 1 ≤ q) :
-    ∀ N : ℕ, ∃ i : ℕ, N ≤ i ∧ 1 ≤ i ∧
-      (∀ r j, r + j < m → A ≤ arr r (i + j)) ∧
-      (∀ r j, 1 ≤ r → r + j < m → (q : ℤ) ∣ arr r (i + j)) ∧
-      (∀ r j, r + 1 + j < m → arr (r + 1) (i + j) = arr r (i + j + 1) - arr r (i + j))
-```
-
-`infinite_large_divisible_entries hBFT r q A hr hq`: for every depth $`r\ge1`$, $`q\ge1`$ and integer $`A`$, infinitely many entries at depth $`r`$ are at least $`A`$ and divisible by $`q`$.
-
-## Finite witness
-
-`readme_witness` is unconditional. The primes of the interval from 1693182318736717 to 1693182318771707 are certified by Lucas certificates (`run_sound`, from Mathlib's `lucas_primality`), every other integer there has a certified divisor (`scan_sound`), and the iterated differences are computed by `diffsIter` with a checkpoint row every 100 rows. All of these are kernel evaluations (`decide +kernel`) of checkers proved sound in `WitnessCheck`; the data is split over `WitnessData1` to `WitnessData5` and `WitnessTriangle1`, `WitnessTriangle2`.
-
-**Lean excerpt**
-
-```lean
-theorem readme_witness :
-    ∃ i : ℕ, 1 ≤ i ∧ nthPrime i = 1693182318736717 ∧ nthPrime (i + 968) = 1693182318771707 ∧
-      absDiff (fun t => (nthPrime (i + t) : ℤ)) 968 0 = 4 ∧ arr 967 i = 2
-```
-
-The depth-968 entry of the raw prime triangle (depth 0 is the primes) is 4; `rawDiff_eq_two_mul_arr` converts it into the normalized value $`a^{(967)}_i = 2`$.
-
-## Scope
-
-The two cited theorems are assumptions, not proofs. Delaveau's reported verification for primes below $`10^{16}`$ and the stabilization order 969 are not formalized; only the specific witness is. Neither the written results nor this module say anything about the left diagonal as the depth grows, which is Gilbreath's conjecture itself.
+All listed theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
