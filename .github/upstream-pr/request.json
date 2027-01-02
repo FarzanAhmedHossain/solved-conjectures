@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-ruzsa-prime-covers",
-      "title": "Prove the sieve for prime covers beyond the square root in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-ruzsa-prime-covers.md"
+      "head": "FarzanAhmedHossain:claude/lean-chromatic-turan-second-layer",
+      "title": "Prove the chromatic Turán theorems for edges and spectral radius in Lean",
+      "body_file": ".github/upstream-pr/lean-chromatic-turan-second-layer.md"
     }
   ]
 }
