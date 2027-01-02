@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-gyarfas-nearly-bipartite",
-      "title": "Prove parts of the nearly bipartite graph theorem in Lean",
-      "body_file": ".github/upstream-pr/lean-gyarfas-nearly-bipartite.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-104-unit-circles",
+      "title": "Derive the unit-circle bounds on algebraic curves in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-104-unit-circles.md"
     }
   ]
 }
