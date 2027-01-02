@@ -1,70 +1,110 @@
-# Lean formalization of the Erdős 596 results
+# Lean formalization: Erdős–Ruzsa prime covers
 
-The module [Erdos596EdgeRamsey](../../lean/Conjectures/Erdos596EdgeRamsey.lean) formalizes the theorems of [the last-edge proof](last-edges.md), [the proof with split links](ordered-lifts.md) and [the star reduction](star-reduction.md). Everything is proved from Mathlib except one direction of the classification for triangle targets. That direction has the girth Ramsey theorem of Reiher and Rödl as an explicit hypothesis, as explained below.
+**Status: partial.** The main theorem (1) of the [lower sieve proof](missing-primes.md) and the headline statement of the [landing page](README.md) are verified in Lean. Both depend on two cited published theorems, which enter as explicit named hypotheses. Sparse-gaps estimates (2), (3), (4) and (5) are also verified. The general form of estimate (1) of the [consequences note](sparse-gaps.md), which allows primes up to $`N`$, is not formalized. The Jacobsthal bounds (6) and (7) and the closing remark are not formalized either.
 
-The names below are in the namespace `Erdos596EdgeRamsey`.
+* Root module: [ErdosRuzsaPrimeCovers.lean](../../lean/Conjectures/ErdosRuzsaPrimeCovers.lean)
+* Submodules: [ErdosRuzsaPrimeCovers/](../../lean/Conjectures/ErdosRuzsaPrimeCovers/)
+* Build target: `lake build Conjectures.ErdosRuzsaPrimeCovers`
 
-## Definitions
+The build completes with no errors or warnings in these files. The declarations `main_theorem`, `bounded_cost`, `estimate_two`, `cover_cost` and `Momit_ge` depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The files contain no `sorry`, `admit`, custom axioms, `native_decide` or `implemented_by`.
 
-* `Arrows G H L` says that every coloring of the edges of $`G`$ with the palette $`L`$ is constant on the edges of some copy of $`H`$. Copies are Mathlib's `SimpleGraph.Copy`, injective homomorphisms, so extra edges are allowed.
-* `FinitePremise F H` asks for an $`F`$-free graph that arrows $`H`$ for each number $`n\ge1`$ of colors, and `CountableConclusion F H` for one that does so for countably many colors. `Exceptional F H` means that the first holds and the second fails. The vertices of a host form a type in an arbitrary fixed universe.
-* `ForcedWithoutClique H r` says that for every infinite palette there is a $`K_r`$-free graph that arrows $`H`$.
-* `shiftGraph t L` is the shift graph on the increasing $`t`$-tuples of a linear order, `cone X` is the cone over $`X`$, and `joinClique X s` is the join of $`X`$ with $`K_s`$.
-* `link F x` is the graph induced on the neighbors of $`x`$. `splitGraph F` has one vertex for each vertex of $`F`$ and component of its link, and it keeps the isolated vertices. The links are connected or empty exactly when all of them are `Preconnected`. By `splitGraph_matching` the split graph of a triangle-free graph is a matching.
-* Treewidth is the function `treewidth` of the existing module `NearestNeighbourProducts.Treewidth`. It takes the value zero on the graph without vertices.
+## Setting
 
-## Clique and cone targets
+An interval of $`N`$ consecutive integers is `Ioc a (a + N)` with `a : ℤ`. The selected primes are the primes in a `Finset ℕ` $`P`$. Elements of $`P`$ that are not prime are ignored, and only the primes up to the cutoff matter, so a finite set loses no generality. The classes are an arbitrary `r : ℕ → ℤ`. All definitions are in [Defs.lean](../../lean/Conjectures/ErdosRuzsaPrimeCovers/Defs.lean).
 
-* `last_forward_edges` is the theorem of Section 1 of the last-edge proof. Let $`\lambda`$ be the cardinality of the infinite palette. If for every coloring of a nonempty well-ordered graph $`T`$ with $`\lambda^{(2^\lambda)^+}`$ colors the finite graph $`H`$ without its last forward edges maps to $`T`$ as prescribed, then some well-ordered graph $`G`$ arrows $`H`$. The earlier neighbors of each vertex of $`G`$ map to $`T`$ with forward edges going to forward edges, and $`G`$ has no $`K_{r+2}`$ if $`T`$ has no $`K_{r+1}`$.
-* `forced_cone`: if a finite nonbipartite $`X`$ can be forced for every infinite palette without $`K_{r+1}`$, then the cone over $`X`$ can be forced without $`K_{r+2}`$. By iteration, `forced_join_of_not_bipartite` forces the join of $`X`$ and $`K_s`$ without $`K_{r+s+1}`$.
-* `forced_of_shift_pattern` is the theorem that starts from shifts of width $`t\ge2`$. Its hosts have no $`K_4`$, and the earlier neighborhoods have no odd closed walk shorter than $`2t+1`$.
-* `shift_odd_walk`, `cycle_contained_shift` and `exists_shift_not_colorable` are the facts on shift graphs: no odd closed walk shorter than $`2t+1`$, a copy of $`C_{2t+1}`$ for $`t\ge2`$, and unbounded chromatic number for each width.
-* `forced_join_shift`: for $`s\ge1`$ and a finite subgraph $`X`$ of a shift graph of width at least two, the join of $`X`$ and $`K_s`$ can be forced without $`K_{s+3}`$. Special cases are `forced_join_cycle` and, for odd wheels with a rim of length at least five, `forced_odd_wheel`. By `forced_join_large_chromatic` the chromatic numbers of these targets are unbounded for fixed $`s`$.
-* `forced_clique`: for $`r\ge2`$ the clique $`K_r`$ can be forced for every infinite palette without $`K_{r+1}`$.
-* `clique_pair_decided` and `clique_pair_not_exceptional`: for a target $`K_r`$ with $`r\ge2`$ and a forbidden $`K_m`$ there is no host even for one color if $`m\le r`$, and there is a host for every infinite palette if $`m\gt r`$. So the pair is not exceptional.
-* `join_shift_decides` is the same statement for the join targets with $`X`$ having an edge. The bound is $`m\le s+2`$ against $`m\ge s+3`$.
+* `survivors N a P r z` is $`S(z)`$: the number of $`n`$ in the interval with $`n\not\equiv r(p) \pmod p`$ for every prime $`p\in P`$ with $`p\le z`$.
+* `Vsel P y` is the product of $`1-1/q`$ over primes $`q\le y`$ in $`P`$. For $`y=\sqrt N`$ it is $`V`$.
+* `Momit P y` is the sum of $`(\log q)/q`$ over primes $`q\le y`$ not in $`P`$. For $`y=\sqrt N`$ it is $`M`$.
 
-The Erdős–Rado theorem for pairs is proved in the module in the form needed here, see `erdosRado_pairs` and `exists_homogeneous`.
-
-## Triangle targets
-
-* `window_lemma` is the window lemma. Windows are injections of the ball of radius $`r`$ in a free group, and an arc in the direction $`a`$ requires that the two windows fit together to an injection. For every set of directions, every palette and every $`r`$ there is a set of names such that each coloring of the windows has a window with an outgoing neighbor of its own color in every direction. The induction uses windows defined by recursion on the radius. `toBall_arc` turns them into injections of the ball.
-* `exists_lift` is the lift of Section 3, with a direction assigned to each pair of indices.
-* `exists_split_host_subgraph` is the main theorem. For every infinite palette and every natural number $`m`$ there is a graph that arrows the triangle such that each of its subgraphs with at most $`m`$ edges has a three-colorable split graph. `exists_split_host` is the version for all graphs contained in the host.
-* `exists_host_avoiding`: if $`F`$ is finite, its nonempty links are connected and $`\chi(F)\gt3`$, then for every infinite palette there is an $`F`$-free graph that arrows the triangle. Examples are `exists_host_without_cycleSquare`, for squares of cycles of length $`n\ge7`$ with $`3\nmid n`$, and `exists_host_without_odd_wheel`, for all odd wheels.
-* `contains_of_arrows_triangle`: a graph that arrows the triangle for countably many colors contains every finite three-colorable graph. This fact is quoted from Yu in the written proof and is proved here.
-* `countable_criterion`: for finite $`F`$ with connected nonempty links, the countable conclusion for the triangle holds exactly when $`\chi(F)\gt3`$.
-* `exists_coloring_of_treewidth_two` and `treewidth_two_not_premise`: if $`F`$ is finite of treewidth at most two, then every $`F`$-free graph has an edge coloring with $`|V(F)|+1`$ colors and no monochromatic triangle. So the finite premise fails for $`F`$ and the triangle.
-
-### The hypothesis on finitely many colors
-
-`exceptional_triangle_iff` is the corollary on exceptional pairs.
+## Cited theorems (explicit hypotheses)
 
 **Lean excerpt**
 
 ```lean
-theorem exceptional_triangle_iff (girth : GirthRamseyTheorem) {W : Type v} [Finite W]
-    {F : SimpleGraph W} (hlink : ∀ x, (link F x).Preconnected) :
-    Exceptional.{u} F (⊤ : SimpleGraph (Fin 3)) ↔ 3 ≤ treewidth F ∧ F.Colorable 3
+def MertensProductTheorem : Prop :=
+  ∃ C : ℝ, ∀ x : ℝ, 2 ≤ x →
+    |(∏ p ∈ primesLe x, (1 - 1 / (p : ℝ))) * Real.exp eulerMascheroniConstant *
+        Real.log x - 1| ≤ C / Real.log x
+
+def IwaniecLinearSieveCubeRoot : Prop :=
+  ∃ C y₀ : ℝ, ∀ x y : ℕ, y₀ ≤ y →
+    (y : ℝ) * Vb ((y : ℝ) ^ (1 / 3 : ℝ)) *
+        (2 * Real.exp eulerMascheroniConstant * Real.log 2 / 3 - C / Real.log y) ≤
+      (roughCount x y ((y : ℝ) ^ (1 / 3 : ℝ)) : ℝ) ∧
+    (roughCount x y ((y : ℝ) ^ (1 / 3 : ℝ)) : ℝ) ≤
+      (y : ℝ) * Vb ((y : ℝ) ^ (1 / 3 : ℝ)) *
+        (2 * Real.exp eulerMascheroniConstant / 3 + C / Real.log y)
 ```
 
-`GirthRamseyTheorem` is the statement of the girth Ramsey theorem for finite graphs and finitely many colors, in the form of [Definition 1.1 and Theorem 1.2 of Reiher, Rödl and Schacht](https://arxiv.org/abs/2502.09830). It is not proved here. It enters only through `premise_of_treewidth_three`, the implication from treewidth at least three to the finite premise. `finite_criterion`, the equivalence between the finite premise and treewidth at least three for every finite $`F`$, depends on it too. The other implications do not. In particular `treewidth_of_exceptional` gives the lower bound on the treewidth, and `not_exceptional_of_not_colorable` shows without the hypothesis that exceptional pairs of this kind have $`\chi(F)\le3`$.
+* `MertensProductTheorem` is Mertens' product theorem with relative error $`O(1/\log x)`$.
+* `IwaniecLinearSieveCubeRoot` is the linear sieve at $`z=y^{1/3}`$ for the integers in $`(x,x+y]`$, as the written proof uses it in (3). Here `roughCount x y z` counts the integers with no prime factor below $`z`$, `Vb z` is the product over all primes below $`z`$, and the factors are $`f(3)=2e^\gamma\log 2/3`$ and $`F(3)=2e^\gamma/3`$. The relative error is $`O(1/\log y)`$, the rate the written proof and its audit require. This matches Iwaniec's Theorem 1, (1.1) and (1.2) on p. 1, with $`k=1`$ and $`s=3`$, applied to the integers in $`(x,x+y]`$. Iwaniec normalizes $`f`$ and $`F`$ differently. His main factors are $`1+F(3)/3=2e^\gamma/3`$ and $`1-f(3)/3=2e^\gamma\log 2/3`$, with $`F(3)=2e^\gamma-3`$ and $`f(3)=3-2e^\gamma\log 2`$. For fixed $`s`$ and $`k`$ his error term is $`O(1/\log y)`$, and his condition on $`s`$ holds for all large $`y`$.
 
-## The star reduction
+Neither theorem is in Mathlib, and neither is proved here.
 
-Stars are given by functions `z : E → P` for the centers and `S : E → Set P` for the spokes, with no center among its own spokes and every point of $`P`$ a center.
+## Main statements
 
-* `star_host` gives one graph with all the properties in the theorem and in Section 5. Every edge coloring gives spoke colors such that the graph of every well-ordered list of at most $`\theta`$ stars is an induced subgraph with the colors of the list (`RealizesLists`). For all spoke colors there is an edge coloring such that every clique is the colored graph of a well-ordered list (`CliquesAreLists`). If no spoke set contains a $`K_s`$ of the graph $`D`$, the host has no $`K_{s+1}`$. If the cliques of $`D`$ in the spoke sets are countable, so are those of the host. A nonempty finite graph $`F`$ is contained in the host exactly when it is contained in the graph of some binary tree with $`|V(F)|`$ leaves (`StarTree`). Here $`\theta`$ can be any cardinal.
-* `star_clique_test` is the exact test (1) for a clique with $`r\le\theta`$ vertices as the target, where $`r`$ can be infinite.
-* `exists_blowup` realizes the blowups of the lists with independent sets of at most $`\theta`$ vertices, for infinite $`\theta`$.
-* `star_host_of_tests` is the sufficient test for a host that avoids a finite graph and arrows a target contained in finite lists.
+### Theorem (1)
 
-## Differences from the written proofs
+**Lean excerpt**
 
-The cancellation in Section 4 of the proof with split links is done with shortest paths and windows of a larger radius, not with a spanning forest and its fundamental cycles. The coordinates of the binary functions in the star reduction are pairs of an ordinal and a star in lexicographic order, and the second entry is the label.
+```lean
+theorem main_theorem (hM : MertensProductTheorem) (hI : IwaniecLinearSieveCubeRoot) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (N : ℕ) (a : ℤ) (P : Finset ℕ) (r : ℕ → ℤ),
+      (N * Vsel P (Real.sqrt N) / Real.log N) * (c * Momit P (Real.sqrt N) - C) ≤
+        survivors N a P r (Real.sqrt N)
+```
 
-The module does not contain the remark on the numbers of edges and triangles and the cycle space of the square of a cycle. It also does not address the general classification in Problem 596, which remains open.
+This is in [Main.lean](../../lean/Conjectures/ErdosRuzsaPrimeCovers/Main.lean). The written theorem is for large $`N`$. `main_large` proves it beyond an absolute threshold $`N_0`$. `main_theorem` then extends it to every $`N`$ by enlarging $`C`$: below $`N_0`$ the right side is at most zero.
 
-## Sources
+### The landing-page statement (sparse-gaps (4))
 
-The main file is [Erdos596EdgeRamsey.lean](../../lean/Conjectures/Erdos596EdgeRamsey.lean). It imports the parts [Targets](../../lean/Conjectures/Erdos596EdgeRamsey/Targets.lean), [Triangle](../../lean/Conjectures/Erdos596EdgeRamsey/Triangle.lean), [BallWindows](../../lean/Conjectures/Erdos596EdgeRamsey/BallWindows.lean) and [Stars](../../lean/Conjectures/Erdos596EdgeRamsey/Stars.lean) and the files on which they depend. The proofs use no `sorry` and only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+**Lean excerpt**
+
+```lean
+theorem bounded_cost (hM : MertensProductTheorem) (hI : IwaniecLinearSieveCubeRoot) :
+    ∃ c0 c1 C0 : ℝ, 0 < c0 ∧ 0 < c1 ∧ ∀ K : ℝ, 0 ≤ K →
+      ∀ (N : ℕ) (a : ℤ) (P : Finset ℕ) (r : ℕ → ℤ), (∀ p ∈ P, p.Prime) →
+        ∑ p ∈ P, 1 / (p : ℝ) ≤ K → C0 ≤ Real.log N * Real.exp (-K) →
+          c1 * N * Real.exp (-2 * K) ≤
+            survivors N a P r ((N : ℝ) ^ (1 / 2 + c0 * Real.exp (-K)))
+```
+
+This is in [Corollary.lean](../../lean/Conjectures/ErdosRuzsaPrimeCovers/Corollary.lean). It is the bound $`S(N^{1/2+c_0e^{-K}})\ge c_1Ne^{-2K}`$ whenever $`Le^{-K}\ge C_0`$. For each fixed $`K`$ this holds for all sufficiently large $`N`$, which is the README's "positive proportion" claim. `bounded_cost_eventually` states it in that form, with a threshold $`N_K`$ for each $`K`$.
+
+### Sparse-gaps (2), (3) and (5)
+
+* `estimate_two` is (2): for $`\sqrt N\le z\le N^{3/5}`$ and $`N\ge N_2`$, $`S(z)\ge (NV/L)\,(cM-C(1+\log(z/\sqrt N)))`$.
+* `Momit_ge` is (3) with the explicit constant $`1/(2e^2)`$: if the selected primes have reciprocal sum at most $`K`$, then $`M\ge Le^{-K}/(2e^2)-C`$.
+* `cover_cost` is (5): if the selected primes at most $`z`$ cover the interval, then their reciprocal sum is at least $`\log\log N-\log(1+\log(z/\sqrt N))-C_5`$. The source adds an example with $`z=\sqrt N(\log N)^A`$, which is a direct substitution and is not separately stated.
+
+## Correspondence with the lower sieve proof
+
+| Source step | Lean | File |
+| --- | --- | --- |
+| (2) the expectation identity | `survivors_eq_Acnt`, `Vsel_mul_Pim`, `Bm` | Main, Telescope |
+| (3) the cube-root bounds | `cube_bounds` (from the two hypotheses, by averaging over the extra classes) | Average, Cube |
+| (4) the loss at a missing prime | `D_missing`, `Bm_missing` | PerPrime, Telescope |
+| (5) the Selberg bound with uniform remainder | `selberg_bound`, `form_eq` | SelbergNorm, SelbergForm |
+| (6) the sum of the absolute Selberg weights | `sum_abs_lam_le` | SelbergNorm |
+| (7) the gain from omitted primes | `crossing`, `window_prob` | Crossing, WindowMain |
+| (8) the sieve at all earlier primes | `log_le_Gsum_all` | Harmonic |
+| (9) the probability derivative | replaced by a discrete step, see below | Prob, Crossing |
+| (10) the uniform loss bound | `loss_uniform` | Loss |
+| Section 4, summation | `Momit_split`, `aux_sum`, `main_large` | Assemble, Main |
+
+## Deviations in the proof route
+
+* (9) is a derivative formula for a continuous change of the probabilities. The formalization instead halves the probability of one omitted prime at a time, using the exact identity `Prob_update`, then sets them all to zero using monotonicity, `Prob_anti`. Each halving gains at least the amount from `window_prob`. This proves the statement (7) with an explicit constant.
+* (8) is used only as the lower bound $`H_{\rm all}\ge V_p\log Y`$, which is the only direction the argument needs. The matching upper bound $`V_p(\log Y+O(1))`$ is not formalized. The trivial bound $`H_Q\le1`$ (`HQ_le_one`) replaces it where needed.
+* Mertens' estimate for $`\sum 1/p`$ over $`(y,z]`$, used in sparse-gaps (2) and (3), is derived from `MertensProductTheorem` in [Recip.lean](../../lean/Conjectures/ErdosRuzsaPrimeCovers/Recip.lean).
+* The progression bound behind sparse-gaps (1) is proved only for $`\sqrt N\lt p\le N^{3/5}`$ (`classSurv_bound` in [Progression.lean](../../lean/Conjectures/ErdosRuzsaPrimeCovers/Progression.lean)). This is the range that (2), (4) and (5) use.
+
+## Not formalized
+
+* Sparse-gaps (1) in its general form, with the weight $`W(p)`$ and primes up to $`N`$.
+* The Jacobsthal bounds (6) and (7), the landing page's statement about Jacobsthal's function, and the closing remark about sequences with $`j(P)\ge r^{2-o(1)}`$. These also need Iwaniec's Jacobsthal bound (Theorem 2 of the 1971 paper), which is not stated here.
+* The finite checks in [check_missing.py](check_missing.py). They are numerical cross-checks, not steps of the proof.
+
+## Reused Lean
+
+Three results from the repository's existing Erdős 1188 formalization are reused. Mertens' first theorem in the form `Erdos1188CoveringSystems.Sm_le` and `Sm_ge` feeds the partial summation in [Basic.lean](../../lean/Conjectures/ErdosRuzsaPrimeCovers/Basic.lean) and the window estimates. The Chebyshev bound `Erdos1188CoveringSystems.log_primorial_le` is used in the Selberg weight estimate. No other Lean formalization of these results was found in the repository, in Mathlib or in public sources.
