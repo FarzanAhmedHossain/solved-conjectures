@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-ackelsberg-richter-density-stability",
-      "title": "Derive stability for density sumsets in Lean",
-      "body_file": ".github/upstream-pr/lean-ackelsberg-richter-density-stability.md"
+      "head": "FarzanAhmedHossain:claude/lean-berge-strong-directed-cographs",
+      "title": "Prove Berge's strong path statement for directed cographs in Lean",
+      "body_file": ".github/upstream-pr/lean-berge-strong-directed-cographs.md"
     }
   ]
 }
