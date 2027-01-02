@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-matching-matroid-bases",
-      "title": "Prove the Erdős matching bound for matroid bases and covers in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-matching-matroid-bases.md"
+      "head": "FarzanAhmedHossain:claude/lean-mubayi-initial-interval",
+      "title": "Prove an initial interval of non-jumps from uniformity five in Lean",
+      "body_file": ".github/upstream-pr/lean-mubayi-initial-interval.md"
     }
   ]
 }
