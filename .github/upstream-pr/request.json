@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-chen-prescribed-parity-exact-one-marker",
-      "title": "Prove Chen's prescribed-parity exact-one-marker conjecture in Lean",
-      "body_file": ".github/upstream-pr/lean-chen-prescribed-parity-exact-one-marker.md"
+      "head": "FarzanAhmedHossain:claude/lean-rota-basis-common-reference-distance",
+      "title": "Prove Rota's conjecture near a common reference basis in Lean",
+      "body_file": ".github/upstream-pr/lean-rota-basis-common-reference-distance.md"
     }
   ]
 }
