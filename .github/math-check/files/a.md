@@ -1,69 +1,99 @@
-# Lean formalization of the prescribed-parity theorem
+# Lean formalization of the common-reference results
 
-The [Lean module](../../lean/Conjectures/ChenPrescribedParityMarker.lean) and its submodules prove the theorem of the [written proof](PROOF.md), its cycle form, the [signed extension](SIGNED-EXTENSION.md), the [necessity of congestion two](WHY-CONGESTION-TWO.md) and the [lower bound for the cover](COVER-LOWER-BOUND.md). No published theorem is assumed.
+The Lean module `Conjectures.RotaCommonReferenceDistance` (namespace `RotaCommonReferenceDistance`) proves the theorem of the exchange-distance proof, the sparse-dependency theorem with its vector family, and the online last-row theorem. They hold for every Mathlib `Matroid` of finite rank $`n`$, on any ground set. No published theorem is assumed: the Latin square completion and the local lemma that the proofs need are proved in the module. It contains no `sorry`, custom axiom or `native_decide`, and every theorem below depends only on `propext`, `Classical.choice` and `Quot.sound`.
+
+[Lean source](../../lean/Conjectures/RotaCommonReferenceDistance.lean), with the proofs in [Latin](../../lean/Conjectures/RotaCommonReferenceDistance/Latin.lean), [PermLLL](../../lean/Conjectures/RotaCommonReferenceDistance/PermLLL.lean), [Shifts](../../lean/Conjectures/RotaCommonReferenceDistance/Shifts.lean), [Exchange](../../lean/Conjectures/RotaCommonReferenceDistance/Exchange.lean), [Reference](../../lean/Conjectures/RotaCommonReferenceDistance/Reference.lean), [Sparse](../../lean/Conjectures/RotaCommonReferenceDistance/Sparse.lean), [Online](../../lean/Conjectures/RotaCommonReferenceDistance/Online.lean) and [Example](../../lean/Conjectures/RotaCommonReferenceDistance/Example.lean).
 
 ## Definitions
 
-Graphs are Mathlib's `SimpleGraph` on a finite type `V`. A demand family is an injection `d : ι × Bool ↪ V`. The demand `i` joins `d (i, false)` and `d (i, true)`, so all terminals are distinct.
+- `IsTransversalDecomposition M Bs T`: row $`i`$ is the base `Bs i`, and `T i a` is the element that it contributes to column $`a`$. Each `T i` is a bijection from the columns onto `Bs i`. The entries of every column are distinct and form a base of $`M`$. Equal elements in different rows count as different occurrences.
+- `IsExchangeLabelling M B R r`: a bijection `r` from the reference base $`B`$ to the base $`R`$. Common elements label themselves, and $`B-x+r(x)`$ is a base for every other label $`x`$.
+- `Special B r (i, x)`: the label $`x \in B`$ is replaced by another element in row $`i`$.
+- `Arc M B r (i, x) (j, y)`: both cells are special, $`i \ne j`$, $`x \ne y`$, and $`y`$ lies in Mathlib's fundamental circuit of the element in cell $`(i,x)`$ with respect to $`B`$.
+- `Forbidden M e r i d`: the residue $`d`$ is nonzero, and some special cell of row $`i`$ with label $`x`$ has the label $`x+d`$ in its fundamental circuit.
 
-- `Eligible G d even i p`: the walk `p` between the terminals of `i` is a simple path, and its length is even exactly when `even i = true`.
-- `Packing G d even t k`: there are eligible paths for `t` different demands such that every vertex lies on at most `k` of them.
-- `Covers G d even S`: the finite set `S` meets every eligible path of every demand.
-- `MarkerCycle H d even i c`: the closed walk `c` is a cycle, it uses the marker edge of `i` and no other marker edge, and its length has the parity prescribed for `i`. Chen prescribes the parity of the part of the cycle outside the marker. That part is one edge shorter than the cycle, so this is the same condition with the opposite parity. All parities are allowed, so the theorem covers both conventions.
+## Total exchange distance at most the rank
 
-## Main theorem
+`exists_isTransversalDecomposition_of_distance_le` is the theorem of [PROOF.md](PROOF.md). If $`n`$ bases of a rank-$`n`$ matroid satisfy $`\sum_i |B_i \setminus B| \le n`$ for one base $`B`$, their rows decompose into $`n`$ transversal bases.
 
 **Lean excerpt**
 
 ```lean
-theorem parity_packing_or_cover (t : ℕ) : ∃ bound : ℕ, ∀ (V ι : Type) [Fintype V]
-    (G : SimpleGraph V) (d : ι × Bool ↪ V) (even : ι → Bool),
-    Packing G d even t 2 ∨ ∃ S : Finset V, S.card ≤ bound ∧ Covers G d even S
+theorem exists_isTransversalDecomposition_of_distance_le (M : Matroid α) (n : ℕ)
+    (hr : M.eRank = n) (B : Set α) (hB : M.IsBase B) (Bs : Fin n → Set α)
+    (hBs : ∀ i, M.IsBase (Bs i)) (hdist : ∑ i, (Bs i \ B).ncard ≤ n) :
+    ∃ T : Fin n → Fin n → α, IsTransversalDecomposition M Bs T
 ```
 
-The bound depends only on `t`. It does not depend on the graph, the number of demands or the parities. The Lean proof gives no explicit value.
+The Lean proof does not use the Andersen–Hilton classification. It applies a completion theorem to all special cells except one.
 
-- `marker_packing_or_cover` is the cycle form. The marker edges are disjoint edges of a graph `H`, and the paths are replaced by cycles through exactly one marker.
-- `parity_free_packing_or_cover` is the same statement for all simple paths between the terminals.
-- `signed_packing_or_cover` is the extension in the signed note. Every edge has a bit, a demand prescribes the sum of the bits on its path modulo two, and different demands may share terminals. The set of demands is finite.
-- `Mission.parity_packing_or_cover` is the [formalization goal](https://github.com/1337isnot1337/solved-conjectures/blob/main/integrations/prove2me/missions/chen-prescribed-parity-exact-one-marker/goal.lean) of this repository, with its definitions copied into `Mission.lean`.
+- `exists_latin_injOn`: for fewer than $`n`$ cells of an $`n \times n`$ array there is a Latin square with distinct entries in those cells. This is the case of Evans's completion theorem in which every prescribed symbol is used once. The proof is Smetaniuk's bordering argument.
+- After this step at most one column has two special cells. If there is such a column, some other column has none.
+- `column_of_pair` and `repair`: a column with two special cells is already a base unless each of the two elements depends on the label of the other. In that case the two columns can be exchanged along a cycle or a path of rows so that both become bases. This extends the two-column swap of the written proof.
 
-## Congestion two is necessary
+`not_exists_latin_injOn` shows that the exceptional pattern of the written proof is a real obstruction. Fix a row and a column of the array of rows and labels. If each of $`n`$ cells lies in that row or in that column, but their common cell is not among them, no Latin square separates the cells.
 
-`SubGrid n` is the grid with `n` rows and `n + 2` columns in which every edge is subdivided once. The left end of each row is paired with the right end of the row in the reversed position.
+## Sparse dependencies
 
-- `subdivided_grid`: if all demands ask for even paths, then eligible paths for different demands always have a common vertex, and every set `S` that meets all eligible paths satisfies `n ≤ 2 * S.card`. The two terminals of a demand are not adjacent.
-- `plain_grid`: in the grid without subdivision, any two walks for different demands have a common vertex, and every set that meets all simple paths for the demands has at least `n / 2` vertices.
-- `subdivided_grid_no_packing`: there are no two eligible paths for different demands with at most one path through each vertex.
-- `congestion_one_fails`: for every number `bound` there is a graph with even demands that has no two vertex-disjoint eligible paths for different demands and no cover with at most `bound` vertices.
-- `marker_congestion_one_fails`: the same for cycles of odd length through exactly one marker.
+`exists_isExchangeLabelling` proves by Hall's theorem that every base has an exchange labelling by a finite reference base. `label_mem_closure_of_acyclic` is the criterion that acyclic columns suffice.
 
-The crossing of the paths in the grid is proved by a parity count, without a theorem on planar curves.
+`exists_isTransversalDecomposition_of_sparse` is the theorem of [SPARSE-DEPENDENCIES.md](SPARSE-DEPENDENCIES.md). It applies to any chosen exchange labellings. Every row has at most $`m`$ special cells and every cell has at most $`D`$ outgoing arcs. If $`D=0`$ or $`(256m+4)D \le n`$, the decomposition exists. The numbers $`m`$ and $`D`$ are arbitrary upper bounds, so the exact maxima are allowed.
 
-## The cover bound is at least of order t log t
+**Lean excerpt**
 
-For a graph `H`, the graph `OddGraph H` has two private leaves for each edge of `H`, one for each end of the edge. The demand for the edge asks for an even path between the two leaves. In Lean the leaves are attached by paths of length two. In the written note they are attached by single edges. This does not change the parities.
+```lean
+theorem exists_isTransversalDecomposition_of_sparse (M : Matroid α) (n : ℕ) (hr : M.eRank = n)
+    (B : Set α) (hB : M.IsBase B) (Bs : Fin n → Set α) (hBs : ∀ i, M.IsBase (Bs i))
+    (r : Fin n → α → α) (hrl : ∀ i, IsExchangeLabelling M B (Bs i) (r i)) (m D : ℕ)
+    (hm : ∀ i, {x | Special B r (i, x)}.ncard ≤ m)
+    (hD : ∀ c, {c' | Arc M B r c c'}.ncard ≤ D) (h : D = 0 ∨ (256 * m + 4) * D ≤ n) :
+    ∃ T : Fin n → Fin n → α, IsTransversalDecomposition M Bs T
+```
 
-- `covers_iff_meets_odd_cycles`: there is a cover of the demands with at most `k` vertices exactly if at most `k` vertices of `H` meet all odd cycles of `H`.
-- `packing_bound`: if all cycles of `H` have length at least `g`, then `t` eligible paths with at most two through each vertex satisfy `t * g ≤ 2 * Fintype.card V`. Demands may be repeated.
-- `cover_lower_bound`: there are a constant $`c\gt 0`$ and a number $`t_0`$ such that for every $`t\ge t_0`$ there is a graph with even demands between private leaves, without `t` eligible paths of congestion at most two, in which every cover has at least $`c\,t\log t`$ vertices.
-- `bound_lower_bound`: every function $`f`$ that can serve as the bound for even demands satisfies $`f(t)\ge c\,t\log t`$ for all $`t\ge t_0`$.
+`exists_shifts` chooses the row shifts. It rests on `ncard_inter_avoid_mul_le`, the negative dependence of canonical events for a random bijection (Lu and Székely), and on `exists_bijection_avoiding`, the resulting local lemma. The abstract asymmetric local lemma is `PropertyB.lll` from the shared package.
 
-The random graph with edge probability $`100/n`$ is treated by counting functions on the pairs of vertices, with lemmas from the module `FoxWigdersonRemovalThresholds.RandomGraph` of this repository. The constants differ from those in the note.
+The vector family is formalized over any field, in the matroid of linear independence on the functions from `ZMod n` to the field.
 
-## How the Lean proof differs from the written proof
+- `sparse_family_spec`: for $`m \lt n`$ every row is a base, and every row and every reference label has exactly $`m`$ special cells. All outdegrees are at most $`m`$, and there are $`nm`$ special cells in total. For $`m \gt 0`$ the dependency digraph has a directed cycle.
+- `sparse_family_fundCircuit`: the fundamental circuit of the special entry with label $`x`$ contains exactly the labels $`x`$ and $`x+1`$.
+- `sparse_family_numbers`: for $`n \ge 289`$ and $`m=\lfloor\sqrt n/17\rfloor`$ the bound $`(256m+4)m \le n`$ holds, and $`n^{3/2}/34 \le nm \le n^{3/2}/17`$.
+- `sparse_family_decomposes`: these rows therefore decompose into $`n`$ transversal bases.
 
-The written proof uses the structure theorem of Huynh, Joos and Wollan, the theorem that a tangle gives a wall, and theorems of Marx and Wollan and of Marx, Seymour and Wollan. The Lean proof uses none of them.
+## The online last row
 
-1. A counterexample gives a haven whose values contain all eligible paths (`parity_sets`).
-2. If no `t` demands have independent terminals in the haven, a sunflower argument gives disjoint eligible paths (`parity_sunflower`).
-3. Otherwise a maximum cut of a large mesh gives a two-colouring that keeps a large mesh (`colour_haven`). A theorem of Gallai type, proved from Tutte's theorem, gives many disjoint paths between rows that do not fit the colouring, or a bounded set that meets all of them (`odd_paths`).
-4. In the first case these paths serve as parity switches in a routing (`free_case`). In the second case the parity-free theorem finishes the proof (`hitting_case`).
+`exists_online_placement` is the theorem of [ONLINE-LAST-ROW.md](ONLINE-LAST-ROW.md). Let $`n \ge 2`$, let the reference base be labelled by the residues modulo $`n`$, and let $`n-1`$ bases be given with exchange labellings. Let $`U`$ bound the number of forbidden residues per row and the number of rows that forbid a given residue. If $`128U \le n-1`$ and $`(1024m+4)D \le n-1`$, there is one placement $`T`$ of the $`n-1`$ rows with these properties.
 
-The routing lemmas in the notes on odd bricks, odd cliques and odd handles, and the tangle statements in the note on free terminals, are steps of the written proof that this argument does not need. They are not formalized as separate statements. The script `verify_annulus.py` is not covered either.
+- The entries of column $`a`$ are distinct and form a basis of the flat spanned by the reference elements other than $`e_a`$.
+- For every rank-preserving extension $`N`$ of $`M`$ and every base $`L`$ of $`N`$, the last row $`L`$ can be placed so that all $`n`$ columns are bases of $`N`$.
 
-The modules `Conn`, `Haven`, `Minor` and `Free` are ported from Jaaaayden's Lean proof of the parity-free theorem in this repository, under the Apache License 2.0. The sunflower argument and the induction in `Parity` are adapted from the same proof.
+An extension is a matroid $`N`$ on a possibly different type with a map $`f`$ that is injective on the ground set of $`M`$. The restriction of $`N`$ to the image is the image of $`M`$, and the ranks are equal. The placement is chosen before $`N`$, $`f`$ and $`L`$. In the theorem the type of $`N`$ lies in one arbitrary universe. `online_completion` derives the last property from the other two for an extension in any universe, so one placement serves them all. If there are no forbidden residues and no arcs, taking $`U=D=0`$ satisfies both numerical hypotheses, which is the unconditional case of the written statement.
 
-## Checks
+**Lean excerpt**
 
-All declarations are proved without `sorry`. The theorems named above in the main, congestion and lower-bound sections depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+```lean
+theorem exists_online_placement (M : Matroid α) (n : ℕ) (hn : 2 ≤ n) (hr : M.eRank = n)
+    (e : ZMod n → α) (he : Function.Injective e) (hB : M.IsBase (range e))
+    (Bs : Fin (n - 1) → Set α) (hBs : ∀ i, M.IsBase (Bs i)) (r : Fin (n - 1) → α → α)
+    (hrl : ∀ i, IsExchangeLabelling M (range e) (Bs i) (r i)) (m D U : ℕ)
+    (hm : ∀ i, {x | Special (range e) r (i, x)}.ncard ≤ m)
+    (hD : ∀ c, {c' | Arc M (range e) r c c'}.ncard ≤ D)
+    (hUr : ∀ i, {d | Forbidden M e r i d}.ncard ≤ U)
+    (hUc : ∀ d, {i | Forbidden M e r i d}.ncard ≤ U)
+    (hU : 128 * U ≤ n - 1) (hmD : (1024 * m + 4) * D ≤ n - 1) :
+    ∃ T : Fin (n - 1) → ZMod n → α,
+      (∀ i, BijOn (T i) univ (Bs i)) ∧
+      (∀ a, Function.Injective (fun i => T i a) ∧
+        M.IsBasis (range fun i => T i a) (M.closure (range e \ {e a}))) ∧
+      ∀ {β : Type*} (N : Matroid β) (f : α → β) (hf : InjOn f M.E), f '' M.E ⊆ N.E →
+        N ↾ (f '' M.E) = M.map f hf → N.eRank = M.eRank → ∀ L, N.IsBase L →
+          ∃ t : ZMod n → β, IsTransversalDecomposition N
+            (fun o : Option (Fin (n - 1)) => o.elim L fun i => f '' Bs i)
+            (fun o a => o.elim (t a) fun i => f (T i a))
+```
+
+## Not covered
+
+- The unrestricted Rota basis conjecture remains open and is not addressed.
+- The Andersen–Hilton classification of noncompletable partial Latin squares with $`n`$ entries is not formalized. In particular, Lean does not prove that the pattern in `not_exists_latin_injOn` is the only obstruction. The theorems above do not depend on this.
+- Evans's completion theorem is proved only for prescribed symbols that are used once each.
+- The comparisons with other papers in the README and the source notes are not formal statements.
