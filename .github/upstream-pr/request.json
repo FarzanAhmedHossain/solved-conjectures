@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-gilbreath-prime-window-sieve",
-      "title": "Derive prime-window estimates for Gilbreath's array in Lean",
-      "body_file": ".github/upstream-pr/lean-gilbreath-prime-window-sieve.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-84-cycle-sets",
+      "title": "Prove the bounds for the number of cycle sets (Erdős 84) in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-84-cycle-sets.md"
     }
   ]
 }
