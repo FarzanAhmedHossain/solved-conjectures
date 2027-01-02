@@ -1,34 +1,22 @@
-# The chromatic Turán problem for edges and spectral radius
+# Erdős’s barrier heights for prime factors and divisors
 
-Fix integers $`k\ge2`$ and $`r\ge\lceil4k/3\rceil`$. Among $`n`$-vertex graphs containing no clique of order $`r+1`$ and requiring at least $`r+k`$ colors, which has largest adjacency spectral radius?
-
-**Result for all sufficiently large orders.** The maximizer is unique up to isomorphism. It also attains the largest edge count. If $`t_r(m)`$ counts the edges in the balanced complete $`r`$-partite graph on $`m`$ vertices, that maximum is
+On [page 72 of his 1979 Acta paper](https://users.renyi.hu/~p_erdos/1979-23.pdf#page=2), Erdős defines the height
 
 ```math
- t_r(n+k)-kn+k-\binom{k}{2}-\max\{0,4k-2r,16k-10r\}.
+H_f(n)=\max_{m\lt n}\bigl(m+f(m)-n\bigr)=\max_{1\le h\lt n}\bigl(f(n-h)-h\bigr).
 ```
 
-For $`2r\ge3k`$, put $`a=\max(0,2k-r)`$ and take the join of $`a`$ three-part blocks, $`k-2a`$ pentagon blow-ups and $`r-2k+a`$ independent parts. A join adds every edge between different blocks. Distribute $`n-k`$ vertices among the $`r`$ parts as equally as possible. [The construction](PROOF.md#1-three-building-blocks) specifies the marks and exceptional vertices, and [the spectral theorem](SPECTRAL.md) specifies which parts get the extra vertices.
+He writes that it would not be very difficult to prove $`H_\nu(n)/\log\log n(\log\log\log n)^{1/2}\to c\gt0`$ for almost all $`n`$, where $`\nu`$ counts distinct prime factors. He calls $`H_d(n)\to\infty`$ for the divisor function $`d`$ quite possible but hopeless.
 
-For $`4k\le3r`$ and $`2r\lt3k`$, take the join of $`3r-4k`$ three-part blocks and $`3k-2r`$ [four-part blocks](PATHS.md#4-the-four-part-block). The [path theorem](PATHS.md) gives their sizes and proves that every optimizing component is a path in the forest of missing pairs.
+**Partial result.**
 
-For example, when two extra colors are required, the answer for $`r\ge4`$ uses two pentagon blow-ups and $`r-4`$ independent parts, with edge count $`t_r(n+2)-2n+1`$. For $`r=3`$ the answer is a single three-part block, with edge count $`t_3(n+2)-2n-1`$. The overlapping pairs of parts force two more lost edges after optimization.
+- **Prime factors.** Let $`n`$ be uniform up to $`X`$ and $`L=\log\log X`$. After centering at $`L+\sqrt L\,u_L`$ and scaling by $`\sqrt L/u_L`$, where $`u_L\sim\sqrt{\log L}`$ is defined in the proof, the heights for $`\omega`$ and $`\Omega`$ converge jointly to one standard Gumbel variable. The maximizing distance on the same scale is an independent mean-one exponential. Both are asymptotically independent of the quarter-root Gaussian crossing count from [Pomerance–Sárközy’s fluctuation conjecture](../pomerance-sarkozy-fluctuations/). With probability tending to one the two heights are attained uniquely at the same integer. Consequently $`H_f(n)=\log\log n+(1+o(1))\sqrt{(\log\log n)(\log\log\log n)}`$ in natural density for $`f=\omega,\Omega`$. Neither grouping of the printed normalization has a finite positive limit. No claim is made about what Erdős intended.
+- **Divisors.** For the divisor function, and for every multiplicative $`f`$ with $`f(p)=b\gt1`$ and $`b\le f(p^j)\le C(j+1)^C`$, the height has order $`(\log X)^{\kappa}(\log\log X)^{-\beta}`$ in probability, with explicit exponents. For $`d`$ they are $`\kappa\approx2.988206`$ and $`\beta\approx0.451245`$. In particular $`H_d(n)\to\infty`$ in natural density. The lower bound in probability already follows from [Goudout’s Theorem 1](https://arxiv.org/pdf/1607.08666#page=2), so no priority is claimed for it. The new part is the matching upper bound with the exact power of $`\log\log X`$.
 
-The first four-part case is a $`K_5`$-free graph requiring seven colors. For all sufficiently large $`n`$ its exact edge maximum is $`t_4(n+3)-3n-8`$. Its spectral maximizer has one four-part block, with the end parts enlarged before the middle parts.
+**Still open.** Whether $`H_d(n)\to\infty`$ along every sequence of integers, whether $`\nu`$ (or $`\Omega`$, or $`d`$) has infinitely many barriers ([Erdős #413](https://www.erdosproblems.com/413)), and conjectures (3) and (4) on the same page ([Erdős #679](https://www.erdosproblems.com/679)) are not addressed.
 
-**Sharp leading cost.** The lower bound $`\Lambda_r(r+k)\ge k`$ of Tyomkyn and Uzzell is sharp exactly when $`1\le k\le r-1`$. The [forest construction](PATHS.md#1-realizing-every-forest) realizes every such missing-pair forest and attains the corresponding spectral lower cost.
+**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves both theorems and assumes no published theorem. Second project-worker review; no independent human review. The package is published under the owner’s [temporary review exception](https://github.com/1337isnot1337/solved-conjectures/issues/156#issuecomment-7632580264).
 
-**General reduction.** For every fixed $`s\gt r\ge2`$, an algorithm determines all spectral maximizers for large $`n`$ by a finite list of graphs for each residue class modulo $`r`$. It computes a threshold and the constant term of the spectral maximum. The algorithm has very large bounds. The explicit construction above applies in the stated range. We make no general claim that the spectral and edge optimizers coincide outside it.
+[Prime-factor proof](PRIME-FACTORS.md) · [Divisor proof](DIVISORS.md) · [Source, prior work and review](REVIEW.md) · [Finite checks](check.py) · [Discovery issue #1503](https://github.com/1337isnot1337/solved-conjectures/issues/1503) · [Research PR #1526](https://github.com/1337isnot1337/solved-conjectures/pull/1526)
 
-## Reading and checking the proof
-
-1. [Finite reductions](FINITE.md) give a test for the minimum leading cost and a bound for vertices without twins.
-2. [Structure theorem](STRUCTURE.md) bounds the number of exceptional vertices and gives the finite algorithm.
-3. [Forest and edge proof](PROOF.md) explains why paths of missing pairs control the constant term.
-4. [Spectral proof](SPECTRAL.md) determines all part sizes, down to the last tie.
-5. [The path theorem](PATHS.md) supplies the sharp cost criterion and extends the explicit classification from $`2r\ge3k`$ to $`3r\ge4k`$.
-6. [Prior work](PRIOR.md) compares the scope with the question of Zhu and Lin and earlier edge theorems. See [checks and limitations](REVIEW.md).
-
-Run `python3 verify.py` in this directory with Python 3.12 or later. The [verifier](verify.py) checks eight polynomial identities by exact integer arithmetic and separately tests the finite blocks and the edge formula on sample joins.
-
-**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the explicit maximizer, the edge maximum, the sharp leading costs and the existence of the finite lists. It does not prove that the threshold and the lists are computable. The written argument includes an exact arithmetic check. OpenAI Codex developed the [original argument](https://github.com/1337isnot1337/solved-conjectures/tree/a3c3fcc1ecccd1666d00588686041c1457ff7956/research/chromatic-turan-second-layer) under the direction of Cinna Davis. A second Codex session checked that argument, developed the path extension and checked all eight spectral comparisons. No external mathematical review has been obtained. See [tracking issue #1458](https://github.com/1337isnot1337/solved-conjectures/issues/1458).
+**Credit.** OpenAI Codex and Cinna Davis. The prime-factor proof reuses the Poisson comparison from this collection’s [Pomerance–Sárközy proof](../pomerance-sarkozy-fluctuations/PROOF.md). [Élie Goudout’s local laws for ω in almost all short intervals](https://arxiv.org/abs/1607.08666) give the divisor lower bound by another route. If you use this result, please cite [Cinna Davis](https://itsdavis.com/) and the specific [prime-factor](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-barrier-heights/PRIME-FACTORS.md) or [divisor](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-barrier-heights/DIVISORS.md) proof, and credit [Erdős’s original question](https://users.renyi.hu/~p_erdos/1979-23.pdf#page=2).

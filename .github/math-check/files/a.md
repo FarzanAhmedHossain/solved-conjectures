@@ -1,88 +1,55 @@
-# Lean formalization of the chromatic Turán theorems
+# Lean formalization of the barrier height theorems
 
-The edge theorem, the spectral theorem, the theorem on paths of missing pairs, the structure theorem and the finite reductions are proved in Lean, with two exceptions. The written theorems say that all choices allowed by the enlargement order give isomorphic graphs; Lean fixes one choice and proves that it is the unique maximizer. The [structure theorem](STRUCTURE.md) also asserts an algorithm that computes the threshold and the lists of descriptions. Lean proves that the threshold and the finite lists exist, but not that they are computable. No published theorem is assumed.
+Both theorems of this package are formalized, for the [prime-factor heights](PRIME-FACTORS.md) and for the [divisor heights](DIVISORS.md). No published theorem is assumed: every ingredient is proved in this collection or in Mathlib.
 
-The namespace is `ChromaticTuranSecondLayer`. The [main Lean source](../../lean/Conjectures/ChromaticTuranSecondLayer.lean) imports the submodules named below.
+There are two root modules. [PrimeFactors.lean](../../lean/Conjectures/ErdosBarrierHeights/PrimeFactors.lean) has the results for the numbers of prime factors, and [ErdosBarrierHeights.lean](../../lean/Conjectures/ErdosBarrierHeights.lean) has the divisor results. Neither imports the other, because one file with both imports exceeds the package memory limit. Both are registered in the package. All declarations are in the namespace `ErdosBarrierHeights`.
 
 ## Definitions
 
-All graphs are finite simple graphs in the sense of Mathlib's `SimpleGraph`. The theorems for large order quantify over vertex sets in `Type`, which covers every finite graph up to isomorphism.
+- `barrierHeight f n` is the maximum of $`f(n-h)-h`$ over $`1\le h\lt n`$. `barrierHeight_isGreatest` and `barrierHeight_isGreatest_source` check it against the displayed maximum and against Erdős's form with $`m=n-h`$.
+- `barrierLoc f n` is the smallest $`h`$ attaining the maximum.
+- `IsUniqueMaximizer f n h` says that the maximum is attained at $`h`$ and nowhere else.
+- `DensityOne P` says that the proportion of $`n\le X`$ failing `P` tends to zero. `TendstoInDensity` and `TendstoAtTopInDensity` are convergence to a real number and divergence to infinity in natural density. The lemmas `TendstoInDensity.exists_set` and `TendstoAtTopInDensity.exists_set` turn them into ordinary limits along one set of density one.
+- `barrierRoot L`, `barrierScale L` and `barrierCenter L` are $`u_L`$, $`a`$ and $`b`$. `existsUnique_root` proves that the root exists and is unique, and `barrierRoot_div_sqrt_log_tendsto` proves $`u_L\sim\sqrt{\log L}`$.
+- `DivisorLike b C f` is the hypothesis of the divisor theorem: $`f`$ is nonnegative and multiplicative, $`f(1)=1`$, $`f(p)=b`$ at every prime, and $`b\le f(p^j)\le C(j+1)^C`$ for $`j\ge1`$.
+- `alphaRoot b`, `tailExp b`, `kappa b` and `betaExp b` are $`\alpha`$, $`r`$, $`\kappa`$ and $`\beta`$.
 
-- `Admissible r s G` says that `G` has no clique of order $`r+1`$ and that its chromatic number is at least $`s`$.
-- `rho G` is the largest real eigenvalue of the adjacency matrix, and `edges G` is the number of edges.
-- `SpecMax r s G` and `EdgeMax r s G` say that `G` is admissible and maximizes `rho` or `edges` among all admissible graphs on the same vertex set.
-- `blow H w` replaces each vertex `c` of `H` by an independent set of size `w c`.
-- `Extremal r k n` is the extremal graph. It is the join of $`r-k`$ path blocks whose numbers of exceptional vertices, given by `len r k`, sum to $`k`$ and are as equal as possible. Every part starts with $`\lfloor(n-k)/r\rfloor`$ vertices. The function `stage` gives the written order in which parts receive one more vertex. Ties are broken by the number of the block.
-- `edgeValue r k n` is the following integer, where $`t_r(m)`$ is Mathlib's `SimpleGraph.turanNumber m r`.
+## Numbers of prime factors
 
-```math
-t_r(n+k)-kn+k-\binom{k}{2}-\max\{0,4k-2r,16k-10r\}
-```
+- `barrier_joint_limit` is equation (1). For $`n`$ uniform on the integers from 2 to $`X`$, the two scaled heights, the two scaled locations and the scaled crossing count converge jointly in distribution to $`(G,E,G,E,Z)`$.
+- `barrierLimitLaw_spec` identifies the limit. The three variables are independent, $`G`$ is standard Gumbel, $`E`$ is exponential of mean one, and $`Z`$ is centered Gaussian with variance $`\pi^{-1/2}`$.
+- `barrier_joint_tail` states the law of one height and its location with distribution functions. For real $`x`$ and $`s\ge0`$, the proportion of $`n`$ with scaled height at most $`x`$ and scaled location above $`s`$ tends to $`e^{-e^{-x}}e^{-s}`$, for both functions.
+- `common_unique_maximizer` says that, with probability tending to one, a single integer is the unique maximizer for both functions.
+- `barrier_normalization` is equation (2), for both functions.
+- `printed_product_tendsto_zero` and `printed_quotient_tendsto_atTop` treat the two groupings of the printed normalization. Their limits in density are zero and infinity.
 
-## Edge and spectral theorems
+The Lean proof of (1) keeps the comparison with independent Poisson variables but not every step of the written one. The comparison is reused from the Pomerance–Sárközy modules as a statement about laws and exceptional events. Displays (3) and (4), which put the same comparison on one probability space, are therefore not stated separately. The Poisson point process of Section 3 is replaced by a lower bound for the law of the winner on open sets, obtained from the local limit theorem. The other numbered displays are `mean_le_euler_product` for (5), `distant_event_tendsto` for (6), `poisson_threshold_uniform` for (7) and `poisson_far_tail` for (8). In (5) the local series are assumed to converge, since otherwise the bound is infinite. In (6) the integer $`n`$ is uniform on the window from $`\lceil\sqrt X\rceil`$ to $`X`$, and the theorem states the limit zero without the intermediate bound.
 
-- `edge_theorem` covers $`k\ge1`$ and $`4k\le3r`$. For all sufficiently large $`n`$, every admissible graph with $`s=r+k`$ has at most `edgeValue r k n` edges, and `Extremal r k n` attains this number.
-- `spectral_theorem` covers $`k\ge2`$ and $`4k\le3r`$. For all sufficiently large $`n`$ a graph on $`n`$ vertices is a spectral maximizer if and only if it is isomorphic to `Extremal r k n`. Every spectral maximizer is also an edge maximizer with `edgeValue r k n` edges.
-- `simultaneous_maxima` states the result for graphs on `Fin n` without naming the extremal graph. One admissible graph has the stated number of edges and an eigenvalue $`\rho`$. Every admissible graph has at most as many edges, all its eigenvalues are at most $`\rho`$ in absolute value, and it has an eigenvalue of absolute value $`\rho`$ only when it is isomorphic to the first graph.
+## Divisor heights
 
-The thresholds depend only on $`r`$ and $`k`$. The range $`2r\ge3k`$ of the first edge and spectral notes is contained in $`4k\le3r`$.
+The main theorem is equation (2) of the divisor note, in the generality stated there.
 
 **Lean excerpt**
 
 ```lean
-theorem spectral_theorem (r k : ℕ) (hk : 2 ≤ k) (h : 4 * k ≤ 3 * r) :
-    ∃ n₀ : ℕ, ∀ (V : Type) [Fintype V], n₀ ≤ Fintype.card V → ∀ G : SimpleGraph V,
-      (SpecMax r (r + k) G ↔ Nonempty (G ≃g Extremal r k (Fintype.card V))) ∧
-      (SpecMax r (r + k) G → EdgeMax r (r + k) G ∧ (edges G : ℤ) = edgeValue r k (Fintype.card V))
+theorem divisor_height_order (hb : 1 < b) (hf : DivisorLike b C f) {ε : ℝ} (hε : 0 < ε) :
+    ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ c₁ < c₂ ∧ ∀ᶠ X : ℕ in atTop,
+      1 - ε < (((Icc 2 X).filter fun n =>
+        c₁ * (Real.log X ^ kappa b * Real.log (Real.log X) ^ (-betaExp b)) ≤ barrierHeight f n ∧
+        barrierHeight f n ≤ c₂ * (Real.log X ^ kappa b * Real.log (Real.log X) ^ (-betaExp b))).card :
+          ℝ) / (Icc 2 X).card
 ```
 
-The submodule [Written](../../lean/Conjectures/ChromaticTuranSecondLayer/Written.lean) compares the Lean blocks with the written ones.
+- `exponents_spec` is equation (1): the root exists and is unique, $`r\gt1`$, and $`\alpha-1=(r-1)\kappa`$.
+- `divisorLike_divisors` and `divisorLike_shifted` check the hypotheses for the divisor function and for the multiplicative function with values $`s+j`$ at $`p^j`$, where $`s\gt0`$.
+- `divisor_height_density` and `divisor_function_height_density` say that the height tends to infinity in natural density, in general and for the divisor function.
+- `divisor_log_height_tight` says that $`\log H_f(n)`$ differs from $`\kappa\log\log n-\beta\log\log\log n`$ by a quantity bounded in probability, for $`n`$ uniform on the integers from 3 to $`X`$.
+- `kappa_two_approx` and `betaExp_two_approx` prove the decimal values $`\kappa\approx2.988206`$ and $`\beta\approx0.451245`$ for the divisor function, each with error at most $`10^{-6}`$.
 
-- `pentagon_block` identifies the cells of the one-edge block with the cycle on five vertices.
-- `three_part_block` identifies the cells of the two-edge block with the written three-part block, given by its seven removed edges and the neighbors of its two additional vertices. The cells of the four-part block are defined directly by the table in [the path note](PATHS.md).
-- `blockCount_small` and `blockCount_large` compute the number of blocks of every kind in the ranges $`3k\le2r`$ and $`2r\le3k`$.
-- `edgeValue_small`, `edgeValue_two`, `edgeValue_three_two` and `edgeValue_four_three` give the edge formula of the first note and the README examples for $`k=2`$ and for $`(r,k)=(4,3)`$.
+The numbered inequalities of the proof are also formalized. They are `divisor_tail` for (3), `divisor_upper_rate` for (4), `sieve_sharp` for (5) and `success_moments` for (6). The sieve bound allows any fixed number of excluded classes per prime. Its error is a relative error together with a fixed power of the sieving limit. The moment bounds (6) are stated as sums over $`N\lt n\le X`$, which are $`X`$ times the probabilities in the text.
 
-## Sharp leading costs
+The lower bound follows the elementary proof in Sections 2–4 of the note. The alternative deduction from Goudout's theorem is not formalized.
 
-For a graph with a distinguished $`r`$-clique, `costL` and `costW` are the costs $`L`$ and $`W`$ of the structure theorem. Their minima over all finite admissible graphs with a distinguished clique are `minL r s` and `minW r s`.
+## Scope
 
-- `cost_lower` proves $`L\ge k`$ and $`W\ge k(2r-3)`$ for $`s=r+k`$.
-- `minL_eq_iff` and `minW_eq_iff` prove for $`r\ge2`$ that each bound is attained by the minimum exactly when $`k\le r-1`$.
-- `forest_realized` proves that every forest on $`r`$ vertices with $`k`$ edges is the graph of missing pairs of an admissible graph attaining both bounds.
-- `costL_add_degrees` says that the cost $`L`$ plus the degree sum of the distinguished clique is $`r-1`$ times the number of vertices. This is the relation between $`L_*`$ and the quantity of Tyomkyn and Uzzell.
-
-## Structure theorem
-
-Here $`r\ge2`$ and $`s`$ are arbitrary fixed integers, and $`n`$ is the number of vertices.
-
-- `spec_structure` proves that above a threshold every spectral maximizer has $`r`$ pairwise adjacent repeated classes, boundedly many other vertices, part sizes within a bounded distance of $`n/r`$, and minimum cost $`W_*`$. Spectral maximizers exist, and the maximum satisfies the following estimate with a constant depending on $`r`$ and $`s`$.
-
-```math
-\max\rho=\frac{r-1}{r}\,n-\frac{W_*}{r(r-1)}+O_{r,s}(1/n)
-```
-
-- `edge_structure` proves the corresponding structure, with minimum cost $`L_*`$, for every edge maximizer that is saturated and whose repeated classes are pairwise joined. Such an edge maximizer exists. The edge maximum satisfies the following estimate.
-
-```math
-\max e=\frac{r-1}{2r}\,n^2-\frac{n}{r}L_*+O_{r,s}(1)
-```
-
-- `spectral_list` gives a threshold and, for each residue of $`n`$ modulo $`r`$, a finite nonempty list of descriptions. A description `Desc r` is a fixed graph with an ordered $`r`$-clique and integers $`b_1,\ldots,b_r`$. Clique vertex $`i`$ is replaced by an independent set of size $`\lfloor n/r\rfloor+b_i`$. Above the threshold these sizes are positive, and the spectral maximizers are exactly the graphs given by the list.
-- `edge_list` gives one description for each residue that yields an edge maximizer at every order above the threshold.
-
-The proof of `spectral_list` replaces quantifier elimination. By the implicit function theorem, the largest eigenvalue divided by $`a=\lfloor n/r\rfloor`$ is an analytic function of $`1/a`$ near zero. Two such functions are equal or have a strict order for all large $`a`$.
-
-## Finite reductions
-
-- `exists_framed` gives a finite admissible graph with a distinguished clique, using iterated Mycielski graphs.
-- `cost_test` covers a base without a clique of order $`r+1`$ and with a distinguished $`r`$-clique. The base extends to a finite admissible graph whose further vertices all see exactly $`r-1`$ clique vertices if and only if the auxiliary graph `testGraph` needs at least $`s`$ colors. The written random construction is replaced by a product with a triangle-free graph of large chromatic number.
-- `isCostL_iff` and `isCostW_iff` turn this into a finite test. A number $`L`$ is a cost exactly when a base with at most $`r+L`$ vertices has cost $`L`$ and passes the test, and likewise for $`W`$.
-- `list_bound` and `single_bound` are the list bound and the bound for vertices without twins, with the written functions $`H_r(d)`$ and $`B(r,b,D)`$.
-- `few_singles` is the explicit density estimate for vertices without twins.
-
-## Not covered
-
-- The structure theorem's algorithm is not formalized. In particular Lean has no computable function that returns the threshold and the lists from $`r`$ and $`s`$. The thresholds and bounds are existential statements. The computability of the minimum costs, of witnesses attaining them and of the constant term is likewise not stated. Lean proves the finite test for each cost value and the existence of a first witness.
-- The assertion in the written theorems that all choices within one step of the enlargement order give isomorphic graphs is not proved. Lean fixes one choice and proves that it is the unique maximizer.
-- The intermediate spectral expansion to order $`1/n`$ and the displayed resolvent differences are not separate theorems. Lean compares expansions of the resolvent with explicit error bounds instead.
+The questions listed as open in the [result page](README.md) are not addressed: divergence of the divisor height along every sequence of integers, the existence of infinitely many barriers, and the conjectures of Erdős #679.
