@@ -1,110 +1,88 @@
-# Lean formalization: Erdős–Ruzsa prime covers
+# Lean formalization of the chromatic Turán theorems
 
-**Status: partial.** The main theorem (1) of the [lower sieve proof](missing-primes.md) and the headline statement of the [landing page](README.md) are verified in Lean. Both depend on two cited published theorems, which enter as explicit named hypotheses. Sparse-gaps estimates (2), (3), (4) and (5) are also verified. The general form of estimate (1) of the [consequences note](sparse-gaps.md), which allows primes up to $`N`$, is not formalized. The Jacobsthal bounds (6) and (7) and the closing remark are not formalized either.
+The edge theorem, the spectral theorem, the theorem on paths of missing pairs, the structure theorem and the finite reductions are proved in Lean, with two exceptions. The written theorems say that all choices allowed by the enlargement order give isomorphic graphs; Lean fixes one choice and proves that it is the unique maximizer. The [structure theorem](STRUCTURE.md) also asserts an algorithm that computes the threshold and the lists of descriptions. Lean proves that the threshold and the finite lists exist, but not that they are computable. No published theorem is assumed.
 
-* Root module: [ErdosRuzsaPrimeCovers.lean](../../lean/Conjectures/ErdosRuzsaPrimeCovers.lean)
-* Submodules: [ErdosRuzsaPrimeCovers/](../../lean/Conjectures/ErdosRuzsaPrimeCovers/)
-* Build target: `lake build Conjectures.ErdosRuzsaPrimeCovers`
+The namespace is `ChromaticTuranSecondLayer`. The [main Lean source](../../lean/Conjectures/ChromaticTuranSecondLayer.lean) imports the submodules named below.
 
-The build completes with no errors or warnings in these files. The declarations `main_theorem`, `bounded_cost`, `estimate_two`, `cover_cost` and `Momit_ge` depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The files contain no `sorry`, `admit`, custom axioms, `native_decide` or `implemented_by`.
+## Definitions
 
-## Setting
+All graphs are finite simple graphs in the sense of Mathlib's `SimpleGraph`. The theorems for large order quantify over vertex sets in `Type`, which covers every finite graph up to isomorphism.
 
-An interval of $`N`$ consecutive integers is `Ioc a (a + N)` with `a : ℤ`. The selected primes are the primes in a `Finset ℕ` $`P`$. Elements of $`P`$ that are not prime are ignored, and only the primes up to the cutoff matter, so a finite set loses no generality. The classes are an arbitrary `r : ℕ → ℤ`. All definitions are in [Defs.lean](../../lean/Conjectures/ErdosRuzsaPrimeCovers/Defs.lean).
+- `Admissible r s G` says that `G` has no clique of order $`r+1`$ and that its chromatic number is at least $`s`$.
+- `rho G` is the largest real eigenvalue of the adjacency matrix, and `edges G` is the number of edges.
+- `SpecMax r s G` and `EdgeMax r s G` say that `G` is admissible and maximizes `rho` or `edges` among all admissible graphs on the same vertex set.
+- `blow H w` replaces each vertex `c` of `H` by an independent set of size `w c`.
+- `Extremal r k n` is the extremal graph. It is the join of $`r-k`$ path blocks whose numbers of exceptional vertices, given by `len r k`, sum to $`k`$ and are as equal as possible. Every part starts with $`\lfloor(n-k)/r\rfloor`$ vertices. The function `stage` gives the written order in which parts receive one more vertex. Ties are broken by the number of the block.
+- `edgeValue r k n` is the following integer, where $`t_r(m)`$ is Mathlib's `SimpleGraph.turanNumber m r`.
 
-* `survivors N a P r z` is $`S(z)`$: the number of $`n`$ in the interval with $`n\not\equiv r(p) \pmod p`$ for every prime $`p\in P`$ with $`p\le z`$.
-* `Vsel P y` is the product of $`1-1/q`$ over primes $`q\le y`$ in $`P`$. For $`y=\sqrt N`$ it is $`V`$.
-* `Momit P y` is the sum of $`(\log q)/q`$ over primes $`q\le y`$ not in $`P`$. For $`y=\sqrt N`$ it is $`M`$.
+```math
+t_r(n+k)-kn+k-\binom{k}{2}-\max\{0,4k-2r,16k-10r\}
+```
 
-## Cited theorems (explicit hypotheses)
+## Edge and spectral theorems
+
+- `edge_theorem` covers $`k\ge1`$ and $`4k\le3r`$. For all sufficiently large $`n`$, every admissible graph with $`s=r+k`$ has at most `edgeValue r k n` edges, and `Extremal r k n` attains this number.
+- `spectral_theorem` covers $`k\ge2`$ and $`4k\le3r`$. For all sufficiently large $`n`$ a graph on $`n`$ vertices is a spectral maximizer if and only if it is isomorphic to `Extremal r k n`. Every spectral maximizer is also an edge maximizer with `edgeValue r k n` edges.
+- `simultaneous_maxima` states the result for graphs on `Fin n` without naming the extremal graph. One admissible graph has the stated number of edges and an eigenvalue $`\rho`$. Every admissible graph has at most as many edges, all its eigenvalues are at most $`\rho`$ in absolute value, and it has an eigenvalue of absolute value $`\rho`$ only when it is isomorphic to the first graph.
+
+The thresholds depend only on $`r`$ and $`k`$. The range $`2r\ge3k`$ of the first edge and spectral notes is contained in $`4k\le3r`$.
 
 **Lean excerpt**
 
 ```lean
-def MertensProductTheorem : Prop :=
-  ∃ C : ℝ, ∀ x : ℝ, 2 ≤ x →
-    |(∏ p ∈ primesLe x, (1 - 1 / (p : ℝ))) * Real.exp eulerMascheroniConstant *
-        Real.log x - 1| ≤ C / Real.log x
-
-def IwaniecLinearSieveCubeRoot : Prop :=
-  ∃ C y₀ : ℝ, ∀ x y : ℕ, y₀ ≤ y →
-    (y : ℝ) * Vb ((y : ℝ) ^ (1 / 3 : ℝ)) *
-        (2 * Real.exp eulerMascheroniConstant * Real.log 2 / 3 - C / Real.log y) ≤
-      (roughCount x y ((y : ℝ) ^ (1 / 3 : ℝ)) : ℝ) ∧
-    (roughCount x y ((y : ℝ) ^ (1 / 3 : ℝ)) : ℝ) ≤
-      (y : ℝ) * Vb ((y : ℝ) ^ (1 / 3 : ℝ)) *
-        (2 * Real.exp eulerMascheroniConstant / 3 + C / Real.log y)
+theorem spectral_theorem (r k : ℕ) (hk : 2 ≤ k) (h : 4 * k ≤ 3 * r) :
+    ∃ n₀ : ℕ, ∀ (V : Type) [Fintype V], n₀ ≤ Fintype.card V → ∀ G : SimpleGraph V,
+      (SpecMax r (r + k) G ↔ Nonempty (G ≃g Extremal r k (Fintype.card V))) ∧
+      (SpecMax r (r + k) G → EdgeMax r (r + k) G ∧ (edges G : ℤ) = edgeValue r k (Fintype.card V))
 ```
 
-* `MertensProductTheorem` is Mertens' product theorem with relative error $`O(1/\log x)`$.
-* `IwaniecLinearSieveCubeRoot` is the linear sieve at $`z=y^{1/3}`$ for the integers in $`(x,x+y]`$, as the written proof uses it in (3). Here `roughCount x y z` counts the integers with no prime factor below $`z`$, `Vb z` is the product over all primes below $`z`$, and the factors are $`f(3)=2e^\gamma\log 2/3`$ and $`F(3)=2e^\gamma/3`$. The relative error is $`O(1/\log y)`$, the rate the written proof and its audit require. This matches Iwaniec's Theorem 1, (1.1) and (1.2) on p. 1, with $`k=1`$ and $`s=3`$, applied to the integers in $`(x,x+y]`$. Iwaniec normalizes $`f`$ and $`F`$ differently. His main factors are $`1+F(3)/3=2e^\gamma/3`$ and $`1-f(3)/3=2e^\gamma\log 2/3`$, with $`F(3)=2e^\gamma-3`$ and $`f(3)=3-2e^\gamma\log 2`$. For fixed $`s`$ and $`k`$ his error term is $`O(1/\log y)`$, and his condition on $`s`$ holds for all large $`y`$.
+The submodule [Written](../../lean/Conjectures/ChromaticTuranSecondLayer/Written.lean) compares the Lean blocks with the written ones.
 
-Neither theorem is in Mathlib, and neither is proved here.
+- `pentagon_block` identifies the cells of the one-edge block with the cycle on five vertices.
+- `three_part_block` identifies the cells of the two-edge block with the written three-part block, given by its seven removed edges and the neighbors of its two additional vertices. The cells of the four-part block are defined directly by the table in [the path note](PATHS.md).
+- `blockCount_small` and `blockCount_large` compute the number of blocks of every kind in the ranges $`3k\le2r`$ and $`2r\le3k`$.
+- `edgeValue_small`, `edgeValue_two`, `edgeValue_three_two` and `edgeValue_four_three` give the edge formula of the first note and the README examples for $`k=2`$ and for $`(r,k)=(4,3)`$.
 
-## Main statements
+## Sharp leading costs
 
-### Theorem (1)
+For a graph with a distinguished $`r`$-clique, `costL` and `costW` are the costs $`L`$ and $`W`$ of the structure theorem. Their minima over all finite admissible graphs with a distinguished clique are `minL r s` and `minW r s`.
 
-**Lean excerpt**
+- `cost_lower` proves $`L\ge k`$ and $`W\ge k(2r-3)`$ for $`s=r+k`$.
+- `minL_eq_iff` and `minW_eq_iff` prove for $`r\ge2`$ that each bound is attained by the minimum exactly when $`k\le r-1`$.
+- `forest_realized` proves that every forest on $`r`$ vertices with $`k`$ edges is the graph of missing pairs of an admissible graph attaining both bounds.
+- `costL_add_degrees` says that the cost $`L`$ plus the degree sum of the distinguished clique is $`r-1`$ times the number of vertices. This is the relation between $`L_*`$ and the quantity of Tyomkyn and Uzzell.
 
-```lean
-theorem main_theorem (hM : MertensProductTheorem) (hI : IwaniecLinearSieveCubeRoot) :
-    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (N : ℕ) (a : ℤ) (P : Finset ℕ) (r : ℕ → ℤ),
-      (N * Vsel P (Real.sqrt N) / Real.log N) * (c * Momit P (Real.sqrt N) - C) ≤
-        survivors N a P r (Real.sqrt N)
+## Structure theorem
+
+Here $`r\ge2`$ and $`s`$ are arbitrary fixed integers, and $`n`$ is the number of vertices.
+
+- `spec_structure` proves that above a threshold every spectral maximizer has $`r`$ pairwise adjacent repeated classes, boundedly many other vertices, part sizes within a bounded distance of $`n/r`$, and minimum cost $`W_*`$. Spectral maximizers exist, and the maximum satisfies the following estimate with a constant depending on $`r`$ and $`s`$.
+
+```math
+\max\rho=\frac{r-1}{r}\,n-\frac{W_*}{r(r-1)}+O_{r,s}(1/n)
 ```
 
-This is in [Main.lean](../../lean/Conjectures/ErdosRuzsaPrimeCovers/Main.lean). The written theorem is for large $`N`$. `main_large` proves it beyond an absolute threshold $`N_0`$. `main_theorem` then extends it to every $`N`$ by enlarging $`C`$: below $`N_0`$ the right side is at most zero.
+- `edge_structure` proves the corresponding structure, with minimum cost $`L_*`$, for every edge maximizer that is saturated and whose repeated classes are pairwise joined. Such an edge maximizer exists. The edge maximum satisfies the following estimate.
 
-### The landing-page statement (sparse-gaps (4))
-
-**Lean excerpt**
-
-```lean
-theorem bounded_cost (hM : MertensProductTheorem) (hI : IwaniecLinearSieveCubeRoot) :
-    ∃ c0 c1 C0 : ℝ, 0 < c0 ∧ 0 < c1 ∧ ∀ K : ℝ, 0 ≤ K →
-      ∀ (N : ℕ) (a : ℤ) (P : Finset ℕ) (r : ℕ → ℤ), (∀ p ∈ P, p.Prime) →
-        ∑ p ∈ P, 1 / (p : ℝ) ≤ K → C0 ≤ Real.log N * Real.exp (-K) →
-          c1 * N * Real.exp (-2 * K) ≤
-            survivors N a P r ((N : ℝ) ^ (1 / 2 + c0 * Real.exp (-K)))
+```math
+\max e=\frac{r-1}{2r}\,n^2-\frac{n}{r}L_*+O_{r,s}(1)
 ```
 
-This is in [Corollary.lean](../../lean/Conjectures/ErdosRuzsaPrimeCovers/Corollary.lean). It is the bound $`S(N^{1/2+c_0e^{-K}})\ge c_1Ne^{-2K}`$ whenever $`Le^{-K}\ge C_0`$. For each fixed $`K`$ this holds for all sufficiently large $`N`$, which is the README's "positive proportion" claim. `bounded_cost_eventually` states it in that form, with a threshold $`N_K`$ for each $`K`$.
+- `spectral_list` gives a threshold and, for each residue of $`n`$ modulo $`r`$, a finite nonempty list of descriptions. A description `Desc r` is a fixed graph with an ordered $`r`$-clique and integers $`b_1,\ldots,b_r`$. Clique vertex $`i`$ is replaced by an independent set of size $`\lfloor n/r\rfloor+b_i`$. Above the threshold these sizes are positive, and the spectral maximizers are exactly the graphs given by the list.
+- `edge_list` gives one description for each residue that yields an edge maximizer at every order above the threshold.
 
-### Sparse-gaps (2), (3) and (5)
+The proof of `spectral_list` replaces quantifier elimination. By the implicit function theorem, the largest eigenvalue divided by $`a=\lfloor n/r\rfloor`$ is an analytic function of $`1/a`$ near zero. Two such functions are equal or have a strict order for all large $`a`$.
 
-* `estimate_two` is (2): for $`\sqrt N\le z\le N^{3/5}`$ and $`N\ge N_2`$, $`S(z)\ge (NV/L)\,(cM-C(1+\log(z/\sqrt N)))`$.
-* `Momit_ge` is (3) with the explicit constant $`1/(2e^2)`$: if the selected primes have reciprocal sum at most $`K`$, then $`M\ge Le^{-K}/(2e^2)-C`$.
-* `cover_cost` is (5): if the selected primes at most $`z`$ cover the interval, then their reciprocal sum is at least $`\log\log N-\log(1+\log(z/\sqrt N))-C_5`$. The source adds an example with $`z=\sqrt N(\log N)^A`$, which is a direct substitution and is not separately stated.
+## Finite reductions
 
-## Correspondence with the lower sieve proof
+- `exists_framed` gives a finite admissible graph with a distinguished clique, using iterated Mycielski graphs.
+- `cost_test` covers a base without a clique of order $`r+1`$ and with a distinguished $`r`$-clique. The base extends to a finite admissible graph whose further vertices all see exactly $`r-1`$ clique vertices if and only if the auxiliary graph `testGraph` needs at least $`s`$ colors. The written random construction is replaced by a product with a triangle-free graph of large chromatic number.
+- `isCostL_iff` and `isCostW_iff` turn this into a finite test. A number $`L`$ is a cost exactly when a base with at most $`r+L`$ vertices has cost $`L`$ and passes the test, and likewise for $`W`$.
+- `list_bound` and `single_bound` are the list bound and the bound for vertices without twins, with the written functions $`H_r(d)`$ and $`B(r,b,D)`$.
+- `few_singles` is the explicit density estimate for vertices without twins.
 
-| Source step | Lean | File |
-| --- | --- | --- |
-| (2) the expectation identity | `survivors_eq_Acnt`, `Vsel_mul_Pim`, `Bm` | Main, Telescope |
-| (3) the cube-root bounds | `cube_bounds` (from the two hypotheses, by averaging over the extra classes) | Average, Cube |
-| (4) the loss at a missing prime | `D_missing`, `Bm_missing` | PerPrime, Telescope |
-| (5) the Selberg bound with uniform remainder | `selberg_bound`, `form_eq` | SelbergNorm, SelbergForm |
-| (6) the sum of the absolute Selberg weights | `sum_abs_lam_le` | SelbergNorm |
-| (7) the gain from omitted primes | `crossing`, `window_prob` | Crossing, WindowMain |
-| (8) the sieve at all earlier primes | `log_le_Gsum_all` | Harmonic |
-| (9) the probability derivative | replaced by a discrete step, see below | Prob, Crossing |
-| (10) the uniform loss bound | `loss_uniform` | Loss |
-| Section 4, summation | `Momit_split`, `aux_sum`, `main_large` | Assemble, Main |
+## Not covered
 
-## Deviations in the proof route
-
-* (9) is a derivative formula for a continuous change of the probabilities. The formalization instead halves the probability of one omitted prime at a time, using the exact identity `Prob_update`, then sets them all to zero using monotonicity, `Prob_anti`. Each halving gains at least the amount from `window_prob`. This proves the statement (7) with an explicit constant.
-* (8) is used only as the lower bound $`H_{\rm all}\ge V_p\log Y`$, which is the only direction the argument needs. The matching upper bound $`V_p(\log Y+O(1))`$ is not formalized. The trivial bound $`H_Q\le1`$ (`HQ_le_one`) replaces it where needed.
-* Mertens' estimate for $`\sum 1/p`$ over $`(y,z]`$, used in sparse-gaps (2) and (3), is derived from `MertensProductTheorem` in [Recip.lean](../../lean/Conjectures/ErdosRuzsaPrimeCovers/Recip.lean).
-* The progression bound behind sparse-gaps (1) is proved only for $`\sqrt N\lt p\le N^{3/5}`$ (`classSurv_bound` in [Progression.lean](../../lean/Conjectures/ErdosRuzsaPrimeCovers/Progression.lean)). This is the range that (2), (4) and (5) use.
-
-## Not formalized
-
-* Sparse-gaps (1) in its general form, with the weight $`W(p)`$ and primes up to $`N`$.
-* The Jacobsthal bounds (6) and (7), the landing page's statement about Jacobsthal's function, and the closing remark about sequences with $`j(P)\ge r^{2-o(1)}`$. These also need Iwaniec's Jacobsthal bound (Theorem 2 of the 1971 paper), which is not stated here.
-* The finite checks in [check_missing.py](check_missing.py). They are numerical cross-checks, not steps of the proof.
-
-## Reused Lean
-
-Three results from the repository's existing Erdős 1188 formalization are reused. Mertens' first theorem in the form `Erdos1188CoveringSystems.Sm_le` and `Sm_ge` feeds the partial summation in [Basic.lean](../../lean/Conjectures/ErdosRuzsaPrimeCovers/Basic.lean) and the window estimates. The Chebyshev bound `Erdos1188CoveringSystems.log_primorial_le` is used in the Selberg weight estimate. No other Lean formalization of these results was found in the repository, in Mathlib or in public sources.
+- The structure theorem's algorithm is not formalized. In particular Lean has no computable function that returns the threshold and the lists from $`r`$ and $`s`$. The thresholds and bounds are existential statements. The computability of the minimum costs, of witnesses attaining them and of the constant term is likewise not stated. Lean proves the finite test for each cost value and the existence of a first witness.
+- The assertion in the written theorems that all choices within one step of the enlargement order give isomorphic graphs is not proved. Lean fixes one choice and proves that it is the unique maximizer.
+- The intermediate spectral expansion to order $`1/n`$ and the displayed resolvent differences are not separate theorems. Lean compares expansions of the resolvent with explicit error bounds instead.
