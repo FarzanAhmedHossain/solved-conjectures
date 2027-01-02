@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-77-ramsey-limit",
-      "title": "Prove the Ramsey growth comparison and stability theorems in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-77-ramsey-limit.md"
+      "head": "FarzanAhmedHossain:claude/lean-bbk-q-product-monotonicity",
+      "title": "Prove the Banerjee-Bringmann-Keith positivity conjectures in Lean",
+      "body_file": ".github/upstream-pr/lean-bbk-q-product-monotonicity.md"
     }
   ]
 }
