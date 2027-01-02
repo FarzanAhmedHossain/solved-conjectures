@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-erdos-813-local-triangle",
-      "title": "Prove the 8/19 clique bound from local triangles in Lean",
-      "body_file": ".github/upstream-pr/lean-erdos-813-local-triangle.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-77-ramsey-limit",
+      "title": "Prove the Ramsey growth comparison and stability theorems in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-77-ramsey-limit.md"
     }
   ]
 }
