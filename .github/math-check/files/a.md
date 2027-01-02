@@ -1,62 +1,79 @@
-# Lean formalization of strong colorability at fixed partition width
+# Lean formalization of the bounds for Ramsey numbers of degenerate graphs
 
-The Lean module proves every theorem of the [main page](README.md), the [local sampling note](LOCAL.md), the [packing note](PACKING.md) and the [palette note](AUDIT.md), with no extra hypothesis. No published theorem is assumed. The strong colorability conjecture, which asks for exactly $2d$ colors at width $2d$, remains open and is not claimed.
+The module proves the main theorem of the [written result](README.md), the [two further estimates](LAYERS.md) and the [core lemma](CORE.md). All theorems are in the namespace `SudakovDegenerateRamsey`. No published theorem is assumed.
 
-[Lean source](../../lean/Conjectures/StrongColorability.lean), with the submodules in the folder `lean/Conjectures/StrongColorability`. All names below are in the namespace `StrongColorability`.
+[Lean source](../../lean/Conjectures/SudakovDegenerateRamsey.lean)
 
 ## Definitions
 
-- `Fits k d G part` says that the finite simple graph `G` has maximum degree at most $d$ and that every part has at most $k$ vertices. The partition is a function `part` from the vertices to a finite index type, and the parts are its preimages. Empty parts and edges inside parts are allowed.
-- `joined G part` is the graph `G` with a clique added on every part. Its proper colorings are the strong colorings of `G`. The degree bound refers to `G`, before the cliques are added.
-- `F k d` is the largest chromatic number of `joined G part` over all `G` and `part` with `Fits k d G part`. `F_isGreatest` proves that this maximum exists, by a greedy coloring with at most $k+d$ colors. `F_le_iff` proves that `F k d ≤ n` holds exactly when $n$ colors always suffice. The definition uses types in the lowest universe, and `colorable_F` extends the bound to finite vertex types in every universe and arbitrary index types.
-- `IsPIT G part T` says that `T` is a partial independent transversal: an independent set with at most one vertex in every part.
-- `ball P r v` is the set of vertices within distance $r$ of `v` in the graph `P`, and `prob μ A` is the probability of `A` for independent inputs with the laws `μ j`.
+- `ramsey H` is the least $`N`$ such that every graph $`G`$ on $`N`$ vertices contains a copy of $`H`$ in $`G`$ or in its complement. This is $`r(H,H)`$. The theorem `ramsey_spec` shows that the least value is attained.
+- `EvenPathPackings.DegenerateLE H d` says that every nonempty subgraph of $`H`$ has a vertex of degree at most $`d`$. `EvenPathPackings.degeneracy H` is the least such $`d`$.
+- $`H`$ is any simple graph on a finite vertex type with $`n`$ vertices. Logarithms are binary, and $`h=\lceil\log(d+1)\rceil`$ is `Nat.clog 2 (d + 1)`.
 
-## The value of F
+## Main theorem
 
-`F_asymptotic` is the main theorem. There is a function $o$ of $k$ alone that tends to $0$, such that for all integers $`1\le d\le k`$
+`exists_subquadratic_bound` gives one absolute constant $`C\gt0`$ such that for every $`d\ge1`$ and every $`d`$-degenerate graph $`H`$ on $`n\ge1`$ vertices
 
 ```math
-\max\{k,2d\}\le F(k,d)\le(1+o(k))\max\{k,2d\}.
+r(H,H)\le n\,2^{C d^{3/2}(\log(2d))^2}.
 ```
 
-`F_bounds` is the same statement with an explicit error. For every $`\rho\gt0`$ there is a $k_0$ such that the upper bound holds with $\rho$ in place of $o(k)$ for all $`k\ge k_0`$ and all $`1\le d\le k`$. `F_le` is the upper bound for all $k$ and $d$ with $`\max\{k,2d\}`$ sufficiently large, without the condition $`d\le k`$.
+`ramsey_le_subquadratic` has the explicit constant $`C=16\cdot10^{20}`$. `ramsey_le_subquadratic_clog` has the exponent $`4\cdot10^{20}d^{3/2}h^2`$.
 
-`lower_example` gives the matching examples for $`d\le k`$. Two parts of $k$ vertices are joined by a complete bipartite graph between $d$ vertices of each. This graph satisfies `Fits k d`, and each of its strong colorings has at least $`\max\{k,2d\}`$ colors.
+**Lean excerpt**
 
-`F_two_mul` is the case of width $2d$. It proves $`F(2d,d)\ge2d`$ for every $d$ and $`F(2d,d)=2d+o(d)`$. `F_two_mul_eq_iff` says that $`F(2d,d)=2d`$ holds exactly when $2d$ colors always suffice at width $2d$, which is the open conjecture for degree $d$. The small values $`F(k,0)=k`$ and $`F(1,1)=2`$ are `F_zero` and `F_one_one`.
+```lean
+theorem exists_subquadratic_bound : ∃ C : ℝ, 0 < C ∧ ∀ (W : Type*) [Fintype W] [Nonempty W]
+    (H : SimpleGraph W) (d : ℕ), 1 ≤ d → DegenerateLE H d →
+    (ramsey H : ℝ) ≤ Fintype.card W *
+      (2 : ℝ) ^ (C * ((d : ℝ) ^ (3 / 2 : ℝ) * Real.logb 2 (2 * d) ^ 2))
+```
 
-## Local sampling
+## The order and the maximum degree in the exponent
 
-`local_sampling` is the theorem of the local sampling note. Let $`\epsilon\gt0`$ and $`0\lt\delta\lt1`$. There are integers $s,R,M$ that depend only on $\epsilon$ and $\delta$. Let a finite graph of maximum degree at most $d$ have parts of at least $b$ vertices, with $`b\gt0`$ and $`b\ge(2+\epsilon)d`$. Then there are $M$ random partial independent transversals with these properties.
+Let $`d\ge1`$, let $`H`$ be $`d`$-degenerate on $`n\ge1`$ vertices, and let $`\Delta`$ be its maximum degree.
 
-1. The random inputs are independent, and each sits at a vertex. Whether a vertex is selected depends only on the inputs within distance $R$ of it in the graph with the cliques on the parts.
-2. In each of the $M$ distributions, a set of $\ell$ vertices is selected with a probability at most $`(s/b)^\ell`$.
-3. The average over the $M$ distributions of the probability that a vertex is selected is exactly $`(1-\delta)/b_i`$, where $b_i$ is the size of its part.
+`ramsey_le_order` is the bound (A), with $`L=\log(2n)`$.
 
-The written theorem takes $b$ to be the smallest part size and asks for $b$ to be large. The Lean theorem holds for every $`b\gt0`$ with the stated inequality.
+```math
+r(H,H)\le n\,2^{20200\,(dh^2+h(dL^2)^{1/3})}
+```
 
-The intermediate bounds are also proved. `int_rule` is the bound for bounded integer weights, display (1) of the note, and `real_rule` is the bound for arbitrary nonnegative weights, display (3). Both are stated for graphs on `ι × Fin s`, with one part for every index, and for a coloring of the parts in which equal colors are far apart. `color_rule` takes random colors instead. `picked_expectation` is the bound for the sampled graph, display (4), with the factor $`(1-\alpha)(1-\beta)`$ for two separate errors. It assumes the conclusion of `color_rule` for the given rule and a large sample size. `sampled_rule` is the same bound with the rule supplied, no such assumption and the factor $`(1-\alpha)^2`$.
+`ramsey_le_maxDegree` is the bound (B), with $`X=\log(2\Delta+2)`$.
 
-## Packing and the extra palette
+```math
+r(H,H)\le n\,2^{201000000\,(dh^4+h^2\sqrt{dX})}
+```
 
-`packing` is the theorem of the packing note. Let $`\epsilon\gt0`$ and $`0\lt\eta\lt1`$, let $k$ be sufficiently large in terms of $\epsilon$ and $\eta$, and let $`k\ge(2+\epsilon)d`$. For every graph and partition with `Fits k d G part` there is a set $U$ with at most $\eta k$ vertices in every part and in every neighborhood, and the graph outside $U$ has a strong coloring with at most $`(1-\eta/4)k`$ colors. Parts with fewer than $k$ vertices are covered.
+The consequences of (A) are also proved.
 
-`packing_extra` is the observation at the end of that note: at most $`2\eta k+1`$ further colors complete this to a strong coloring of the whole graph, for the given partition.
+- `logb_ramsey_order`: let $`n\ge2`$ and $`d=\max(1,d(H))`$ for the degeneracy $`d(H)`$. If $`dh^3\le\log(2n)`$, then $`\log r(H,H)`$ lies between $`\tfrac15(d(H)+\log n)`$ and $`80801(d(H)+\log n)`$.
+- `ramsey_eq_rpow`: for a family of $`d`$-degenerate graphs with $`d\ge1`$ and $`dh^3=o(\log n)`$ along a filter, $`r(H,H)=n^{1+o(1)}`$.
+- `ramsey_eq_rpow_of_log_cube` has the same conclusion from $`d(\log(2d))^3=o(\log n)`$.
+- `ramsey_eq_rpow_of_loglog` has the same conclusion from $`n\to\infty`$ and $`d=o(\log n/(\log\log n)^3)`$.
 
-`extra_palette` is the refined statement of the palette note. Let $`0\lt\rho\lt1`$ and let $`b=\max\{k,2d\}`$ be sufficiently large. Every graph and partition with `Fits k d G part` has a strong coloring with at most $`(1+\rho)b`$ colors in which every part and every neighborhood has fewer than $\rho b/3$ vertices with a color beyond the first $b$.
+## Lower bounds
+
+- `card_le_ramsey`: $`r(H,H)\ge n`$.
+- `two_pow_degeneracy_lt`: $`2^{d(H)}\lt4\,r(H,H)^2`$ if the degeneracy $`d(H)`$ is positive.
+- `degeneracy_add_logb_le`: $`d(H)+\log n\le5\log r(H,H)`$ if $`n\ge2`$.
+- `two_pow_lt_ramsey_complete`: $`2^d\lt4\,r(K_{d+1},K_{d+1})^2`$ for $`d\ge1`$. 
+- `linear_exponent_necessary`: if $`r(H,H)\le n\,2^x`$ for every $`d`$-degenerate graph $`H`$ on $`n=d+1`$ vertices, then $`x\gt d/2-1-\log(d+1)`$. An exponent linear in $`d`$ is therefore necessary.
+
+## The core lemma
+
+`core_lemma_explicit` is the lemma of the core page for every $`d\ge1`$, with $`\xi=2^{-10^{16}d^2}`$ and $`q=d+1`$ colours. Let $`U`$ be a set of $`m`$ host vertices with $`m\ge\xi^{-198}`$. Let $`H`$ be a $`d`$-degenerate graph with between 1 and $`\xi^{198}m`$ vertices and a proper colouring by $`q`$ colours. In every two-colouring there are a colour and sets $`A_i\subseteq U`$ of size at least $`\xi m`$. Each tuple of length at most $`12d`$ from the other sets has a common neighbour in $`A_i`$, and the sums of the $`128d`$-th powers of the defects are at most $`\xi^{9000000d}m^r`$.
+
+The structure `CoreLaw` contains the finite distribution of embeddings. Each vertex of colour $`i`$ goes to $`A_i`$. The reserves $`R_i\subseteq A_i`$ are pairwise disjoint, avoid the embedding and contain at least the fraction $`1/(4q)`$ of each common neighbourhood in $`A_i`$ of a tuple of length at most $`12d`$ from the other sets. The field `test` is the comparison with uniform tuples, with the factor $`\xi^{-100d}`$.
+
+`core_lemma` has general parameters: $`q\ge2`$, $`b\ge192d`$ and $`0\lt\xi\le2^{-20qb}`$, with powers $`192d`$ of the defects and the bound $`\xi^bm^r`$.
 
 ## Differences from the written proof
 
-The statements are those of the notes, and the proof follows the same plan with finite replacements for some steps.
-
-- The moves of the local search are made for all parts of one color at once, and the color is random. The notes use continuous random priorities.
-- A sample of a part consists of $s$ independent uniform vertices, with repetitions. The notes sample without replacement.
-- The weights are rounded at random to a finite grid to make the selection probabilities continuous. The notes add continuous noise.
-- The bounded difference inequality has a weaker constant in the exponent.
-
-The fixed point theorem comes from `Conjectures.TreeTreewidthGrids.FixedPoint`, and the finite probability spaces and the general local lemma come from `Conjectures.PropertyBProb`.
+- `sparse_cut` is the sparse-cut recursion, and `exists_layers` gives the target layers with bounded edge span.
+- The proof of the main theorem has two cases. If all degrees are at most $`2^{300R}`$ with $`R=10^{20}d^2`$, the integer form `ramsey_le_of_degree` of (B) applies. Otherwise `embeds_core` uses the core lemma or a clean family. The written proof has a single argument for both cases.
+- `exists_layers` supplies the layers in both cases. The bound on the edge span matters only for (B). The numerical parameters differ from the written ones, and all $`d\ge1`$ are treated directly.
 
 ## Not covered
 
-The finite diagnostic [check.py](check.py) and its counts are not formalized. The comparisons with the literature in the notes are not mathematical claims of the module.
+Sudakov's conjecture, with an exponent linear in $`d`$, remains open and is not claimed. The comparison with the exponent $`O(d\chi(H))`$ of Chen and Lin is not formalized. The script `verify.py` is not part of the Lean proof.
