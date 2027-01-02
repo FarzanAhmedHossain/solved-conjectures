@@ -1,55 +1,66 @@
-# Lean formalization of the barrier height theorems
+# Lean formalization of the totally real Shapiro bounds
 
-Both theorems of this package are formalized, for the [prime-factor heights](PRIME-FACTORS.md) and for the [divisor heights](DIVISORS.md). No published theorem is assumed: every ingredient is proved in this collection or in Mathlib.
+**Status: partial.** The module `Erdos951Shapiro` proves several elementary and algebraic steps of the [uniform theorem](UNIFORM.md) and the [signed construction](SIGNED.md), every inequality checked by `constants()` in [the checker](check_uniform.py), and the final deduction of the main theorem from three ingredients. Those three ingredients are claims of the note itself. They are stated as Lean propositions and used as hypotheses, so the main theorem is not proved here. Their proofs rest on the prime ideal theorem, Mitsui's prime element theorem, lattice point counts in varying dimension and a sieve in number fields, and are not formalized. The eventual Shapiro question itself, `ShapiroEventual`, is stated but remains open. `IsShapiroSystem.finite_le` shows that the generator counts in it are finite.
 
-There are two root modules. [PrimeFactors.lean](../../lean/Conjectures/ErdosBarrierHeights/PrimeFactors.lean) has the results for the numbers of prime factors, and [ErdosBarrierHeights.lean](../../lean/Conjectures/ErdosBarrierHeights.lean) has the divisor results. Neither imports the other, because one file with both imports exceeds the package memory limit. Both are registered in the package. All declarations are in the namespace `ErdosBarrierHeights`.
+[Lean source](../../lean/Conjectures/Erdos951Shapiro.lean) and its submodules [Constants](../../lean/Conjectures/Erdos951Shapiro/Constants.lean), [Selberg](../../lean/Conjectures/Erdos951Shapiro/Selberg.lean), [Signed](../../lean/Conjectures/Erdos951Shapiro/Signed.lean), [Box](../../lean/Conjectures/Erdos951Shapiro/Box.lean), [FixedField](../../lean/Conjectures/Erdos951Shapiro/FixedField.lean) and [Main](../../lean/Conjectures/Erdos951Shapiro/Main.lean). All declarations depend only on `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Definitions
 
-- `barrierHeight f n` is the maximum of $`f(n-h)-h`$ over $`1\le h\lt n`$. `barrierHeight_isGreatest` and `barrierHeight_isGreatest_source` check it against the displayed maximum and against Erdős's form with $`m=n-h`$.
-- `barrierLoc f n` is the smallest $`h`$ attaining the maximum.
-- `IsUniqueMaximizer f n h` says that the maximum is attained at $`h`$ and nowhere else.
-- `DensityOne P` says that the proportion of $`n\le X`$ failing `P` tends to zero. `TendstoInDensity` and `TendstoAtTopInDensity` are convergence to a real number and divergence to infinity in natural density. The lemmas `TendstoInDensity.exists_set` and `TendstoAtTopInDensity.exists_set` turn them into ordinary limits along one set of density one.
-- `barrierRoot L`, `barrierScale L` and `barrierCenter L` are $`u_L`$, $`a`$ and $`b`$. `existsUnique_root` proves that the root exists and is unique, and `barrierRoot_div_sqrt_log_tendsto` proves $`u_L\sim\sqrt{\log L}`$.
-- `DivisorLike b C f` is the hypothesis of the divisor theorem: $`f`$ is nonnegative and multiplicative, $`f(1)=1`$, $`f(p)=b`$ at every prime, and $`b\le f(p^j)\le C(j+1)^C`$ for $`j\ge1`$.
-- `alphaRoot b`, `tailExp b`, `kappa b` and `betaExp b` are $`\alpha`$, $`r`$, $`\kappa`$ and $`\beta`$.
+A totally real field is a Mathlib `NumberField` with `IsTotallyReal`. The first embedding is a ring homomorphism `σ₁` into the reals. In the main statements the field is a subfield `L` of the reals and `σ₁` is the inclusion. An algebraic integer `x` lies in `InBox σ₁ X x` when $`1\lt\sigma_1(x)\le X`$ and $`|\tau(x)|\le1`$ for every other real embedding `τ`. `InPosBox` also requires $`\tau(x)\gt0`$. For a finite family `s`, `MulIndependent s` is multiplicative independence in the field. `ProdSeparated σ₁ s` says that the products of the generators over two exponent vectors that differ on `s` are at least one apart, including the empty product. `BoxFamily`, `PosBoxFamily` and `SepBoxFamily` combine these, and their largest sizes are $`m_K(X)`$, $`m_K^+(X)`$ and $`m_K^{\rm sep}(X)`$. `primePi X` is $`\pi(\lfloor X\rfloor)`$. `IsGolden L` means that $`\phi\in L`$ and $`[L:\mathbb Q]=2`$, that is, $`L=\mathbb Q(\sqrt5)`$. `IsGolden.mem_iff` and `IsGolden.unique` check this definition.
 
-## Numbers of prime factors
+## Proved results
 
-- `barrier_joint_limit` is equation (1). For $`n`$ uniform on the integers from 2 to $`X`$, the two scaled heights, the two scaled locations and the scaled crossing count converge jointly in distribution to $`(G,E,G,E,Z)`$.
-- `barrierLimitLaw_spec` identifies the limit. The three variables are independent, $`G`$ is standard Gumbel, $`E`$ is exponential of mean one, and $`Z`$ is centered Gaussian with variance $`\pi^{-1/2}`$.
-- `barrier_joint_tail` states the law of one height and its location with distribution functions. For real $`x`$ and $`s\ge0`$, the proportion of $`n`$ with scaled height at most $`x`$ and scaled location above $`s`$ tends to $`e^{-e^{-x}}e^{-s}`$, for both functions.
-- `common_unique_maximizer` says that, with probability tending to one, a single integer is the unique maximizer for both functions.
-- `barrier_normalization` is equation (2), for both functions.
-- `printed_product_tendsto_zero` and `printed_quotient_tendsto_atTop` treat the two groupings of the printed normalization. Their limits in density are zero and infinity.
+**Statements paragraph (`Box`).** `separated_mulIndependent`: a separated family of generators above one is independent. `pos_mulIndependent_separated`: in the positive box, independence implies separation. The proof uses `prod_abs_eq_abs_norm`, which says that the product of $`|\tau(x)|`$ over the $`d`$ real embeddings is the absolute norm, and `card_realEmbeddings`, which says that there are $`d`$ real embeddings.
 
-The Lean proof of (1) keeps the comparison with independent Poisson variables but not every step of the written one. The comparison is reused from the Pomerance–Sárközy modules as a statement about laws and exceptional events. Displays (3) and (4), which put the same comparison on one probability space, are therefore not stated separately. The Poisson point process of Section 3 is replaced by a lower bound for the law of the winner on open sets, obtained from the local limit theorem. The other numbered displays are `mean_le_euler_product` for (5), `distant_event_tendsto` for (6), `poisson_threshold_uniform` for (7) and `poisson_far_tail` for (8). In (5) the local series are assumed to converge, since otherwise the bound is infinite. In (6) the integer $`n`$ is uniform on the window from $`\lceil\sqrt X\rceil`$ to $`X`$, and the theorem states the limit zero without the intermediate bound.
+**Unit height inequality (`Box`).** `schinzel_unit` is Schinzel's bound for units. If $`u\ne\pm1`$ is a unit of a totally real field of degree $`d`$, then
 
-## Divisor heights
-
-The main theorem is equation (2) of the divisor note, in the generality stated there.
-
-**Lean excerpt**
-
-```lean
-theorem divisor_height_order (hb : 1 < b) (hf : DivisorLike b C f) {ε : ℝ} (hε : 0 < ε) :
-    ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ c₁ < c₂ ∧ ∀ᶠ X : ℕ in atTop,
-      1 - ε < (((Icc 2 X).filter fun n =>
-        c₁ * (Real.log X ^ kappa b * Real.log (Real.log X) ^ (-betaExp b)) ≤ barrierHeight f n ∧
-        barrierHeight f n ≤ c₂ * (Real.log X ^ kappa b * Real.log (Real.log X) ^ (-betaExp b))).card :
-          ℝ) / (Icc 2 X).card
+```math
+\sum_\tau \bigl|\log|\tau(u)|\bigr| \ge d\log\phi.
 ```
 
-- `exponents_spec` is equation (1): the root exists and is unique, $`r\gt1`$, and $`\alpha-1=(r-1)\kappa`$.
-- `divisorLike_divisors` and `divisorLike_shifted` check the hypotheses for the divisor function and for the multiplicative function with values $`s+j`$ at $`p^j`$, where $`s\gt0`$.
-- `divisor_height_density` and `divisor_function_height_density` say that the height tends to infinity in natural density, in general and for the divisor function.
-- `divisor_log_height_tight` says that $`\log H_f(n)`$ differs from $`\kappa\log\log n-\beta\log\log\log n`$ by a quantity bounded in probability, for $`n`$ uniform on the integers from 3 to $`X`$.
-- `kappa_two_approx` and `betaExp_two_approx` prove the decimal values $`\kappa\approx2.988206`$ and $`\beta\approx0.451245`$ for the divisor function, each with error at most $`10^{-6}`$.
+The Jensen step for the concave function $`\log(2\sinh t)`$ is `card_mul_log_gold_le_sum`. `unit_eq_pm_one_of_small` is the contrapositive used for the multiplicity bound.
 
-The numbered inequalities of the proof are also formalized. They are `divisor_tail` for (3), `divisor_upper_rate` for (4), `sieve_sharp` for (5) and `success_moments` for (6). The sieve bound allows any fixed number of excluded classes per prime. Its error is a relative error together with a fixed power of the sieving limit. The moment bounds (6) are stated as sums over $`N\lt n\le X`$, which are $`X`$ times the probabilities in the text.
+**Degree bound (`Box`).** `box_degree_bound`: an element of the box forces $`4^{d-1}\le X^4`$, from the norm of $`x^2(1-x^2)`$.
 
-The lower bound follows the elementary proof in Sections 2–4 of the note. The alternative deduction from Goudout's theorem is not formalized.
+**Fixed fields (`FixedField`).** `quadratic_unit_log_bound`: in a real quadratic field with no root of $`x^2=x+1`$, every unit with $`|\tau(u)|\ne1`$ has $`|\log|\tau(u)||\ge\log(1+\sqrt2)`$. This is the bound $`R\ge\log(1+\sqrt2)`$ for the fundamental unit. `integralI r` is the integral $`I_r`$ of the note. `integralI_one` gives $`I_1=(1-\log2)/2`$, and `integralI_le_chord` gives $`I_r\le(\log2)^r/(2(r+1)!)`$. `quadratic_proportions` proves $`1/2+I_1/(hR)\lt0.675`$ and $`1/2+I_1/(2hR)\lt0.588`$ for real numbers $`h\ge1`$ and $`R\ge\log(1+\sqrt2)`$. `quadratic_regulator_bound` proves the lower bound for Mathlib's regulator, and `quadratic_field_proportions` gives both proportions with the class number and regulator of every real quadratic field with no root of $`x^2=x+1`$. By `sq_ne_add_one_of_not_isGolden` these are the quadratic fields other than $`\mathbb Q(\sqrt5)`$. `higher_degree_proportions` proves $`I_r/(hR)\le1/6`$ and both proportion bounds for $`d\ge3`$. It takes the regulator bound $`R\ge(da/2)^r/r!`$ as an explicit hypothesis, because that geometry-of-numbers step is not formalized.
 
-## Scope
+**Selberg square (`Selberg`).** A squarefree ideal is modelled by its finite set of prime ideal factors, each with a norm greater than one, and the test set is any divisor-closed family. The module proves:
 
-The questions listed as open in the [result page](README.md) are not addressed: divergence of the divisor height along every sequence of integers, the existence of infinitely many barriers, and the conjectures of Erdős #679.
+- `selberg_quadratic_form`, the quadratic form identity.
+- `selbergLambda_inversion`, `selbergLambda_empty`, `selbergLambda_abs_le` and `selbergLambda_main_form`: Selberg's weights satisfy $`\lambda_{\mathcal O}=1`$ and $`|\lambda_E|\le NE`$, and give main form $`1/G`$.
+- `selberg_sieve_count`: the square bounds the sifted count.
+- `selberg_upper_bound`: the sifted count is at most $`W/G`$ plus the relative error term.
+- `harmonic_le_bigG`: $`G\ge\sum_{NI\le z}1/NI`$.
+
+These are the algebraic identities that `check_uniform.py` tests on 30 instances.
+
+**Signed construction (`Signed`).** `ZPhi` is $`\mathbb Z[\phi]`$ with its two real embeddings. `signed_products_separated` formalizes the section on separation of every product. Suppose the generators are prime elements in distinct prime ideals, exceed one and have conjugates of absolute value at most $`\sqrt{\phi/2}`$. Suppose also that each generator shifted by $`\pm\phi^{-1}`$ is divisible by a prime of an omitted set containing none of the generators. Then the products over any two distinct finitely supported exponent vectors are at least one apart. The note's construction satisfies these hypotheses, because the class number is one and the strip condition gives $`z_P\gt1`$. The lower strip bound is not needed. The class number is not formalized. Supporting lemmas are `unique_factorization`, `eq_delta_of_short` (the only short unit differences are $`\pm\phi^{-1}`$) and `abs_emb2_ne_half_gold`.
+
+**Constants (`Constants`).** The module proves:
+
+- `sharp_positive_coeff_bounds`: $`0.642\lt(1-\phi^{-2})/(2\log\phi)\lt0.643`$.
+- `sharp_signed_coeff_bounds`: $`0.793\lt(1-\phi^{-1})/\log\phi\lt0.794`$.
+- `signed_separated_coeff_bounds`: the separated coefficient lies strictly between $`0.713`$ and $`0.715`$.
+- `quadratic_signed_bound` and `quadratic_positive_bound`: the quadratic bounds below $`0.675`$ and $`0.588`$.
+- `two_log_two_lt`, `log_gold_gt` and `stirling_base_bound`: the remaining auxiliary inequalities.
+- `two_sinh_log_gold`: $`2\sinh(\log\phi)=1`$.
+
+## Conditional main theorem (`Main`)
+
+`uniform_extremum_of_ingredients` derives six results. The first two are `PositiveExtremum` and `SignedExtremum`, the two asymptotics of the main display. The third is `SeparatedBounds`, the liminf and limsup bounds for separated families. The remaining three are `GoldenUniquelyMaximal` for positive, independent and separated families. The asymptotics are written without a supremum. For every $`\epsilon\gt0`$ and all large $`X`$, every family in every totally real field of degree at least two has at most $`(c+\epsilon)\pi(X)`$ elements, and some family has at least $`(c-\epsilon)\pi(X)`$. Its hypotheses are:
+
+- `FixedFieldBounds`: the fixed-field limsup bounds $`0.675`$ and $`0.588`$ outside $`\mathbb Q(\sqrt5)`$.
+- `GoldenFieldBounds`: the asymptotics in $`\mathbb Q(\sqrt5)`$, including a separated family attaining the signed separated coefficient.
+- `FinitenessAssertion`: the finiteness assertion for every $`0\lt\epsilon\le1`$.
+
+`small_of_large_degree` and `small_of_large_discr` derive $`m_K(X)=o(\pi(X))`$ as the degree or the discriminant tends to infinity from `FinitenessAssertion`.
+
+## Not covered
+
+- The prime ideal theorem, Mitsui's theorem in Kai's formulation, the count of prime elements in strips, the unit balancing, and the proofs of the three ingredients above.
+- The lattice point bounds in varying dimension, the discriminant bound, the Selberg error analysis with Dedekind zeta bounds, the reciprocal mass lower bound, and the final appeal to Hermite's theorem.
+- The regulator bound $`R\ge(da/2)^r/r!`$.
+- The main theorem of the [signed note](SIGNED.md), that one infinite increasing sequence has all products separated and a counting function asymptotic to $`\sqrt{\phi/2}(1-\phi^{-1})\pi(X)/\log\phi`$. It is not stated in Lean. `GoldenFieldBounds` and `SeparatedBounds` only mention finite families that may depend on $`X`$. The class number of $`\mathbb Z[\phi]`$, its unit group, the normalized generator of each prime ideal, the existence of the omitted set and the density of the retained sequence are not formalized.
+- The valuation rank argument, the volume computation behind $`I_r`$, the three-element norm inequality for the degree, and the multiplicity bound when the index $`j`$ differs.
+- The finite computation at cutoff 3000 in `check_uniform.py`.
+- The remark about degree one.

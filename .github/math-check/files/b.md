@@ -1,22 +1,24 @@
-# Erdős’s barrier heights for prime factors and divisors
+# Shapiro’s separated generators
 
-On [page 72 of his 1979 Acta paper](https://users.renyi.hu/~p_erdos/1979-23.pdf#page=2), Erdős defines the height
+**Partial result for [Erdős 951](https://www.erdosproblems.com/951).** Suppose products of distinct finite nonnegative exponent vectors in an increasing sequence of real generators above one are at least one apart. Must the generator count eventually be at most the prime count $`\pi(X)`$? The question for arbitrary reals remains open.
 
-```math
-H_f(n)=\max_{m\lt n}\bigl(m+f(m)-n\bigr)=\max_{1\le h\lt n}\bigl(f(n-h)-h\bigr).
-```
+**Beurling’s counting condition.** Let $`N(x)`$ count products up to $`x`$ by exponent vector. [Pavlenkov’s November manuscript](https://arxiv.org/abs/2611.37453v1) and [the December revision with Zorin, Theorem 2.1](https://arxiv.org/pdf/2611.37453v2#page=3) give a nonclassical system with $`N(x)=x+o(\log x)`$. By [Theorem 2.3 of the revision](https://arxiv.org/pdf/2611.37453v2#page=4), such a system has generator count at most $`\pi(x)`$ for arbitrarily large $`x`$. Shapiro asks for the comparison at **all** sufficiently large $`x`$ under unit separation. Yi Yu treats [finite deletions with at most one adjunction](https://zenodo.org/records/24739876/files/ext_erdosproblems_951_beurling_sc.pdf#page=1) and [all finite modifications](https://zenodo.org/records/24767570/files/ext_erdosproblems_951_beurling_sc_ext1.pdf#page=2) of the ordinary primes for Beurling’s question.
 
-He writes that it would not be very difficult to prove $`H_\nu(n)/\log\log n(\log\log\log n)^{1/2}\to c\gt0`$ for almost all $`n`$, where $`\nu`$ counts distinct prime factors. He calls $`H_d(n)\to\infty`$ for the divisor function $`d`$ quite possible but hopeless.
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the separation of products in the signed construction, Schinzel’s inequality for units, the bounds for quadratic fields and the numerical constants. The uniform theorem below is only reduced to three unproved claims of its written proof, which are explicit hypotheses.
 
-**Partial result.**
+## A common cutoff for all totally real fields
 
-- **Prime factors.** Let $`n`$ be uniform up to $`X`$ and $`L=\log\log X`$. After centering at $`L+\sqrt L\,u_L`$ and scaling by $`\sqrt L/u_L`$, where $`u_L\sim\sqrt{\log L}`$ is defined in the proof, the heights for $`\omega`$ and $`\Omega`$ converge jointly to one standard Gumbel variable. The maximizing distance on the same scale is an independent mean-one exponential. Both are asymptotically independent of the quarter-root Gaussian crossing count from [Pomerance–Sárközy’s fluctuation conjecture](../pomerance-sarkozy-fluctuations/). With probability tending to one the two heights are attained uniquely at the same integer. Consequently $`H_f(n)=\log\log n+(1+o(1))\sqrt{(\log\log n)(\log\log\log n)}`$ in natural density for $`f=\omega,\Omega`$. Neither grouping of the printed normalization has a finite positive limit. No claim is made about what Erdős intended.
-- **Divisors.** For the divisor function, and for every multiplicative $`f`$ with $`f(p)=b\gt1`$ and $`b\le f(p^j)\le C(j+1)^C`$, the height has order $`(\log X)^{\kappa}(\log\log X)^{-\beta}`$ in probability, with explicit exponents. For $`d`$ they are $`\kappa\approx2.988206`$ and $`\beta\approx0.451245`$. In particular $`H_d(n)\to\infty`$ in natural density. The lower bound in probability already follows from [Goudout’s Theorem 1](https://arxiv.org/pdf/1607.08666#page=2), so no priority is claimed for it. The new part is the matching upper bound with the exact power of $`\log\log X`$.
+Consider algebraic integers in one totally real field of degree at least two, with the absolute values in every other embedding at most one. The field and the family can change with $`X`$. Above a cutoff depending only on $`\epsilon>0`$, only finitely many fields can supply $`\epsilon\pi(X)`$ multiplicatively independent generators. The golden-ratio field uniquely maximizes the count at all sufficiently large cutoffs.
 
-**Still open.** Whether $`H_d(n)\to\infty`$ along every sequence of integers, whether $`\nu`$ (or $`\Omega`$, or $`d`$) has infinitely many barriers ([Erdős #413](https://www.erdosproblems.com/413)), and conjectures (3) and (4) on the same page ([Erdős #679](https://www.erdosproblems.com/679)) are not addressed.
+For $`\phi=(1+\sqrt 5)/2`$ the sharp leading coefficients relative to $`\pi(X)`$ are
 
-**Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves both theorems and assumes no published theorem. Second project-worker review; no independent human review. The package is published under the owner’s [temporary review exception](https://github.com/1337isnot1337/solved-conjectures/issues/156#issuecomment-7632580264).
+- $`(1-\phi^{-2})/(2\log\phi)`$, about 0.642, with positive conjugates and separation.
+- $`(1-\phi^{-1})/\log\phi`$, about 0.794, allowing both signs and requiring only independence.
 
-[Prime-factor proof](PRIME-FACTORS.md) · [Divisor proof](DIVISORS.md) · [Source, prior work and review](REVIEW.md) · [Finite checks](check.py) · [Discovery issue #1503](https://github.com/1337isnot1337/solved-conjectures/issues/1503) · [Research PR #1526](https://github.com/1337isnot1337/solved-conjectures/pull/1526)
+With both signs **and** separation, one infinite sequence gives coefficient $`\sqrt{\phi/2}(1-\phi^{-1})/\log\phi`$, about 0.714. Its generators are prime elements selected so that their two potentially dangerous translates are divisible by omitted prime ideals. The sharp signed coefficient with separation is unknown.
 
-**Credit.** OpenAI Codex and Cinna Davis. The prime-factor proof reuses the Poisson comparison from this collection’s [Pomerance–Sárközy proof](../pomerance-sarkozy-fluctuations/PROOF.md). [Élie Goudout’s local laws for ω in almost all short intervals](https://arxiv.org/abs/1607.08666) give the divisor lower bound by another route. If you use this result, please cite [Cinna Davis](https://itsdavis.com/) and the specific [prime-factor](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-barrier-heights/PRIME-FACTORS.md) or [divisor](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/erdos-barrier-heights/DIVISORS.md) proof, and credit [Erdős’s original question](https://users.renyi.hu/~p_erdos/1979-23.pdf#page=2).
+## Proofs and checks
+
+[Uniform theorem](UNIFORM.md) · [Signed construction](SIGNED.md) · [Source and proof audit](UNIFORM-AUDIT.md) · [Earlier ordinary-prime and fixed-field results](../../docs/shapiro-research.md)
+
+The arguments are author-checked written proofs. There has been no independent review or external refereeing. Run `python3 results/erdos-951-shapiro/check_uniform.py` for the [finite arithmetic checks](check_uniform.py).
