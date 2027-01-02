@@ -1,9 +1,9 @@
 {
   "requests": [
     {
-      "head": "FarzanAhmedHossain:claude/lean-rota-basis-common-reference-distance",
-      "title": "Prove Rota's conjecture near a common reference basis in Lean",
-      "body_file": ".github/upstream-pr/lean-rota-basis-common-reference-distance.md"
+      "head": "FarzanAhmedHossain:claude/lean-erdos-matching-matroid-bases",
+      "title": "Prove the Erdős matching bound for matroid bases and covers in Lean",
+      "body_file": ".github/upstream-pr/lean-erdos-matching-matroid-bases.md"
     }
   ]
 }
