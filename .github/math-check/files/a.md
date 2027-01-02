@@ -1,90 +1,50 @@
-# Lean formalization of the simplex minimum for augmented Chow polynomials
+# Lean formalization of the density sumset stability theorem
 
-The Lean proof covers Theorem A, Corollary B and Lemmas 1 to 7 of the [written proof](PROOF.md). It assumes one published theorem, [Karu's relative hard Lefschetz theorem](https://arxiv.org/abs/1710.06468), as the explicit hypothesis `KaruRHL`. So the formalization is partial. The other cited theorems are proved in Lean.
+The target is the written [stability theorem](PROOF.md), its [linear estimate](LINEAR.md) and the [finite comparison](COMPARISON.md). The Lean proof covers all three. It is **partial** in one respect: a published theorem of John T. Griesmer is an explicit hypothesis of the two stability theorems. Everything else is proved.
 
-[Main Lean file](../../lean/Conjectures/AugmentedChowSimplexMinimum.lean). All declarations are in the namespace `AugmentedChowSimplexMinimum`. The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+[Main Lean source](../../lean/Conjectures/AckelsbergRichterStability.lean) · [supporting modules](../../lean/Conjectures/AckelsbergRichterStability)
 
-## Main theorems
+All names below are in the namespace `AckelsbergRichterStability`.
 
-All statements are for polytopes of every dimension in Euclidean spaces of any dimension. The pairing makes the words in $`c`$ and $`d`$ orthonormal. The polynomial `gpoly k m` is $`g_m^k`$.
+## Definitions
 
-**Theorem A** is `theoremA` in [TheoremA.lean](../../lean/Conjectures/AugmentedChowSimplexMinimum/TheoremA.lean). Let $`P`$ be an $`n`$-polytope with a vertex $`V`$. Let $`Q`$ be a polytope whose face lattice is the interval above $`V`$, $`R`$ a pyramid over $`Q`$ and $`D`$ an $`n`$-simplex. Then for every word $`w`$ of degree at most $`n`$, $`k=n-|w|`$ and every $`m`$
+* `dens S M` is $`|S\cap\{1,\ldots,M\}|/M`$ for a set `S` of natural numbers.
+* `HasDensity S d` states that `dens S M` tends to `d` as $`M\to\infty`$. This is ordinary natural density.
+* `MeetsAll S` states that `S` meets every residue class modulo every positive integer.
+* Sumsets are Mathlib's pointwise sums. Sets of positive integers are sets of natural numbers without `0`.
+* `RotationPair α β A' B'` is the first form of repair. For some $`h\ge1`$, residues $`r,y`$ and an irrational $`\theta`$, the set $`A'`$ consists of the $`n\ge1`$ in class $`r`$ modulo $`h`$ whose phase $`n\theta`$ lies in a closed arc of length $`h\alpha`$. The set $`B'`$ consists of all $`n\ge1`$ outside class $`y`$ and of those in class $`y`$ whose phase lies in a closed arc of length $`h\beta-h+1`$. Both lengths are positive.
+* `SparsePair h β A A' B'` is the second form. Here $`h\ge2`$, $`\beta=1-1/h`$, $`A'=A`$ lies in one class modulo $`h`$, and $`B'`$ consists of all classes but one together with one positive integer of that class.
+
+## The two stability theorems
+
+Both theorems fix $`\alpha,\beta\gt0`$ with $`\alpha+\beta\lt1`$ and assume `GriesmerTheorem`. Their threshold depends only on $`\alpha,\beta`$, and for `stability` also on $`\varepsilon`$. The inputs are sets $`A,B`$ of positive integers with natural densities $`\alpha,\beta`$, where $`B`$ meets every residue class, and a sequence $`N_s\to\infty`$ along which $`A+B`$ has density $`c`$.
+
+**`stability`.** For every $`\varepsilon\gt0`$ there is $`\delta\gt0`$ such that whenever $`\alpha+\beta\le c\le\alpha+\beta+\delta`$, there are sets $`A',B'`$ and a subsequence of $`(N_s)`$ with
 
 ```math
-\langle g_m^k\,w,\Phi_D\rangle\ \le\ \langle g_m^k\,w,\Phi_R\rangle\ \le\ \langle g_m^k\,w,\Phi_P\rangle .
+d(A')=\alpha,\qquad d(B')=\beta,\qquad d(A'+B')=\alpha+\beta,
 ```
 
-`theoremA_simplex` is the comparison of $`D`$ with $`P`$ alone. `theoremA_polar` is the same inequality for $`w\,(g_m^k)^*`$, where the star reverses words. For $`n\ge1`$ polytopes $`Q`$, $`R`$ and $`D`$ as above exist by `exists_vertexFigure_pyramid` and `exists_simplex`. For $`n=0`$ the vertex figure is empty, which `Polytope` does not allow, and only the comparison of $`D`$ with $`P`$ applies.
+such that the symmetric differences $`A\mathbin{\triangle}A'`$ and $`B\mathbin{\triangle}B'`$ have densities at most $`\varepsilon`$ along the subsequence. The pair has one of the two forms above. This answers Question 16.7 of Ackelsberg and Richter affirmatively, given Griesmer's theorem. The corollary `question_16_7` states the answer in the form of the question, without the description of the pair.
 
-**Corollary B** is `corollaryB_left` and `corollaryB_right` in [CorollaryB.lean](../../lean/Conjectures/AugmentedChowSimplexMinimum/CorollaryB.lean). If `γP` and `γD` are the $`\gamma`$-coefficients of the left, or of the right, augmented Chow polynomials of an $`n`$-polytope and of an $`n`$-simplex, then `γD q ≤ γP q` for all `q`.
+**`linear_stability`.** There is $`\delta_0\gt0`$ such that for $`c=\alpha+\beta+\kappa`$ with $`0\le\kappa\le\delta_0`$ the same conclusion holds with linear bounds. In the rotation form both difference densities are at most $`2\kappa`$. In the sparse form the first is zero and the second is at most $`2\kappa/(1-h\alpha)`$. The theorem also states the bound with the constant of the written result: both are at most $`2\kappa/(1-h\alpha)`$ if $`\beta=1-1/h`$ for an integer $`h\ge2`$, and at most $`2\kappa`$ if there is no such integer.
 
-**Lean excerpt**
+## Results without the hypothesis
 
-```lean
-theorem corollaryB_right (hK : KaruRHL) {N : ℕ} (P : Polytope N) {M : ℕ} (D : Polytope M)
-    (hD : IsSimplex D P.dim) {γP γD : ℕ → ℝ}
-    (hP : IsGamma (P.dim + 1) (rightAugChow P) γP)
-    (hγ : IsGamma (P.dim + 1) (rightAugChow D) γD) (q : ℕ) :
-    γD q ≤ γP q
-```
+* `prefix_inequality`: if $`X`$ has natural density $`u\in(0,1)`$ and $`Y`$ meets every residue class, then for every $`\varepsilon\gt0`$ and all sufficiently large $`M`$ the density of $`X+Y`$ in $`\{1,\ldots,M\}`$ is at least $`u+(1-u)d_M(Y)-\varepsilon`$. No density of $`Y`$ is assumed.
+* `comparison`: the finite comparison of local sumsets with cyclic sumsets, for two sets on one common scale and arbitrary auxiliary sets in the prefix. The written errors $`o(H)`$ and $`o(N)`$ appear as $`\varepsilon H`$ and $`\varepsilon N`$ with uniform constants. The sets are subsets of the natural numbers. This covers sets of integers, since the windows contain only positive integers and dropping negative elements only shrinks the actual sumset. The base scale `τ` plays the role of the lower scale: the written form follows by taking `τ` near the geometric mean of the lower scale and $`N`$. The modulus is divisible by any prescribed integer, and all auxiliary elements up to a prescribed bound are retained.
+* `arith_removal`: Green's arithmetic removal lemma for $`x+y=z`$ in finite abelian groups, deduced from the triangle removal lemma in Mathlib.
 
-Further results with the hypothesis `KaruRHL`:
-
-- `gamma_nonneg`: both sequences of $`\gamma`$-coefficients exist and are nonnegative.
-- `left_ge_pyramid` and `right_ge_pyramid`: the $`\gamma`$-coefficients of the left polynomial are at least those of the pyramid over any vertex figure. Those of the right polynomial are at least those of the pyramid over any facet.
-- `cdIndex_simplex_le`: the simplex minimises every coefficient of the $`\mathbf{cd}`$-index, the theorem of Billera and Ehrenborg.
-- `toricG_nonneg`: the toric $`g`$-numbers of a polytope are nonnegative, Karu's earlier theorem.
-
-Results without any hypothesis:
-
-- `simplex_table`: the table of $`\gamma`$-coefficients of the simplices of dimension 2, 3, 4 and 5 in the README, for both polynomials.
-- `isGamma_left` and `isGamma_right`: the $`\gamma`$-coefficients of both polynomials exist and are linear functions of the $`\mathbf{cd}`$-index.
-- `ehrenborg_lifting` in [Lifting.lean](../../lean/Conjectures/AugmentedChowSimplexMinimum/Lifting.lean): Ehrenborg's lifting theorem. If $`\langle H,\Phi_Q\rangle\ge0`$ for all $`k`$-polytopes $`Q`$, $`u`$ does not end in $`c`$ and $`v`$ does not begin with $`c`$, then $`\langle uHv,\Phi_P\rangle\ge0`$ for all polytopes $`P`$ of dimension $`|u|+k+|v|`$.
-- `ehrenborg_lifting_shelling`: statement (b) in the proof of that theorem. For $`v\ne1`$ and a line shelling of $`P`$ the pairings with the semisuspensions of the initial segments are nonnegative and weakly increasing, and the last one is at most the pairing with $`P`$.
-
-## What the definitions model
-
-- `Polytope N` is the convex hull of a nonempty finite set of points in Euclidean space. It need not have full dimension. `Face P` is the set of its exposed subsets with the empty set and $`P`$, ordered by inclusion. `isEulerian_face` proves that this lattice is Eulerian.
-- `IsSimplex` is the convex hull of $`n+1`$ affinely independent points. `IsPyramid` adds an apex outside the affine hull of the base.
-- `cdIndex P` is defined by Stanley's recursion over the faces. `abIndex_eq_cdx` proves that the substitution $`c=a+b`$, $`d=ab+ba`$ gives the usual $`\mathbf{ab}`$-index, a sum over chains.
-- `toricG` is the toric $`g`$-polynomial, by its usual recursion. `pair_gpoly_cdIndex` proves that the pairing of $`g_m^k`$ with the $`\mathbf{cd}`$-index of a $`k`$-polytope is its toric $`g`$-number with index $`m`$.
-- `chowH` is the Eulerian Chow function $`H`$. The theorems `chowH_mul_epsBar` and `epsBar_mul_chowH` prove that $`-H`$ is the inverse of the reduced Eulerian kernel. The left and right Kazhdan–Lusztig–Stanley functions are the toric $`g`$-polynomials of the poset and of its dual, `toricG` and `rightG`. With them `leftAugChow` is $`g^{\mathrm{rev}}H`$ and `rightAugChow` is $`Hf^{\mathrm{rev}}`$.
-- `IsGamma d p γ` says that $`p=\sum_q\gamma_q\,t^q(1+t)^{d-2q}`$ over $`0\le q\le d/2`$ and that $`\gamma_q=0`$ for larger $`q`$. `IsGamma.unique` proves that $`p`$ determines $`\gamma`$.
+Kneser's theorem for finite cyclic groups is imported from [the exact-order formalization](../../lean/Conjectures/PlagneExactOrder.lean).
 
 ## The hypothesis
 
-`KaruRHL` is defined in [Fan.lean](../../lean/Conjectures/AugmentedChowSimplexMinimum/Fan.lean). It is the consequence of Karu's Theorem 1.1 for dimensions of graded vector spaces. Let a fan $`\hat\Sigma`$, rational or not, subdivide a fan $`\Sigma`$, and let there be a piecewise linear function on $`\hat\Sigma`$ that is strictly convex over each cone of $`\Sigma`$. Then there are polynomials $`\lambda_\sigma`$, one for each cone of $`\Sigma`$, with these properties. Their coefficients are nonnegative, symmetric about $`\dim\sigma/2`$ and increasing up to the middle, and for each cone $`\sigma`$ of $`\Sigma`$
+`GriesmerTheorem` is Theorem 1.15 of John T. Griesmer, [*Semicontinuity of structure for small sumsets in compact abelian groups*](https://arxiv.org/abs/1807.01694), for all compact Hausdorff abelian groups with their Haar probability measure, including inner measure, near periodicity, quasi-periodic decompositions, parallel Bohr intervals and parallel cyclic progressions. The source says that exactly one of three alternatives holds. The Lean hypothesis asks for at least one, which is weaker. Only its finite cyclic case is used, through `cyclic_input`, which is the statement in Section 1 of the written proof with limits along an ultrafilter in place of subsequences.
 
-```math
-\sum_{\tau\in\hat\Sigma,\ \tau\subseteq\sigma}g(\tau)\,(t-1)^{\dim\sigma-\dim\tau}
-=\sum_{\tau\le\sigma}\lambda_\tau\,t^{\dim\sigma-\dim\tau}\,g([\tau,\sigma])(1/t).
-```
+## Differences from the written proof
 
-The passage from the decomposition of sheaves to this identity, described in the proof of Lemma 3, is part of the hypothesis. The Lean proof constructs the two fans at a vertex and the convex function (`isSubdivision_away`, `relStrictlyConvex_vgauge`) and deduces Lemma 3, `locH_vertex`.
+* Theorems 8.7 and 9.1 of Ackelsberg and Richter are not used. The comparison above replaces them.
+* Iterated subsequences are replaced by limits along an ultrafilter. The final theorems use ordinary limits and an ordinary subsequence.
+* `dichotomy` states the structure of one pair before the repair. `stability` is deduced from `linear_stability`, and `question_16_7` from `stability`.
 
-## The steps of the written proof
-
-| Statement | Lean |
-|---|---|
-| Lemma 1 | `toricG_eq_gam` |
-| Lemma 2 | `lemma_two` |
-| Corollary 2 | `pyr_gam`, `ellf_mul_nonneg` |
-| Lemma 3 | `locH_vertex` |
-| Lemma 4 | `three_two` |
-| Lemma 5 | `four_one`, `four_two` |
-| Lemma 6 | `CNN_Dcl`, `NN_Dcl_top` |
-| Lemma 7 | `pyr_sfx`, `five_two` |
-| Reduction in Section 6 | `NN_reduction` |
-| Nonnegativity in Section 6 | `NN_cdIndex` |
-| Coproduct and pyramid formula | `IsEulerian.coproduct`, `cdx_pyramid` |
-| Vertex stars, Corollary 4.4 of Billera and Ehrenborg | `Dcl_eq_star` |
-
-Some arguments differ from the written ones. The first part of Lemma 6 is deduced from its second part, equation (4.2) and the reduction in Section 6, not from Stanley's inequality. Karu's earlier theorem on toric $`g`$-numbers is not assumed: it is proved together with the first inequality of Theorem A, by induction on the dimension. Ehrenborg's theorem is proved by induction on the dimension with Lemma 4.2 of Billera and Ehrenborg, `semi_step`. Corollary B is first proved for the left polynomial. The functionals for its $`\gamma`$-coefficients come from a recursion, `gaug`, in place of Proposition 6.8 of Faustini, Ferroni and Piazza. The right polynomial follows with the polar polytope, `exists_polar` and `rightAugChow_polar`.
-
-## Not covered
-
-- The proof of Karu's relative hard Lefschetz theorem.
-- The remark that the $`\mathbf{cd}`$-indices of $`k`$-polytopes span all $`\mathbf{cd}`$-polynomials of degree $`k`$, so that $`g_m^k`$ is the only polynomial with its defining property.
-- Proposition 6.8 and equation (11) of Faustini, Ferroni and Piazza in their original form.
-- The finite tests of the program `check_simplex.py`, apart from the table for simplices.
-- Ehrenborg's Conjecture 6.1 and the counterexample for Gorenstein\* posets, which the remarks only mention.
+The finite illustrations in [check.py](check.py) are not premises of the proof and have no Lean counterpart. The thresholds are not explicit, as in the written result.
