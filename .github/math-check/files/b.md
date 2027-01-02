@@ -1,30 +1,37 @@
-# Gyárfás’s nearly bipartite graph conjecture
+# Unit circles through three points
 
-**Theorem.** Suppose every set of $2t$ vertices of a finite graph contains an independent set of size $t$, for every nonnegative integer $t$. Deleting at most five vertices makes the graph bipartite.
+**Partial results on [Erdős problem 104](https://www.erdosproblems.com/104).** Let $`U(P)`$ count the distinct unit circles through at least three points of a planar set $`P`$ of size $`n`$. Erdős asked whether $`U(P)=o(n^2)`$ for arbitrary $`P`$. [Epoch AI’s 10 December proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/docs/verification/priority-20261228.md#unit-circles) gives the general subquadratic bound. The results here give explicit exponents under curve restrictions.
 
-This gives the sharp bound asked for in [András Gyárfás’s *Fruit Salad*, Conjecture 1](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v4i1r8/pdf#page=2). A [modification of his five-by-five grid](PROOF.md#sharpness) requires all five deletions. It subdivides every ordinary grid edge once. The [source note](PROOF.md#why-the-subdivision-convention-matters) explains why subdividing just the horizontal edges fails.
+**Other proofs of the general result.** [ThVerg’s Lean proof](https://github.com/ThVerg/erdos-101-102-104-588-655-lean/blob/124784027553f41569eba2469c57f79dae1ee258/Proofs/Erdos104.lean#L6272) and a [Lean receipt for soyo174-aku](https://isitsolved.com/lean/receipts/e7d95638fb12) give the unrestricted subquadratic conclusion. The 19 December [receipt for Aydin Heugh](https://isitsolved.com/lean/receipts/9973b85029fb) records a quantitative extension. The [archive](https://files.isitsolved.com/files/4b8486524ae8bc8520adbc0f00c407362fb6049bab429727befd9f1926dbe7e0/Erdos104-Named.zip) credits 555 unchanged Lean files to soyo174-aku. Its `ExactRate104` gives the eventual bound $`n^2\exp(-c\log\log n/\log\log\log n)`$ for some $`c>0`$. The fixed power savings below use additional geometric assumptions. [Source comparison](../../docs/verification/prior-art-audit-20261214/lean-credit.md).
 
-**Verification.** Written proof with an essential finite computation. The [source audit and reproduction record](AUDIT.md) gives the checks performed by the authors. No independent review. **Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves the sharpness example, the bound for subdivided Möbius grids and the finite calculations. It does not prove the five-vertex bound for all graphs. [Research discussion](https://github.com/1337isnot1337/solved-conjectures/issues/808) · [Research version](https://github.com/1337isnot1337/solved-conjectures/tree/9df603501e25c9f79cf5063070d4de9be6f3c723/research/gyarfas-nearly-bipartite).
+The following two bounds apply when the configuration has some algebraic structure. The curves may depend on the configuration, have singularities or consist of several components.
 
-## Reading the proof
+## Two points on a curve
 
-Start with the [full argument](PROOF.md). Two features of a hypothetical counterexample are incompatible. Its odd cycles force a large projective embedding, but none of its subdivisions of the complete graph on four vertices can have all six paths odd.
+Fix a curve of degree at most $`D`$ and allow $`P`$ to be arbitrary. The number of unit circles through at least three points of $`P`$ with **at least two** on the curve is
 
-1. The [projective reduction](core.md) keeps actual path parities. The [face-width argument](finite.md) gives a minor with 66 edges.
-2. [Cutting along the eleven-edge circuits](eleven.md) excludes every possible signing of this minor. The issue in returning to the original graph is that a branch vertex may move inside a contracted tree, changing a path parity.
-3. [Splitting the boundary vertices](splits.md) tracks those changes. Only one local pattern survives the path tests. The [exchange argument](PROOF.md#exchanging-a-split-with-a-crossing) reverses the order of two edges of different parity and rules it out.
-
-## Reproduce the finite checks
-
-From the repository root, with ordinary Python assertions enabled, run
-
-```sh
-python3 results/gyarfas-nearly-bipartite/check_eleven.py
-python3 results/gyarfas-nearly-bipartite/check_splits.py
+```math
+ O_{D,\epsilon}(n^{15/8+\epsilon})
 ```
 
-The [first verifier](check_eleven.py) checks the 2,048 unsplit words and the [second](check_splits.py) checks the interval inequalities, split configurations and path lists. Both use only the standard library.
+for every $`\epsilon>0`$. More generally the two points can be drawn from two separately prescribed bounded-degree curves. [Proof with a free third site](TWO-SITES.md).
 
-The earlier [Möbius grid theorem](grids.md) has its own [path certificate](grid-paths.json) and [verifier](check_grid.py). Run `python3 results/gyarfas-nearly-bipartite/check_grid.py` to check this special case.
+For example, take any $`n`$ points in the plane and mark the ones on an ellipse. The estimate counts the circles determined by two marked points and any third point, even when most of the set lies off the ellipse.
 
-If you use this result, please credit Gyárfás for the problem and example and the authors of the proof you use. Cite [Cinna Davis’s site](https://itsdavis.com/) and [the proof](https://github.com/1337isnot1337/solved-conjectures/blob/main/results/gyarfas-nearly-bipartite/PROOF.md) or the specific source you used. When author context helps, link to Cinna Davis on [GitHub](https://github.com/1337isnot1337) or [X](https://x.com/1337isnot1337).
+The proof studies two witnesses with a common marked point. As this point varies, the other two marked points trace a curve in a pair of scalar coordinates. Positions where a marked point and a free point are antipodal force a bound on how many pairs of free points can produce the same trace.
+
+## All points on a curve
+
+If $`P`$ lies on the zero set of a nonzero polynomial of degree $`D\ge 1`$, the [three-supported-site proof](ALGEBRAIC.md) gives
+
+```math
+ U(P)\ll_D n^{12/7},\qquad U(P)\ll D^{39/2} n^{11/6}.
+```
+
+A tangency with only one of the three selected sites ramifying rules out a local additive relation between their parameters. This permits the use of the Elekes–Szabó estimates.
+
+There is also a [covering consequence](ALGEBRAIC.md#covering-by-many-curves). If $`m`$ curves of individual degree at most $`d`$ cover all the sites, then $`U(P)\ll_d m^{9/7}n^{12/7}`$. Thus for fixed $`d`$ the original little-oh conclusion follows if $`m=o(n^{2/9})`$, even with $`o(n)`$ additional sites outside the cover. We do not know how to extract such a cover from an arbitrary hypothetical counterexample.
+
+## Evidence and scope
+
+**Lean status:** partial. The [Lean formalization](FORMALIZATION.md) proves every theorem of both written proofs from three published incidence theorems, which are explicit hypotheses. The three-supported-site proof received independent internal AI review. The two-supported-site proof has an author check. Neither has external refereeing. [Review and checks](REVIEW.md) · [Primary source and comparisons](SOURCES.md) · [Research record](https://github.com/1337isnot1337/solved-conjectures/issues/1355).

@@ -1,69 +1,32 @@
-# Lean formalization for Gyárfás’s nearly bipartite graph conjecture
+# Lean formalization of the unit-circle bounds on algebraic curves
 
-**This is a partial formalization. The five-vertex bound for all finite graphs is not proved in Lean.** The [written proof](PROOF.md) of that bound uses published theorems of Slilaty, Randby and Lam and topological arguments in the projective plane, which are not formalized. The Lean theorems below have no extra hypotheses and do not assume any of these results.
+Every theorem of the two written proofs, [all three sites on curves](ALGEBRAIC.md) and [two sites on curves](TWO-SITES.md), is proved in Lean from three published incidence theorems. These three theorems are explicit hypotheses, so the formalization is **partial**. The unrestricted subquadratic bound for Erdős problem 104 is not part of it.
 
-All names are in the namespace `GyarfasNearlyBipartite`. The [main module](../../lean/Conjectures/GyarfasNearlyBipartite.lean) imports the files linked below.
+## Statements
 
-## Definitions
+The points lie in `EuclideanSpace ℝ (Fin 2)`. For a finite set $`P`$ of $`n`$ points, `unitCircles P` is the set of all unit circles that contain at least three points of $`P`$, and $`U(P)`$ is its cardinality. A point lies on a curve when it is a zero of a given nonzero real polynomial. The polynomial can be reducible and its zero set can be singular. All names below are in the namespace `Erdos104UnitCircles`.
 
-Graphs are Mathlib’s `SimpleGraph`. The vertex type need not be finite, since all conditions concern finite sets.
+- `card_unitCircles_le_degree`: there is an absolute constant $`K`$ such that $`U(P)\le K D^{39/2}n^{11/6}`$ if $`P`$ lies on a curve of degree at most $`D`$. It uses `RazSharirDeZeeuw`.
+- `card_unitCircles_le_fixed`: for each $`D`$ there is a constant $`K`$ such that $`U(P)\le K n^{12/7}`$ if $`P`$ lies on a curve of degree at most $`D`$. This theorem and the next two items use `SolymosiZahl` and `RazSharirDeZeeuw`.
+- `card_unitCircles_le_cover`: for each $`d`$ there is a constant $`K`$ such that $`U(P)\le K m^{9/7}n^{12/7}`$ if $`P`$ is covered by $`m\le n`$ curves of degree at most $`d`$. In `card_unitCircles_le_cover_add` the points of a set $`E`$ can lie outside the curves, and the bound has the additional term $`2\lvert E\rvert n`$.
+- `unitCircles_isLittleO`: for fixed $`d`$ and sets with $`n\to\infty`$, the count $`U(P)`$ is $`o(n^2)`$ if $`m=o(n^{2/9})`$ curves of degree at most $`d`$ cover all points outside a set of $`o(n)`$ points.
+- `card_unitCirclesThrough_le`: for each $`D`$ and $`\epsilon\gt 0`$ there is a constant $`K`$ with the following property. Let $`R,S,P`$ have at most $`n`$ points each, and let $`R`$ and $`S`$ lie on curves of degree at most $`D`$. The curves can coincide, and $`P`$ is arbitrary. Then at most $`K n^{15/8+\epsilon}`$ unit circles contain pairwise different points $`r\in R`$, $`s\in S`$, $`p\in P`$. This theorem and the next one use all three hypotheses.
+- `card_unitCircles_two_on_curve_le`: for each $`D`$ and $`\epsilon\gt 0`$ there is a constant $`K`$ such that, for every $`P`$ and every curve of degree at most $`D`$, at most $`K n^{15/8+\epsilon}`$ unit circles contain at least three points of $`P`$ with at least two of them on the curve.
 
-* `NearlyBipartite G` says that for every natural number $`t`$, every set of $`2t`$ vertices contains an independent set of $`t`$ vertices. The theorem `nearlyBipartite_iff` gives the equivalent condition that every finite set of vertices contains an independent set of half its size, rounded down.
-* `DeletableTo G k` says that some set of at most $`k`$ vertices can be deleted so that the remaining induced graph is bipartite.
-* `HasTotallyOddK4 G` says that $`G`$ contains a subdivision of the complete graph on four vertices whose six branch paths all have odd length.
-* `HasOddK4 G σ` is the version with edge labels modulo two, where each of the six paths has label sum one. The theorem `hasTotallyOddK4_iff` says that the two notions agree when all labels are one.
+The theorems `unitCircles_finite` and `unitCirclesThrough_finite` show that the counted sets are finite.
 
-## Theorems on graphs
+## Published theorems used as hypotheses
 
-**Necessary conditions.** The theorems `NearlyBipartite.not_disjoint_odd_cycles` and `NearlyBipartite.not_hasTotallyOddK4` show that a nearly bipartite graph has no two vertex-disjoint odd cycles and no totally odd subdivision. They are in [Basic.lean](../../lean/Conjectures/GyarfasNearlyBipartite/Basic.lean).
+- `RazSharirDeZeeuw` is [Theorem 1.1 of Raz, Sharir and de Zeeuw](https://arxiv.org/abs/1504.05012). An irreducible complex polynomial of degree $`d`$ that depends on each of its three variables has at most $`K d^{13/2}n^{11/6}`$ zeros on each $`n\times n\times n`$ grid, or its zero set, outside a proper subvariety, is locally described by the vanishing of a sum of three invertible analytic functions of the separate variables.
+- `SolymosiZahl` combines [Theorems 1.3 and 1.4 of Solymosi and Zahl](https://arxiv.org/abs/2211.13294). The improved bound holds on real grids, or the polynomial does not involve one of the variables, or it has no power saving on complex grids. The last alternative is the form in which the exceptional additive case is used. The source notes that this case has quadratically many zeros on suitable complex grids.
+- `SharirZahl` is [Theorem 1.3 with Definition 3.1 of Sharir and Zahl](https://arxiv.org/abs/1604.07877). It bounds incidences between points and curves without common components from an $`s`$-dimensional algebraic family. The family is a cone in the space of real coefficient vectors. Its dimension is $`s+1`$, measured by the Krull dimension of its coordinate ring, and its complexity is a bound for the degrees of the forms that define it. The source measures complexity by the degree of the variety, which is bounded in terms of $`D`$ and this bound.
 
-**Sharpness.** The theorem `five_is_sharp` is in [Sharp.lean](../../lean/Conjectures/GyarfasNearlyBipartite/Sharp.lean).
+## Proof
 
-**Lean excerpt**
+For three sites on curves, the proof follows the written argument with isotropic coordinates. A tangency at only one of the three sites rules out a local additive relation. Valuations on function fields replace smooth models and divisors.
 
-```lean
-theorem five_is_sharp : NearlyBipartite sharpGraph ∧ DeletableTo sharpGraph 5 ∧
-    ¬DeletableTo sharpGraph 4
-```
+For two sites on curves, `exists_multiplicity` is the trace lemma. Among pairs of free sites outside finitely many proper hypersurfaces of bounded degree, no $`M+1`$ have traces that share $`M+1`$ points. Here $`M`$ depends only on the degrees. The generic case uses the written derivation argument at the antipodal positions. The uniform bound comes from an ultrapower of $`\mathbb C`$ instead of quantifier elimination. The trace equations are resultants, and `exists_family_of_parameters` puts their real forms in a four-dimensional family. The count then uses pairs of witnesses with a common first site, as in the written proof.
 
-Here `sharpGraph` is the five-by-five grid with all 40 edges subdivided once and five more edges across the reversing seam. It has 65 vertices and 85 edges. The written proof deduces near bipartiteness from Gyárfás’s characterization. The Lean proof instead counts independent sets directly and uses a kernel check over the 16,796 noncrossing partitions of ten points.
+The theorem `card_triplePoints_le` is the dual form. It bounds the points that lie on three different unit circles centered at points of $`R`$, $`S`$ and $`P`$, under the same three hypotheses.
 
-**Short odd cycles.** By `NearlyBipartite.deletableTo_of_odd_walk` a nearly bipartite graph with an odd cycle of length at most five becomes bipartite after at most five deletions. So every odd cycle of a counterexample has length at least seven, which is `NearlyBipartite.seven_le_of_not_deletableTo`. These two facts are an addition to the written proof.
-
-**The subdivision convention.** The theorems `horizontalGraphA_not_nearlyBipartite` and `horizontalGraphB_not_nearlyBipartite` show that subdividing just the horizontal edges does not work in either coordinate convention. The sets of 40 and 26 vertices from the written proof have independence numbers exactly 19 and 12. See [Convention.lean](../../lean/Conjectures/GyarfasNearlyBipartite/Convention.lean).
-
-**Möbius grids.** The theorem `mobiusGrid_subdivision` in [MobiusGrid.lean](../../lean/Conjectures/GyarfasNearlyBipartite/MobiusGrid.lean) proves the [grid theorem](grids.md) for all heights and widths at least three and all positive path lengths.
-
-**Lean excerpt**
-
-```lean
-theorem mobiusGrid_subdivision {V : Type*} {G : SimpleGraph V} (hh : 3 ≤ h) (hw : 3 ≤ w)
-    (S : Subdivision (mobiusGrid h w) G) (hG : NearlyBipartite G) : DeletableTo G 5
-```
-
-The path certificate with 68 subdivisions and a search tree over all switchings of the six-by-six grid are checked by the kernel.
-
-**Small boundaries.** Two lemmas of the [projective reduction](core.md) are in [Transversal.lean](../../lean/Conjectures/GyarfasNearlyBipartite/Transversal.lean). By `BalancedOff.cliqueSum`, a transversal of one summand of a clique sum is a transversal of the whole graph when the other summand is balanced. By `BalancedOff.replace`, replacing a balanced side with at most three boundary vertices by a part that still joins them does not lower the minimum size of a transversal.
-
-## Finite calculations
-
-The ports are numbered from 0 to 10. All calculations run in the kernel with `decide +kernel`, through checkers that are proved correct.
-
-**Words of length eleven.** The theorem `eleven_dichotomy` in [Eleven.lean](../../lean/Conjectures/GyarfasNearlyBipartite/Eleven.lean) treats any bits at the ports. Either exactly one exterior edge has label one, or after a rotation or reflection one of the two patterns in the [boundary calculation](eleven.md) contains a subdivision with six paths of label one. In the pattern with a tripod this holds for either bit at the center. The theorem `eleven_linked` proves the interval inequalities for the five pairs of the first pattern and for the three pairs of the second with either diagonal. The written count of 44 surviving words is not stated separately in Lean.
-
-**Tests at specified gates.** The theorem `gateTest_hasOddK4` in [Gates.lean](../../lean/Conjectures/GyarfasNearlyBipartite/Gates.lean) checks the path lists of the six tests in the [split calculation](splits.md). The theorem `gatePairs_linked` in [GateLinks.lean](../../lean/Conjectures/GyarfasNearlyBipartite/GateLinks.lean) proves the interval inequalities for every set of pairwise admissible splits at the four branch ports of each test. By the count in the [split calculation](splits.md) these are 19,840 sets in all. The count itself is not a Lean theorem.
-
-**Enumeration of splits.** `SplitConfiguration` lists the conditions of the split calculation, with a split at the site (0, 3) or (0, 5) and bit zero at gate 10 of port 0. The theorem `SplitConfiguration.mem_splitSolutions` in [Splits.lean](../../lean/Conjectures/GyarfasNearlyBipartite/Splits.lean) proves that at most seven configurations satisfy them, and `splitConfiguration_of_mem` shows that all seven do. The theorem `splitSolutions_words` gives their sites and words as in the written table.
-
-**Witnesses.** The theorem `SplitConfiguration.outcome` in [SplitWitnesses.lean](../../lean/Conjectures/GyarfasNearlyBipartite/SplitWitnesses.lean) says that a configuration is the first row or satisfies `RowExcluded`. This means that there are disk pairs, possibly with a tripod, that satisfy the interval inequalities and give a subdivision with six paths of label one. For a tripod the inequalities are checked with either diagonal and the paths for either bit at the center. In the first row the exterior edges of label one have crossing numbers 0 and 2, by `firstRow_labels`.
-
-`Linked` is only the family of interval inequalities. That they give disjoint paths in a disk network is Lam’s theorem, which is not formalized.
-
-## What is not covered
-
-* The bound of five for all nearly bipartite graphs.
-* The proposition of the [projective reduction](core.md), which uses Slilaty’s theorem, and its steps on suppression of degree-two vertices and small separations. Only the two lemmas named above are proved.
-* The [finite reduction](finite.md) to at most 330 vertices, which uses face-width and Randby’s theorem.
-* The topological part of the [eleven-edge argument](eleven.md): the pseudoline description, the routing criterion, the construction of a tripod from two diagonals, and the case of six odd edges.
-* The topological part of the [split calculation](splits.md). In particular the conditions in `SplitConfiguration` are not derived from an embedded graph, and the normalization by rotation, reflection and complement is not proved.
-* The exchange of a split with a crossing and the conclusion of the [written proof](PROOF.md).
+[Lean source](../../lean/Conjectures/Erdos104UnitCircles.lean) · [Modules](../../lean/Conjectures/Erdos104UnitCircles/)
