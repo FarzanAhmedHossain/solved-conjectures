@@ -1,76 +1,62 @@
-# Lean formalization of the positivity theorem
+# Lean formalization of strong colorability at fixed partition width
 
-The targets are Conjectures 5.1 and 5.2 of K. Banerjee, K. Bringmann and W. J. Keith, *On a conjecture of Andrews and Bachraoui*, [arXiv:2601.04014v1](https://arxiv.org/abs/2601.04014v1), with the argument of the [written proof](PROOF.md). Theorems 1 and 2 of that proof and Conjecture 5.1 are proved in full, without hypotheses. The finite computations run in the Lean kernel.
+The Lean module proves every theorem of the [main page](README.md), the [local sampling note](LOCAL.md), the [packing note](PACKING.md) and the [palette note](AUDIT.md), with no extra hypothesis. No published theorem is assumed. The strong colorability conjecture, which asks for exactly $2d$ colors at width $2d$, remains open and is not claimed.
 
-All statements are in the namespace `BBKQProductMonotonicity`, with formal power series over the integers.
+[Lean source](../../lean/Conjectures/StrongColorability.lean), with the submodules in the folder `lean/Conjectures/StrongColorability`. All names below are in the namespace `StrongColorability`.
 
 ## Definitions
 
-The products come from the [formalization of Conjecture 5.4](../bbk-nonnegative-numerators/FORMALIZATION.md), namespace `BbkNonnegativeNumerators`. `G_mul_denominator` and `P_mul_denominator` are the identities below after multiplication by the denominator. There `G k n` is
+- `Fits k d G part` says that the finite simple graph `G` has maximum degree at most $d$ and that every part has at most $k$ vertices. The partition is a function `part` from the vertices to a finite index type, and the parts are its preimages. Empty parts and edges inside parts are allowed.
+- `joined G part` is the graph `G` with a clique added on every part. Its proper colorings are the strong colorings of `G`. The degree bound refers to `G`, before the cliques are added.
+- `F k d` is the largest chromatic number of `joined G part` over all `G` and `part` with `Fits k d G part`. `F_isGreatest` proves that this maximum exists, by a greedy coloring with at most $k+d$ colors. `F_le_iff` proves that `F k d ≤ n` holds exactly when $n$ colors always suffice. The definition uses types in the lowest universe, and `colorable_F` extends the bound to finite vertex types in every universe and arbitrary index types.
+- `IsPIT G part T` says that `T` is a partial independent transversal: an independent set with at most one vertex in every part.
+- `ball P r v` is the set of vertices within distance $r$ of `v` in the graph `P`, and `prob μ A` is the probability of `A` for independent inputs with the laws `μ j`.
+
+## The value of F
+
+`F_asymptotic` is the main theorem. There is a function $o$ of $k$ alone that tends to $0$, such that for all integers $`1\le d\le k`$
 
 ```math
-G_{k,n}(q)=\frac{(q^{2k-1};q^2)_n}{(q;q^2)_{n+1}}
+\max\{k,2d\}\le F(k,d)\le(1+o(k))\max\{k,2d\}.
 ```
 
-and `P a b` is
+`F_bounds` is the same statement with an explicit error. For every $`\rho\gt0`$ there is a $k_0$ such that the upper bound holds with $\rho$ in place of $o(k)$ for all $`k\ge k_0`$ and all $`1\le d\le k`$. `F_le` is the upper bound for all $k$ and $d$ with $`\max\{k,2d\}`$ sufficiently large, without the condition $`d\le k`$.
 
-```math
-P_{a,b}(q)=\frac{\prod_{j=1}^{a-1}(1-q^{2b+1+2j})}{\prod_{j=1}^{a}(1-q^{2j+1})} .
-```
+`lower_example` gives the matching examples for $`d\le k`$. Two parts of $k$ vertices are joined by a complete bipartite graph between $d$ vertices of each. This graph satisfies `Fits k d`, and each of its strong colorings has at least $`\max\{k,2d\}`$ colors.
 
-- `y a b m` is the coefficient $`y(m)`$ of $`q^m`$ in $`(1-q^3)P_{a,b}`$.
-- `cQ a b` is the number $`c`$, the residue at $`q=1`$. `s a b m` is the periodic sequence $`s_m`$, and `PhiSum a b` is $`\Phi`$, the sum of the absolute values of the residues at the other poles.
-- `Dfun A B σ θ` is $`D(\sigma,\theta)`$, and `psi A B σ θ` is $`\psi(\theta)`$. Here $`A=a-1`$ and $`B=b-1`$.
+`F_two_mul` is the case of width $2d$. It proves $`F(2d,d)\ge2d`$ for every $d$ and $`F(2d,d)=2d+o(d)`$. `F_two_mul_eq_iff` says that $`F(2d,d)=2d`$ holds exactly when $2d$ colors always suffice at width $2d$, which is the open conjecture for degree $d$. The small values $`F(k,0)=k`$ and $`F(1,1)=2`$ are `F_zero` and `F_one_one`.
 
-## The main theorems
+## Local sampling
 
-- `theorem_1` (Conjecture 5.2): for $`n\ge1`$ and $`k\ge n+1`$ every coefficient of $`G_{k,n}-G_{k+1,n-1}`$ is nonnegative.
-- `G_coeff_nonneg` (Conjecture 5.1): for $`k\ge1`$ and $`n\ge0`$ every coefficient of $`G_{k,n}`$ is nonnegative.
-- `theorem_2`: for $`1\le a\le b`$ and $`(a,b)\ne(2,2)`$ every coefficient of $`P_{a,b}`$ is nonnegative. `theorem_2_iff` adds that this fails for $`(2,2)`$, and `coeff_P_two_two` says that the coefficient of $`q^7`$ in $`P_{2,2}`$ is $`-1`$.
+`local_sampling` is the theorem of the local sampling note. Let $`\epsilon\gt0`$ and $`0\lt\delta\lt1`$. There are integers $s,R,M$ that depend only on $\epsilon$ and $\delta$. Let a finite graph of maximum degree at most $d$ have parts of at least $b$ vertices, with $`b\gt0`$ and $`b\ge(2+\epsilon)d`$. Then there are $M$ random partial independent transversals with these properties.
 
-**Lean excerpt**
+1. The random inputs are independent, and each sits at a vertex. Whether a vertex is selected depends only on the inputs within distance $R$ of it in the graph with the cliques on the parts.
+2. In each of the $M$ distributions, a set of $\ell$ vertices is selected with a probability at most $`(s/b)^\ell`$.
+3. The average over the $M$ distributions of the probability that a vertex is selected is exactly $`(1-\delta)/b_i`$, where $b_i$ is the size of its part.
 
-```lean
-theorem theorem_1 {k n : ℕ} (hn : 1 ≤ n) (hk : n + 1 ≤ k) (m : ℕ) :
-    0 ≤ coeff m (G k n - G (k + 1) (n - 1))
-```
+The written theorem takes $b$ to be the smallest part size and asks for $b$ to be large. The Lean theorem holds for every $`b\gt0`$ with the stated inequality.
 
-## Statements of the written proof
+The intermediate bounds are also proved. `int_rule` is the bound for bounded integer weights, display (1) of the note, and `real_rule` is the bound for arbitrary nonnegative weights, display (3). Both are stated for graphs on `ι × Fin s`, with one part for every index, and for a coloring of the parts in which equal colors are far apart. `color_rule` takes random colors instead. `picked_expectation` is the bound for the sampled graph, display (4), with the factor $`(1-\alpha)(1-\beta)`$ for two separate errors. It assumes the conclusion of `color_rule` for the given rule and a large sample size. `sampled_rule` is the same bound with the rule supplied, no such assumption and the factor $`(1-\alpha)^2`$.
 
-- `simple_poles`, `reciprocity` and `coeff_eq_s_of_degree_lt`: the facts of Section 1, with formula (1.1).
-- `lemma_2_1` and `proposition_2_2`: Lemma 2.1 and Proposition 2.2. The Lean proof of the proposition uses a sumset theorem of Olson in place of the bounds of Schur and of Erdős and Graham. That theorem is proved in the formalization of Conjecture 5.4.
-- `y_eq_integral`: formula (4.1), as an integral over $`[0,\pi]`$. `formula_4_3`, `formula_5_1`, `formula_5_1_h` and `formula_5_2`: formulas (4.3), (5.1) and (5.2).
-- `lemma_5_1_E` and `lemma_5_1`, `lemma_5_2`, `lemma_5_3`, `lemma_5_4_i` and `lemma_5_4_ii`, `lemma_5_5_i` and `lemma_5_5_ii`: Lemmas 5.1 to 5.5. Lemmas 5.3, 5.4 (ii) and 5.5 (ii) assume $`80\le A\le B`$, as Section 4 does. `lemma_5_5_ii` is stated for $`\sigma>0`$, and `lemma_5_5_ii'` includes $`\sigma=0`$.
-- `third_computation`: the third computation of Section 3, for $`81\le a\le b`$ and $`m\le5264`$, as stated there.
-- `lemma_8_1`: Lemma 8.1. `phi_le`: $`\Phi\le0.39\,c`$ for $`16\le a\le b`$.
-- `nonneg_of_center`: the last step of Section 8, from (8.2) to the coefficients above the middle degree.
+## Packing and the extra palette
 
-## How Theorem 2 is proved
+`packing` is the theorem of the packing note. Let $`\epsilon\gt0`$ and $`0\lt\eta\lt1`$, let $k$ be sufficiently large in terms of $\epsilon$ and $\eta$, and let $`k\ge(2+\epsilon)d`$. For every graph and partition with `Fits k d G part` there is a set $U$ with at most $\eta k$ vertices in every part and in every neighborhood, and the graph outside $U$ has a strong coloring with at most $`(1-\eta/4)k`$ colors. Parts with fewer than $k$ vertices are covered.
 
-The Lean proof follows the plan of the written proof, but it divides the pairs differently, so that the kernel computations stay small.
+`packing_extra` is the observation at the end of that note: at most $`2\eta k+1`$ further colors complete this to a strong coloring of the whole graph, for the given partition.
 
-- **Small or very large.** If $`a\le15`$ or $`2a^2+a\le2b+3`$, explicit numerators or `lemma_2_1` give the result.
-- **Exact computation.** In the ranges below `lowerHalf_first`, `lowerHalf_second` and `lowerHalf_third` prove $`0\le p_m\le0.61\,c`$ for $`m\le(a-1)(b-1)-2`$. The reflection law gives the other coefficients. The written proof has $`0.6`$ in place of $`0.61`$.
-  - $`16\le a\le36`$ and $`a\le b`$ with $`2b+4\le2a^2+a`$.
-  - $`37\le a\le80`$ and $`a\le b`$ with $`b\le4a-4`$ or $`(a-1)(b-1)\le6401`$.
-  - $`81\le a\le120`$ and $`a\le b\le2a-2`$.
-- **Saddle point.** All other pairs are in `P_nonneg_of_center`. `y_nonneg_low` is the third computation of Section 3 for these pairs and for all $`81\le a\le b`$: $`y(m)\ge0`$ for $`m\le6400`$ in the lower half. For $`m\ge6400`$ in the lower half `y_nonneg` and `y_ge` are the saddle point bound.
-
-With $`t=(a-1)(b-1)-m\ge0`$ the bound `y_ge` is
-
-```math
-\pi\,y(m)\ge\frac{3\kappa\,c\,e^{-t/80}}{(b-1)\sqrt{a-1}} ,
-```
-
-where $`\kappa=0.3`$ for $`a\le81`$ and $`\kappa=0.02`$ for larger $`a`$. It takes the place of (7.5) and (8.1). The proof uses a contour shift, the saddle point and explicit estimates on the main and outer arcs, and all of these are proved in Lean.
+`extra_palette` is the refined statement of the palette note. Let $`0\lt\rho\lt1`$ and let $`b=\max\{k,2d\}`$ be sufficiently large. Every graph and partition with `Fits k d G part` has a strong coloring with at most $`(1+\rho)b`$ colors in which every part and every neighborhood has fewer than $\rho b/3$ vertices with a color beyond the first $b$.
 
 ## Differences from the written proof
 
-The theorems above do not depend on the following parts of the written proof, and Lean does not prove them as stated there.
+The statements are those of the notes, and the proof follows the same plan with finite replacements for some steps.
 
-- The intermediate estimates of Sections 6 and 7, formulas (7.1) to (7.4) among them, and the interval certificates of `cert.py` for them. The Lean proof has its own estimates with other constants.
-- The strict inequality (4.2) for all $`81\le a\le b\le a^2+3a-1`$ and $`m\ge5264`$, and formulas (7.5) and (8.1) with their constants. The saddle point bound in Lean starts at $`m=6400`$ and applies to the pairs in the last item above, without the upper limit for $`b`$.
-- The bounds of Section 3 for $`p_m`$ with the constant $`0.6`$, and the lower half computation for pairs outside the ranges above.
-- The bound $`\Phi\le0.39\,c`$ for $`6\le a\le15`$, which `phi.py` certifies. Lean has it for $`a\ge16`$ and does not need it for smaller $`a`$.
+- The moves of the local search are made for all parts of one color at once, and the color is random. The notes use continuous random priorities.
+- A sample of a part consists of $s$ independent uniform vertices, with repetitions. The notes sample without replacement.
+- The weights are rounded at random to a finite grid to make the selection probabilities continuous. The notes add continuous noise.
+- The bounded difference inequality has a weaker constant in the exponent.
 
-[Lean source](../../lean/Conjectures/BBKQProductMonotonicity.lean), with submodules in the folder [BBKQProductMonotonicity](../../lean/Conjectures/BBKQProductMonotonicity).
+The fixed point theorem comes from `Conjectures.TreeTreewidthGrids.FixedPoint`, and the finite probability spaces and the general local lemma come from `Conjectures.PropertyBProb`.
+
+## Not covered
+
+The finite diagnostic [check.py](check.py) and its counts are not formalized. The comparisons with the literature in the notes are not mathematical claims of the module.
