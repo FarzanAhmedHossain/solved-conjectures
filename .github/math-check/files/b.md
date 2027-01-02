@@ -1,9 +1,13 @@
-# Berge’s strong path-partition conjecture: directed cographs
+# Chen’s prescribed-parity exact-one-marker conjecture
 
-**Status:** Partial result on an open problem.
+Given an undirected graph and a matching of prescribed demand pairs, with one required parity per demand, either t different demands have simple paths of vertex congestion at most two, or a vertex set of size bounded only by t meets every eligible path. This answers the second question in [Chen, Problem 6.5](https://arxiv.org/pdf/2609.26158#page=14).
 
-**Lean status:** full for the theorem on directed cographs stated below. The [Lean formalization](FORMALIZATION.md) assumes no published theorem. The written proof has a direct audit only, with no independent review or priority claim.
+* [Complete proof](PROOF.md).
+* [Source and prior-resolution audit](SOURCES.md).
+* [Independent AI mathematical review](REVIEW.md).
+* [Why congestion two is necessary](WHY-CONGESTION-TWO.md), even for all-even demands.
+* [Cover lower bound](COVER-LOWER-BOUND.md): order t log t even for all-even demands with private terminal leaves.
+* [Signed supply edges and shared terminals](SIGNED-EXTENSION.md).
+* [Research issue #1012](https://github.com/1337isnot1337/solved-conjectures/issues/1012).
 
-For every directed cograph and every positive parameter, each specified optimal path partition has an orthogonal partial coloring. This does not assert one common coloring works for all partitions, or that the unrestricted conjecture is resolved.
-
-[Proof and audit](PROOF.md) · [Research record](https://github.com/1337isnot1337/solved-conjectures/issues/344)
+Cinna Davis’s written proof passed an independent AI mathematical review. There is no external human refereeing. **Lean status:** full. The [Lean formalization](FORMALIZATION.md) proves the theorem and its extensions by a different argument and assumes no published theorem. Chen’s moving-core question in Problem 6.6 remains open. [First question of Problem 6.5](../chen-parity-free-exact-one-marker/) · [Annular routing replay](verify_annulus.py)
